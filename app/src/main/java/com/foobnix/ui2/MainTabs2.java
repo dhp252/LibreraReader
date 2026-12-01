@@ -1021,6 +1021,13 @@ public class MainTabs2 extends AdsFragmentActivity {
         finish();
     }
 
+    /** The tab's own back (up a folder) runs at once, as the arrow on the folder row does. */
+    @Override
+    protected boolean onBackNow() {
+        return tabFragments != null && !tabFragments.isEmpty() && pager != null
+                && tabFragments.get(pager.getCurrentItem()).isBackPressed();
+    }
+
     @Override
     public void onBackPressedImpl() {
 //        if (drawerLayout != null && drawerLayout.isDrawerOpen(GravityCompat.START)) {
