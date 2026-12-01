@@ -20,7 +20,8 @@ import java.util.Map;
 import okhttp3.HttpUrl;
 
 /**
- * How the AI highlights are drawn (bars, key sentences, the colors' legend), then provider, server,
+ * Whether and how the AI highlights are drawn (shown at all, then bars and key sentences under it:
+ * the one place for these switches; the colors' legend), then provider, server,
  * key and model, the language of summaries and the master prompt (AI highlight colors are fixed by
  * category, AiCategory).
  * Everything here stays on the device ({@link AiSettings}); Test sends a tiny request.
@@ -41,6 +42,7 @@ public class AiSettingsDialog {
     private EditText masterPrompt;
     private EditText maxChars;
     private CheckBox mapFromIdeas;
+    private CheckBox show;
     private CheckBox bars;
     private CheckBox sentences;
     private TextView result;
@@ -83,8 +85,11 @@ public class AiSettingsDialog {
         masterPrompt = view.findViewById(R.id.aiMasterPrompt);
         maxChars = view.findViewById(R.id.aiMaxChars);
         mapFromIdeas = view.findViewById(R.id.aiMapFromIdeas);
+        show = view.findViewById(R.id.aiShow);
         bars = view.findViewById(R.id.aiBars);
         sentences = view.findViewById(R.id.aiSentences);
+        // the layers only mean something while the highlights are shown
+        show.setOnCheckedChangeListener((b, checked) -> layersEnabled(checked));
         TxtUtils.underlineTextView(view.findViewById(R.id.aiColors));
         view.findViewById(R.id.aiColors).setOnClickListener(v -> AiLegend.show(activity));
         result = view.findViewById(R.id.aiTestResult);
@@ -131,6 +136,7 @@ public class AiSettingsDialog {
                 }
                 settings.save(activity);
                 AiHighlights.get().setLayers(settings.barsVisible, settings.sentencesVisible);
+                AiHighlights.get().setVisible(settings.highlightsVisible);
                 dialog.dismiss();
                 if (onSaved != null) {
                     onSaved.run();
@@ -149,9 +155,16 @@ public class AiSettingsDialog {
         masterPrompt.setText(settings.masterPrompt);
         maxChars.setText(String.valueOf(settings.maxChars));
         mapFromIdeas.setChecked(settings.mapFromIdeas);
+        show.setChecked(settings.highlightsVisible);
         bars.setChecked(settings.barsVisible);
         sentences.setChecked(settings.sentencesVisible);
+        layersEnabled(settings.highlightsVisible);
         result.setVisibility(View.GONE);
+    }
+
+    private void layersEnabled(boolean on) {
+        bars.setEnabled(on);
+        sentences.setEnabled(on);
     }
 
     /** The fields into {@link #settings}. */
@@ -162,6 +175,7 @@ public class AiSettingsDialog {
         settings.answerLanguage = language.getText().toString().trim();
         settings.masterPrompt = masterPrompt.getText().toString().trim();
         settings.mapFromIdeas = mapFromIdeas.isChecked();
+        settings.highlightsVisible = show.isChecked();
         settings.barsVisible = bars.isChecked();
         settings.sentencesVisible = sentences.isChecked();
         try {

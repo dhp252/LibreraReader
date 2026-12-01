@@ -183,23 +183,6 @@ public final class AiMenu {
         menu.show();
     }
 
-    /** One switch for every book on this device. */
-    private static void showHighlights(Activity a, boolean show) {
-        final AiSettings settings = AiSettings.load(a);
-        settings.highlightsVisible = show;
-        settings.save(a);
-        AiHighlights.get().setVisible(show);
-    }
-
-    /** Which layers of the AI highlights are drawn, for every book on this device. */
-    public static void showLayers(Activity a, boolean bars, boolean sentences) {
-        final AiSettings settings = AiSettings.load(a);
-        settings.barsVisible = bars;
-        settings.sentencesVisible = sentences;
-        settings.save(a);
-        AiHighlights.get().setLayers(bars, sentences);
-    }
-
     /**
      * "running…" while its task is queued or runs (a tap shows its progress); done or not is the
      * icon's colour ({@link AiStored}), no ✓ (DHP 2026-12-01).
@@ -254,16 +237,6 @@ public final class AiMenu {
                             .setIcon(R.drawable.ic_ai_sparkle)
                             .setOnMenuItemClickListener(item -> {
                                 AiHighlightDialog.showRunning(a, dc);
-                                return true;
-                            });
-                    break;
-                case SHOW:
-                    menu.getMenu().setIcon(R.drawable.glyphicons_25_eye)
-                            .addCheckbox(a.getString(R.string.ai_show_highlights), AiHighlights.get().isVisible(),
-                                    (button, checked) -> showHighlights(a, checked))
-                            .setOnMenuItemClickListener(item -> {
-                                // a tap on the row beside the box switches too
-                                showHighlights(a, !AiHighlights.get().isVisible());
                                 return true;
                             });
                     break;

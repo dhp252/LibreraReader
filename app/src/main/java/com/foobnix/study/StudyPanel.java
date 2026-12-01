@@ -247,13 +247,6 @@ public final class StudyPanel {
                 }));
         menu.getMenu(R.drawable.glyphicons_578_share, R.string.study_export_notes,
                 () -> MarksExport.start(a, dc.getCurrentBook().getPath(), dc));
-        final com.foobnix.ai.AiHighlights h = com.foobnix.ai.AiHighlights.get();
-        menu.getMenu().setIcon(R.drawable.glyphicons_25_eye)
-                .addCheckbox(a.getString(R.string.ai_show_bars), h.isBarsVisible(),
-                        (button, checked) -> com.foobnix.ai.AiMenu.showLayers(a, checked, h.isSentencesVisible()));
-        menu.getMenu().setIcon(R.drawable.glyphicons_25_eye)
-                .addCheckbox(a.getString(R.string.ai_show_sentences), h.isSentencesVisible(),
-                        (button, checked) -> com.foobnix.ai.AiMenu.showLayers(a, h.isBarsVisible(), checked));
         menu.show();
     }
 

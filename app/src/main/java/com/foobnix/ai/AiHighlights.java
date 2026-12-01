@@ -361,6 +361,18 @@ public class AiHighlights {
         return bars;
     }
 
+    /**
+     * Keeps a paragraph bar on the page as drawn ({@code at}, screen coordinates): a bar sits in the
+     * margin left of the text, so on a cropped page (no margin left) it fell off the page's left
+     * edge ({@code pageLeft}) and never showed. It is moved just inside that edge.
+     */
+    public static RectF onPage(RectF band, RectF at, float pageLeft) {
+        if (band instanceof Band && ((Band) band).bar && at.left < pageLeft) {
+            at.offset(pageLeft - at.left, 0);
+        }
+        return at;
+    }
+
     /** The paint of a band from {@link #bandsFor}: its category's color, see-through for a sentence. */
     public synchronized Paint paint(RectF band) {
         paint.setStyle(Paint.Style.FILL);

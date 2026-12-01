@@ -454,7 +454,8 @@ public class PageImaveView extends View {
 
     private void drawAiBands(Canvas canvas, List<RectF> bands, int number) {
         for (RectF band : bands) {
-            final RectF at = transform(band, number);
+            // the page's left edge: the view's, or its middle for the right page of two
+            final RectF at = AiHighlights.onPage(band, transform(band, number), number == 2 ? drawableWidth / 2f : 0);
             if (!com.foobnix.assist.xray.XrayStyle.draw(canvas, at, band)) {
                 canvas.drawRect(at, AiHighlights.get().paint(band));
             }

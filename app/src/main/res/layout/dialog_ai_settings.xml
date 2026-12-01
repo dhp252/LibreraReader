@@ -9,7 +9,7 @@
         android:orientation="vertical"
         android:padding="8dip">
 
-        <!-- how the AI highlights are drawn, in every book (the ✦ menu keeps Show) -->
+        <!-- whether and how the AI highlights are drawn, in every book: the only place (DHP 2026-12-01) -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -20,15 +20,24 @@
             android:textStyle="bold" />
 
         <CheckBox
+            android:id="@+id/aiShow"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/ai_show_highlights" />
+
+        <!-- the layers, under the master switch -->
+        <CheckBox
             android:id="@+id/aiBars"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginLeft="24dip"
             android:text="@string/ai_show_bars" />
 
         <CheckBox
             android:id="@+id/aiSentences"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginLeft="24dip"
             android:text="@string/ai_show_sentences" />
 
         <TextView
