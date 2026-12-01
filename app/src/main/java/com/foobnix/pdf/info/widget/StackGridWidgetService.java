@@ -88,7 +88,8 @@ class StackRemoteViewsFactory implements RemoteViewsService.RemoteViewsFactory {
 
         try {
             Bitmap image =
-                    Glide.with(LibreraApp.context).asBitmap().load(IMG.getCoverUrl(uri.getPath())).submit().get();
+                    Glide.with(LibreraApp.context).asBitmap().load(IMG.getCoverUrl(uri.getPath()))
+                            .diskCacheStrategy(com.bumptech.glide.load.engine.DiskCacheStrategy.NONE).submit().get();
             v.setImageViewBitmap(R.id.imageView1, image);
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 v.setViewLayoutWidth(R.id.imageView1, IMG.getImageSize(), COMPLEX_UNIT_PX);

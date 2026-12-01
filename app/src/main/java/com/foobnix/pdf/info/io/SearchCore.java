@@ -4,6 +4,7 @@ import com.foobnix.android.utils.LOG;
 import com.foobnix.dao2.FileMeta;
 import com.foobnix.model.AppState;
 import com.foobnix.pdf.info.ExtUtils;
+import com.foobnix.sys.Thumbnails;
 import com.foobnix.pdf.info.Playlists;
 import com.foobnix.ui2.AppDB;
 import com.foobnix.ui2.FileMetaCore;
@@ -100,6 +101,10 @@ public class SearchCore {
             if (file.isDirectory()) {
                 LOG.d("find-add-folder", file.getPath());
 
+                if (Thumbnails.isFolder(file)) {
+                    // the app's own cover thumbnails, not books
+                    continue;
+                }
                 if (AppState.get().isSkipFolderWithNOMEDIA && new File(file, NOMEDIA).isFile()) {
                     LOG.d("find-skip NOMEDIA", file.getPath());
                     continue;
