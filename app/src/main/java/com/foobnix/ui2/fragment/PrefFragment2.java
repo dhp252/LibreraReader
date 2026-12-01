@@ -192,7 +192,8 @@ public class PrefFragment2 extends UIFragment {
 
     @Override public void onTintChanged() {
 
-        // The canvas look draws the heads as labels and the bar on the page (PrefsLook, below).
+        // The canvas look draws the heads as labels and the bar on the page (PrefsLook, below);
+        // the theme-coloured heads are what the Ink theme still draws.
         if (!CanvasLook.isOn()) {
         TintUtil.setSectionFillColor(section1, TintUtil.color);
         TintUtil.setSectionFillColor(section2, TintUtil.color);
@@ -379,7 +380,7 @@ public class PrefFragment2 extends UIFragment {
                .setVisibility(AppsConfig.IS_FDROID ? View.GONE : View.VISIBLE);
         WebDavDialog.bindPreferences(getActivity(), inflate);
         AiSettingsDialog.bindPreferences(getActivity(), inflate);
-        com.foobnix.canvas.prefs.CanvasPrefs.bind(getActivity(), inflate, this::onTheme);
+        com.foobnix.canvas.prefs.CanvasPrefs.bind(getActivity(), inflate);
         //inflate.findViewById(R.id.sectionSync).setVisibility(View.GONE);//TODO GDIVE need to fix
 
         section9 = inflate.findViewById(R.id.section9);
@@ -2847,6 +2848,7 @@ public class PrefFragment2 extends UIFragment {
         if (CanvasLook.isOn()) {
             PrefsLook.apply(inflate);
         } else {
+            // Ink: the old bar
             TintUtil.setBackgroundFillColor(panelRecent, TintUtil.color);
         }
         return inflate;

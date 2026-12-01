@@ -27,8 +27,8 @@ import com.foobnix.pdf.info.R;
  * (night tokens on a dark window), the title 17sp 600 in ink, the message in Instrument Sans, the
  * positive button an accent fill and the others accent text, text fields as rounded wells.
  * <p>
- * Every method does nothing unless {@link CanvasLook#isOn()} (the switch is on and the theme is
- * not Ink), so the call sites keep their old look with the switch off. Call after
+ * Every method does nothing unless {@link CanvasLook#isOn()} (any theme but Ink), so in the Ink
+ * theme the call sites keep their old look. Call after
  * {@code show()}: the dialog's views exist only then.
  */
 public final class CanvasDialogs {

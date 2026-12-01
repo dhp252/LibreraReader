@@ -11,9 +11,9 @@ import com.foobnix.model.AppState;
  * The look of the "Book That Reads You Back" canvas for the whole app: its colour tokens (day and
  * night), shapes, sizes and fonts.
  * <p>
- * Every screen that takes this look asks {@link #isOn()} first and keeps its old code path when it
- * is off, so the switch ({@link AppState#isCanvasLook}, Preferences) brings back the app as it was.
- * Ink (e-ink) keeps the old look.
+ * The look is always on, except in the Ink (e-ink) theme, which keeps the old look on purpose
+ * (no greys, no colour). Every screen that takes this look asks {@link #isOn()} first; the old code
+ * path it keeps beside it is the one Ink draws.
  */
 public final class CanvasLook {
 
@@ -74,10 +74,9 @@ public final class CanvasLook {
     private CanvasLook() {
     }
 
-    /** The canvas look is used: the switch is on and the theme is not Ink. */
+    /** The canvas look is used: every theme but Ink. */
     public static boolean isOn() {
-        final AppState s = AppState.get();
-        return s.isCanvasLook && s.appTheme != AppState.THEME_INK;
+        return AppState.get().appTheme != AppState.THEME_INK;
     }
 
     /** The app's interface is dark (Dark or Dark OLED theme). */

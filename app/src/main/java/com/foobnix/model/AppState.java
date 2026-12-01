@@ -463,8 +463,6 @@ public class AppState {
     public boolean isBgFullScreen = true;
     // the reader's bars are a light (at night a dark) sheet with ink marks, not the theme colour (ReaderChrome)
     public boolean isPaperChrome = true;
-    // the whole app in the look of the "Book That Reads You Back" canvas (canvas.CanvasLook); off = the old look
-    public boolean isCanvasLook = true;
     // assisted-reading features of the canvas (assist.Assist), each off until turned on
     public boolean isAssistRecap = false;
     public boolean isAssistPreQuestions = false;

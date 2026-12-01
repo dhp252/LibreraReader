@@ -50,15 +50,14 @@ public class SharedSettingsTest {
         assertFalse(SharedSettings.isDeviceLocal("isAssistBrightnessHelp"));
         assertFalse(SharedSettings.isDeviceLocal("isDisplayAllFilesInFolder"));
         assertFalse(SharedSettings.isDeviceLocal("createBookNameFolder"));
-        assertFalse(SharedSettings.isDeviceLocal("isCanvasLook"));
         // still this device's own
         assertTrue(SharedSettings.isDeviceLocal("bgImageDayPath"));
         assertTrue(SharedSettings.isDeviceLocal("helpHash"));
     }
 
-    /** Every assisted-reading switch and the look go to the other devices (read off the class, not made). */
+    /** Every assisted-reading switch goes to the other devices (read off the class, not made). */
     @Test
-    public void everyAssistSwitchAndTheLookAreShared() throws Exception {
+    public void everyAssistSwitchIsShared() throws Exception {
         int switches = 0;
         for (java.lang.reflect.Field f : com.foobnix.model.AppState.class.getDeclaredFields()) {
             if (f.getName().startsWith("isAssist")) {
@@ -67,7 +66,26 @@ public class SharedSettingsTest {
             }
         }
         assertTrue("assist switches found: " + switches, switches >= 15);
-        assertTrue(SharedSettings.isShared(com.foobnix.model.AppState.class.getDeclaredField("isCanvasLook")));
+    }
+
+    /**
+     * The Canvas look switch is gone (the look is always on): a saved app-State.json, or another
+     * device's copy, that still carries it is read as before and the old field is passed over.
+     */
+    @Test
+    public void theRemovedCanvasLookSwitchIsPassedOver() throws Exception {
+        boolean gone = true;
+        for (java.lang.reflect.Field f : com.foobnix.model.AppState.class.getDeclaredFields()) {
+            gone &= !"isCanvasLook".equals(f.getName());
+        }
+        assertTrue(gone);
+
+        final Sample s = new Sample();
+        final Map<String, String> values = new HashMap<>();
+        values.put("isCanvasLook", "false");
+        values.put("fontSizeSp", "22");
+        SharedSettings.apply(s, values);
+        assertEquals(22, s.fontSizeSp);
     }
 
     @Test

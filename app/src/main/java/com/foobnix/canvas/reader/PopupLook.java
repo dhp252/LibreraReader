@@ -29,7 +29,7 @@ import com.foobnix.pdf.info.R;
  * accent; the search field rounded.
  * <p>
  * Only the chrome and these rows: what a panel holds is its own. Everything here returns at once
- * unless {@link CanvasLook#isOn()}, so with the look off the panels are as they were.
+ * unless {@link CanvasLook#isOn()}, so in the Ink theme the panels are as they were.
  */
 public final class PopupLook {
 

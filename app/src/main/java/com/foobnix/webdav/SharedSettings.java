@@ -51,11 +51,11 @@ final class SharedSettings {
             "widgetItemsCount", "searchQuery", "isFirstTime"));
     /**
      * Settings whose names only look like a device's (a "path" or "folder" in the name): shared.
-     * The assisted-reading switches ({@code isAssist*}) and the look are always shared, so a new
-     * switch named like {@code isAssistPath} cannot fall to this device alone.
+     * The assisted-reading switches ({@code isAssist*}) are always shared, so a new switch named
+     * like {@code isAssistPath} cannot fall to this device alone.
      */
     private static final Set<String> SHARED_ANYWAY = new HashSet<>(Arrays.asList(
-            "isCanvasLook", "isDisplayAllFilesInFolder", "createBookNameFolder"));
+            "isDisplayAllFilesInFolder", "createBookNameFolder"));
 
     private SharedSettings() {
     }
