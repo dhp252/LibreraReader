@@ -36,7 +36,7 @@ import java.util.TreeSet;
 /**
  * WebDAV sync: settings and runs.
  * <p>
- * The server keeps the layout of the local sync folder (Librera/): every {@code profile.*} folder
+ * The server keeps the layout of the local sync folder (Yggdrasil/): every {@code profile.*} folder
  * (progress, bookmarks, recent, favorites, tags, playlists, AI data, one set for all devices) is
  * mirrored both ways, its lists merged item by item when two devices changed them
  * ({@link ProfileMerge}, .agents/planning/unified-sync-design.md),
@@ -129,6 +129,53 @@ public class WebDav {
                 .putString(KEY_PASSWORD, password)
                 .putBoolean(KEY_ENABLED, enabled)
                 .apply();
+        // also in the profile folder, so a reinstall finds it (never synced)
+        com.foobnix.model.LocalSecrets.save(c);
+    }
+
+    /** The "sync on" switch as saved, whether a server is set or not. */
+    public static boolean isSwitchOn(Context c) {
+        return prefs(c).getBoolean(KEY_ENABLED, false);
+    }
+
+    /** True once an account was saved on this install (even an empty one, when it was cleared). */
+    public static boolean hasSavedAccount(Context c) {
+        return prefs(c).contains(KEY_URL);
+    }
+
+    /**
+     * After the old default folder was renamed: the sync state kept for each synced folder (per
+     * server and local folder, {@link #stateFile}) follows the folder, so the first sync after the
+     * rename does not take every file for new.
+     */
+    public static void moveSyncState(Context c, File oldRoot, File newRoot) {
+        final File dir = new File(c.getFilesDir(), "webdav");
+        final File[] files = dir.listFiles();
+        if (files == null || getUrl(c).trim().isEmpty()) {
+            return;
+        }
+        final List<String> folders = new java.util.ArrayList<>();
+        folders.add(BOOKS);
+        final File[] local = newRoot.listFiles();
+        if (local != null) {
+            for (File f : local) {
+                if (f.isDirectory() && f.getName().startsWith(AppProfile.PROFILE_PREFIX)) {
+                    folders.add(f.getName());
+                }
+            }
+        }
+        for (String folder : folders) {
+            final String from = stateKey(c, new File(oldRoot, folder)) + "-";
+            final String to = stateKey(c, new File(newRoot, folder)) + "-";
+            for (File f : files) {
+                if (f.getName().startsWith(from)) {
+                    final File target = new File(dir, to + f.getName().substring(from.length()));
+                    if (!target.exists() && !f.renameTo(target)) {
+                        LOG.d("WebDav", "sync state not moved", f);
+                    }
+                }
+            }
+        }
     }
 
     /** "Today 10:21 - ↑2 ↓5 ✕0", or empty before the first run. */
@@ -453,7 +500,11 @@ public class WebDav {
      * folder moved elsewhere, starts from scratch (copying, never deleting).
      */
     static File stateFile(Context c, String folder, File local) {
+        return new File(new File(c.getFilesDir(), "webdav"), stateKey(c, local) + "-" + folder + ".txt");
+    }
+
+    private static String stateKey(Context c, File local) {
         final String key = getUrl(c) + "|" + getUser(c) + "|" + local.getAbsolutePath();
-        return new File(new File(c.getFilesDir(), "webdav"), Integer.toHexString(key.hashCode()) + "-" + folder + ".txt");
+        return Integer.toHexString(key.hashCode());
     }
 }

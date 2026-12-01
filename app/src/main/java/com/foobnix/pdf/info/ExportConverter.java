@@ -10,11 +10,13 @@ import com.foobnix.model.AppBookmark;
 import com.foobnix.model.AppData;
 import com.foobnix.model.AppProfile;
 import com.foobnix.model.SimpleMeta;
+import com.foobnix.model.StoragePaths;
 import com.foobnix.model.TagData;
 import com.foobnix.sys.ImageExtractor;
 
 import net.lingala.zip4j.ZipFile;
 import net.lingala.zip4j.exception.ZipException;
+import net.lingala.zip4j.model.FileHeader;
 import net.lingala.zip4j.model.ZipParameters;
 import net.lingala.zip4j.model.enums.CompressionLevel;
 import net.lingala.zip4j.model.enums.CompressionMethod;
@@ -206,6 +208,12 @@ public class ExportConverter {
         //parameters.setIncludeRootFolder(false);
         parameters.setCompressionMethod(CompressionMethod.DEFLATE);
         parameters.setCompressionLevel(CompressionLevel.NORMAL);
+        // the device's own secrets (profile.X/.local) never go into a backup
+        final String rootPath = input.getAbsolutePath();
+        parameters.setExcludeFileFilter(file -> {
+            final String path = file.getAbsolutePath();
+            return path.startsWith(rootPath) && StoragePaths.isDeviceOnly(path.substring(rootPath.length()));
+        });
 
         final File[] files = input.listFiles();
         if (files != null) {
@@ -222,7 +230,12 @@ public class ExportConverter {
 
     public static void unZipFolder(File input, File output) throws ZipException {
         ZipFile zipFile = new ZipFile(input);
-        zipFile.extractAll(output.getPath());
+        // a backup holding another device's secrets (profile.X/.local) does not bring them here
+        for (FileHeader header : zipFile.getFileHeaders()) {
+            if (!StoragePaths.isDeviceOnly(header.getFileName())) {
+                zipFile.extractFile(header, output.getPath());
+            }
+        }
         LOG.d("UnZipFolder", input, output);
     }
 
