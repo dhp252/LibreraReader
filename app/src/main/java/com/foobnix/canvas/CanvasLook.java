@@ -1,11 +1,13 @@
 package com.foobnix.canvas;
 
+import android.app.Activity;
 import android.content.Context;
 import android.graphics.Typeface;
 
 import com.foobnix.android.utils.Dips;
 import com.foobnix.android.utils.LOG;
 import com.foobnix.model.AppState;
+import com.foobnix.pdf.info.R;
 
 /**
  * The look of the "Book That Reads You Back" canvas for the whole app: its colour tokens (day and
@@ -77,6 +79,24 @@ public final class CanvasLook {
     /** The canvas look is used: every theme but Ink. */
     public static boolean isOn() {
         return AppState.get().appTheme != AppState.THEME_INK;
+    }
+
+    /**
+     * Gives the platform's own controls the canvas colours: the accent for check boxes, radios,
+     * switches, seek bars and links (in place of the theme's teal), muted for an unchecked box.
+     * Call right after {@code setTheme} (AdsFragmentActivity); day or night as {@link #isNight()}.
+     * The colours are in {@code res/values/canvas_palette.xml}, copies of {@link #ACCENT},
+     * {@link #ACCENT_N}, {@link #MUTED} and {@link #MUTED_N}.
+     */
+    public static void theme(Activity a) {
+        if (a == null || !isOn()) {
+            return;
+        }
+        try {
+            a.getTheme().applyStyle(isNight() ? R.style.CanvasControlsNight : R.style.CanvasControlsDay, true);
+        } catch (Exception e) {
+            LOG.e(e);
+        }
     }
 
     /** The app's interface is dark (Dark or Dark OLED theme). */

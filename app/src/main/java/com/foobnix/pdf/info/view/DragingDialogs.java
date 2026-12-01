@@ -517,7 +517,7 @@ public class DragingDialogs {
                 scroll.setVerticalScrollBarEnabled(true);
                 scroll.addView(root);
 
-                return scroll;
+                return com.foobnix.canvas.dialogs.PanelLook.settings(scroll);
             }
         };
         dialog.setOnCloseListener(new Runnable() {
@@ -688,7 +688,7 @@ public class DragingDialogs {
                     }
                 });
 
-                return inflate;
+                return com.foobnix.canvas.dialogs.PanelLook.settings(inflate);
             }
         };
         dialog.setOnCloseListener(new Runnable() {
@@ -710,7 +710,7 @@ public class DragingDialogs {
         DragingPopup dialog = new DragingPopup(R.string.contrast_and_brightness, anchor, 300, 280) {
             @Override @SuppressLint("NewApi") public View getContentView(LayoutInflater inflater) {
                 final Activity c = controller.getActivity();
-                return Dialogs.getBCView(c, onRealod);
+                return com.foobnix.canvas.dialogs.PanelLook.settings(Dialogs.getBCView(c, onRealod));
             }
         };
         if (onRestart != null) {
@@ -816,7 +816,7 @@ public class DragingDialogs {
                 onMinus.setOnClickListener(listner);
                 onCenter.setOnClickListener(listner);
 
-                return view;
+                return com.foobnix.canvas.dialogs.PanelLook.settings(view);
             }
         };
         dialog.setOnCloseListener(new Runnable() {
@@ -3377,7 +3377,7 @@ public class DragingDialogs {
 
                 updateUI.run();
 
-                return view;
+                return com.foobnix.canvas.dialogs.PanelLook.settings(view);
             }
         }.show("cutDialog").setOnCloseListener(new Runnable() {
             @Override public void run() {
@@ -3445,7 +3445,7 @@ public class DragingDialogs {
                 // Stop and start are drawn as ringed buttons, as the settings dialogs draw theirs.
                 TintUtil.asLinkButtons(inflate);
 
-                return inflate;
+                return com.foobnix.canvas.dialogs.PanelLook.settings(inflate);
             }
         }.show("pageFlippingDialog").setOnCloseListener(new Runnable() {
             @Override public void run() {
@@ -3981,7 +3981,7 @@ public class DragingDialogs {
                 // panel draws its own.
                 TintUtil.asLinkButtons(inflate);
 
-                return inflate;
+                return com.foobnix.canvas.dialogs.PanelLook.settings(inflate);
             }
         };
 
@@ -4767,7 +4767,7 @@ public class DragingDialogs {
                 // panel draws its own.
                 TintUtil.asLinkButtons(inflate);
 
-                return inflate;
+                return com.foobnix.canvas.dialogs.PanelLook.settings(inflate);
             }
         };
         dialog.show(DragingPopup.PREF + "_performanceSettings");
@@ -5302,7 +5302,7 @@ public class DragingDialogs {
                             }
                         });
 
-                return inflate;
+                return com.foobnix.canvas.dialogs.PanelLook.settings(inflate);
             }
         };
         dialog.show(DragingPopup.PREF + "_moreBookSettings");
@@ -6152,7 +6152,7 @@ public class DragingDialogs {
                 // panel draws its own.
                 TintUtil.asLinkButtons(inflate);
 
-                return inflate;
+                return com.foobnix.canvas.dialogs.PanelLook.settings(inflate);
             }
         }.show(DragingPopup.PREF + "_preferences").setOnCloseListener(new Runnable() {
             @Override public void run() {

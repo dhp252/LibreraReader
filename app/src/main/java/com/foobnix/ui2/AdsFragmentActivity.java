@@ -65,6 +65,7 @@ public abstract class AdsFragmentActivity extends FragmentActivity {
         } else {
             setTheme(R.style.StyledIndicatorsBlack);
         }
+        com.foobnix.canvas.CanvasLook.theme(this); // the canvas accent on the platform's controls
         super.onCreate(arg0);
 
         handler = new Handler(Looper.getMainLooper());

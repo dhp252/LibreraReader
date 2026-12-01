@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The canvas look's colours that only XML can reach: the theme attributes the platform's own
+     controls read (check boxes, radios, switches, seek bars, text fields, links), set by the
+     overlays in styles_canvas.xml (CanvasLook.theme). Each is a copy of a CanvasLook token:
+     change both together (CanvasPaletteTest fails when they differ). -->
+<resources>
+    <!-- CanvasLook.ACCENT / ACCENT_N -->
+    <color name="canvas_accent">#2F45E0</color>
+    <color name="canvas_accent_night">#AEB9FF</color>
+    <!-- CanvasLook.MUTED / MUTED_N -->
+    <color name="canvas_muted">#5E6570</color>
+    <color name="canvas_muted_night">#9AA0AA</color>
+</resources>

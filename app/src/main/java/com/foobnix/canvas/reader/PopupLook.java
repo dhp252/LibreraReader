@@ -123,6 +123,10 @@ public final class PopupLook {
                 gutters((ViewGroup) content);
                 searchField(content.findViewById(R.id.edit1), content.findViewById(R.id.imageClear));
                 searchField(content.findViewById(R.id.searchBookmark), content.findViewById(R.id.cleanBookmarkSearch));
+                // a settings panel's boxes, buttons and heads (it marks itself, see PanelLook)
+                if (((ViewGroup) content).getChildCount() > 0) {
+                    com.foobnix.canvas.dialogs.PanelLook.paint(((ViewGroup) content).getChildAt(0));
+                }
             }
         } catch (Exception e) {
             LOG.e(e);

@@ -15,12 +15,16 @@ import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.ImageView;
+import android.widget.ListAdapter;
 import android.widget.ListPopupWindow;
 import android.widget.TextView;
 
+import com.foobnix.android.utils.BaseItemLayoutAdapter;
 import com.foobnix.android.utils.LOG;
 import com.foobnix.canvas.CanvasLook;
 import com.foobnix.pdf.info.R;
+
+import java.util.List;
 
 /**
  * The app's shared dialogs and popup menus in the canvas look (T9): the sheet in the page colour
@@ -84,6 +88,7 @@ public final class CanvasDialogs {
             final View custom = d.findViewById(android.R.id.custom);
             if (custom != null) {
                 fields(custom, t);
+                boxes(custom, t);
             }
         } catch (Exception e) {
             LOG.e(e);
@@ -148,6 +153,28 @@ public final class CanvasDialogs {
             final ViewGroup g = (ViewGroup) v;
             for (int i = 0; i < g.getChildCount(); i++) {
                 fields(g.getChildAt(i), t);
+            }
+        }
+    }
+
+    /**
+     * The boxes, radios and switches under a view: the mark in the accent of the dialog's own
+     * surface (the dialog theme keeps the platform's teal otherwise).
+     */
+    static void boxes(View v, Tone t) {
+        if (v instanceof android.widget.CompoundButton) {
+            final ColorStateList mark = new ColorStateList(
+                    new int[][]{{-android.R.attr.state_enabled}, {android.R.attr.state_checked}, {}},
+                    new int[]{t.lineStrong(), t.accent(), t.muted()});
+            if (v instanceof android.widget.Switch) {
+                ((android.widget.Switch) v).setTrackTintList(mark);
+            } else {
+                ((android.widget.CompoundButton) v).setButtonTintList(mark);
+            }
+        } else if (v instanceof ViewGroup) {
+            final ViewGroup g = (ViewGroup) v;
+            for (int i = 0; i < g.getChildCount(); i++) {
+                boxes(g.getChildAt(i), t);
             }
         }
     }
@@ -227,6 +254,37 @@ public final class CanvasDialogs {
                 }
             }
         }
+    }
+
+    /**
+     * The rows of a list dialog ({@code AlertDialog.Builder.setAdapter} in place of
+     * {@code setItems}) drawn as {@link #menuRow} draws MyPopupMenu's: an icon from
+     * {@code icons} (0 = none, the name still starts in the same column) in ink-2 in front of each
+     * name, the symbol an old name carried in front of it as an icon taken off
+     * ({@link CanvasText#withoutGlyph}). Positions are those of {@code names}, so the dialog's
+     * click listener stays as it was.
+     */
+    public static ListAdapter menu(Context c, List<String> names, final List<Integer> icons) {
+        return new BaseItemLayoutAdapter<String>(c, R.layout.item_dict_line, names) {
+            @Override
+            public void populateView(View layout, int position, String name) {
+                final TextView text = layout.findViewById(R.id.text1);
+                text.setText(CanvasText.withoutGlyph(name));
+                layout.findViewById(R.id.profileLetter).setVisibility(View.GONE);
+                layout.findViewById(R.id.checkbox1).setVisibility(View.GONE);
+                layout.findViewById(R.id.imageEnd).setVisibility(View.GONE);
+                final ImageView icon = layout.findViewById(R.id.image1);
+                final int res = icons != null && position < icons.size() && icons.get(position) != null
+                        ? icons.get(position) : 0;
+                if (res != 0) {
+                    icon.setVisibility(View.VISIBLE);
+                    icon.setImageResource(res);
+                } else {
+                    icon.setVisibility(View.INVISIBLE);
+                }
+                menuRow(layout, false, false, true);
+            }
+        };
     }
 
     /** A done mark (✓) or a "more" mark (›) at the end of a row, in accent. */
