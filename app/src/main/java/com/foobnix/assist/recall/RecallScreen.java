@@ -140,10 +140,10 @@ public final class RecallScreen implements RecallJob.Screen, VoiceInput.Listener
             show(a, dc, known);
             return;
         }
-        new Thread(() -> {
+        com.foobnix.ai.SafeRun.thread(() -> {
             final BookChapters.Range found = AiJobs.chapterAt(t);
             if (!Apps.isDestroyedActivity(a)) {
-                a.runOnUiThread(() -> {
+                com.foobnix.ai.SafeRun.ui(a, () -> {
                     if (found == null || found.to <= found.from) {
                         Toast.makeText(a, R.string.ai_cannot_open, Toast.LENGTH_LONG).show();
                     } else {
@@ -165,7 +165,7 @@ public final class RecallScreen implements RecallJob.Screen, VoiceInput.Listener
 
     /** The reader said not now, or skipped: kept so the chapter is not offered again. Nothing is asked of the AI. */
     static void decline(final String bookName, final BookChapters.Range r) {
-        new Thread(() -> {
+        com.foobnix.ai.SafeRun.thread(() -> {
             try {
                 final Recall.Attempt before = RecallChapter.load(bookName, r.key);
                 if (before == null || !before.isDone()) {
@@ -232,10 +232,10 @@ public final class RecallScreen implements RecallJob.Screen, VoiceInput.Listener
 
         final String book = target.name;
         final String key = range.key;
-        new Thread(() -> {
+        com.foobnix.ai.SafeRun.thread(() -> {
             final Recall.Attempt stored = RecallChapter.load(book, key);
             if (!Apps.isDestroyedActivity(a)) {
-                a.runOnUiThread(() -> {
+                com.foobnix.ai.SafeRun.ui(a, () -> {
                     if (!dialog.isShowing()) {
                         return;
                     }

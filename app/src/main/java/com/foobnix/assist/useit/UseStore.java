@@ -12,7 +12,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.TimeZone;
 import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 
 /**
  * Reads and writes experiments: {@code use:<id>} in the book's assist file, and the library's
@@ -22,7 +21,7 @@ import java.util.concurrent.Executors;
 final class UseStore {
 
     /** One thread for the store, so a save and the list read after it keep their order. */
-    static final ExecutorService IO = Executors.newSingleThreadExecutor();
+    static final ExecutorService IO = com.foobnix.ai.SafeRun.singleThread();
 
     private UseStore() {
     }

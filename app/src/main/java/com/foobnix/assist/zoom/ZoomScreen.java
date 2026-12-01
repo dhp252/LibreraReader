@@ -132,7 +132,7 @@ public final class ZoomScreen implements ZoomJob.Screen {
         render();
 
         // the chapter and what is stored for it: read off the main thread, nothing is sent
-        new Thread(() -> {
+        com.foobnix.ai.SafeRun.thread(() -> {
             final BookChapters.Range found = AiJobs.chapterAt(target);
             final ZoomData stored = found == null ? null : ZoomStore.load(target.name, found.key);
             final ZoomGoal storedGoal = ZoomStore.loadGoal(target.name);
@@ -140,7 +140,7 @@ public final class ZoomScreen implements ZoomJob.Screen {
             if (Apps.isDestroyedActivity(a)) {
                 return;
             }
-            a.runOnUiThread(() -> {
+            com.foobnix.ai.SafeRun.ui(a, () -> {
                 if (!dialog.isShowing()) {
                     return;
                 }
@@ -253,7 +253,7 @@ public final class ZoomScreen implements ZoomJob.Screen {
         ZoomGoalScreen.show(a, target.title, goal, bookGoal, data, data == null ? 0 : ZoomTime.minutes(data.chars, wpm),
                 data == null ? 0 : ZoomTime.minutes(data.leanChars(), wpm), chosen -> {
                     goal = chosen;
-                    new Thread(() -> {
+                    com.foobnix.ai.SafeRun.thread(() -> {
                         try {
                             ZoomStore.saveGoal(target.name, chosen);
                         } catch (Exception e) {
@@ -645,7 +645,7 @@ public final class ZoomScreen implements ZoomJob.Screen {
         readingText = true;
         final BookChapters.Range chapter = range;
         final int max = ZoomJob.maxChars(AiSettings.load(a));
-        new Thread(() -> {
+        com.foobnix.ai.SafeRun.thread(() -> {
             ZoomText read = null;
             try (BookText text = BookText.open(target.path, target.width, target.height, target.fontSize)) {
                 if (text != null) {
@@ -660,7 +660,7 @@ public final class ZoomScreen implements ZoomJob.Screen {
             if (Apps.isDestroyedActivity(a)) {
                 return;
             }
-            a.runOnUiThread(() -> {
+            com.foobnix.ai.SafeRun.ui(a, () -> {
                 chapterText = done;
                 readingText = false;
                 if (dialog.isShowing() && opened != null && job == null) {

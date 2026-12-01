@@ -80,4 +80,32 @@ public class CrashReportTest {
         assertTrue(CrashReport.exitLine(0, 6, 0, null, 400).contains("ANR"));
         assertTrue(CrashReport.exitLine(0, 99, 0, "", 0).contains("reason 99"));
     }
+
+    @Test
+    public void aNonFatalEntryIsShortAndSaysSo() {
+        final RuntimeException e = new RuntimeException("boom");
+        final String entry = CrashReport.nonFatal(0L, "@T zoom", "app 1.0", e);
+        assertTrue(entry.startsWith("Non-fatal "));
+        assertTrue(entry.contains("@T zoom | app 1.0"));
+        assertTrue(entry.contains("java.lang.RuntimeException: boom"));
+        assertTrue(entry.endsWith("\n"));
+
+        final StringBuilder longMessage = new StringBuilder();
+        for (int i = 0; i < 50_000; i++) {
+            longMessage.append('x');
+        }
+        final String cut = CrashReport.nonFatal(0L, "t", "a", new RuntimeException(longMessage.toString()));
+        assertTrue(cut.length() < CrashReport.MAX_NON_FATAL_ENTRY + 200);
+        assertTrue(cut.contains("(cut, "));
+    }
+
+    @Test
+    public void nonFatalEntriesAddUpThenStartAgain() throws Exception {
+        final File file = new File(tmp.getRoot(), CrashReport.NON_FATAL);
+        CrashReport.append(file, "one\n", 10);
+        CrashReport.append(file, "two\n", 10);
+        assertEquals("one\ntwo\n", new String(Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8));
+        CrashReport.append(file, "three\n", 10);
+        assertEquals("three\n", new String(Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8));
+    }
 }

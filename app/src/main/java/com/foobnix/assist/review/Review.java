@@ -81,7 +81,7 @@ public final class Review {
                 LOG.e(e);
             }
             final int text = added ? R.string.canvas_t24_quiz_added : R.string.canvas_t24_quiz_already;
-            a.runOnUiThread(() -> {
+            com.foobnix.ai.SafeRun.ui(a, () -> {
                 if (!Apps.isDestroyedActivity(a)) {
                     Toast.makeText(a, text, Toast.LENGTH_LONG).show();
                 }
@@ -120,7 +120,7 @@ public final class Review {
                 LOG.e(e);
             }
             final int n = added;
-            a.runOnUiThread(() -> {
+            com.foobnix.ai.SafeRun.ui(a, () -> {
                 if (then != null && !Apps.isDestroyedActivity(a)) {
                     then.done(n, Math.max(0, ideas.size() - n));
                 }

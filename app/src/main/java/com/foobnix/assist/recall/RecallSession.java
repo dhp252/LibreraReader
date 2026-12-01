@@ -117,7 +117,7 @@ public final class RecallSession {
 
     private void load() {
         final String book = name;
-        new Thread(() -> {
+        com.foobnix.ai.SafeRun.thread(() -> {
             final Set<String> stored = new HashSet<>();
             for (String key : AssistStore.get().items(book, Recall.PREFIX).keySet()) {
                 stored.add(key.substring(Recall.PREFIX.length()));
@@ -223,7 +223,7 @@ public final class RecallSession {
         reading = true;
         final AiJobs.Target t = AiJobs.Target.of(dc);
         final int page = lastFrom;
-        new Thread(() -> {
+        com.foobnix.ai.SafeRun.thread(() -> {
             List<BookChapters.Range> found = Collections.emptyList();
             try (BookText text = BookText.open(t.path, t.width, t.height, t.fontSize)) {
                 if (text != null) {

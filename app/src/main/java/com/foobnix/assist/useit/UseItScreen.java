@@ -501,7 +501,7 @@ final class UseItScreen implements UseJob.Screen {
                 failure = ex.getMessage() == null ? ex.getClass().getSimpleName() : ex.getMessage();
             }
             final String failed = failure;
-            a.runOnUiThread(() -> {
+            com.foobnix.ai.SafeRun.ui(a, () -> {
                 starting = false;
                 if (Apps.isDestroyedActivity(a)) {
                     return;

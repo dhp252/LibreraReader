@@ -150,7 +150,7 @@ final class ReviewDue {
                 // a recall checked in the reader just now, or answers from another device
                 ReviewStore.scan();
                 final int due = ReviewIndex.toReview(ReviewStore.books(), ReviewStore.today());
-                a.runOnUiThread(() -> {
+                com.foobnix.ai.SafeRun.ui(a, () -> {
                     if (Apps.isDestroyedActivity(a)) {
                         return;
                     }

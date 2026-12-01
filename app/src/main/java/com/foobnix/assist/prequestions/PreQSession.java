@@ -137,7 +137,7 @@ public final class PreQSession {
         final AiJobs.Target target = AiJobs.Target.of(dc);
         final String layout = layoutOf(dc);
         readingChapters = true;
-        new Thread(() -> {
+        com.foobnix.ai.SafeRun.thread(() -> {
             final Map<String, PreQ.Chapter> stored = new HashMap<>();
             for (Map.Entry<String, JSONObject> e : AssistStore.get().items(name, PreQ.PREFIX).entrySet()) {
                 stored.put(e.getKey().substring(PreQ.PREFIX.length()), PreQ.Chapter.fromJson(e.getValue()));
@@ -182,7 +182,7 @@ public final class PreQSession {
             // a reflowing book laid out anew (font, size): its chapters moved
             readingChapters = true;
             final AiJobs.Target target = AiJobs.Target.of(dc);
-            new Thread(() -> {
+            com.foobnix.ai.SafeRun.thread(() -> {
                 final List<BookChapters.Range> found = readChapters(target);
                 post(() -> {
                     readingChapters = false;
@@ -379,7 +379,7 @@ public final class PreQSession {
         for (PreQ.Question q : c.questions) {
             quotes.add(q.quote);
         }
-        new Thread(() -> {
+        com.foobnix.ai.SafeRun.thread(() -> {
             final int[][] pages = new int[quotes.size()][];
             try (BookText text = BookText.open(target.path, target.width, target.height, target.fontSize)) {
                 if (text == null) {

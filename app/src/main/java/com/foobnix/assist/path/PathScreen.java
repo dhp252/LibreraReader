@@ -175,10 +175,10 @@ public final class PathScreen implements PathJob.Screen {
     // ------------------------------------------------------------------ data
 
     private void load() {
-        new Thread(() -> {
+        com.foobnix.ai.SafeRun.thread(() -> {
             final PathData stored = PathStore.load(target.name);
             final int speed = ReadingSpeed.wpm(target.name);
-            a.runOnUiThread(() -> {
+            com.foobnix.ai.SafeRun.ui(a, () -> {
                 if (!alive()) {
                     return;
                 }
@@ -204,9 +204,9 @@ public final class PathScreen implements PathJob.Screen {
             return;
         }
         readingRanges = true;
-        new Thread(() -> {
+        com.foobnix.ai.SafeRun.thread(() -> {
             final PathSession.Ranges found = PathSession.read(target);
-            a.runOnUiThread(() -> {
+            com.foobnix.ai.SafeRun.ui(a, () -> {
                 readingRanges = false;
                 if (!alive()) {
                     return;

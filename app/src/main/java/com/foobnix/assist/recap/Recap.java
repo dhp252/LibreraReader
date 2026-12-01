@@ -175,7 +175,7 @@ public final class Recap {
         final long now = System.currentTimeMillis();
         today = RecapLogic.day(now, TimeZone.getDefault().getOffset(now));
         final android.content.Context app = owner.getApplicationContext();
-        new Thread(() -> {
+        com.foobnix.ai.SafeRun.thread(() -> {
             RecapLogic.MarkInfo m = null;
             String title = "";
             boolean ready = false;

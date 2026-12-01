@@ -88,7 +88,7 @@ public final class LensSentence implements LensJob.Screen<String> {
         if (!Assist.LENS.isOn() || a == null || dc == null || dc.getCurrentBook() == null || TextUtils.isEmpty(sentence)) {
             return;
         }
-        new Thread(() -> {
+        com.foobnix.ai.SafeRun.thread(() -> {
             boolean set = false;
             try {
                 set = LensStore.profile().isSet();
@@ -99,7 +99,7 @@ public final class LensSentence implements LensJob.Screen<String> {
             if (Apps.isDestroyedActivity(a)) {
                 return;
             }
-            a.runOnUiThread(() -> {
+            com.foobnix.ai.SafeRun.ui(a, () -> {
                 if (hasLens) {
                     new LensSentence(a, dc, sentence).open();
                 } else {

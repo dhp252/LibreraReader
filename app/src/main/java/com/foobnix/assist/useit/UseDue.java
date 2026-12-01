@@ -217,7 +217,7 @@ final class UseDue {
             }
             UseStore.IO.execute(() -> {
                 final List<UseIndex.Entry> due = UseStore.due(UseStore.today());
-                a.runOnUiThread(() -> {
+                com.foobnix.ai.SafeRun.ui(a, () -> {
                     if (Apps.isDestroyedActivity(a)) {
                         return;
                     }

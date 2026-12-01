@@ -338,7 +338,7 @@ final class ReviewSessionScreen implements ReviewJob.Screen {
                     ReviewStore.save(book, item, null);
                 } catch (Exception e) {
                     LOG.e(e);
-                    a.runOnUiThread(() -> Toast.makeText(a, R.string.canvas_t24_not_saved, Toast.LENGTH_LONG).show());
+                    com.foobnix.ai.SafeRun.ui(a, () -> Toast.makeText(a, R.string.canvas_t24_not_saved, Toast.LENGTH_LONG).show());
                 }
             });
         }
@@ -544,7 +544,7 @@ final class ReviewSessionScreen implements ReviewJob.Screen {
     }
 
     private void ui(Runnable r) {
-        a.runOnUiThread(() -> {
+        com.foobnix.ai.SafeRun.ui(a, () -> {
             if (!Apps.isDestroyedActivity(a) && page.dialog.isShowing()) {
                 r.run();
             }

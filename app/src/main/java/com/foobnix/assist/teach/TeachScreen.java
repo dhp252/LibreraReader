@@ -119,10 +119,10 @@ public final class TeachScreen implements TeachJob.Screen, VoiceInput.Listener {
             show(a, dc, known, null);
             return;
         }
-        new Thread(() -> {
+        com.foobnix.ai.SafeRun.thread(() -> {
             final BookChapters.Range found = AiJobs.chapterAt(t);
             if (!Apps.isDestroyedActivity(a)) {
-                a.runOnUiThread(() -> {
+                com.foobnix.ai.SafeRun.ui(a, () -> {
                     if (found == null || found.to <= found.from) {
                         Toast.makeText(a, R.string.ai_cannot_open, Toast.LENGTH_LONG).show();
                     } else {
@@ -206,10 +206,10 @@ public final class TeachScreen implements TeachJob.Screen, VoiceInput.Listener {
 
         final String book = target.name;
         final String key = range.key;
-        new Thread(() -> {
+        com.foobnix.ai.SafeRun.thread(() -> {
             final Recall.Attempt stored = RecallChapter.load(book, key);
             if (!Apps.isDestroyedActivity(a)) {
-                a.runOnUiThread(() -> {
+                com.foobnix.ai.SafeRun.ui(a, () -> {
                     if (dialog.isShowing()) {
                         loaded(stored, question);
                     }
@@ -301,7 +301,7 @@ public final class TeachScreen implements TeachJob.Screen, VoiceInput.Listener {
             LOG.e(e);
             return;
         }
-        new Thread(() -> {
+        com.foobnix.ai.SafeRun.thread(() -> {
             try {
                 AssistStore.get().put(book, key, new JSONObject(json));
             } catch (Exception e) {

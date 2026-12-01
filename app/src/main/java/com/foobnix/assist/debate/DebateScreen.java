@@ -123,7 +123,7 @@ public final class DebateScreen implements DebateJob.Screen {
             show(a, dc, known.key);
             return;
         }
-        new Thread(() -> {
+        com.foobnix.ai.SafeRun.thread(() -> {
             String key = null;
             try (BookText text = BookText.open(t.path, t.width, t.height, t.fontSize)) {
                 if (text != null) {
@@ -134,7 +134,7 @@ public final class DebateScreen implements DebateJob.Screen {
             }
             final String found = key;
             if (!Apps.isDestroyedActivity(a)) {
-                a.runOnUiThread(() -> show(a, dc, found));
+                com.foobnix.ai.SafeRun.ui(a, () -> show(a, dc, found));
             }
         }, "@T Debate").start();
     }
@@ -212,7 +212,7 @@ public final class DebateScreen implements DebateJob.Screen {
 
         // the author's name from the library's record, and the chapter's earlier results
         final String path = dc.getCurrentBook().getPath();
-        new Thread(() -> {
+        com.foobnix.ai.SafeRun.thread(() -> {
             final DebateAuthor named = DebateAuthor.of(authorOf(path));
             final Map<Integer, DebateResult> results = new HashMap<>();
             try {
@@ -227,7 +227,7 @@ public final class DebateScreen implements DebateJob.Screen {
                 LOG.e(e);
             }
             if (!Apps.isDestroyedActivity(a)) {
-                a.runOnUiThread(() -> {
+                com.foobnix.ai.SafeRun.ui(a, () -> {
                     if (!dialog.isShowing()) {
                         return;
                     }
@@ -489,13 +489,13 @@ public final class DebateScreen implements DebateJob.Screen {
         }
         final DebateResult result = s.result(System.currentTimeMillis());
         past.put(s.claim.id, result);
-        new Thread(() -> {
+        com.foobnix.ai.SafeRun.thread(() -> {
             try {
                 AssistStore.get().put(book, DebateResult.key(s.chapterKey, s.claim.id), result.toJson());
             } catch (Exception e) {
                 LOG.e(e);
                 if (!Apps.isDestroyedActivity(a)) {
-                    a.runOnUiThread(() -> Toast.makeText(a, R.string.debate_not_saved, Toast.LENGTH_LONG).show());
+                    com.foobnix.ai.SafeRun.ui(a, () -> Toast.makeText(a, R.string.debate_not_saved, Toast.LENGTH_LONG).show());
                 }
             }
         }, "@T Debate").start();

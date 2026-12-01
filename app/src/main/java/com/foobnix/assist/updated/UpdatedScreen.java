@@ -82,7 +82,7 @@ public final class UpdatedScreen implements UpdatedJob.Screen {
         }
         opening = true;
         final AiJobs.Target t = AiJobs.Target.of(dc);
-        new Thread(() -> {
+        com.foobnix.ai.SafeRun.thread(() -> {
             BookChapters.Range found = null;
             UpdatedChapter stored = null;
             boolean hasLens = false;
@@ -478,7 +478,7 @@ public final class UpdatedScreen implements UpdatedJob.Screen {
         }
         final boolean twist = c.objection != null && c.objection.twistInChapter;
         keys.add(twist ? QuoteMatcher.key(c.objection.twistQuote) : null);
-        new Thread(() -> {
+        com.foobnix.ai.SafeRun.thread(() -> {
             final int[][] pages = new int[keys.size()][];
             try (BookText text = BookText.open(t.path, t.width, t.height, t.fontSize)) {
                 if (text == null) {
@@ -504,7 +504,7 @@ public final class UpdatedScreen implements UpdatedJob.Screen {
                 LOG.e(e);
                 return;
             }
-            a.runOnUiThread(() -> {
+            com.foobnix.ai.SafeRun.ui(a, () -> {
                 relocating = false;
                 if (chapter != c || Apps.isDestroyedActivity(a)) {
                     return;
@@ -534,7 +534,7 @@ public final class UpdatedScreen implements UpdatedJob.Screen {
             LOG.e(e);
             return;
         }
-        new Thread(() -> {
+        com.foobnix.ai.SafeRun.thread(() -> {
             try {
                 AssistStore.get().put(bookName, UpdatedChapter.key(range.key), new JSONObject(json));
             } catch (Exception e) {

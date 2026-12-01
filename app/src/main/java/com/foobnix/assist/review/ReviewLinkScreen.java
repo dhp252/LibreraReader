@@ -156,7 +156,7 @@ final class ReviewLinkScreen {
                 saved = false;
             }
             final boolean ok = saved;
-            a.runOnUiThread(() -> {
+            com.foobnix.ai.SafeRun.ui(a, () -> {
                 if (Apps.isDestroyedActivity(a)) {
                     return;
                 }

@@ -22,6 +22,12 @@ public final class CrashReport {
     public static final String LAST = "last.txt";
     public static final String PREVIOUS = "prev.txt";
     public static final String EXITS = "exits.txt";
+    /** Exceptions caught in background work and screen updates (SafeRun): the app went on. */
+    public static final String NON_FATAL = "nonfatal.txt";
+    /** nonfatal.txt starts again past this size. */
+    public static final long MAX_NON_FATAL = 256 * 1024;
+    /** One non-fatal entry, at most. */
+    static final int MAX_NON_FATAL_ENTRY = 16_000;
     /** A report longer than this is cut (a stack overflow repeats one frame thousands of times). */
     static final int MAX_CHARS = 200_000;
 
@@ -41,12 +47,25 @@ public final class CrashReport {
         return cut(report);
     }
 
+    /** An exception that was caught so the app went on: one entry of nonfatal.txt. */
+    public static String nonFatal(long time, String thread, String app, Throwable e) {
+        final StringWriter trace = new StringWriter();
+        try (PrintWriter out = new PrintWriter(trace)) {
+            e.printStackTrace(out);
+        }
+        return cut("Non-fatal " + date(time) + " | " + thread + " | " + app + "\n" + trace, MAX_NON_FATAL_ENTRY) + "\n";
+    }
+
     /** {@code text} cut to {@link #MAX_CHARS}, with a note. */
     static String cut(String text) {
-        if (text.length() <= MAX_CHARS) {
+        return cut(text, MAX_CHARS);
+    }
+
+    static String cut(String text, int max) {
+        if (text.length() <= max) {
             return text;
         }
-        return text.substring(0, MAX_CHARS) + "\n... (cut, " + (text.length() - MAX_CHARS) + " more characters)\n";
+        return text.substring(0, max) + "\n... (cut, " + (text.length() - max) + " more characters)\n";
     }
 
     public static String date(long time) {

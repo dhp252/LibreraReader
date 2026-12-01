@@ -31,7 +31,7 @@ public final class UseIt {
         final String bookName = AiHighlights.bookName(dc.getCurrentBook().getPath());
         UseStore.IO.execute(() -> {
             final List<UseExperiment> list = UseStore.list(bookName, UseStore.today());
-            a.runOnUiThread(() -> {
+            com.foobnix.ai.SafeRun.ui(a, () -> {
                 if (Apps.isDestroyedActivity(a)) {
                     return;
                 }

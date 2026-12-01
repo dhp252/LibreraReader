@@ -24,7 +24,35 @@ public final class CrashLog {
     /** An ANR's thread dump kept in exits.txt, at most. */
     private static final int MAX_TRACE = 64 * 1024;
 
+    /** Set by {@link #install}: where and for which app non-fatal entries are written. */
+    private static volatile File installedFolder;
+    private static volatile String installedVersion = "";
+
     private CrashLog() {
+    }
+
+    /**
+     * An exception caught so the app goes on (background work, a screen update): logged, and
+     * added to {@code crash/nonfatal.txt} (device only, starts again past 256 KB). Never throws.
+     */
+    public static void nonFatal(Throwable e) {
+        try {
+            LOG.e(e);
+            final File folder = installedFolder;
+            if (folder == null) {
+                return;
+            }
+            final String text = CrashReport.nonFatal(System.currentTimeMillis(), Thread.currentThread().getName(),
+                    installedVersion, e);
+            synchronized (CrashLog.class) {
+                if (!folder.isDirectory() && !folder.mkdirs()) {
+                    return;
+                }
+                CrashReport.append(new File(folder, CrashReport.NON_FATAL), text, CrashReport.MAX_NON_FATAL);
+            }
+        } catch (Throwable ignored) {
+            // a log must not fail the work it records
+        }
     }
 
     public static File folder(Context c) {
@@ -45,6 +73,8 @@ public final class CrashLog {
         final Context app = context.getApplicationContext();
         final File folder = folder(app);
         final String version = version(app);
+        installedFolder = folder;
+        installedVersion = version;
         final Thread.UncaughtExceptionHandler previous = Thread.getDefaultUncaughtExceptionHandler();
         Thread.setDefaultUncaughtExceptionHandler((thread, e) -> {
             try {

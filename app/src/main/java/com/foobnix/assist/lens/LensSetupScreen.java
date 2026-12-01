@@ -81,7 +81,7 @@ public final class LensSetupScreen {
         final boolean book = dc != null && dc.getCurrentBook() != null;
         final String name = book ? AiHighlights.bookName(dc.getCurrentBook().getPath()) : null;
         final String title = book ? dc.getTitle() : null;
-        new Thread(() -> {
+        com.foobnix.ai.SafeRun.thread(() -> {
             LensProfile p = new LensProfile();
             LensProfile.Level l = LensProfile.Level.NEW;
             try {
@@ -93,7 +93,7 @@ public final class LensSetupScreen {
             final LensProfile profile = p;
             final LensProfile.Level level = l;
             if (!Apps.isDestroyedActivity(a)) {
-                a.runOnUiThread(() -> new LensSetupScreen(a, name, title, profile, level, onSaved).open());
+                com.foobnix.ai.SafeRun.ui(a, () -> new LensSetupScreen(a, name, title, profile, level, onSaved).open());
             }
         }, "@T lens").start();
     }
@@ -292,7 +292,7 @@ public final class LensSetupScreen {
         profile.own = ownField.getText().toString().trim();
         final LensProfile.Level picked = levels == null ? null : LensProfile.Level.values()[Math.max(0, levels.getSelected())];
         LensUi.enable(save, false);
-        new Thread(() -> {
+        com.foobnix.ai.SafeRun.thread(() -> {
             String error = null;
             try {
                 LensStore.saveProfile(profile);
@@ -307,7 +307,7 @@ public final class LensSetupScreen {
             if (Apps.isDestroyedActivity(a)) {
                 return;
             }
-            a.runOnUiThread(() -> {
+            com.foobnix.ai.SafeRun.ui(a, () -> {
                 if (failed != null) {
                     LensUi.enable(save, true);
                     Toast.makeText(a, failed, Toast.LENGTH_LONG).show();

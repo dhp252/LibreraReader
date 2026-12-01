@@ -86,9 +86,9 @@ public final class PathBlock {
         });
         box.addView(button, PathViews.wide(48, 10));
 
-        new Thread(() -> {
+        com.foobnix.ai.SafeRun.thread(() -> {
             final PathData data = PathStore.load(book);
-            a.runOnUiThread(() -> {
+            com.foobnix.ai.SafeRun.ui(a, () -> {
                 if (Apps.isDestroyedActivity(a) || data.isEmpty() || !Assist.PATH.isOn()) {
                     return;
                 }

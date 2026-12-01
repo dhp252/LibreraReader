@@ -87,7 +87,7 @@ public final class PictureScreen implements PictureJob.Screen {
             return;
         }
         final AiJobs.Target t = AiJobs.Target.of(dc);
-        new Thread(() -> {
+        com.foobnix.ai.SafeRun.thread(() -> {
             BookChapters.Range range = null;
             PictureSet stored = null;
             int ideas = 0;
@@ -119,7 +119,7 @@ public final class PictureScreen implements PictureJob.Screen {
             if (Apps.isDestroyedActivity(a)) {
                 return;
             }
-            a.runOnUiThread(() -> {
+            com.foobnix.ai.SafeRun.ui(a, () -> {
                 if (r == null) {
                     Toast.makeText(a, R.string.ai_cannot_open, Toast.LENGTH_LONG).show();
                 } else {

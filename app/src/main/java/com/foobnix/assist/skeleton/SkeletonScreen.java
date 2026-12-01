@@ -291,7 +291,7 @@ public final class SkeletonScreen implements SkeletonJob.Screen, AiProgress.Task
 
     private void load() {
         final int page = bookPage();
-        new Thread(() -> {
+        com.foobnix.ai.SafeRun.thread(() -> {
             SkeletonData d = SkeletonData.fromJson(AssistStore.get().item(target.name, SkeletonData.KEY));
             if (d.isEmpty()) {
                 // the study preview's thesis and lines; its file is only read
@@ -312,7 +312,7 @@ public final class SkeletonScreen implements SkeletonJob.Screen, AiProgress.Task
             final SkeletonModel m = d.isEmpty() ? null : SkeletonModel.build(
                     parts == null ? Collections.<SkeletonParts.Part>emptyList() : parts, d, page, ReadingSpeed.wpm(target.name));
             final boolean none = parts == null || parts.isEmpty();
-            a.runOnUiThread(() -> {
+            com.foobnix.ai.SafeRun.ui(a, () -> {
                 if (Apps.isDestroyedActivity(a) || !dialog.isShowing()) {
                     return;
                 }
