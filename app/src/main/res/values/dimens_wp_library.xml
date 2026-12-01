@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Heart, menu and remove marks on book and folder rows: one size on every screen. A 24 dp
+         glyph in a 40 dp target (8 dp round it). -->
+    <dimen name="row_action_size">40dp</dimen>
+    <dimen name="row_action_pad">8dp</dimen>
+</resources>

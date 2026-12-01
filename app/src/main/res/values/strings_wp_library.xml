@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="webdav_download_all">Download all books in this folder</string>
+    <string name="webdav_download_all_title">Download all</string>
+    <string name="webdav_download_all_confirm">%1$d books (%2$s) in this folder are not on this device yet.</string>
+    <string name="webdav_download_all_confirm_nosize">%1$d books in this folder are not on this device yet.</string>
+    <string name="webdav_download_all_sub_confirm">%1$d books (%2$s) in this folder and its subfolders are not on this device yet.</string>
+    <string name="webdav_download_all_sub_confirm_nosize">%1$d books in this folder and its subfolders are not on this device yet.</string>
+    <string name="webdav_download_with_subfolders">With subfolders</string>
+    <string name="webdav_download_none">Every book here is already on this device.</string>
+    <string name="webdav_download_listing">Looking at the subfolders…</string>
+    <string name="webdav_download_stop_confirm">Stop downloading? %1$d books are left.</string>
+    <string name="webdav_download_stop">Stop</string>
+    <string name="webdav_download_keep">Keep going</string>
+    <string name="webdav_download_progress">Downloading %1$d of %2$d: %3$s</string>
+    <string name="webdav_download_finished">Downloaded %1$d books.</string>
+    <string name="webdav_download_finished_failed">Downloaded %1$d books, %2$d failed: %3$s</string>
+    <string name="webdav_download_stopped">Downloading stopped after %1$d books.</string>
+</resources>

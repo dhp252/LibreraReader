@@ -162,6 +162,17 @@
                     android:textSize="14sp"
                     android:textStyle="bold" />
 
+                <!-- fetches every book of this folder that is not on the device; a cross while it runs -->
+                <ImageView
+                    android:id="@+id/downloadAll"
+                    android:layout_width="@dimen/row_action_size"
+                    android:layout_height="@dimen/row_action_size"
+                    android:layout_weight="0"
+                    android:background="@drawable/bg_round_press"
+                    android:contentDescription="@string/webdav_download_all"
+                    android:padding="@dimen/row_action_pad"
+                    android:src="@drawable/glyphicons_302_square_download" />
+
                 <com.foobnix.pdf.info.view.MyProgressBar
                     android:id="@+id/MyProgressBarWebDav"
                     android:layout_width="@dimen/wh_button_small"

@@ -220,7 +220,17 @@ public class WebDavClient implements FolderSync.Remote {
         boolean isCancelled();
     }
 
+    /** Told how far a download is: bytes read so far and the length the server announced (-1 when it did not). */
+    public interface Progress {
+        void onProgress(long read, long total);
+    }
+
     public void download(String path, File target, Cancel cancel) throws IOException {
+        download(path, target, cancel, null);
+    }
+
+    @Override
+    public void download(String path, File target, Cancel cancel, Progress progress) throws IOException {
         final Request request = new Request.Builder().url(url(path, false)).get().build();
         final File parent = target.getAbsoluteFile().getParentFile();
         if (parent != null && !parent.exists() && !parent.mkdirs() && !parent.exists()) {
@@ -235,12 +245,21 @@ public class WebDavClient implements FolderSync.Remote {
             }
             try (InputStream in = body.byteStream(); OutputStream out = new FileOutputStream(temp)) {
                 final byte[] buffer = new byte[64 * 1024];
+                final long total = body.contentLength();
+                long done = 0;
                 int read;
+                if (progress != null) {
+                    progress.onProgress(0, total);
+                }
                 while ((read = in.read(buffer)) != -1) {
                     if (cancel != null && cancel.isCancelled()) {
                         throw new IOException("GET " + path + ": cancelled");
                     }
                     out.write(buffer, 0, read);
+                    done += read;
+                    if (progress != null) {
+                        progress.onProgress(done, total);
+                    }
                 }
             }
         } catch (IOException e) {

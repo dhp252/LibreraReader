@@ -658,12 +658,12 @@ public class Clouds {
 
         String fileName = ExtUtils.getFileName(path);
 
-        // a book only on the WebDAV server (the WebDAV tab): downloaded when opened
+        // a book only on the WebDAV server (the WebDAV tab): no mark of its own here, its cover
+        // is dimmed and carries a down arrow (CloudCoverBadge)
         if (WebDavCovers.isItem(path)) {
-            img.setVisibility(View.VISIBLE);
-            img.setImageResource(R.drawable.glyphicons_544_cloud);
-            TintUtil.setTintImageWithAlpha(img, img.getContext() instanceof MainTabs2 ? TintUtil.getColorInDayNighth() : TintUtil.getColorInDayNighthBook());
-            return true;
+            img.setVisibility(View.GONE);
+            img.setImageDrawable(null);
+            return false;
         }
 
         if (isLibreraSyncFile(path)) {

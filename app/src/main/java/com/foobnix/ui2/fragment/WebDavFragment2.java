@@ -3,6 +3,7 @@ package com.foobnix.ui2.fragment;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Context;
+import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.os.Parcelable;
@@ -27,6 +28,7 @@ import com.foobnix.model.AppState;
 import com.foobnix.pdf.info.ExtUtils;
 import com.foobnix.pdf.info.R;
 import com.foobnix.pdf.info.TintUtil;
+import com.foobnix.canvas.CanvasLook;
 import com.foobnix.canvas.library.LibraryTabs;
 import com.foobnix.pdf.info.view.MyPopupMenu;
 import com.foobnix.pdf.info.view.MyProgressBar;
@@ -43,6 +45,7 @@ import com.foobnix.webdav.WebDavClient;
 import com.foobnix.webdav.WebDavCoverMaker;
 import com.foobnix.webdav.WebDavCovers;
 import com.foobnix.webdav.WebDavDialog;
+import com.foobnix.webdav.WebDavDownloads;
 import com.foobnix.webdav.WebDavListings;
 
 import org.greenrobot.eventbus.Subscribe;
@@ -107,7 +110,11 @@ public class WebDavFragment2 extends UIFragment<FileMeta> {
     private View secondTopPanel;
     private EditText filterLine;
     private TextView countBooks;
-    private ImageView cleanFilter, sortBy, onGridList, menu2;
+    private ImageView cleanFilter, sortBy, onGridList, menu2, downloadAll;
+    /** The queue of "Download all" has been shown in the status line: its summary is due when it ends. */
+    private boolean queueShown;
+    private boolean refreshPending;
+    private final WebDavDownloads.Listener downloadListener = path -> ui(this::onDownloads);
     /** Server-only books, by server path: their cover entry (if any) and metadata JSON (if any). */
     private final Map<String, WebDavClient.Entry> coverOfBook = new ConcurrentHashMap<>();
     private final Map<String, String> metaOfBook = new ConcurrentHashMap<>();
@@ -203,6 +210,8 @@ public class WebDavFragment2 extends UIFragment<FileMeta> {
         header = view.findViewById(R.id.webdavHeader);
         pathContainer = view.findViewById(R.id.pathContainer);
         onBack = view.findViewById(R.id.onBack);
+        downloadAll = view.findViewById(R.id.downloadAll);
+        downloadAll.setOnClickListener(v -> downloadAllClicked());
         pathView = view.findViewById(R.id.webdavPath);
         status = view.findViewById(R.id.webdavStatus);
         recyclerView = view.findViewById(R.id.recyclerView);
@@ -860,12 +869,17 @@ public class WebDavFragment2 extends UIFragment<FileMeta> {
     @Override
     public void onResume() {
         super.onResume();
+        WebDavDownloads.get().removeListener(downloadListener);
+        WebDavDownloads.get().addListener(downloadListener);
+        onDownloads();
         setShown(getActivity() instanceof MainTabs2 && ((MainTabs2) getActivity()).isCurrentTab(this));
     }
 
     @Override
     public void onPause() {
         super.onPause();
+        // the queue goes on without the tab; only this screen stops listening
+        WebDavDownloads.get().removeListener(downloadListener);
         setShown(false);
     }
 
@@ -1020,23 +1034,162 @@ public class WebDavFragment2 extends UIFragment<FileMeta> {
             show(a, local, otherApp);
             return;
         }
+        if (WebDavDownloads.get().stateOf(entry.path) == WebDavDownloads.ACTIVE) {
+            // already coming down (Download all): its cover shows how far; a tap does not start it twice
+            return;
+        }
         downloading = true;
         setStatus(getString(R.string.download) + ": " + entry.getName() + " …");
         showProgress();
+        final Context c = a.getApplicationContext();
         background(() -> {
             try {
-                final File downloaded = books.downloadOnDemand(entry);
-                FileMetaCore.createMetaIfNeed(downloaded.getPath(), true);
-                ui(() -> {
-                    setStatus(null);
-                    populate();
-                    show(getActivity(), downloaded, otherApp);
-                });
+                // the same fetch and the same progress as the queue's, so the cover shows it
+                if (WebDavDownloads.get().fetchNow(entry, fetcher(c))) {
+                    final File downloaded = books.localFileOf(entry);
+                    ui(() -> {
+                        setStatus(null);
+                        populate();
+                        show(getActivity(), downloaded, otherApp);
+                    });
+                }
             } finally {
                 downloading = false;
                 ui(this::showProgress);
             }
         });
+    }
+
+    /** Fetches a server book into the books folder and makes its library entry; holds the application context only. */
+    private static WebDavDownloads.Fetcher fetcher(final Context app) {
+        return (entry, progress, cancel) -> {
+            final FolderSync books = WebDav.books(app, WebDavCovers.sharedClient(app));
+            final File downloaded = books.downloadOnDemand(entry, cancel, progress);
+            FileMetaCore.createMetaIfNeed(downloaded.getPath(), true);
+        };
+    }
+
+    // ---- Download all --------------------------------------------------------------------------
+
+    /** The queue's state on this screen: the button, the status line, and the list as books arrive. */
+    private void onDownloads() {
+        if (downloadAll == null) {
+            return;
+        }
+        final WebDavDownloads queue = WebDavDownloads.get();
+        final int left = queue.queuePending();
+        downloadAll.setImageResource(left > 0 ? R.drawable.glyphicons_599_menu_close : R.drawable.glyphicons_302_square_download);
+        downloadAll.setContentDescription(getString(left > 0 ? R.string.webdav_download_stop : R.string.webdav_download_all));
+        if (left > 0) {
+            queueShown = true;
+            final String active = queue.activeQueuedPath();
+            final int total = queue.totalInRun();
+            final int number = Math.min(total, queue.doneInRun() + queue.failedInRun() + 1);
+            setStatus(getString(R.string.webdav_download_progress, number, total,
+                    active == null ? "" : active.substring(active.lastIndexOf('/') + 1)));
+            // books that arrived lose their dimming: the list is read again now and then
+            if (!refreshPending && recyclerView != null) {
+                refreshPending = true;
+                recyclerView.postDelayed(() -> {
+                    refreshPending = false;
+                    populate();
+                }, 4000);
+            }
+        } else if (queueShown) {
+            queueShown = false;
+            final int done = queue.doneInRun();
+            final int failed = queue.failedInRun();
+            setStatus(failed > 0
+                    ? getString(R.string.webdav_download_finished_failed, done, failed, queue.lastError() == null ? "" : queue.lastError())
+                    : getString(queue.totalInRun() > done ? R.string.webdav_download_stopped : R.string.webdav_download_finished, done));
+            populate();
+        }
+    }
+
+    private void downloadAllClicked() {
+        final Activity a = getActivity();
+        if (a == null) {
+            return;
+        }
+        final WebDavDownloads queue = WebDavDownloads.get();
+        if (queue.queuePending() > 0) {
+            new AlertDialog.Builder(a)
+                    .setMessage(getString(R.string.webdav_download_stop_confirm, queue.queuePending()))
+                    .setPositiveButton(R.string.webdav_download_stop, (d, w) -> queue.cancelAll())
+                    .setNegativeButton(R.string.webdav_download_keep, null)
+                    .show();
+            return;
+        }
+        final String path = folder;
+        final Context c = a.getApplicationContext();
+        background(() -> {
+            final FolderSync books = WebDav.books(c, WebDavCovers.sharedClient(c));
+            final WebDavListings.Listing listed = kept(c).get(path);
+            final List<WebDavClient.Entry> entriesHere = listed == null ? new ArrayList<WebDavClient.Entry>() : listed.entries;
+            boolean sub = false;
+            for (WebDavClient.Entry e : entriesHere) {
+                sub |= e.directory && !e.getName().startsWith(".");
+            }
+            final List<WebDavClient.Entry> todo = notOnDevice(books, entriesHere);
+            final boolean hasSub = sub;
+            ui(() -> askDownloadAll(path, todo, hasSub, false));
+        });
+    }
+
+    /** The books among {@code entries} this device does not have (folders and hidden files left out). */
+    private static List<WebDavClient.Entry> notOnDevice(FolderSync books, List<WebDavClient.Entry> entries) {
+        final List<WebDavClient.Entry> todo = new ArrayList<>();
+        for (WebDavClient.Entry e : entries) {
+            if (e.directory || e.getName().startsWith(".")) {
+                continue;
+            }
+            final File local = books.localFileOf(e);
+            if (local != null && !local.isFile()) {
+                todo.add(e);
+            }
+        }
+        return todo;
+    }
+
+    /** Asks with the count and the size (when the server said them); {@code withSub}: the answer came from the subfolders too. */
+    private void askDownloadAll(final String path, final List<WebDavClient.Entry> todo, boolean hasSub, boolean withSub) {
+        final Activity a = getActivity();
+        if (a == null) {
+            return;
+        }
+        long bytes = 0;
+        for (WebDavClient.Entry e : todo) {
+            bytes += Math.max(0, e.size);
+        }
+        final AlertDialog.Builder dialog = new AlertDialog.Builder(a).setTitle(R.string.webdav_download_all_title);
+        if (todo.isEmpty()) {
+            dialog.setMessage(R.string.webdav_download_none);
+        } else {
+            final String size = ExtUtils.readableFileSize(bytes);
+            dialog.setMessage(bytes > 0
+                    ? getString(withSub ? R.string.webdav_download_all_sub_confirm : R.string.webdav_download_all_confirm, todo.size(), size)
+                    : getString(withSub ? R.string.webdav_download_all_sub_confirm_nosize : R.string.webdav_download_all_confirm_nosize, todo.size()));
+            final Context c = a.getApplicationContext();
+            dialog.setPositiveButton(R.string.download, (d, w) -> {
+                WebDavDownloads.get().enqueue(todo, fetcher(c));
+                onDownloads();
+            });
+        }
+        if (hasSub && !withSub) {
+            dialog.setNeutralButton(R.string.webdav_download_with_subfolders, (d, w) -> {
+                setStatus(getString(R.string.webdav_download_listing));
+                final Context c = a.getApplicationContext();
+                background(() -> {
+                    final WebDavClient client = WebDavCovers.sharedClient(c);
+                    final List<WebDavClient.Entry> all = notOnDevice(WebDav.books(c, client), client.listRecursive(path));
+                    ui(() -> {
+                        setStatus(null);
+                        askDownloadAll(path, all, false, true);
+                    });
+                });
+            });
+        }
+        dialog.setNegativeButton(R.string.cancel, null).show();
     }
 
     private static void show(Activity a, File book, boolean otherApp) {
@@ -1090,6 +1243,7 @@ public class WebDavFragment2 extends UIFragment<FileMeta> {
         TintUtil.setUITextColor(countBooks, colorTheme);
         TintUtil.setTintImageNoAlpha(cleanFilter, colorTheme);
         TintUtil.setTintImageNoAlpha(onBack, colorTheme);
+        TintUtil.setTintImageNoAlpha(downloadAll, colorTheme);
         TintUtil.setUITextColor(pathView, colorTheme);
         if (AppState.get().appTheme == AppState.THEME_DARK_OLED || (AppState.get().appTheme == AppState.THEME_DARK && TintUtil.color == Color.BLACK)) {
             filterLine.setBackgroundResource(R.drawable.bg_search_edit_night);
@@ -1101,6 +1255,8 @@ public class WebDavFragment2 extends UIFragment<FileMeta> {
         TintUtil.setStrokeColor(filterLine, TintUtil.color);
         if (LibraryTabs.isOn(getActivity())) {
             LibraryTabs.webdav(filterLine, countBooks, cleanFilter, pathContainer, onBack, pathView, MyProgressBar, status);
+            downloadAll.setColorFilter(null);
+            downloadAll.setImageTintList(ColorStateList.valueOf(CanvasLook.ink2()));
         }
     }
 

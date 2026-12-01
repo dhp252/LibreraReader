@@ -204,7 +204,18 @@ public abstract class AdsFragmentActivity extends FragmentActivity {
         }
     }
 
+    /**
+     * Back that the screen can answer on the spot (a tab going up a folder): done at once, not
+     * after the double-back wait below. Only a back with nothing to undo waits for a second press.
+     */
+    protected boolean onBackNow() {
+        return false;
+    }
+
     public void onBackPressedAction() {
+        if (!doubleBackToExitPressedOnce && onBackNow()) {
+            return;
+        }
 
         LOG.d("onBackPressed", "doubleBackToExitPressedOnce", doubleBackToExitPressedOnce);
         if (doubleBackToExitPressedOnce) {
