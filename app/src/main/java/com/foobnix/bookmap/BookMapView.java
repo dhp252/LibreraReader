@@ -3,7 +3,6 @@ package com.foobnix.bookmap;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.Dialog;
-import android.graphics.Color;
 import android.graphics.Typeface;
 import android.util.TypedValue;
 import android.view.Gravity;
@@ -143,7 +142,7 @@ public final class BookMapView {
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         final LinearLayout page = new LinearLayout(a);
         page.setOrientation(LinearLayout.VERTICAL);
-        page.setBackgroundColor(dark ? 0xff1e1e1e : Color.WHITE);
+        page.setBackgroundColor(dark ? com.foobnix.canvas.CanvasLook.BG_N : com.foobnix.canvas.CanvasLook.BG);
 
         // top bar: title and what is going on, the main action, more, close
         final LinearLayout bar = new LinearLayout(a);
@@ -393,13 +392,15 @@ public final class BookMapView {
         ws.setBlockNetworkLoads(true);
         ws.setAllowFileAccess(true);
         ws.setAllowContentAccess(false);
-        w.setBackgroundColor(dark ? 0xff0e0f13 : 0xfff6f7f9);
+        w.setBackgroundColor(dark ? com.foobnix.canvas.CanvasLook.BG_N : com.foobnix.canvas.CanvasLook.SURFACE_2);
         w.addJavascriptInterface(new Bridge(), "BookMapBridge");
         pageLoaded = false;
         w.setWebViewClient(new WebViewClient() {
             @Override
             public void onPageFinished(WebView view, String url) {
                 pageLoaded = true;
+                // the canvas palette (CanvasLook), so the page's colours are not a second copy
+                view.evaluateJavascript(com.foobnix.canvas.CanvasLook.cssTokens(dark), null);
                 renderPage();
             }
 
@@ -523,7 +524,7 @@ public final class BookMapView {
         final TextView t = new TextView(a);
         t.setText(s);
         t.setTextSize(sp);
-        t.setTextColor(dark ? 0xffeeeeee : 0xff222222);
+        t.setTextColor(dark ? com.foobnix.canvas.CanvasLook.INK_N : com.foobnix.canvas.CanvasLook.INK);
         if (bold) {
             t.setTypeface(Typeface.DEFAULT_BOLD);
         }

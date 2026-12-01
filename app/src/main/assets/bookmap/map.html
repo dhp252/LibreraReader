@@ -9,8 +9,10 @@
    left, moments on the right. Bundled with the app, no network: system fonts only. */
 :root {
   /* the "Book That Reads You Back" canvas: white sheet, ink, one indigo, mono caps for labels */
-  --bg: #F6F7F9; --surface: #FFFFFF; --ink: #14161B; --muted: #5E6570; --rule: #E3E5EA;
-  --accent: #2F45E0; --sel: #EEF0FE; --badge-ink: #FFFFFF;
+  /* --c-*: the app's palette (CanvasLook.cssTokens), set by the app once the page has loaded */
+  --bg: var(--c-page, #F6F7F9); --surface: var(--c-card, #FFFFFF); --ink: var(--c-ink, #14161B);
+  --muted: var(--c-muted, #5E6570); --rule: var(--c-line, #E3E5EA);
+  --accent: var(--c-accent, #2F45E0); --sel: var(--c-accent-tint, #EEF0FE); --badge-ink: var(--c-on-accent, #FFFFFF);
   --l1: #C8323F; --l2: #2563C9; --l3: #1F8A4C; --l4: #BF7200;
   --l5: #7B45C2; --l6: #0A8794; --l7: #B23A79; --lo: #8C96A3;
   --f-sign: ui-monospace, "Roboto Mono", "Droid Sans Mono", monospace;
@@ -19,8 +21,9 @@
   --gut: 20px; --lw: 22px; --sy: 13px;
 }
 :root[data-theme="dark"] {
-  --bg: #0E0F13; --surface: #14161B; --ink: #E9EBEF; --muted: #A5ABB6; --rule: #2A2D35;
-  --accent: #AEB9FF; --sel: #232842; --badge-ink: #14161B;
+  --bg: var(--c-page, #0E0F13); --surface: var(--c-card, #14161B); --ink: var(--c-ink, #E9EBEF);
+  --muted: var(--c-muted, #A5ABB6); --rule: var(--c-line, #2A2D35);
+  --accent: var(--c-accent, #AEB9FF); --sel: var(--c-accent-tint, #232842); --badge-ink: var(--c-on-accent, #14161B);
   --l1: #F06A73; --l2: #6EA0F2; --l3: #4CC27E; --l4: #F0A63A;
   --l5: #A982EA; --l6: #3CC3CF; --l7: #E070AA; --lo: #6F7A89;
   color-scheme: dark;

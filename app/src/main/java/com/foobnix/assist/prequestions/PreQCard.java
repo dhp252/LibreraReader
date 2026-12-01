@@ -128,7 +128,7 @@ final class PreQCard {
         track.setOrientation(LinearLayout.HORIZONTAL);
         track.setBackground(CanvasParts.round(CanvasLook.surface2(), 0, CanvasLook.dp(5)));
         final View fill = new View(activity);
-        fill.setBackground(CanvasParts.round(accent ? CanvasLook.accent() : 0xFF8A909C, 0, CanvasLook.dp(5)));
+        fill.setBackground(CanvasParts.round(accent ? CanvasLook.accent() : CanvasLook.FAINT, 0, CanvasLook.dp(5)));
         fill.setMinimumWidth(CanvasLook.dp(6));
         final float s = Math.max(0f, Math.min(1f, share));
         track.addView(fill, new LinearLayout.LayoutParams(0, CanvasLook.dp(10), s));

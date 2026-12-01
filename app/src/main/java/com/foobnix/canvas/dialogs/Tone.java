@@ -42,7 +42,7 @@ final class Tone {
         if (!night) {
             return CanvasLook.BG;
         }
-        return AppState.get().appTheme == AppState.THEME_DARK_OLED ? 0xFF000000 : CanvasLook.BG_N;
+        return AppState.get().appTheme == AppState.THEME_DARK_OLED ? CanvasLook.BG_OLED : CanvasLook.BG_N;
     }
 
     int surface() {
@@ -91,7 +91,7 @@ final class Tone {
 
     /** Text on an accent fill. */
     int onAccent() {
-        return night ? CanvasLook.INK : 0xFFFFFFFF;
+        return night ? CanvasLook.INK : CanvasLook.ON_ACCENT;
     }
 
     // drawables

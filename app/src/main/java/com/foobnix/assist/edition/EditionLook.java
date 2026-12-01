@@ -23,12 +23,12 @@ final class EditionLook {
     private static final String FONTS = "fonts-fork/";
 
     // the "what you got wrong" card (canvas EditionPage)
-    private static final int WARN_CARD = 0xFFFFF8F3;
-    private static final int WARN_LINE = 0xFFF3C6A5;
-    private static final int WARN_CARD_N = 0xFF2B2018;
-    private static final int WARN_LINE_N = 0xFF7A4A24;
+    private static final int WARN_CARD = com.foobnix.canvas.CanvasLook.WARN_CARD;
+    private static final int WARN_LINE = com.foobnix.canvas.CanvasLook.WARN_LINE;
+    private static final int WARN_CARD_N = com.foobnix.canvas.CanvasLook.WARN_CARD_N;
+    private static final int WARN_LINE_N = com.foobnix.canvas.CanvasLook.WARN_LINE_N;
     /** The orange dot of the cover's sample. */
-    static final int WARN_DOT = 0xFFF27420;
+    static final int WARN_DOT = com.foobnix.canvas.CanvasLook.WARN;
 
     private static Typeface serif;
     private static Typeface serifItalic;
@@ -71,15 +71,15 @@ final class EditionLook {
     }
 
     static int coverText() {
-        return CanvasLook.isNight() ? CanvasLook.INK_N : 0xFFFFFFFF;
+        return CanvasLook.isNight() ? CanvasLook.INK_N : CanvasLook.BG;
     }
 
     static int coverSoft() {
-        return CanvasLook.isNight() ? CanvasLook.INK_2_N : 0xFFD5D8DE;
+        return CanvasLook.isNight() ? CanvasLook.INK_2_N : CanvasLook.LINE_STRONG;
     }
 
     static int coverMuted() {
-        return CanvasLook.isNight() ? CanvasLook.MUTED_N : 0xFFA5ABB6;
+        return CanvasLook.isNight() ? CanvasLook.MUTED_N : CanvasLook.FAINT;
     }
 
     /** Interface text in Instrument Sans. */

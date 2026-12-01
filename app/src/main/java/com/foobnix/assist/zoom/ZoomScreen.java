@@ -569,7 +569,7 @@ public final class ZoomScreen implements ZoomJob.Screen {
         final LinearLayout card = new LinearLayout(a);
         card.setOrientation(LinearLayout.VERTICAL);
         card.setPadding(CanvasLook.dp(14), CanvasLook.dp(4), CanvasLook.dp(4), CanvasLook.dp(14));
-        card.setBackground(CanvasParts.round(CanvasLook.isNight() ? CanvasLook.accentTint() : 0xFFF7F8FF,
+        card.setBackground(CanvasParts.round(CanvasLook.accentTint(),
                 CanvasLook.accentLine(), CanvasLook.dp(CanvasLook.RADIUS_LARGE_DP)));
 
         ZoomText.Place place = null;

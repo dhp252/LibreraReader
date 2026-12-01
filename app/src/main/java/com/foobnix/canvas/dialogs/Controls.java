@@ -67,10 +67,10 @@ public final class Controls {
             return;
         }
         if (b instanceof Switch) {
-            ((Switch) b).setThumbTintList(ColorStateList.valueOf(CanvasLook.BG));
+            ((Switch) b).setThumbTintList(ColorStateList.valueOf(CanvasLook.ON_ACCENT));
             ((Switch) b).setTrackTintList(mark());
         } else if (b instanceof SwitchCompat) {
-            ((SwitchCompat) b).setThumbTintList(ColorStateList.valueOf(CanvasLook.BG));
+            ((SwitchCompat) b).setThumbTintList(ColorStateList.valueOf(CanvasLook.ON_ACCENT));
             ((SwitchCompat) b).setTrackTintList(mark());
         } else {
             b.setButtonTintList(mark());

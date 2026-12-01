@@ -3,7 +3,7 @@
 <item android:state_pressed="true">
 	<shape 
 	    android:shape="rectangle" >
-	  	<solid android:color="#803949ab" />
+	  	<solid android:color="@color/canvas_accent_half" />
 	    <corners android:radius="2dip" />
 	</shape>
 </item>
@@ -11,7 +11,7 @@
 <item >
 	<shape 
 	    android:shape="rectangle" >
-	    <solid android:color="#3949ab" />
+	    <solid android:color="@color/canvas_accent" />
 	    <corners android:radius="2dip" />
 	</shape>
 </item>

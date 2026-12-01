@@ -35,6 +35,10 @@ public final class CanvasLook {
     public static final int CLAIM_TINT = 0xFFE3E7FD;
     public static final int SENSOR = 0xFFB4460A;
     public static final int SENSOR_TINT = 0xFFF7B98C;
+    /** Text and marks on an accent fill (day); a switch's thumb. */
+    public static final int ON_ACCENT = 0xFFFFFFFF;
+    /** A faint mark on the page: arrows, dashes, an empty or "before" state. */
+    public static final int FAINT = 0xFFA5ABB6;
 
     // night
     public static final int BG_N = 0xFF14161B;
@@ -52,6 +56,16 @@ public final class CanvasLook {
     public static final int CLAIM_TINT_N = 0xFF2A3060;
     public static final int SENSOR_N = 0xFFF2A46B;
     public static final int SENSOR_TINT_N = 0xFF5A3418;
+    /** The page in the Dark OLED theme: true black. */
+    public static final int BG_OLED = 0xFF000000;
+
+    // warnings (missed, weak, out of date, a gap): orange, the same in every palette so far
+    public static final int WARN = 0xFFF27420;
+    public static final int WARN_LINE = 0xFFF3C6A5;
+    public static final int WARN_TINT = 0xFFFFF1E6;
+    public static final int WARN_CARD = 0xFFFFF8F3;
+    public static final int WARN_LINE_N = 0xFF7A4A24;
+    public static final int WARN_CARD_N = 0xFF2B2018;
 
     // shapes and sizes, dp
     public static final int RADIUS_DP = 12;
@@ -109,7 +123,7 @@ public final class CanvasLook {
         if (!isNight()) {
             return BG;
         }
-        return AppState.get().appTheme == AppState.THEME_DARK_OLED ? 0xFF000000 : BG_N;
+        return AppState.get().appTheme == AppState.THEME_DARK_OLED ? BG_OLED : BG_N;
     }
 
     public static int surface() {
@@ -171,7 +185,36 @@ public final class CanvasLook {
 
     /** Text on an accent fill. */
     public static int onAccent() {
-        return isNight() ? INK : 0xFFFFFFFF;
+        return isNight() ? INK : ON_ACCENT;
+    }
+
+    /**
+     * JavaScript that hands the tokens to a page in a WebView (the Book map, the Study map) as
+     * CSS custom properties on its root: {@code --c-bg --c-page --c-card --c-ink --c-ink2
+     * --c-muted --c-line --c-accent --c-accent-tint --c-on-accent}. The pages use them with
+     * their old colours as fallbacks, so the palette is still only here. Run it when the page
+     * has loaded ({@code onPageFinished}).
+     *
+     * @param dark the page is drawn dark (the caller's own day or night)
+     */
+    public static String cssTokens(boolean dark) {
+        final StringBuilder js = new StringBuilder("(function(s){");
+        css(js, "--c-bg", dark ? BG_N : BG);
+        css(js, "--c-page", dark ? BG_N : SURFACE_2);
+        css(js, "--c-card", dark ? SURFACE_N : BG);
+        css(js, "--c-ink", dark ? INK_N : INK);
+        css(js, "--c-ink2", dark ? INK_2_N : INK_2);
+        css(js, "--c-muted", dark ? MUTED_N : MUTED);
+        css(js, "--c-line", dark ? LINE_N : LINE);
+        css(js, "--c-accent", dark ? ACCENT_N : ACCENT);
+        css(js, "--c-accent-tint", dark ? ACCENT_TINT_N : ACCENT_TINT);
+        css(js, "--c-on-accent", dark ? INK : ON_ACCENT);
+        return js.append("})(document.documentElement.style);").toString();
+    }
+
+    private static void css(StringBuilder js, String name, int color) {
+        js.append("s.setProperty('").append(name).append("','")
+          .append(String.format("#%06X", color & 0xFFFFFF)).append("');");
     }
 
     public static int dp(int dp) {

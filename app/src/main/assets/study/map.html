@@ -7,8 +7,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <style>
   /* the canvas look: white or near-black ground, ink text, a serif for the book's own words */
-  html, body { margin: 0; height: 100%; background: #ffffff; color: #14161B; overflow: hidden; }
-  body.markmap-dark { background: #14161B; color: #E9EBEF; }
+  /* --c-*: the app's palette (CanvasLook.cssTokens), set by the app once the page has loaded */
+  html, body { margin: 0; height: 100%; background: var(--c-bg, #ffffff); color: var(--c-ink, #14161B); overflow: hidden; }
+  body.markmap-dark { background: var(--c-bg, #14161B); color: var(--c-ink, #E9EBEF); }
   #mm { width: 100%; height: 100%; }
   .markmap-foreign { font-family: Literata, Georgia, 'Noto Serif', serif; font-size: 15px; line-height: 22px; }
   .markmap-foreign { cursor: pointer; }

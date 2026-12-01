@@ -46,8 +46,8 @@ import com.foobnix.pdf.info.wrapper.DocumentController;
 public final class XrayScreen implements XrayJob.Screen {
 
     /** The canvas's weak-spot orange (day) and its tint. */
-    static final int WEAK_LINE = 0xFFF27420;
-    static final int WEAK_TINT = 0xFFFFF1E6;
+    static final int WEAK_LINE = com.foobnix.canvas.CanvasLook.WARN;
+    static final int WEAK_TINT = com.foobnix.canvas.CanvasLook.WARN_TINT;
 
     private final Activity a;
     private final DocumentController dc;
@@ -346,7 +346,7 @@ public final class XrayScreen implements XrayJob.Screen {
             labelColor = weakText();
         } else if (node.role == XrayTree.Role.CAVEAT) {
             bg = CanvasParts.round(CanvasLook.bg(), 0, radius);
-            bg.setStroke(Math.max(1, CanvasLook.dp(1)), CanvasLook.isNight() ? CanvasLook.LINE_STRONG_N : 0xFFA5ABB6,
+            bg.setStroke(Math.max(1, CanvasLook.dp(1)), CanvasLook.isNight() ? CanvasLook.LINE_STRONG_N : CanvasLook.FAINT,
                     CanvasLook.dp(4), CanvasLook.dp(3));
         } else if (node.role == XrayTree.Role.EVIDENCE || node.role == XrayTree.Role.EXAMPLE) {
             bg = CanvasParts.round(CanvasLook.bg(), CanvasLook.line(), radius);

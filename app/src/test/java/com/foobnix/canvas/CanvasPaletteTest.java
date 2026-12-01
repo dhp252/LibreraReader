@@ -29,6 +29,7 @@ public class CanvasPaletteTest {
         assertColour(CanvasLook.ACCENT_N, xml.get("canvas_accent_night"));
         assertColour(CanvasLook.MUTED, xml.get("canvas_muted"));
         assertColour(CanvasLook.MUTED_N, xml.get("canvas_muted_night"));
+        assertColour((CanvasLook.ACCENT & 0x00FFFFFF) | 0x80000000, xml.get("canvas_accent_half"));
     }
 
     private static void assertColour(int token, Integer xml) {

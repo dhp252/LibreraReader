@@ -21,11 +21,11 @@ import com.foobnix.canvas.CanvasParts;
 final class PictureUi {
 
     /** The canvas's grey block (TRY IT, THE POINT, WHAT HOLDS IT BACK), day. */
-    private static final int BLOCK = 0xFFF6F7F9;
+    private static final int BLOCK = com.foobnix.canvas.CanvasLook.SURFACE_2;
     /** The canvas's arrow grey between step boxes, day. */
-    private static final int ARROW = 0xFFA5ABB6;
+    private static final int ARROW = com.foobnix.canvas.CanvasLook.FAINT;
     /** The canvas's dashed footnote border, day. */
-    private static final int DASH = 0xFFC4C8D0;
+    private static final int DASH = com.foobnix.canvas.CanvasLook.LINE_STRONG;
 
     private PictureUi() {
     }
