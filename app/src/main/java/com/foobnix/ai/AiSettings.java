@@ -40,6 +40,11 @@ public class AiSettings {
     public String masterPrompt = "";
     /** Book map (F-013): a chapter with key-passage ideas sends those instead of its text. */
     public boolean mapFromIdeas = false;
+    /**
+     * Whole-book jobs on Claude go as one Message Batch: half the price, the answers within
+     * minutes to 24 hours (AiJobs.Job#batch). This device only; off by default.
+     */
+    public boolean useBatch = false;
 
     /** Preference names shared between devices (WebDAV); {@code *.key} are the API keys. */
     public static final String[] SHARED = {"provider",
@@ -72,6 +77,7 @@ public class AiSettings {
         s.sentencesVisible = p.getBoolean("sentencesVisible", true);
         s.masterPrompt = p.getString("masterPrompt", "");
         s.mapFromIdeas = p.getBoolean("mapFromIdeas", false);
+        s.useBatch = p.getBoolean("useBatch", false);
         return s;
     }
 
@@ -89,6 +95,7 @@ public class AiSettings {
                 .putBoolean("sentencesVisible", sentencesVisible)
                 .putString("masterPrompt", masterPrompt.trim())
                 .putBoolean("mapFromIdeas", mapFromIdeas)
+                .putBoolean("useBatch", useBatch)
                 .putLong(MODIFIED, System.currentTimeMillis())
                 .apply();
         // to the other devices within half a minute, not only at the next full sync
@@ -136,6 +143,11 @@ public class AiSettings {
             }
         }
         edit.apply();
+    }
+
+    /** Whole-book tasks go as a batch: asked for, and possible (Claude's API has batches, OpenAI-compatible servers mostly not). */
+    public boolean batches() {
+        return useBatch && isClaude();
     }
 
     public boolean isClaude() {

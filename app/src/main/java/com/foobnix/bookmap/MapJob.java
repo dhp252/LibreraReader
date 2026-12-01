@@ -190,6 +190,41 @@ public final class MapJob extends AiJobs.Job {
                 final String ideasSystem = AiPrompts.withMaster(settings.masterPrompt, MapPrompts.ideasSystem(settings.answerLanguage));
                 final String[] plain = new String[pages];
                 final int[] lengths = new int[pages];
+                // pages read ahead for a batch: their words, so they are not read twice
+                final java.util.Map<Integer, List<String>> readAhead = new java.util.HashMap<>();
+                if (batching()) {
+                    // every chapter's requests as one batch (AiSettings.useBatch); the loop below
+                    // asks, parses and places them as always
+                    final List<com.foobnix.ai.AiBatch.Item> items = new ArrayList<>();
+                    for (Todo t : todo) {
+                        final BookChapters.Range r = t.range;
+                        status(string(R.string.ai_reading_book));
+                        for (int p = Math.max(0, r.from); p < r.to && p < pages; p++) {
+                            checkCancelled();
+                            final TextWord[][] page = text.body(p);
+                            readAhead.put(p, BookText.words(page));
+                            plain[p] = BookText.plain(page);
+                            lengths[p] = plain[p].length();
+                        }
+                        if (BookChapters.length(lengths, r.from, r.to) == 0) {
+                            continue;
+                        }
+                        final String title = chapterTitle(r);
+                        if (t.fromIdeas) {
+                            items.add(new com.foobnix.ai.AiBatch.Item(ideasSystem,
+                                    MapPrompts.ideas(target.title, title, ai.chapter(r.key).ideas)));
+                        } else {
+                            final List<BookChapters.Range> parts = BookChapters.parts(Collections.singletonList(r), lengths,
+                                    Math.min(settings.maxChars, PART_CHARS));
+                            for (int k = 0; k < parts.size(); k++) {
+                                final BookChapters.Range part = parts.get(k);
+                                items.add(new com.foobnix.ai.AiBatch.Item(chapterSystem, MapPrompts.chapter(target.title,
+                                        title, k + 1, parts.size(), join(plain, part.from, part.to))));
+                            }
+                        }
+                    }
+                    batch(items);
+                }
                 for (int i = 0; i < todo.size(); i++) {
                     final Todo t = todo.get(i);
                     final BookChapters.Range r = t.range;
@@ -200,13 +235,17 @@ public final class MapJob extends AiJobs.Job {
                     final List<Integer> wordPage = new ArrayList<>();
                     for (int p = r.from; p < r.to; p++) {
                         checkCancelled();
-                        final TextWord[][] page = text.body(p);
-                        for (String w : BookText.words(page)) {
+                        List<String> pageWords = readAhead.remove(p);
+                        if (pageWords == null || plain[p] == null) {
+                            final TextWord[][] page = text.body(p);
+                            pageWords = BookText.words(page);
+                            plain[p] = BookText.plain(page);
+                            lengths[p] = plain[p].length();
+                        }
+                        for (String w : pageWords) {
                             words.add(w);
                             wordPage.add(p);
                         }
-                        plain[p] = BookText.plain(page);
-                        lengths[p] = plain[p].length();
                     }
                     final long chars = BookChapters.length(lengths, r.from, r.to);
                     final String title = chapterTitle(r);

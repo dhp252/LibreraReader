@@ -194,6 +194,8 @@ public class LibreraApp extends Application {
         com.foobnix.webdav.SyncEvents.init(this);
         com.foobnix.stats.StatsLog.init(this);
         com.foobnix.webdav.ForegroundSync.register(this);
+        // a long AI task waiting for its Claude batch looks at it now
+        com.foobnix.ai.AiBatches.lookSoon(this);
 
 
 
