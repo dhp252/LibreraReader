@@ -31,6 +31,7 @@ import com.foobnix.android.utils.ResultResponse;
 import com.foobnix.android.utils.ResultResponse2;
 import com.foobnix.android.utils.StringDB;
 import com.foobnix.android.utils.TxtUtils;
+import com.foobnix.canvas.library.CloudCoverBadge;
 import com.foobnix.canvas.library.LibraryRows;
 import com.foobnix.dao2.FileMeta;
 import com.foobnix.model.AppData;
@@ -263,6 +264,9 @@ public class FileMetaAdapter extends AppRecycleAdapter<FileMeta, RecyclerView.Vi
 
             String path = fileMeta.getPath();
             Clouds.showHideCloudImage(holder.cloudImage, path);
+            if (holder.cloudBadge != null) {
+                holder.cloudBadge.bind(WebDavCovers.isItem(path) && !WebDavCovers.isFolderItem(path) ? WebDavCovers.serverPathOf(path) : null);
+            }
 
         } else if (holderAll instanceof TagViewHolder) {
             final TagViewHolder holder = (TagViewHolder) holderAll;
@@ -1147,6 +1151,8 @@ public class FileMetaAdapter extends AppRecycleAdapter<FileMeta, RecyclerView.Vi
         public TextView title, author, path, browserExt, size, date, series, idPercentText;
         public LinearLayout tags;
         public ImageView image, star, signIcon, menu, cloudImage;
+        /** Dims the cover of a book only on the WebDAV server and shows its download (null in layouts without it). */
+        public CloudCoverBadge cloudBadge;
         public View authorParent, progresLayout, parent, remove, layoutBootom, infoLayout, idProgressBg, imageParent;
         /** What the card looks like when it carries a title, kept so covers can drop it. */
         private int cardColor;
@@ -1167,6 +1173,7 @@ public class FileMetaAdapter extends AppRecycleAdapter<FileMeta, RecyclerView.Vi
 
             image = (ImageView) view.findViewById(R.id.browserItemIcon);
             cloudImage = (ImageView) view.findViewById(R.id.cloudImage);
+            cloudBadge = (CloudCoverBadge) view.findViewById(R.id.cloudBadge);
             star = (ImageView) view.findViewById(R.id.starIcon);
             //signIcon = (ImageView) view.findViewById(R.id.signIcon);
             idProgressBg = view.findViewById(R.id.idProgressBg);

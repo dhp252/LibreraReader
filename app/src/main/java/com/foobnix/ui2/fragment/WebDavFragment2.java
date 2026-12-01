@@ -43,6 +43,7 @@ import com.foobnix.webdav.WebDavClient;
 import com.foobnix.webdav.WebDavCoverMaker;
 import com.foobnix.webdav.WebDavCovers;
 import com.foobnix.webdav.WebDavDialog;
+import com.foobnix.webdav.WebDavDownloads;
 import com.foobnix.webdav.WebDavListings;
 
 import org.greenrobot.eventbus.Subscribe;
@@ -1020,23 +1021,39 @@ public class WebDavFragment2 extends UIFragment<FileMeta> {
             show(a, local, otherApp);
             return;
         }
+        if (WebDavDownloads.get().stateOf(entry.path) == WebDavDownloads.ACTIVE) {
+            // already coming down (Download all): its cover shows how far; a tap does not start it twice
+            return;
+        }
         downloading = true;
         setStatus(getString(R.string.download) + ": " + entry.getName() + " …");
         showProgress();
+        final Context c = a.getApplicationContext();
         background(() -> {
             try {
-                final File downloaded = books.downloadOnDemand(entry);
-                FileMetaCore.createMetaIfNeed(downloaded.getPath(), true);
-                ui(() -> {
-                    setStatus(null);
-                    populate();
-                    show(getActivity(), downloaded, otherApp);
-                });
+                // the same fetch and the same progress as the queue's, so the cover shows it
+                if (WebDavDownloads.get().fetchNow(entry, fetcher(c))) {
+                    final File downloaded = books.localFileOf(entry);
+                    ui(() -> {
+                        setStatus(null);
+                        populate();
+                        show(getActivity(), downloaded, otherApp);
+                    });
+                }
             } finally {
                 downloading = false;
                 ui(this::showProgress);
             }
         });
+    }
+
+    /** Fetches a server book into the books folder and makes its library entry; holds the application context only. */
+    private static WebDavDownloads.Fetcher fetcher(final Context app) {
+        return (entry, progress, cancel) -> {
+            final FolderSync books = WebDav.books(app, WebDavCovers.sharedClient(app));
+            final File downloaded = books.downloadOnDemand(entry, cancel, progress);
+            FileMetaCore.createMetaIfNeed(downloaded.getPath(), true);
+        };
     }
 
     private static void show(Activity a, File book, boolean otherApp) {

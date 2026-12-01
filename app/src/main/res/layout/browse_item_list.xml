@@ -42,6 +42,12 @@
                 android:background="@color/transparent"
                 android:adjustViewBounds="true"
                 android:cropToPadding="true" />
+
+            <!-- dims the cover of a book only on the WebDAV server, with the arrow to fetch it -->
+            <com.foobnix.canvas.library.CloudCoverBadge
+                android:id="@+id/cloudBadge"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
         </androidx.cardview.widget.CardView>
 
         <LinearLayout
