@@ -2,19 +2,30 @@ package com.foobnix.ai;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.res.ColorStateList;
+import android.graphics.Paint;
 import android.text.InputType;
+import android.util.TypedValue;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.CheckBox;
+import android.widget.CompoundButton;
 import android.widget.EditText;
+import android.widget.LinearLayout;
 import android.widget.RadioGroup;
 import android.widget.TextView;
 
+import com.foobnix.android.utils.LOG;
 import com.foobnix.android.utils.TxtUtils;
+import com.foobnix.canvas.CanvasLook;
+import com.foobnix.canvas.CanvasParts;
 import com.foobnix.pdf.info.R;
 import com.foobnix.pdf.info.TintUtil;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import okhttp3.HttpUrl;
@@ -90,7 +101,9 @@ public class AiSettingsDialog {
         sentences = view.findViewById(R.id.aiSentences);
         // the layers only mean something while the highlights are shown
         show.setOnCheckedChangeListener((b, checked) -> layersEnabled(checked));
-        TxtUtils.underlineTextView(view.findViewById(R.id.aiColors));
+        if (!CanvasLook.isOn()) {
+            TxtUtils.underlineTextView(view.findViewById(R.id.aiColors));
+        }
         view.findViewById(R.id.aiColors).setOnClickListener(v -> AiLegend.show(activity));
         result = view.findViewById(R.id.aiTestResult);
         final CheckBox showKey = view.findViewById(R.id.aiShowKey);
@@ -144,6 +157,113 @@ public class AiSettingsDialog {
             });
         });
         dialog.show();
+        canvas(dialog, view);
+    }
+
+    /**
+     * The canvas look ({@link CanvasLook}; nothing when it is off): the dialog as CanvasDialogs
+     * draws it (title, buttons, fields as wells), section heads and field names as mono labels,
+     * boxes and radios in accent, and every row on the title's left edge.
+     */
+    private void canvas(AlertDialog dialog, View view) {
+        if (!CanvasLook.isOn()) {
+            return;
+        }
+        try {
+            com.foobnix.canvas.dialogs.CanvasDialogs.styleBuilt(dialog);
+            final LinearLayout list = view.findViewById(R.id.aiList);
+            // the rows start where the title does
+            int edge = CanvasLook.dp(24);
+            final TypedValue v = new TypedValue();
+            if (dialog.getContext().getTheme().resolveAttribute(android.R.attr.dialogPreferredPadding, v, true)) {
+                edge = TypedValue.complexToDimensionPixelSize(v.data, activity.getResources().getDisplayMetrics());
+            }
+            list.setPadding(edge, CanvasLook.dp(4), edge, CanvasLook.dp(8));
+
+            final List<View> rows = new ArrayList<>();
+            for (int i = 0; i < list.getChildCount(); i++) {
+                rows.add(list.getChildAt(i));
+            }
+            View before = null;
+            for (View row : rows) {
+                if (row instanceof RadioGroup) {
+                    insertLabel(list, row, activity.getString(R.string.wp_aimenu_provider), true);
+                    final RadioGroup group = (RadioGroup) row;
+                    for (int k = 0; k < group.getChildCount(); k++) {
+                        if (group.getChildAt(k) instanceof CompoundButton) {
+                            box((CompoundButton) group.getChildAt(k));
+                        }
+                    }
+                } else if (row instanceof CompoundButton) {
+                    box((CompoundButton) row);
+                } else if (row instanceof EditText) {
+                    final boolean named = before instanceof TextView && !(before instanceof EditText)
+                            && !(before instanceof CompoundButton) && before.getId() == View.NO_ID;
+                    if (!named) {
+                        // a hint goes once the field is filled: its name stays above it
+                        // the key's hint says "optional" for some providers: its name does not change
+                        insertLabel(list, row, row.getId() == R.id.aiKey ? activity.getString(R.string.ai_key)
+                                : ((EditText) row).getHint(), false);
+                    }
+                } else if (row.getId() == R.id.aiColors) {
+                    final TextView link = (TextView) row;
+                    CanvasParts.text(link, CanvasLook.TEXT_BODY, 500);
+                    link.setTextColor(CanvasLook.accent());
+                    link.setPaintFlags(link.getPaintFlags() & ~Paint.UNDERLINE_TEXT_FLAG);
+                    link.setMinHeight(CanvasLook.target());
+                    link.setGravity(android.view.Gravity.CENTER_VERTICAL);
+                    link.setPadding(0, 0, CanvasLook.dp(8), 0);
+                    link.setBackground(CanvasParts.ripple(null));
+                } else if (row.getId() == R.id.aiTestResult) {
+                    CanvasParts.text((TextView) row, CanvasLook.TEXT_SMALL + 1, 400);
+                    ((TextView) row).setTextColor(CanvasLook.ink2());
+                    row.setPadding(0, CanvasLook.dp(8), 0, 0);
+                } else if (row instanceof TextView) {
+                    // the Highlights head and the request size's name
+                    CanvasParts.label((TextView) row, false);
+                    row.setPadding(0, CanvasLook.dp(14), 0, CanvasLook.dp(2));
+                } else if (!(row instanceof ViewGroup)) {
+                    // the line between the highlights and the connection
+                    row.setBackgroundColor(CanvasLook.line());
+                    final ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) row.getLayoutParams();
+                    lp.topMargin = CanvasLook.dp(8);
+                    lp.bottomMargin = CanvasLook.dp(4);
+                    row.setLayoutParams(lp);
+                }
+                before = row;
+            }
+        } catch (Exception e) {
+            LOG.e(e);
+        }
+    }
+
+    /** A check box or radio: Instrument Sans in ink, the mark in accent, a full touch target. */
+    private static void box(CompoundButton b) {
+        CanvasParts.text(b, CanvasLook.TEXT_BODY, 500);
+        b.setTextColor(new ColorStateList(new int[][]{{-android.R.attr.state_enabled}, {}},
+                new int[]{CanvasLook.muted(), CanvasLook.ink()}));
+        b.setButtonTintList(new ColorStateList(new int[][]{{-android.R.attr.state_enabled}, {}},
+                new int[]{CanvasLook.lineStrong(), CanvasLook.accent()}));
+        b.setMinHeight(CanvasLook.target());
+        b.setPadding(CanvasLook.dp(8), 0, 0, 0);
+        if (b.getLayoutParams() instanceof ViewGroup.MarginLayoutParams) {
+            // the button's own inset puts the box a little in from the edge: pull it back
+            final ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) b.getLayoutParams();
+            lp.leftMargin = lp.leftMargin - CanvasLook.dp(6);
+            b.setLayoutParams(lp);
+        }
+    }
+
+    /** A mono label naming {@code row}, put above it. */
+    private void insertLabel(LinearLayout list, View row, CharSequence text, boolean head) {
+        if (text == null || text.length() == 0) {
+            return;
+        }
+        final TextView label = new TextView(activity);
+        label.setText(text);
+        CanvasParts.label(label, false);
+        label.setPadding(0, CanvasLook.dp(head ? 14 : 10), 0, CanvasLook.dp(2));
+        list.addView(label, list.indexOfChild(row));
     }
 
     private void fill() {
