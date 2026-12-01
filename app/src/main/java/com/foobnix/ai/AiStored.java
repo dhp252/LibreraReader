@@ -5,21 +5,21 @@ import java.util.Set;
 /**
  * Whether the ✦ menu's AI features already have a result stored for this book (made here, synced
  * from another device, or written into the synced folder by anything else): the row's icon is then
- * blue, else grey (opening it asks the API). Null when the menu cannot tell without reading the
+ * in the accent, else muted (opening it asks the API). Null when the menu cannot tell without reading the
  * book (its chapter is not known yet): the row keeps the usual colour. No Android here.
  */
 public final class AiStored {
 
-    /** Blue: the result is here, opening it costs no request. */
-    public static final int STORED = 0xff1e88e5;
-    /** Grey: opening it asks the API. */
-    public static final int NOT_STORED = 0xff9e9e9e;
-
     private AiStored() {
     }
 
-    public static Integer color(Boolean stored) {
-        return stored == null ? null : stored ? STORED : NOT_STORED;
+    /**
+     * The row's icon colour: {@code storedColor} (the theme's accent) when the result is here and
+     * opening it costs no request, {@code apiColor} (muted) when opening it asks the API; null
+     * when the menu cannot tell.
+     */
+    public static Integer color(Boolean stored, int storedColor, int apiColor) {
+        return stored == null ? null : stored ? storedColor : apiColor;
     }
 
     /** An assist result of the chapter ({@code <prefix><chapter key>}); null when the chapter is not known. */
