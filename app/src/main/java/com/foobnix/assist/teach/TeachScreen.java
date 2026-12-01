@@ -61,10 +61,10 @@ import java.util.List;
 public final class TeachScreen implements TeachJob.Screen, VoiceInput.Listener {
 
     /** The canvas's gap orange, its fills by day and by night. */
-    private static final int GAP_LINE = 0xFFF27420;
-    private static final int GAP_FILL = 0xFFFFF8F3;
-    private static final int GAP_FILL_N = 0xFF2B2018;
-    private static final int GAP_CHIP = 0xFFFFF1E6;
+    private static final int GAP_LINE = com.foobnix.canvas.CanvasLook.WARN;
+    private static final int GAP_FILL = com.foobnix.canvas.CanvasLook.WARN_CARD;
+    private static final int GAP_FILL_N = com.foobnix.canvas.CanvasLook.WARN_CARD_N;
+    private static final int GAP_CHIP = com.foobnix.canvas.CanvasLook.WARN_TINT;
 
     private final Activity a;
     private final DocumentController dc;

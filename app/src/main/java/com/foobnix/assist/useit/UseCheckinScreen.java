@@ -31,7 +31,7 @@ final class UseCheckinScreen {
 
     private static final String[] VERDICTS = {UseExperiment.HELD, UseExperiment.MOSTLY, UseExperiment.DIDNT};
     /** The grey of the "before" bars on the canvas. */
-    private static final int BEFORE = 0xFF8A909C;
+    private static final int BEFORE = com.foobnix.canvas.CanvasLook.FAINT;
 
     private final Activity a;
     private final String bookName;

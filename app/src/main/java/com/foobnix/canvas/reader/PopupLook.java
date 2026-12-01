@@ -29,7 +29,7 @@ import com.foobnix.pdf.info.R;
  * accent; the search field rounded.
  * <p>
  * Only the chrome and these rows: what a panel holds is its own. Everything here returns at once
- * unless {@link CanvasLook#isOn()}, so with the look off the panels are as they were.
+ * unless {@link CanvasLook#isOn()}, so in the Ink theme the panels are as they were.
  */
 public final class PopupLook {
 
@@ -123,6 +123,10 @@ public final class PopupLook {
                 gutters((ViewGroup) content);
                 searchField(content.findViewById(R.id.edit1), content.findViewById(R.id.imageClear));
                 searchField(content.findViewById(R.id.searchBookmark), content.findViewById(R.id.cleanBookmarkSearch));
+                // a settings panel's boxes, buttons and heads (it marks itself, see PanelLook)
+                if (((ViewGroup) content).getChildCount() > 0) {
+                    com.foobnix.canvas.dialogs.PanelLook.paint(((ViewGroup) content).getChildAt(0));
+                }
             }
         } catch (Exception e) {
             LOG.e(e);

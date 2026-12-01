@@ -23,10 +23,10 @@ import com.foobnix.pdf.info.R;
 final class ReviewPage {
 
     /** The canvas's orange of an idea missed in recall (day). */
-    private static final int MISSED_BAR = 0xFFF27420;
-    private static final int MISSED_TINT = 0xFFFFF1E6;
-    private static final int MISSED_LINE = 0xFFF3C6A5;
-    private static final int MISSED_LINE_N = 0xFF7A4A24;
+    private static final int MISSED_BAR = com.foobnix.canvas.CanvasLook.WARN;
+    private static final int MISSED_TINT = com.foobnix.canvas.CanvasLook.WARN_TINT;
+    private static final int MISSED_LINE = com.foobnix.canvas.CanvasLook.WARN_LINE;
+    private static final int MISSED_LINE_N = com.foobnix.canvas.CanvasLook.WARN_LINE_N;
 
     final Activity a;
     final Dialog dialog;

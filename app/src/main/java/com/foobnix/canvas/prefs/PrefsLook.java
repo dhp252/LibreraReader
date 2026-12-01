@@ -4,9 +4,11 @@ import android.app.AlertDialog;
 import android.content.res.ColorStateList;
 import android.graphics.PorterDuff;
 import android.graphics.Typeface;
+import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.InsetDrawable;
+import android.graphics.drawable.LayerDrawable;
 import android.os.Build;
 import android.util.TypedValue;
 import android.view.Gravity;
@@ -21,15 +23,15 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.SeekBar;
-import android.widget.Switch;
 import android.widget.TextView;
 
-import androidx.appcompat.widget.SwitchCompat;
 import androidx.cardview.widget.CardView;
 
 import com.foobnix.android.utils.LOG;
 import com.foobnix.canvas.CanvasLook;
 import com.foobnix.canvas.CanvasParts;
+import com.foobnix.canvas.dialogs.Controls;
+import com.foobnix.canvas.dialogs.PanelLook;
 import com.foobnix.pdf.info.R;
 import com.foobnix.pdf.info.TintUtil;
 
@@ -131,6 +133,75 @@ public final class PrefsLook {
                     icon.setColorFilter(accent, PorterDuff.Mode.SRC_IN);
                 }
             }
+        }
+    }
+
+    /**
+     * The tab-order list (Preferences > Tabs, a DragLinearLayout of item_tab_line cards): each
+     * tab a flat row on the card's surface with a hairline under it, its icon in the second ink,
+     * the name 15 sp in ink (not in capitals), the Show box in the accent, the drag handle muted.
+     * PrefFragment2 rebuilds the rows whenever "Animate Preferences" or a Show box changes, so it
+     * calls this after every rebuild, not only {@link #apply} once.
+     */
+    public static void tabRows(ViewGroup list) {
+        if (list == null || !CanvasLook.isOn()) {
+            return;
+        }
+        try {
+            for (int i = 0; i < list.getChildCount(); i++) {
+                tabRow(list.getChildAt(i));
+            }
+        } catch (Exception e) {
+            LOG.e(e);
+        }
+    }
+
+    private static void tabRow(View row) {
+        if (row.getLayoutParams() instanceof ViewGroup.MarginLayoutParams) {
+            ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) row.getLayoutParams();
+            if (lp.leftMargin != 0 || lp.topMargin != 0 || lp.rightMargin != 0 || lp.bottomMargin != 0) {
+                lp.setMargins(0, 0, 0, 0);
+                row.setLayoutParams(lp);
+            }
+        }
+        View inner = row;
+        if (row instanceof CardView) {
+            // opaque, so a row being dragged is drawn whole over the others
+            CardView c = (CardView) row;
+            c.setCardBackgroundColor(CanvasLook.surface());
+            c.setCardElevation(0);
+            c.setElevation(0);
+            c.setRadius(0);
+            c.setUseCompatPadding(false);
+            c.setContentPadding(0, 0, 0, 0);
+            if (c.getChildCount() > 0) {
+                inner = c.getChildAt(0);
+            }
+        }
+        LayerDrawable hairline = new LayerDrawable(new Drawable[]{
+                new ColorDrawable(CanvasLook.line()), new ColorDrawable(CanvasLook.surface())});
+        hairline.setLayerInset(1, 0, 0, 0, Math.max(1, CanvasLook.dp(1)));
+        inner.setBackground(hairline);
+        inner.setMinimumHeight(CanvasLook.dp(52));
+        inner.setPadding(0, inner.getPaddingTop(), CanvasLook.dp(4), inner.getPaddingBottom());
+
+        View icon = row.findViewById(R.id.image1);
+        if (icon instanceof ImageView) {
+            ((ImageView) icon).setImageTintList(ColorStateList.valueOf(CanvasLook.ink2()));
+        }
+        View name = row.findViewById(R.id.text1);
+        if (name instanceof TextView) {
+            CanvasParts.text((TextView) name, CanvasLook.TEXT_BODY, 500);
+            ((TextView) name).setAllCaps(false);
+        }
+        View show = row.findViewById(R.id.isVisible);
+        if (show instanceof CompoundButton) {
+            Controls.box((CompoundButton) show, 13f);
+            ((CompoundButton) show).setTextColor(Controls.text(CanvasLook.ink2()));
+        }
+        View handle = row.findViewById(R.id.imageDrag);
+        if (handle instanceof ImageView) {
+            ((ImageView) handle).setImageTintList(ColorStateList.valueOf(CanvasLook.muted()));
         }
     }
 
@@ -336,6 +407,11 @@ public final class PrefsLook {
     }
 
     private static void paint(View v) {
+        paint(v, false);
+    }
+
+    /** @param inCard {@code v} stands inside a card: its rows are aligned to the card's columns */
+    private static void paint(View v, boolean inCard) {
         Object role = v.getTag(R.id.canvas_t07_role);
         Object tag = v.getTag();
         if (HEADER.equals(role)) {
@@ -353,27 +429,26 @@ public final class PrefsLook {
         if (has(KEEP, v.getId())) {
             return;
         }
+        if (v.getId() == R.id.dragLinearLayout && v instanceof ViewGroup) {
+            tabRows((ViewGroup) v);
+            return;
+        }
         if (CARD.equals(role)) {
             v.setBackground(CanvasParts.card());
             v.setPadding(CanvasLook.dp(8), CanvasLook.dp(6), CanvasLook.dp(8), CanvasLook.dp(6));
         }
-        if (v instanceof CardView) {
-            // a tab row in the tab-order list: a plain white row on the card, no shadow
-            CardView c = (CardView) v;
-            c.setCardBackgroundColor(CanvasLook.bg());
-            c.setCardElevation(0);
-            c.setElevation(0);
-            c.setRadius(CanvasLook.dp(CanvasLook.RADIUS_SMALL_DP));
+        if (inCard) {
+            // one left gutter in every card: stray margins go, a sub-option's indent is one step
+            PanelLook.gutter(v);
         }
         if (v instanceof ViewGroup) {
-            if (v instanceof LinearLayout && v.getParent() instanceof View
-                    && CARD.equals(((View) v.getParent()).getTag(R.id.canvas_t07_role))
-                    && ((LinearLayout) v).getOrientation() == LinearLayout.HORIZONTAL) {
+            if (inCard && v instanceof LinearLayout && ((LinearLayout) v).getOrientation() == LinearLayout.HORIZONTAL) {
                 row((LinearLayout) v);
             }
             ViewGroup g = (ViewGroup) v;
+            boolean inside = inCard || CARD.equals(role);
             for (int i = 0; i < g.getChildCount(); i++) {
-                paint(g.getChildAt(i));
+                paint(g.getChildAt(i), inside);
             }
             return;
         }
@@ -458,13 +533,20 @@ public final class PrefsLook {
         CanvasParts.label(t, false);
     }
 
-    /** A row of a card: at least 48 dp tall, its content centred on the height. */
+    /**
+     * A row of a card: at least 48 dp tall, its content centred on the height; a label with one
+     * value button as two columns (the button on the card's right edge, one column down the
+     * whole panel), a row of buttons only as equal widths ({@link PanelLook#columns},
+     * {@link PanelLook#pair}).
+     */
     private static void row(LinearLayout r) {
         r.setMinimumHeight(CanvasLook.dp(48));
         int g = r.getGravity();
         if ((g & Gravity.VERTICAL_GRAVITY_MASK) == Gravity.TOP) {
             r.setGravity((g & ~Gravity.VERTICAL_GRAVITY_MASK) | Gravity.CENTER_VERTICAL);
         }
+        PanelLook.columns(r);
+        PanelLook.pair(r);
     }
 
     /**
@@ -513,21 +595,9 @@ public final class PrefsLook {
             role = sp(b) < 12.5f ? SMALL : BOX;
             b.setTag(R.id.canvas_t07_role, role);
         }
-        b.setTypeface(CanvasLook.ui(b.getContext(), 400));
-        b.setTextSize(TypedValue.COMPLEX_UNIT_SP, SMALL.equals(role) ? 13f : CanvasLook.TEXT_BODY);
-        b.setTextColor(CanvasLook.ink());
+        Controls.box(b, SMALL.equals(role) ? 13f : CanvasLook.TEXT_BODY);
         b.setMinHeight(CanvasLook.dp(48));
-        int[][] states = {{android.R.attr.state_checked}, {}};
-        ColorStateList track = new ColorStateList(states, new int[]{CanvasLook.accent(), CanvasLook.muted()});
-        if (b instanceof Switch) {
-            ((Switch) b).setThumbTintList(ColorStateList.valueOf(0xFFFFFFFF));
-            ((Switch) b).setTrackTintList(track);
-        } else if (b instanceof SwitchCompat) {
-            ((SwitchCompat) b).setThumbTintList(ColorStateList.valueOf(0xFFFFFFFF));
-            ((SwitchCompat) b).setTrackTintList(track);
-        } else {
-            b.setButtonTintList(track);
-        }
+        b.setMinimumHeight(CanvasLook.dp(48));
     }
 
     private static void button(Button b) {

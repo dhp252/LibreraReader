@@ -258,51 +258,64 @@ public class ShareDialog {
         final boolean isMainTabs = a instanceof MainTabs2;
 
         List<String> items = new ArrayList<String>();
+        // the icon of each row, drawn in the canvas look in place of the symbol before its name
+        final List<Integer> icons = new ArrayList<Integer>();
 
         final boolean isTxt = BookType.TXT.is(file.getPath());
         if (isTxt) {
             items.add(a.getString(R.string.edit));
+            icons.add(R.drawable.glyphicons_151_square_edit);
         }
 
         if (isLibrary) {
             items.add(a.getString(R.string.library));
+            icons.add(R.drawable.glyphicons_422_book_library);
         }
 
         if (dc != null) {
             if (a instanceof VerticalViewActivity || dc.isMusicianMode()) {
                 items.add("② "+AppState.get().nameHorizontalMode);
+                icons.add(R.drawable.glyphicons_589_book_open);
             }
             if (a instanceof HorizontalViewActivity || dc.isMusicianMode()) {
                 items.add("① "+AppState.get().nameVerticalMode);
+                icons.add(R.drawable.glyphicons_159_thumbnails_list);
             }
 
             items.add("Ⓧ " + a.getString(R.string.librerax));
+            icons.add(R.drawable.glyphicons_588_book_open_text);
 
             if (dc.isMusicianMode() == false) {
                 items.add("Ⓜ "+AppState.get().nameMusicianMode);
+                icons.add(R.drawable.glyphicons_157_thumbnails);
             }
         }
 
         if (isPDF) {
            // items.add(a.getString(R.string.make_text_reflow));
             items.add(iconText(a, "⌘", R.string.make_text_reflow));
+            icons.add(R.drawable.glyphicons_114_paragraph_justify);
         }
 
         if (dc != null) {
             //items.add(a.getString(R.string.fast_reading));
             items.add(iconText(a, "▶▶", R.string.fast_reading));
+            icons.add(R.drawable.glyphicons_175_play);
         }
 
         //items.add(a.getString(R.string.open_with));
         //items.add(a.getString(R.string.send_file));
 
         items.add(iconText(a, "⎘", R.string.open_with));
+        icons.add(R.drawable.glyphicons_487_exchange);
         items.add(iconText(a, "➥", R.string.send_file));
+        icons.add(R.drawable.glyphicons_578_share);
 
         // the book's marks, notes, bookmarks and AI passages as Markdown (F-008)
         final boolean canExportNotes = com.foobnix.annotation.AnnotationSession.supports(file.getPath());
         if (canExportNotes) {
             items.add(iconText(a, "✎", R.string.marks_export));
+            icons.add(R.drawable.glyphicons_301_square_upload);
         }
         // erase the highlights, underlines and strike-outs written into the PDF itself
         final boolean canRemoveHighlights = dc != null && com.foobnix.annotation.RemoveHighlights.canOffer(dc);
@@ -330,29 +343,36 @@ public class ShareDialog {
             if (canDelete) {
                 //items.add(a.getString(R.string.delete));
                 items.add(iconText(a, "⊗", R.string.delete));
+                icons.add(R.drawable.glyphicons_17_bin);
             }
             if (canCopy) {
                 //items.add(a.getString(R.string.copy));
                 items.add(iconText(a, "⧉", R.string.copy));
+                icons.add(R.drawable.glyphicons_614_copy);
             }
             if (!isRemovedFromLibrary) {
                 items.add(iconText(a,"-",R.string.remove_from_library));
+                icons.add(R.drawable.glyphicons_632_circle_minus);
             } else {
                 items.add(iconText(a,"+",R.string.add_to_library));
+                icons.add(R.drawable.glyphicons_631_circle_plus);
             }
         }
 
         if (!isExternalOrCloud) {
             items.add(iconText(a, "#", R.string.add_tags));
+            icons.add(R.drawable.glyphicons_67_tags);
         }
 
         if (AppsConfig.isCloudsEnable) {
             items.add(a.getString(R.string.upload_to_cloud));
+            icons.add(R.drawable.glyphicons_545_cloud_upload);
         }
         final boolean isPlaylist = file.getName()
                                        .endsWith(Playlists.L_PLAYLIST);
         if (!isPlaylist) {
             items.add(iconText(a, "\uD834\uDD1E", R.string.add_to_playlist));
+            icons.add(R.drawable.glyphicons_160_playlist);
         }
 
         // F-Droid has no Google Drive sync, but WebDAV sync uploads Librera/Books too
@@ -360,20 +380,23 @@ public class ShareDialog {
         if (!isSyncronized) {
             //items.add(a.getString(R.string.sync_book));
             items.add(iconText(a, "↻", R.string.sync_book));
+            icons.add(R.drawable.glyphicons_761_sync);
         }
 
         if (isMainTabs) {
             //items.add(a.getString(R.string.delete_reading_progress));
             items.add(iconText(a, "↶", R.string.delete_reading_progress));
+            icons.add(R.drawable.glyphicons_885_step_back);
 
         }
 
         if (isShowInfo) {
             items.add(iconText(a, "ⓘ", R.string.file_info));
+            icons.add(R.drawable.glyphicons_636_circle_info);
         }
 
         final AlertDialog.Builder builder = new AlertDialog.Builder(a);
-        builder.setItems(items.toArray(new String[items.size()]), new DialogInterface.OnClickListener() {
+        final DialogInterface.OnClickListener onPick = new DialogInterface.OnClickListener() {
             @Override public void onClick(final DialogInterface dialog, final int which) {
                 int i = 0;
 
@@ -583,7 +606,13 @@ public class ShareDialog {
 
             }
 
-        });
+        };
+        // the canvas look: real icons in one column, rows as the app's menus draw them (Ink: the old list)
+        if (com.foobnix.canvas.CanvasLook.isOn()) {
+            builder.setAdapter(com.foobnix.canvas.dialogs.CanvasDialogs.menu(a, items, icons), onPick);
+        } else {
+            builder.setItems(items.toArray(new String[items.size()]), onPick);
+        }
         AlertDialog create = builder.create();
 
         IMG.pauseRequests(a);
@@ -596,6 +625,9 @@ public class ShareDialog {
 
         });
         create.show();
+        if (com.foobnix.canvas.CanvasLook.isOn()) {
+            com.foobnix.canvas.dialogs.CanvasDialogs.style(create);
+        }
 //        MyPopupMenu menu = new MyPopupMenu(a, null);
 //
 //        menu.getMenu(R.drawable.glyphicons_basic_578_share, R.string.share, () -> ExtUtils.openPDFInTextReflow(a, file, page + 1, dc));

@@ -31,14 +31,15 @@ import com.foobnix.pdf.info.TintUtil;
  */
 public final class ReaderChrome {
 
-    public static final int INK_DAY = 0xFF14161B;
-    public static final int INK_NIGHT = 0xFFE9EBEF;
-    public static final int BG_DAY = 0xFFFFFFFF;
-    public static final int BG_NIGHT = 0xFF14161B;
-    public static final int LINE_DAY = 0xFFE3E5EA;
-    public static final int LINE_NIGHT = 0xFF2A2D35;
-    public static final int ACCENT_DAY = 0xFF2F45E0;
-    public static final int ACCENT_NIGHT = 0xFFAEB9FF;
+    // the canvas tokens (CanvasLook holds the palette)
+    public static final int INK_DAY = com.foobnix.canvas.CanvasLook.INK;
+    public static final int INK_NIGHT = com.foobnix.canvas.CanvasLook.INK_N;
+    public static final int BG_DAY = com.foobnix.canvas.CanvasLook.BG;
+    public static final int BG_NIGHT = com.foobnix.canvas.CanvasLook.BG_N;
+    public static final int LINE_DAY = com.foobnix.canvas.CanvasLook.LINE;
+    public static final int LINE_NIGHT = com.foobnix.canvas.CanvasLook.LINE_N;
+    public static final int ACCENT_DAY = com.foobnix.canvas.CanvasLook.ACCENT;
+    public static final int ACCENT_NIGHT = com.foobnix.canvas.CanvasLook.ACCENT_N;
 
     private ReaderChrome() {
     }
@@ -64,7 +65,7 @@ public final class ReaderChrome {
         if (!isNight()) {
             return BG_DAY;
         }
-        return AppState.get().appTheme == AppState.THEME_DARK_OLED ? Color.BLACK : BG_NIGHT;
+        return AppState.get().appTheme == AppState.THEME_DARK_OLED ? com.foobnix.canvas.CanvasLook.BG_OLED : BG_NIGHT;
     }
 
     public static int ink() {

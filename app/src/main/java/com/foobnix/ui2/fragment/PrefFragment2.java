@@ -192,7 +192,8 @@ public class PrefFragment2 extends UIFragment {
 
     @Override public void onTintChanged() {
 
-        // The canvas look draws the heads as labels and the bar on the page (PrefsLook, below).
+        // The canvas look draws the heads as labels and the bar on the page (PrefsLook, below);
+        // the theme-coloured heads are what the Ink theme still draws.
         if (!CanvasLook.isOn()) {
         TintUtil.setSectionFillColor(section1, TintUtil.color);
         TintUtil.setSectionFillColor(section2, TintUtil.color);
@@ -379,7 +380,7 @@ public class PrefFragment2 extends UIFragment {
                .setVisibility(AppsConfig.IS_FDROID ? View.GONE : View.VISIBLE);
         WebDavDialog.bindPreferences(getActivity(), inflate);
         AiSettingsDialog.bindPreferences(getActivity(), inflate);
-        com.foobnix.canvas.prefs.CanvasPrefs.bind(getActivity(), inflate, this::onTheme);
+        com.foobnix.canvas.prefs.CanvasPrefs.bind(getActivity(), inflate);
         //inflate.findViewById(R.id.sectionSync).setVisibility(View.GONE);//TODO GDIVE need to fix
 
         section9 = inflate.findViewById(R.id.section9);
@@ -471,6 +472,11 @@ public class PrefFragment2 extends UIFragment {
                     View child = dragLinearLayout.getChildAt(i);
                     View handle = child.findViewById(R.id.imageDrag);
                     dragLinearLayout.setViewDraggable(child, handle);
+                }
+                // Rows made again here (the "Animate Preferences" box, a Show box) were left in
+                // the old look: the panel's canvas pass ran once, on the first rows.
+                if (CanvasLook.isOn()) {
+                    PrefsLook.tabRows(dragLinearLayout);
                 }
             }
         };
@@ -2847,6 +2853,7 @@ public class PrefFragment2 extends UIFragment {
         if (CanvasLook.isOn()) {
             PrefsLook.apply(inflate);
         } else {
+            // Ink: the old bar
             TintUtil.setBackgroundFillColor(panelRecent, TintUtil.color);
         }
         return inflate;

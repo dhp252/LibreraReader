@@ -69,6 +69,32 @@ public final class CanvasText {
         return language != null && language.toLowerCase(Locale.ENGLISH).startsWith("en");
     }
 
+    /**
+     * A menu row's name without the symbol the old menus put in front of it as an icon
+     * ("⎘ Open with" → "Open with"; "② Book" → "Book"): the first word goes when it holds no
+     * letter or digit. A name with no such word comes back as it was.
+     */
+    public static String withoutGlyph(String s) {
+        if (s == null) {
+            return null;
+        }
+        final String t = s.trim();
+        final int space = t.indexOf(' ');
+        if (space <= 0) {
+            return s;
+        }
+        final String first = t.substring(0, space);
+        for (int i = 0; i < first.length(); ) {
+            final int cp = first.codePointAt(i);
+            if (Character.isLetter(cp) && Character.getType(cp) != Character.OTHER_SYMBOL
+                    || Character.isDigit(cp)) {
+                return s;
+            }
+            i += Character.charCount(cp);
+        }
+        return t.substring(space + 1).trim();
+    }
+
     /** The speed chip: 1 → "1×", 1.25 → "1.25×", 0.5 → "0.5×". */
     public static String speed(float speed) {
         final long hundredths = Math.round(speed * 100);

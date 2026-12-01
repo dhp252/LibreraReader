@@ -2,7 +2,6 @@ package com.foobnix.canvas.reader;
 
 import android.app.Activity;
 import android.content.Context;
-import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.LayerDrawable;
@@ -115,7 +114,7 @@ public final class ReaderLook {
         if (!ReaderChrome.isNight()) {
             return CanvasLook.SURFACE;
         }
-        return AppState.get().appTheme == AppState.THEME_DARK_OLED ? Color.BLACK : CanvasLook.SURFACE_N;
+        return AppState.get().appTheme == AppState.THEME_DARK_OLED ? CanvasLook.BG_OLED : CanvasLook.SURFACE_N;
     }
 
     // the status line

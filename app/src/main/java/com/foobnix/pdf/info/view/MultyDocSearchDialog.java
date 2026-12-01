@@ -85,7 +85,7 @@ public class MultyDocSearchDialog {
                 Model.get().isSearcingRun = false;
             }
         });
-        builder.show();
+        com.foobnix.canvas.dialogs.CanvasDialogs.style(builder.show());
     }
 
     public static View getDialogView(final FragmentActivity c) {

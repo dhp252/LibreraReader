@@ -67,7 +67,7 @@ public final class RecallScreen implements RecallJob.Screen, VoiceInput.Listener
     /** A press shorter than this keeps listening on until the next tap. */
     private static final long TAP_MS = 350;
     /** The canvas's "listening" dot. */
-    private static final int LIVE_DOT = 0xFFF27420;
+    private static final int LIVE_DOT = com.foobnix.canvas.CanvasLook.WARN;
 
     private final Activity a;
     private final DocumentController dc;

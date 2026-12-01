@@ -38,8 +38,8 @@ import com.foobnix.pdf.info.wrapper.DocumentController;
 public final class LensBridgeScreen implements LensJob.Screen<LensBridge> {
 
     /** The canvas's "where the analogy breaks" card, day. */
-    private static final int BREAKS_FILL = 0xFFFFF8F3;
-    private static final int BREAKS_LINE = 0xFFF3C6A5;
+    private static final int BREAKS_FILL = com.foobnix.canvas.CanvasLook.WARN_CARD;
+    private static final int BREAKS_LINE = com.foobnix.canvas.CanvasLook.WARN_LINE;
 
     private final Activity a;
     private final DocumentController dc;

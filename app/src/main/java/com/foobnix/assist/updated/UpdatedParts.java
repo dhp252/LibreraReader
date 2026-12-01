@@ -16,12 +16,12 @@ import com.foobnix.pdf.info.R;
 final class UpdatedParts {
 
     /** The canvas's orange of a doubtful story and of the objection (day). */
-    static final int WARN_BAR = 0xFFF27420;
-    static final int WARN_LINE = 0xFFF3C6A5;
-    static final int WARN_TINT = 0xFFFFF1E6;
-    static final int WARN_CARD = 0xFFFFF8F3;
-    static final int WARN_LINE_N = 0xFF7A4A24;
-    static final int WARN_CARD_N = 0xFF2B2018;
+    static final int WARN_BAR = com.foobnix.canvas.CanvasLook.WARN;
+    static final int WARN_LINE = com.foobnix.canvas.CanvasLook.WARN_LINE;
+    static final int WARN_TINT = com.foobnix.canvas.CanvasLook.WARN_TINT;
+    static final int WARN_CARD = com.foobnix.canvas.CanvasLook.WARN_CARD;
+    static final int WARN_LINE_N = com.foobnix.canvas.CanvasLook.WARN_LINE_N;
+    static final int WARN_CARD_N = com.foobnix.canvas.CanvasLook.WARN_CARD_N;
 
     private UpdatedParts() {
     }
