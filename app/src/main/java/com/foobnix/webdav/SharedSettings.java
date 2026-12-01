@@ -31,8 +31,8 @@ import java.util.regex.Pattern;
 
 /**
  * Settings shared by all the user's devices through WebDAV: app settings ({@link AppState}),
- * book-view settings ({@link BookCSS}) and AI settings ({@link AiSettings}, the key encrypted with
- * the WebDAV password). Each is a JSON file in {@code profile.<name>/.shared/} on the server,
+ * book-view settings ({@link BookCSS}) and AI settings ({@link AiSettings}, without the API keys,
+ * which stay on each device). Each is a JSON file in {@code profile.<name>/.shared/} on the server,
  * merged setting by setting ({@link SettingsMerge}) against the copy this device merged last.
  * Design: .agents/planning/settings-sync-design.md.
  */
@@ -131,86 +131,56 @@ final class SharedSettings {
     }
 
     /**
-     * AI settings: merged with the keys standing as digests (the base never holds a key, D10),
-     * keys decrypted from and encrypted for the server with the WebDAV password (D2, D9).
+     * AI settings, merged like the others. The API keys are not shared any more (each device keeps
+     * its own, also in its profile folder: {@code model.LocalSecrets}): this device never reads or
+     * writes a key here. A key an older version sealed into the server's copy is passed through as
+     * it is, so a device still on that version neither loses its key nor sees it change.
      */
     private static void syncAi(Context c, WebDavClient client, String path) throws Exception {
-        final String password = WebDav.getPassword(c);
         final File baseFile = WebDav.stateFile(c, "shared-" + AI, AppProfile.SYNC_FOLDER_PROFILE);
 
-        final Map<String, String> localPlain = AiSettings.shared(c);
-        final Map<String, String> local = digestKeys(localPlain);
-
+        final Map<String, String> local = withoutKeys(AiSettings.shared(c));
         final Remote remote = download(c, client, path);
-        Map<String, String> remotePlain = null;
-        Map<String, String> remoteCompared = null;
-        if (remote.values != null) {
-            remotePlain = new LinkedHashMap<>(remote.values);
-            for (String name : AiSettings.SHARED) {
-                if (isKey(name) && remotePlain.containsKey(name)) {
-                    final String sealed = remotePlain.get(name);
-                    final String plain = sealed.isEmpty() ? "" : SecretBox.open(password, sealed);
-                    if (plain == null) {
-                        // sealed with another WebDAV password: unreadable here, as if unchanged
-                        remotePlain.remove(name);
-                    } else {
-                        remotePlain.put(name, plain);
-                    }
-                }
-            }
-            remoteCompared = digestKeys(remotePlain);
-        }
+        final Map<String, String> remoteValues = remote.values == null ? null : withoutKeys(remote.values);
+        final Map<String, String> base = read(baseFile);
 
         final long remoteTime = remote.time;
-        final SettingsMerge.Result result = SettingsMerge.merge(read(baseFile), local, remoteCompared,
-                remoteTime == 0 || AiSettings.modified(c) > remoteTime);
-
-        // back from digests to keys: a key in the result is this device's or the server's
-        final Map<String, String> mergedPlain = new LinkedHashMap<>();
-        for (Map.Entry<String, String> e : result.merged.entrySet()) {
-            String value = e.getValue();
-            if (isKey(e.getKey())) {
-                if (value.equals(local.get(e.getKey()))) {
-                    value = localPlain.get(e.getKey());
-                } else if (remotePlain != null && value.equals(remoteCompared.get(e.getKey()))) {
-                    value = remotePlain.get(e.getKey());
-                }
-            }
-            mergedPlain.put(e.getKey(), value);
-        }
+        final SettingsMerge.Result result = SettingsMerge.merge(base == null ? null : withoutKeys(base), local,
+                remoteValues, remoteTime == 0 || AiSettings.modified(c) > remoteTime);
 
         if (!result.fromRemote.isEmpty()) {
             final Map<String, String> values = new HashMap<>();
             for (String key : result.fromRemote) {
-                values.put(key, mergedPlain.get(key));
+                values.put(key, result.merged.get(key));
             }
             AiSettings.applyShared(c, values);
         }
-        if (remoteCompared == null || !result.merged.equals(remoteCompared)) {
-            final Map<String, String> sealed = new LinkedHashMap<>(mergedPlain);
-            for (String name : AiSettings.SHARED) {
-                final String key = sealed.get(name);
-                if (isKey(name) && key != null && !key.isEmpty()) {
-                    sealed.put(name, SecretBox.seal(password, key));
+        if (remoteValues == null || !result.merged.equals(remoteValues)) {
+            final Map<String, String> out = new LinkedHashMap<>(result.merged);
+            if (remote.values != null) {
+                for (Map.Entry<String, String> e : remote.values.entrySet()) {
+                    if (isKey(e.getKey())) {
+                        out.put(e.getKey(), e.getValue());
+                    }
                 }
             }
-            upload(c, client, path, sealed, remote.entry);
+            upload(c, client, path, out, remote.entry);
         }
         write(baseFile, result.merged);
     }
 
-    private static boolean isKey(String name) {
-        return name.endsWith(".key");
-    }
-
-    private static Map<String, String> digestKeys(Map<String, String> values) {
-        final Map<String, String> out = new LinkedHashMap<>(values);
-        for (Map.Entry<String, String> e : out.entrySet()) {
-            if (isKey(e.getKey()) && !e.getValue().isEmpty()) {
-                e.setValue(SecretBox.digest(e.getValue()));
+    private static Map<String, String> withoutKeys(Map<String, String> values) {
+        final Map<String, String> out = new LinkedHashMap<>();
+        for (Map.Entry<String, String> e : values.entrySet()) {
+            if (!isKey(e.getKey())) {
+                out.put(e.getKey(), e.getValue());
             }
         }
         return out;
+    }
+
+    private static boolean isKey(String name) {
+        return name.endsWith(".key");
     }
 
     /** The shared settings of a settings object, as text (same fields as its own JSON file). */

@@ -8,8 +8,9 @@ import java.util.Map;
 
 /**
  * AI settings, in private preferences (excluded from Android backup). They are shared between the
- * user's devices only by the WebDAV sync ({@code webdav.SharedSettings}), the API key encrypted with
- * the WebDAV password; never through AppState or Google Drive.
+ * user's devices only by the WebDAV sync ({@code webdav.SharedSettings}); never through AppState or
+ * Google Drive. The API keys are not shared at all: each device keeps its own, in the preferences
+ * and in its profile folder ({@code model.LocalSecrets}, so a reinstall finds them).
  */
 public class AiSettings {
 
@@ -41,11 +42,13 @@ public class AiSettings {
     /** Book map (F-013): a chapter with key-passage ideas sends those instead of its text. */
     public boolean mapFromIdeas = false;
 
-    /** Preference names shared between devices (WebDAV); {@code *.key} are the API keys. */
+    /** Preference names shared between devices (WebDAV). The API keys are not among them. */
     public static final String[] SHARED = {"provider",
-            CLAUDE + ".url", CLAUDE + ".model", CLAUDE + ".maxChars", CLAUDE + ".key",
-            OPENAI + ".url", OPENAI + ".model", OPENAI + ".maxChars", OPENAI + ".key",
+            CLAUDE + ".url", CLAUDE + ".model", CLAUDE + ".maxChars",
+            OPENAI + ".url", OPENAI + ".model", OPENAI + ".maxChars",
             "answerLanguage", "highlightsVisible", "barsVisible", "sentencesVisible", "masterPrompt", "mapFromIdeas"};
+    /** Preference names of the API keys: this device's only. */
+    public static final String[] KEYS = {CLAUDE + ".key", OPENAI + ".key"};
     private static final String MODIFIED = "modified";
 
     private static SharedPreferences prefs(Context c) {
@@ -91,8 +94,42 @@ public class AiSettings {
                 .putBoolean("mapFromIdeas", mapFromIdeas)
                 .putLong(MODIFIED, System.currentTimeMillis())
                 .apply();
+        // the key also in the profile folder, so a reinstall finds it (never synced)
+        com.foobnix.model.LocalSecrets.save(c);
         // to the other devices within half a minute, not only at the next full sync
         com.foobnix.webdav.SyncEvents.settingsChanged();
+    }
+
+    /** The API keys saved on this device, by preference name ({@link #KEYS}); unset ones left out. */
+    public static Map<String, String> keys(Context c) {
+        final SharedPreferences p = prefs(c);
+        final Map<String, String> out = new LinkedHashMap<>();
+        for (String name : KEYS) {
+            if (p.contains(name)) {
+                out.put(name, p.getString(name, ""));
+            }
+        }
+        return out;
+    }
+
+    /**
+     * Keys kept in the profile folder, back after a reinstall: only those never saved on this
+     * install (one the user cleared stays cleared). The last-saved time is left as it is.
+     */
+    public static void restoreKeys(Context c, Map<String, String> keys) {
+        final SharedPreferences p = prefs(c);
+        final SharedPreferences.Editor edit = p.edit();
+        boolean changed = false;
+        for (String name : KEYS) {
+            final String value = keys.get(name);
+            if (value != null && !value.isEmpty() && !p.contains(name)) {
+                edit.putString(name, value);
+                changed = true;
+            }
+        }
+        if (changed) {
+            edit.apply();
+        }
     }
 
     /** When the settings were last saved on this device (0: never). */
