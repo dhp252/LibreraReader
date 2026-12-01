@@ -304,6 +304,11 @@ public class ShareDialog {
         if (canExportNotes) {
             items.add(iconText(a, "✎", R.string.marks_export));
         }
+        // erase the highlights, underlines and strike-outs written into the PDF itself
+        final boolean canRemoveHighlights = dc != null && com.foobnix.annotation.RemoveHighlights.canOffer(dc);
+        if (canRemoveHighlights) {
+            items.add(iconText(a, "⌫", R.string.remove_highlights_row));
+        }
 
         final boolean isExternalOrCloud = ExtUtils.isExteralSD(file.getPath()) || Clouds.isCloud(file.getPath());
         boolean canDelete1 =
@@ -465,6 +470,8 @@ public class ShareDialog {
                     ExtUtils.sendFileTo(a, file);
                 } else if (canExportNotes && which == i++) {
                     com.foobnix.annotation.MarksExport.start(a, file.getPath(), dc);
+                } else if (canRemoveHighlights && which == i++) {
+                    com.foobnix.annotation.RemoveHighlights.start(a, dc);
                 } else if (isMainTabs && canDelete && which == i++) {
                     FileInformationDialog.dialogDelete(a, file, onDeleteAction);
                 } else if (isMainTabs && canCopy && which == i++) {

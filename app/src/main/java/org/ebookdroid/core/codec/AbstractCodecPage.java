@@ -60,4 +60,14 @@ public abstract class AbstractCodecPage implements CodecPage {
     public boolean setAnnotationContents(int index, String text) {
         return false;
     }
+
+    @Override
+    public boolean setAnnotationAuthor(int index, String author) {
+        return false;
+    }
+
+    @Override
+    public List<String> getAnnotationAuthors() {
+        return Collections.emptyList();
+    }
 }

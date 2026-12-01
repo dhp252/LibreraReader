@@ -702,8 +702,8 @@ public class VerticalModeController extends DocumentController {
             return;
         }
         final Page target = ctr.getDocumentModel().getPageByDocIndex(page);
-        ctr.getDecodeService().underlineText(page, toQuadPoints(lines), color, AnnotationType.HIGHLIGHT,
-                new ResultResponse<List<Annotation>>() {
+        ctr.getDecodeService().underlineText(page, toQuadPoints(lines), color, AnnotationType.HIGHLIGHT, null,
+                com.foobnix.annotation.HighlightRemoval.AI_AUTHOR, new ResultResponse<List<Annotation>>() {
 
                     @Override
                     public boolean onResultRecive(List<Annotation> annotations) {

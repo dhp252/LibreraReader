@@ -80,6 +80,9 @@ public interface DecodeService {
 	/** Fork (F-008): a markup annotation with its comment, for "Save marks into PDF". */
 	void underlineText(int page, PointF[] points, int color, AnnotationType type, String note, ResultResponse<List<Annotation>> resultResponse);
 
+	/** Fork (remove highlights): as above, and the annotation's author (null: none), which marks who made it. */
+	void underlineText(int page, PointF[] points, int color, AnnotationType type, String note, String author, ResultResponse<List<Annotation>> resultResponse);
+
 	/** Fork (F-008): saves after every annotation change asked for before (ink included), then {@code runnable}. */
 	void saveAnnotationsAfterChanges(String path, Runnable runnable);
 
