@@ -121,6 +121,16 @@ public final class WebDavDownloads {
         return n;
     }
 
+    /** The server path of the queue's book being fetched, null when none is. */
+    public synchronized String activeQueuedPath() {
+        for (Job job : jobs.values()) {
+            if (job.queued && job.active) {
+                return job.entry.path;
+            }
+        }
+        return null;
+    }
+
     /** Books that were in the run being worked off now (for "3 of 12"). */
     public synchronized int doneInRun() {
         return doneInRun;
