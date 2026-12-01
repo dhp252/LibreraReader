@@ -455,7 +455,7 @@ public final class XrayScreen implements XrayJob.Screen {
         body.addView(legend);
 
         if (!AiHighlights.get().isVisible()) {
-            final TextView hidden = text(a.getString(R.string.xray_hidden), CanvasLook.TEXT_SMALL, 400, CanvasLook.muted());
+            final TextView hidden = text(a.getString(R.string.wp_aimenu_xray_hidden), CanvasLook.TEXT_SMALL, 400, CanvasLook.muted());
             hidden.setPadding(0, 0, 0, CanvasLook.dp(8));
             body.addView(hidden);
         }

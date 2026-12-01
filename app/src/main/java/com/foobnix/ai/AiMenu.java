@@ -25,9 +25,8 @@ public final class AiMenu {
         final AiJobs.Target target = AiJobs.Target.of(dc);
         final AiStore.Book data = AiHighlights.get().data();
         final BookChapters.Range chapter = AiJobs.knownChapter(target);
-        final boolean chapterSaved = chapter != null && data.summary(chapter.key) != null;
         final boolean bookSaved = data.summary(AiStore.BOOK) != null;
-        // blue icon: a result is stored (here or synced), grey: opening it asks the API (AiStored)
+        // accent icon: a result is stored (here or synced), muted: opening it asks the API (AiStored)
         final java.util.Set<String> assist = com.foobnix.assist.AssistStore.get().items(target.name, "").keySet();
         final String key = chapter == null ? null : chapter.key;
 
@@ -35,12 +34,12 @@ public final class AiMenu {
         // study mode (F-009): its panel once the book is studied
         final com.foobnix.study.StudySession study = com.foobnix.study.StudySession.of(dc);
         final boolean studying = study != null && study.book().on && study.book().hasPreview();
-        // ✓ once the book has its preview
+        // the icon's colour says whether the book has its preview
         final boolean previewed = study != null && study.book().hasPreview();
         final boolean previewBusy = AiBusyButton.isBusy(dc, AiTask.STUDY_PREVIEW);
-        menu.getMenu().add(mark(a, studying ? R.string.study_panel : R.string.study_this_book, previewed, previewBusy))
+        menu.getMenu().add(mark(a, studying ? R.string.study_panel : R.string.study_this_book, previewBusy))
                 .setIcon(R.drawable.ic_study)
-                .iconColor(AiStored.color(previewed))
+                .iconColor(stored(previewed))
                 .setOnMenuItemClickListener(item -> {
                     if (studying && !previewBusy) {
                         com.foobnix.study.StudyPanel.show(a, dc);
@@ -54,36 +53,35 @@ public final class AiMenu {
         if (com.foobnix.assist.Assist.SKELETON.isOn()) {
             menu.getMenu(R.drawable.glyphicons_115_list, R.string.canvas_t13_skeleton_first,
                     () -> com.foobnix.assist.skeleton.SkeletonScreen.show(a, dc))
-                    .iconColor(AiStored.color(assist.contains(com.foobnix.assist.skeleton.SkeletonData.KEY)));
+                    .iconColor(stored(assist.contains(com.foobnix.assist.skeleton.SkeletonData.KEY)));
         }
         // the book map (F-013), for every book
-        menu.getMenu().add(mark(a, R.string.book_map, com.foobnix.bookmap.MapStore.get().has(target.name),
-                        AiBusyButton.isBusy(dc, AiTask.MAP)))
+        menu.getMenu().add(mark(a, R.string.book_map, AiBusyButton.isBusy(dc, AiTask.MAP)))
                 .setIcon(R.drawable.ic_book_map)
-                .iconColor(AiStored.color(com.foobnix.bookmap.MapStore.get().has(target.name)))
+                .iconColor(stored(com.foobnix.bookmap.MapStore.get().has(target.name)))
                 .setOnMenuItemClickListener(item -> {
                     com.foobnix.bookmap.BookMapView.show(a, dc);
                     return true;
                 });
-        menu.getMenu().add(saved(a, R.string.ai_summary_chapter, chapterSaved))
+        menu.getMenu().add(a.getString(R.string.ai_summary_chapter))
                 .setIcon(R.drawable.glyphicons_588_book_open_text)
-                .iconColor(AiStored.color(AiStored.chapterSummary(data, key)))
+                .iconColor(stored(AiStored.chapterSummary(data, key)))
                 .setOnMenuItemClickListener(item -> {
                     AiSummaryDialog.show(a, dc, false);
                     return true;
                 });
-        menu.getMenu().add(mark(a, R.string.ai_summary_book, bookSaved, AiBusyButton.isBusy(dc, AiTask.BOOK_SUMMARY)))
+        menu.getMenu().add(mark(a, R.string.ai_summary_book, AiBusyButton.isBusy(dc, AiTask.BOOK_SUMMARY)))
                 .setIcon(R.drawable.glyphicons_589_book_open)
-                .iconColor(AiStored.color(bookSaved))
+                .iconColor(stored(bookSaved))
                 .setOnMenuItemClickListener(item -> {
                     AiSummaryDialog.show(a, dc, true);
                     return true;
                 });
         // everything about the book's key passages is one popup down (design-2026-10-25-ai-menu.md)
         final boolean highlightsBusy = AiHighlightDialog.isBusy(dc);
-        menu.getMenu().add(mark(a, R.string.ai_key_passages, data.allMarked(), highlightsBusy) + "  ›")
+        menu.getMenu().add(mark(a, R.string.ai_key_passages, highlightsBusy) + "  ›")
                 .setIcon(R.drawable.ic_ai_sparkle)
-                .iconColor(AiStored.color(AiStored.keyPassages(data, key)))
+                .iconColor(stored(AiStored.keyPassages(data, key)))
                 .setOnMenuItemClickListener(item -> {
                     showKeyPassages(a, anchor, dc, target, data, chapter, highlightsBusy);
                     return true;
@@ -91,7 +89,7 @@ public final class AiMenu {
         // Argument X-ray (canvas, Assist.XRAY): the chapter's argument map from its key passages
         if (com.foobnix.assist.Assist.XRAY.isOn()) {
             menu.getMenu().add(a.getString(R.string.xray_title)).setIcon(R.drawable.canvas_t12_ic_xray)
-                    .iconColor(AiStored.color(AiStored.chapterItem(assist, "xray:", key)))
+                    .iconColor(stored(AiStored.chapterItem(assist, "xray:", key)))
                     .setOnMenuItemClickListener(item -> {
                         com.foobnix.assist.xray.XrayScreen.showHere(a, dc);
                         return true;
@@ -100,7 +98,7 @@ public final class AiMenu {
         // The book, updated (canvas, Assist.UPDATED): what is known today, on this chapter
         if (com.foobnix.assist.Assist.UPDATED.isOn()) {
             menu.getMenu().add(a.getString(R.string.updated_title)).setIcon(R.drawable.canvas_t22_ic_updated)
-                    .iconColor(AiStored.color(AiStored.chapterItem(assist, com.foobnix.assist.updated.UpdatedChapter.PREFIX, key)))
+                    .iconColor(stored(AiStored.chapterItem(assist, com.foobnix.assist.updated.UpdatedChapter.PREFIX, key)))
                     .setOnMenuItemClickListener(item -> {
                         com.foobnix.assist.updated.UpdatedScreen.showHere(a, dc);
                         return true;
@@ -117,7 +115,7 @@ public final class AiMenu {
         // Lens (canvas, Assist.LENS): the chapter's ideas mapped to the fields the reader knows
         if (com.foobnix.assist.Assist.LENS.isOn()) {
             menu.getMenu().add(a.getString(R.string.lens_in_your_terms)).setIcon(R.drawable.canvas_t14_ic_lens)
-                    .iconColor(AiStored.color(AiStored.chapterItem(assist, com.foobnix.assist.lens.LensBridge.PREFIX, key)))
+                    .iconColor(stored(AiStored.chapterItem(assist, com.foobnix.assist.lens.LensBridge.PREFIX, key)))
                     .setOnMenuItemClickListener(item -> {
                         com.foobnix.assist.lens.LensBridgeScreen.showHere(a, dc);
                         return true;
@@ -134,7 +132,7 @@ public final class AiMenu {
         // Semantic zoom (canvas, Assist.ZOOM): the chapter as Full / Lean / Claims / 1 line
         if (com.foobnix.assist.Assist.ZOOM.isOn()) {
             menu.getMenu().add(a.getString(R.string.zoom_title)).setIcon(R.drawable.canvas_t15_ic_zoom)
-                    .iconColor(AiStored.color(AiStored.chapterItem(assist, com.foobnix.assist.zoom.ZoomData.PREFIX, key)))
+                    .iconColor(stored(AiStored.chapterItem(assist, com.foobnix.assist.zoom.ZoomData.PREFIX, key)))
                     .setOnMenuItemClickListener(item -> {
                         com.foobnix.assist.zoom.ZoomScreen.showHere(a, dc);
                         return true;
@@ -170,13 +168,13 @@ public final class AiMenu {
         if (com.foobnix.assist.Assist.PICTURES.isOn()) {
             menu.getMenu(R.drawable.canvas_t27_ic_picture, R.string.canvas_t27_as_picture,
                     () -> com.foobnix.assist.pictures.PictureScreen.showHere(a, dc))
-                    .iconColor(AiStored.color(AiStored.chapterItem(assist, com.foobnix.assist.pictures.PictureSet.PREFIX, key)));
+                    .iconColor(stored(AiStored.chapterItem(assist, com.foobnix.assist.pictures.PictureSet.PREFIX, key)));
         }
         // Fiction companion (canvas T29, Assist.FICTION): who's who as of the reader's page
         if (com.foobnix.assist.Assist.FICTION.isOn()) {
             menu.getMenu(R.drawable.canvas_t29_ic_cast, R.string.canvas_t29_whos_who,
                     () -> com.foobnix.assist.fiction.FictionScreen.show(a, dc))
-                    .iconColor(AiStored.color(assist.contains(com.foobnix.assist.fiction.FictionCast.KEY)));
+                    .iconColor(stored(assist.contains(com.foobnix.assist.fiction.FictionCast.KEY)));
         }
         // The book reads you back (canvas, Assist.READS_YOU): help for this page, and what is stored
         if (com.foobnix.assist.Assist.READS_YOU.isOn()) {
@@ -185,30 +183,17 @@ public final class AiMenu {
         menu.show();
     }
 
-    /** One switch for every book on this device. */
-    private static void showHighlights(Activity a, boolean show) {
-        final AiSettings settings = AiSettings.load(a);
-        settings.highlightsVisible = show;
-        settings.save(a);
-        AiHighlights.get().setVisible(show);
+    /** The icon colour of a row: accent when its result is stored, muted when opening it asks the API. */
+    private static Integer stored(Boolean stored) {
+        return AiStored.color(stored, com.foobnix.canvas.CanvasLook.accent(), com.foobnix.canvas.CanvasLook.muted());
     }
 
-    /** Which layers of the AI highlights are drawn, for every book on this device. */
-    public static void showLayers(Activity a, boolean bars, boolean sentences) {
-        final AiSettings settings = AiSettings.load(a);
-        settings.barsVisible = bars;
-        settings.sentencesVisible = sentences;
-        settings.save(a);
-        AiHighlights.get().setLayers(bars, sentences);
-    }
-
-    private static String saved(Activity a, int text, boolean saved) {
-        return saved ? a.getString(text) + "  ✓" : a.getString(text);
-    }
-
-    /** ✓ when done, "running…" while its task is queued or runs (a tap shows its progress). */
-    private static String mark(Activity a, int text, boolean saved, boolean busy) {
-        return busy ? a.getString(R.string.ai_task_running, a.getString(text)) : saved(a, text, saved);
+    /**
+     * "running…" while its task is queued or runs (a tap shows its progress); done or not is the
+     * icon's colour ({@link AiStored}), no ✓ (DHP 2026-12-01).
+     */
+    private static String mark(Activity a, int text, boolean busy) {
+        return busy ? a.getString(R.string.ai_task_running, a.getString(text)) : a.getString(text);
     }
 
     /** Before an AI task already done is done again: it costs a new request. */
@@ -234,19 +219,19 @@ public final class AiMenu {
                     menu.getMenu(R.drawable.glyphicons_115_list, R.string.ai_ideas_chapter, () -> AiIdeasDialog.showHere(a, dc));
                     break;
                 case HIGHLIGHT_CHAPTER:
-                    // ✓ only for a chapter already known: the menu never reads the book
-                    menu.getMenu().add(saved(a, R.string.ai_highlight_chapter, chapter != null && data.isDone(chapter.key)))
+                    // coloured only for a chapter already known: the menu never reads the book
+                    menu.getMenu().add(a.getString(R.string.ai_highlight_chapter))
                             .setIcon(R.drawable.glyphicons_588_book_open_text)
-                            .iconColor(AiStored.color(AiStored.keyPassages(data, chapter == null ? null : chapter.key)))
+                            .iconColor(stored(AiStored.keyPassages(data, chapter == null ? null : chapter.key)))
                             .setOnMenuItemClickListener(item -> {
                                 AiHighlightDialog.start(a, dc, false);
                                 return true;
                             });
                     break;
                 case HIGHLIGHT_BOOK:
-                    menu.getMenu().add(saved(a, R.string.ai_highlight_book, data.allMarked()))
+                    menu.getMenu().add(a.getString(R.string.ai_highlight_book))
                             .setIcon(R.drawable.glyphicons_589_book_open)
-                            .iconColor(AiStored.color(data.allMarked()))
+                            .iconColor(stored(data.allMarked()))
                             .setOnMenuItemClickListener(item -> {
                                 AiHighlightDialog.start(a, dc, true);
                                 return true;
@@ -257,16 +242,6 @@ public final class AiMenu {
                             .setIcon(R.drawable.ic_ai_sparkle)
                             .setOnMenuItemClickListener(item -> {
                                 AiHighlightDialog.showRunning(a, dc);
-                                return true;
-                            });
-                    break;
-                case SHOW:
-                    menu.getMenu().setIcon(R.drawable.glyphicons_25_eye)
-                            .addCheckbox(a.getString(R.string.ai_show_highlights), AiHighlights.get().isVisible(),
-                                    (button, checked) -> showHighlights(a, checked))
-                            .setOnMenuItemClickListener(item -> {
-                                // a tap on the row beside the box switches too
-                                showHighlights(a, !AiHighlights.get().isVisible());
                                 return true;
                             });
                     break;

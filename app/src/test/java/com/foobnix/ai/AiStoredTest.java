@@ -11,14 +11,14 @@ import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Set;
 
-/** The ✦ menu's colours: blue when a result is stored, grey when opening it asks the API. */
+/** The ✦ menu's colours: accent when a result is stored, muted when opening it asks the API. */
 public class AiStoredTest {
 
     @Test
     public void colours() {
-        assertEquals(Integer.valueOf(AiStored.STORED), AiStored.color(true));
-        assertEquals(Integer.valueOf(AiStored.NOT_STORED), AiStored.color(false));
-        assertNull(AiStored.color(null));
+        assertEquals(Integer.valueOf(0xff2e6b4f), AiStored.color(true, 0xff2e6b4f, 0xff5e6570));
+        assertEquals(Integer.valueOf(0xff5e6570), AiStored.color(false, 0xff2e6b4f, 0xff5e6570));
+        assertNull(AiStored.color(null, 0xff2e6b4f, 0xff5e6570));
     }
 
     @Test

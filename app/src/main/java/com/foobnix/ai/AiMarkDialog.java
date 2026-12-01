@@ -17,8 +17,11 @@ import com.foobnix.pdf.info.R;
 import com.foobnix.pdf.info.wrapper.DocumentController;
 
 /**
- * A tap on an AI mark: its category, the idea it carries, and Explain (one request, streamed, not
+ * An AI mark: its category, the idea it carries, and Explain (one request, streamed, not
  * stored); All ideas opens the chapter's ideas (design-2026-10-21-layered-marks.md).
+ * <p>
+ * A tap on a mark no longer opens it (DHP 2026-12-01: a tap on the page turns it or shows the
+ * bars, marks or not). Kept for another way in, with {@code DocumentController.aiMarkAt}.
  */
 public class AiMarkDialog implements AiJobs.ExplainScreen {
 

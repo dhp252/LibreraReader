@@ -5,13 +5,13 @@ import java.util.List;
 
 /**
  * The rows of the ✦ menu's Key passages popup (design-2026-10-25-ai-menu.md): the ideas first,
- * then running, showing and removing them. While they run, one row shows the progress, and nothing
+ * then running and removing them (showing them is in AI settings only, DHP 2026-12-01). While they run, one row shows the progress, and nothing
  * that writes the same AI file is offered.
  */
 public final class AiMenuRows {
 
     public enum Row {
-        IDEAS, HIGHLIGHT_CHAPTER, HIGHLIGHT_BOOK, PROGRESS, SHOW, GOAL, REMOVE_CHAPTER, REMOVE_BOOK, SAVE_INTO_PDF
+        IDEAS, HIGHLIGHT_CHAPTER, HIGHLIGHT_BOOK, PROGRESS, GOAL, REMOVE_CHAPTER, REMOVE_BOOK, SAVE_INTO_PDF
     }
 
     private AiMenuRows() {
@@ -31,7 +31,6 @@ public final class AiMenuRows {
             rows.add(Row.HIGHLIGHT_CHAPTER);
             rows.add(Row.HIGHLIGHT_BOOK);
         }
-        rows.add(Row.SHOW);
         rows.add(Row.GOAL);
         if (!busy && hasMarks) {
             rows.add(Row.REMOVE_CHAPTER);

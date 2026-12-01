@@ -206,6 +206,7 @@ public class EventDraw implements IEvent {
                 continue;
             }
             rect.offset(-viewState.viewBase.x, -viewState.viewBase.y);
+            AiHighlights.onPage(band, rect, fixedPageBounds.left);
             if (!com.foobnix.assist.xray.XrayStyle.draw(canvas, rect, band)) {
                 canvas.drawRect(rect, highlights.paint(band));
             }
