@@ -121,11 +121,11 @@
                 <ImageView
                     android:id="@+id/starIcon"
                     style="@style/buttonWhite"
-                    android:layout_width="@dimen/wh_button_small"
-                    android:layout_height="@dimen/wh_button_small"
+                    android:layout_width="@dimen/row_action_size"
+                    android:layout_height="@dimen/row_action_size"
+                    android:padding="@dimen/row_action_pad"
                     android:layout_weight="0"
                     android:background="@drawable/bg_round_press"
-                    android:padding="2dip"
                     android:contentDescription="@string/add_to_favorites"
                     android:src="@drawable/glyphicons_9_heart_empty"
                     android:tint="@color/tint_gray" />
@@ -133,11 +133,11 @@
 
                 <ImageView
                     android:id="@+id/itemMenu"
-                    android:layout_width="@dimen/wh_button_small"
-                    android:layout_height="@dimen/wh_button_small"
+                    android:layout_width="@dimen/row_action_size"
+                    android:layout_height="@dimen/row_action_size"
+                    android:padding="@dimen/row_action_pad"
                     android:layout_weight="0"
                     android:background="@drawable/bg_round_press"
-                    android:padding="2dip"
                     android:contentDescription="@string/book_menu"
                     android:src="@drawable/glyphicons_498_more_vertical"
                     android:tint="@color/tint_gray" />
