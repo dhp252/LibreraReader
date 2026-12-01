@@ -25,7 +25,6 @@ public final class AiMenu {
         final AiJobs.Target target = AiJobs.Target.of(dc);
         final AiStore.Book data = AiHighlights.get().data();
         final BookChapters.Range chapter = AiJobs.knownChapter(target);
-        final boolean chapterSaved = chapter != null && data.summary(chapter.key) != null;
         final boolean bookSaved = data.summary(AiStore.BOOK) != null;
         // blue icon: a result is stored (here or synced), grey: opening it asks the API (AiStored)
         final java.util.Set<String> assist = com.foobnix.assist.AssistStore.get().items(target.name, "").keySet();
@@ -35,10 +34,10 @@ public final class AiMenu {
         // study mode (F-009): its panel once the book is studied
         final com.foobnix.study.StudySession study = com.foobnix.study.StudySession.of(dc);
         final boolean studying = study != null && study.book().on && study.book().hasPreview();
-        // ✓ once the book has its preview
+        // the icon's colour says whether the book has its preview
         final boolean previewed = study != null && study.book().hasPreview();
         final boolean previewBusy = AiBusyButton.isBusy(dc, AiTask.STUDY_PREVIEW);
-        menu.getMenu().add(mark(a, studying ? R.string.study_panel : R.string.study_this_book, previewed, previewBusy))
+        menu.getMenu().add(mark(a, studying ? R.string.study_panel : R.string.study_this_book, previewBusy))
                 .setIcon(R.drawable.ic_study)
                 .iconColor(AiStored.color(previewed))
                 .setOnMenuItemClickListener(item -> {
@@ -57,22 +56,21 @@ public final class AiMenu {
                     .iconColor(AiStored.color(assist.contains(com.foobnix.assist.skeleton.SkeletonData.KEY)));
         }
         // the book map (F-013), for every book
-        menu.getMenu().add(mark(a, R.string.book_map, com.foobnix.bookmap.MapStore.get().has(target.name),
-                        AiBusyButton.isBusy(dc, AiTask.MAP)))
+        menu.getMenu().add(mark(a, R.string.book_map, AiBusyButton.isBusy(dc, AiTask.MAP)))
                 .setIcon(R.drawable.ic_book_map)
                 .iconColor(AiStored.color(com.foobnix.bookmap.MapStore.get().has(target.name)))
                 .setOnMenuItemClickListener(item -> {
                     com.foobnix.bookmap.BookMapView.show(a, dc);
                     return true;
                 });
-        menu.getMenu().add(saved(a, R.string.ai_summary_chapter, chapterSaved))
+        menu.getMenu().add(a.getString(R.string.ai_summary_chapter))
                 .setIcon(R.drawable.glyphicons_588_book_open_text)
                 .iconColor(AiStored.color(AiStored.chapterSummary(data, key)))
                 .setOnMenuItemClickListener(item -> {
                     AiSummaryDialog.show(a, dc, false);
                     return true;
                 });
-        menu.getMenu().add(mark(a, R.string.ai_summary_book, bookSaved, AiBusyButton.isBusy(dc, AiTask.BOOK_SUMMARY)))
+        menu.getMenu().add(mark(a, R.string.ai_summary_book, AiBusyButton.isBusy(dc, AiTask.BOOK_SUMMARY)))
                 .setIcon(R.drawable.glyphicons_589_book_open)
                 .iconColor(AiStored.color(bookSaved))
                 .setOnMenuItemClickListener(item -> {
@@ -81,7 +79,7 @@ public final class AiMenu {
                 });
         // everything about the book's key passages is one popup down (design-2026-10-25-ai-menu.md)
         final boolean highlightsBusy = AiHighlightDialog.isBusy(dc);
-        menu.getMenu().add(mark(a, R.string.ai_key_passages, data.allMarked(), highlightsBusy) + "  ›")
+        menu.getMenu().add(mark(a, R.string.ai_key_passages, highlightsBusy) + "  ›")
                 .setIcon(R.drawable.ic_ai_sparkle)
                 .iconColor(AiStored.color(AiStored.keyPassages(data, key)))
                 .setOnMenuItemClickListener(item -> {
@@ -202,13 +200,12 @@ public final class AiMenu {
         AiHighlights.get().setLayers(bars, sentences);
     }
 
-    private static String saved(Activity a, int text, boolean saved) {
-        return saved ? a.getString(text) + "  ✓" : a.getString(text);
-    }
-
-    /** ✓ when done, "running…" while its task is queued or runs (a tap shows its progress). */
-    private static String mark(Activity a, int text, boolean saved, boolean busy) {
-        return busy ? a.getString(R.string.ai_task_running, a.getString(text)) : saved(a, text, saved);
+    /**
+     * "running…" while its task is queued or runs (a tap shows its progress); done or not is the
+     * icon's colour ({@link AiStored}), no ✓ (DHP 2026-12-01).
+     */
+    private static String mark(Activity a, int text, boolean busy) {
+        return busy ? a.getString(R.string.ai_task_running, a.getString(text)) : a.getString(text);
     }
 
     /** Before an AI task already done is done again: it costs a new request. */
@@ -234,8 +231,8 @@ public final class AiMenu {
                     menu.getMenu(R.drawable.glyphicons_115_list, R.string.ai_ideas_chapter, () -> AiIdeasDialog.showHere(a, dc));
                     break;
                 case HIGHLIGHT_CHAPTER:
-                    // ✓ only for a chapter already known: the menu never reads the book
-                    menu.getMenu().add(saved(a, R.string.ai_highlight_chapter, chapter != null && data.isDone(chapter.key)))
+                    // coloured only for a chapter already known: the menu never reads the book
+                    menu.getMenu().add(a.getString(R.string.ai_highlight_chapter))
                             .setIcon(R.drawable.glyphicons_588_book_open_text)
                             .iconColor(AiStored.color(AiStored.keyPassages(data, chapter == null ? null : chapter.key)))
                             .setOnMenuItemClickListener(item -> {
@@ -244,7 +241,7 @@ public final class AiMenu {
                             });
                     break;
                 case HIGHLIGHT_BOOK:
-                    menu.getMenu().add(saved(a, R.string.ai_highlight_book, data.allMarked()))
+                    menu.getMenu().add(a.getString(R.string.ai_highlight_book))
                             .setIcon(R.drawable.glyphicons_589_book_open)
                             .iconColor(AiStored.color(data.allMarked()))
                             .setOnMenuItemClickListener(item -> {
