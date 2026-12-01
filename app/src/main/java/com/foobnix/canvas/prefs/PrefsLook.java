@@ -31,6 +31,7 @@ import com.foobnix.android.utils.LOG;
 import com.foobnix.canvas.CanvasLook;
 import com.foobnix.canvas.CanvasParts;
 import com.foobnix.canvas.dialogs.Controls;
+import com.foobnix.canvas.dialogs.PanelLook;
 import com.foobnix.pdf.info.R;
 import com.foobnix.pdf.info.TintUtil;
 
@@ -406,6 +407,11 @@ public final class PrefsLook {
     }
 
     private static void paint(View v) {
+        paint(v, false);
+    }
+
+    /** @param inCard {@code v} stands inside a card: its rows are aligned to the card's columns */
+    private static void paint(View v, boolean inCard) {
         Object role = v.getTag(R.id.canvas_t07_role);
         Object tag = v.getTag();
         if (HEADER.equals(role)) {
@@ -431,15 +437,18 @@ public final class PrefsLook {
             v.setBackground(CanvasParts.card());
             v.setPadding(CanvasLook.dp(8), CanvasLook.dp(6), CanvasLook.dp(8), CanvasLook.dp(6));
         }
+        if (inCard) {
+            // one left gutter in every card: stray margins go, a sub-option's indent is one step
+            PanelLook.gutter(v);
+        }
         if (v instanceof ViewGroup) {
-            if (v instanceof LinearLayout && v.getParent() instanceof View
-                    && CARD.equals(((View) v.getParent()).getTag(R.id.canvas_t07_role))
-                    && ((LinearLayout) v).getOrientation() == LinearLayout.HORIZONTAL) {
+            if (inCard && v instanceof LinearLayout && ((LinearLayout) v).getOrientation() == LinearLayout.HORIZONTAL) {
                 row((LinearLayout) v);
             }
             ViewGroup g = (ViewGroup) v;
+            boolean inside = inCard || CARD.equals(role);
             for (int i = 0; i < g.getChildCount(); i++) {
-                paint(g.getChildAt(i));
+                paint(g.getChildAt(i), inside);
             }
             return;
         }
@@ -524,13 +533,20 @@ public final class PrefsLook {
         CanvasParts.label(t, false);
     }
 
-    /** A row of a card: at least 48 dp tall, its content centred on the height. */
+    /**
+     * A row of a card: at least 48 dp tall, its content centred on the height; a label with one
+     * value button as two columns (the button on the card's right edge, one column down the
+     * whole panel), a row of buttons only as equal widths ({@link PanelLook#columns},
+     * {@link PanelLook#pair}).
+     */
     private static void row(LinearLayout r) {
         r.setMinimumHeight(CanvasLook.dp(48));
         int g = r.getGravity();
         if ((g & Gravity.VERTICAL_GRAVITY_MASK) == Gravity.TOP) {
             r.setGravity((g & ~Gravity.VERTICAL_GRAVITY_MASK) | Gravity.CENTER_VERTICAL);
         }
+        PanelLook.columns(r);
+        PanelLook.pair(r);
     }
 
     /**

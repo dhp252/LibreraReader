@@ -167,7 +167,7 @@ public final class PanelLook {
      * One left gutter for every row: a stray margin (1 to 10 dp, set row by row in the old
      * layouts) goes; a wider one is a sub-option's indent and becomes one step.
      */
-    private static void gutter(View v) {
+    public static void gutter(View v) {
         if (!(v.getLayoutParams() instanceof ViewGroup.MarginLayoutParams)
                 || !(v.getParent() instanceof LinearLayout)
                 || ((LinearLayout) v.getParent()).getOrientation() != LinearLayout.VERTICAL) {
@@ -194,9 +194,68 @@ public final class PanelLook {
             r.setGravity((g & ~Gravity.VERTICAL_GRAVITY_MASK) | Gravity.CENTER_VERTICAL);
         }
         columns(r);
+        pair(r);
     }
 
-    static void columns(LinearLayout r) {
+    /**
+     * A row of two or more buttons and nothing else ("Restore defaults" beside "Apply"): equal
+     * widths over the whole row, 8 dp apart, so the pair lines up with the rows above it.
+     */
+    public static void pair(LinearLayout r) {
+        int buttons = 0;
+        for (int i = 0; i < r.getChildCount(); i++) {
+            final View c = r.getChildAt(i);
+            if (c.getVisibility() == View.GONE) {
+                continue;
+            }
+            if (!(c instanceof TextView) || !isLink(c) || !(c.getLayoutParams() instanceof LinearLayout.LayoutParams)) {
+                return;
+            }
+            buttons++;
+        }
+        if (buttons < 2) {
+            return;
+        }
+        wide(r);
+        boolean first = true;
+        for (int i = 0; i < r.getChildCount(); i++) {
+            final View c = r.getChildAt(i);
+            if (c.getVisibility() == View.GONE) {
+                continue;
+            }
+            final LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) c.getLayoutParams();
+            lp.width = 0;
+            lp.weight = 1;
+            lp.leftMargin = first ? 0 : CanvasLook.dp(8);
+            lp.rightMargin = 0;
+            c.setLayoutParams(lp);
+            ((TextView) c).setMinWidth(0);
+            first = false;
+        }
+    }
+
+    /**
+     * A row made as wide as its card or panel: itself and the columns holding it that were only
+     * as wide as their content, so the right-hand column lines up across sections.
+     */
+    private static void wide(View row) {
+        View v = row;
+        for (int depth = 0; depth < 3 && v != null; depth++) {
+            final ViewGroup.LayoutParams lp = v.getLayoutParams();
+            if (lp == null || lp.width != ViewGroup.LayoutParams.WRAP_CONTENT) {
+                return;
+            }
+            lp.width = ViewGroup.LayoutParams.MATCH_PARENT;
+            v.setLayoutParams(lp);
+            if (!(v.getParent() instanceof LinearLayout)
+                    || ((LinearLayout) v.getParent()).getOrientation() != LinearLayout.VERTICAL) {
+                return;
+            }
+            v = (View) v.getParent();
+        }
+    }
+
+    public static void columns(LinearLayout r) {
         TextView label = null;
         View spacer = null;
         TextView value = null;
@@ -219,10 +278,7 @@ public final class PanelLook {
         if ((label == null && spacer == null) || value == null) {
             return;
         }
-        if (r.getLayoutParams() != null && r.getLayoutParams().width == ViewGroup.LayoutParams.WRAP_CONTENT) {
-            r.getLayoutParams().width = ViewGroup.LayoutParams.MATCH_PARENT;
-            r.setLayoutParams(r.getLayoutParams());
-        }
+        wide(r);
         final View first = label != null ? label : spacer;
         if (first.getLayoutParams() instanceof LinearLayout.LayoutParams) {
             final LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) first.getLayoutParams();
