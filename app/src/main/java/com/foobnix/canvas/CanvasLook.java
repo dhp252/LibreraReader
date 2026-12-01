@@ -13,6 +13,11 @@ import com.foobnix.pdf.info.R;
  * The look of the "Book That Reads You Back" canvas for the whole app: its colour tokens (day and
  * night), shapes, sizes and fonts.
  * <p>
+ * The palette is "Forest and gold", from the app icon (forest #2E6B4F, gold #D9961A): a warm
+ * paper page, green-black ink, a forest accent and gold for highlights and the sensor. A palette
+ * change is a change to the token values below, plus their XML copies in
+ * {@code res/values/canvas_palette.xml} (CanvasPaletteTest checks the two agree).
+ * <p>
  * The look is always on, except in the Ink (e-ink) theme, which keeps the old look on purpose
  * (no greys, no colour). Every screen that takes this look asks {@link #isOn()} first; the old code
  * path it keeps beside it is the one Ink draws.
@@ -20,42 +25,42 @@ import com.foobnix.pdf.info.R;
 public final class CanvasLook {
 
     // day
-    public static final int BG = 0xFFFFFFFF;
-    public static final int SURFACE = 0xFFFAFAFB;
-    public static final int SURFACE_2 = 0xFFF1F2F5;
-    public static final int LINE = 0xFFE3E5EA;
-    public static final int LINE_STRONG = 0xFFD5D8DE;
-    public static final int INK = 0xFF14161B;
-    public static final int INK_2 = 0xFF464C57;
-    public static final int MUTED = 0xFF5E6570;
-    public static final int ACCENT = 0xFF2F45E0;
-    public static final int ACCENT_PRESSED = 0xFF2337C4;
-    public static final int ACCENT_TINT = 0xFFEEF0FE;
-    public static final int ACCENT_LINE = 0xFFC9D0FB;
-    public static final int CLAIM_TINT = 0xFFE3E7FD;
-    public static final int SENSOR = 0xFFB4460A;
-    public static final int SENSOR_TINT = 0xFFF7B98C;
+    public static final int BG = 0xFFFBFAF6;
+    public static final int SURFACE = 0xFFF5F3EC;
+    public static final int SURFACE_2 = 0xFFF0EEE6;
+    public static final int LINE = 0xFFE0DCD0;
+    public static final int LINE_STRONG = 0xFFCFCABC;
+    public static final int INK = 0xFF1C211D;
+    public static final int INK_2 = 0xFF3D453E;
+    public static final int MUTED = 0xFF626B61;
+    public static final int ACCENT = 0xFF2E6B4F;
+    public static final int ACCENT_PRESSED = 0xFF24563F;
+    public static final int ACCENT_TINT = 0xFFE2EEE7;
+    public static final int ACCENT_LINE = 0xFFBFD8CA;
+    public static final int CLAIM_TINT = 0xFFF5E2B8;
+    public static final int SENSOR = 0xFFA86F0A;
+    public static final int SENSOR_TINT = 0xFFF5E2B8;
     /** Text and marks on an accent fill (day); a switch's thumb. */
     public static final int ON_ACCENT = 0xFFFFFFFF;
     /** A faint mark on the page: arrows, dashes, an empty or "before" state. */
-    public static final int FAINT = 0xFFA5ABB6;
+    public static final int FAINT = 0xFFA3AAA1;
 
     // night
-    public static final int BG_N = 0xFF14161B;
-    public static final int SURFACE_N = 0xFF1B1E24;
-    public static final int SURFACE_2_N = 0xFF23262D;
-    public static final int LINE_N = 0xFF2A2D35;
-    public static final int LINE_STRONG_N = 0xFF3A3E48;
-    public static final int INK_N = 0xFFE9EBEF;
-    public static final int INK_2_N = 0xFFC3C7CF;
-    public static final int MUTED_N = 0xFF9AA0AA;
-    public static final int ACCENT_N = 0xFFAEB9FF;
-    public static final int ACCENT_PRESSED_N = 0xFFC8D0FF;
-    public static final int ACCENT_TINT_N = 0xFF23284A;
-    public static final int ACCENT_LINE_N = 0xFF3A4180;
-    public static final int CLAIM_TINT_N = 0xFF2A3060;
-    public static final int SENSOR_N = 0xFFF2A46B;
-    public static final int SENSOR_TINT_N = 0xFF5A3418;
+    public static final int BG_N = 0xFF111412;
+    public static final int SURFACE_N = 0xFF181D1A;
+    public static final int SURFACE_2_N = 0xFF1E2420;
+    public static final int LINE_N = 0xFF2B322D;
+    public static final int LINE_STRONG_N = 0xFF3A433C;
+    public static final int INK_N = 0xFFE7ECE6;
+    public static final int INK_2_N = 0xFFC2CBC3;
+    public static final int MUTED_N = 0xFF99A69B;
+    public static final int ACCENT_N = 0xFF86C9A4;
+    public static final int ACCENT_PRESSED_N = 0xFFA3D8BA;
+    public static final int ACCENT_TINT_N = 0xFF1D3328;
+    public static final int ACCENT_LINE_N = 0xFF2F5A44;
+    public static final int CLAIM_TINT_N = 0xFF4A3A17;
+    public static final int SENSOR_N = 0xFFE5B04A;
+    public static final int SENSOR_TINT_N = 0xFF4A3A17;
     /** The page in the Dark OLED theme: true black. */
     public static final int BG_OLED = 0xFF000000;
 
@@ -197,6 +202,17 @@ public final class CanvasLook {
      *
      * @param dark the page is drawn dark (the caller's own day or night)
      */
+    /** The theme colour every install started with before "Forest and gold": indigo #3949AB. */
+    public static final int OLD_DEFAULT_THEME_COLOR = 0xFF3949AB;
+
+    /**
+     * The theme colour (AppState.tintThemeColor) to keep after the move to "Forest and gold": the
+     * old default indigo becomes the forest accent, any other colour stays as it is.
+     */
+    public static int forestThemeColor(int saved) {
+        return saved == OLD_DEFAULT_THEME_COLOR ? ACCENT : saved;
+    }
+
     public static String cssTokens(boolean dark) {
         final StringBuilder js = new StringBuilder("(function(s){");
         css(js, "--c-bg", dark ? BG_N : BG);

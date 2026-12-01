@@ -90,15 +90,15 @@ public class AppState {
     /**
      * The trim the chrome is drawn in. Deep and quiet rather than bright: the bars are
      * translucent and the covers show through them, so a colour that competes with the
-     * books reads as noise. Each of these clears 7:1 against the white the labels are set
-     * in, with room to spare once the page lightens them.
+     * books reads as noise. Each of these clears 4.5:1 against the white the labels are set
+     * in (navy, indigo and oxblood clear 7:1; bronze about 6.8:1, the forest about 6.3:1).
      */
-    /** The theme colour a fresh install starts with: the indigo, second in STYLE_COLORS. */
+    /** The theme colour a fresh install starts with: the forest of the icon, second in STYLE_COLORS. */
     public static final int DEFAULT_STYLE_COLOR = 1;
     public static final List<String> STYLE_COLORS = Arrays.asList(//
             "#1B2A4A", // Oxford navy - the leather-bound blue
-            "#3949AB", // indigo - the blue Librera wore before the redesign
-            "#2337C4", // the canvas indigo, a shade down from the reader's accent #2F45E0 to keep 7:1
+            "#2E6B4F", // forest - the green of the app icon and the canvas accent (CanvasLook.ACCENT)
+            "#3949AB", // indigo - the blue Librera wore before the redesign (the default until "Forest and gold")
             "#6B2131", // oxblood
             "#7A5230", // bronze
             "#000000" //
@@ -321,6 +321,8 @@ public class AppState {
     // "0#1,1#1,2#1,3#1,4#1,5#1,6#0,7#1";BETA
     public String tabsOrder9 = DEFAULTS_TABS_ORDER;
     public int tintThemeColor = Color.parseColor(STYLE_COLORS.get(DEFAULT_STYLE_COLOR));
+    /** Set once the old default theme colour (indigo) has been moved to the forest (CanvasLook.forestThemeColor). */
+    public boolean isTintForestMigrated = false;
     public boolean isUiTextColor = false;
     public int uiTextColor = Color.BLUE;
     public int uiTextColorUser = Color.MAGENTA;
@@ -808,6 +810,12 @@ public class AppState {
         }
 
         IO.readObj(AppProfile.syncState, instance);
+        // "Forest and gold": an install still on the old default indigo moves to the forest, once
+        // (a colour the reader picked is kept, and so is the indigo when picked again later)
+        if (!instance.isTintForestMigrated) {
+            instance.tintThemeColor = com.foobnix.canvas.CanvasLook.forestThemeColor(instance.tintThemeColor);
+            instance.isTintForestMigrated = true;
+        }
     }
 
     public void save(final Context a) {

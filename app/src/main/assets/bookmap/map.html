@@ -8,11 +8,11 @@
 /* Book map (F-013): the book runs top to bottom like a metro line diagram, thread lanes on the
    left, moments on the right. Bundled with the app, no network: system fonts only. */
 :root {
-  /* the "Book That Reads You Back" canvas: white sheet, ink, one indigo, mono caps for labels */
+  /* the "Book That Reads You Back" canvas: paper sheet, ink, one forest accent, mono caps for labels */
   /* --c-*: the app's palette (CanvasLook.cssTokens), set by the app once the page has loaded */
-  --bg: var(--c-page, #F6F7F9); --surface: var(--c-card, #FFFFFF); --ink: var(--c-ink, #14161B);
-  --muted: var(--c-muted, #5E6570); --rule: var(--c-line, #E3E5EA);
-  --accent: var(--c-accent, #2F45E0); --sel: var(--c-accent-tint, #EEF0FE); --badge-ink: var(--c-on-accent, #FFFFFF);
+  --bg: var(--c-page, #F0EEE6); --surface: var(--c-card, #FBFAF6); --ink: var(--c-ink, #1C211D);
+  --muted: var(--c-muted, #626B61); --rule: var(--c-line, #E0DCD0);
+  --accent: var(--c-accent, #2E6B4F); --sel: var(--c-accent-tint, #E2EEE7); --badge-ink: var(--c-on-accent, #FFFFFF);
   --l1: #C8323F; --l2: #2563C9; --l3: #1F8A4C; --l4: #BF7200;
   --l5: #7B45C2; --l6: #0A8794; --l7: #B23A79; --lo: #8C96A3;
   --f-sign: ui-monospace, "Roboto Mono", "Droid Sans Mono", monospace;
@@ -21,9 +21,9 @@
   --gut: 20px; --lw: 22px; --sy: 13px;
 }
 :root[data-theme="dark"] {
-  --bg: var(--c-page, #0E0F13); --surface: var(--c-card, #14161B); --ink: var(--c-ink, #E9EBEF);
-  --muted: var(--c-muted, #A5ABB6); --rule: var(--c-line, #2A2D35);
-  --accent: var(--c-accent, #AEB9FF); --sel: var(--c-accent-tint, #232842); --badge-ink: var(--c-on-accent, #14161B);
+  --bg: var(--c-page, #111412); --surface: var(--c-card, #181D1A); --ink: var(--c-ink, #E7ECE6);
+  --muted: var(--c-muted, #99A69B); --rule: var(--c-line, #2B322D);
+  --accent: var(--c-accent, #86C9A4); --sel: var(--c-accent-tint, #1D3328); --badge-ink: var(--c-on-accent, #1C211D);
   --l1: #F06A73; --l2: #6EA0F2; --l3: #4CC27E; --l4: #F0A63A;
   --l5: #A982EA; --l6: #3CC3CF; --l7: #E070AA; --lo: #6F7A89;
   color-scheme: dark;

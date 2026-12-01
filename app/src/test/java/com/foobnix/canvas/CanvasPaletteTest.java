@@ -32,6 +32,15 @@ public class CanvasPaletteTest {
         assertColour((CanvasLook.ACCENT & 0x00FFFFFF) | 0x80000000, xml.get("canvas_accent_half"));
     }
 
+    @Test
+    public void onlyTheOldDefaultThemeColourMovesToTheForest() {
+        assertEquals(CanvasLook.ACCENT, CanvasLook.forestThemeColor(0xFF3949AB));
+        assertEquals(0xFF2E6B4F, CanvasLook.forestThemeColor(0xFF3949AB));
+        assertEquals(0xFF000000, CanvasLook.forestThemeColor(0xFF000000));
+        assertEquals(0xFF6B2131, CanvasLook.forestThemeColor(0xFF6B2131));
+        assertEquals(0xFF1B2A4A, CanvasLook.forestThemeColor(0xFF1B2A4A));
+    }
+
     private static void assertColour(int token, Integer xml) {
         assertNotNull("colour missing from canvas_palette.xml", xml);
         assertEquals(String.format("#%08X vs #%08X", token, xml), token, (int) xml);
