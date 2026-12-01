@@ -670,7 +670,11 @@ public abstract class UIFragment<T> extends Fragment {
                     if (type == FileMetaAdapter.DISPALY_TYPE_LAYOUT_TITLE_DIVIDER) {
                         return num;
                     }
-                    if (type == FileMetaAdapter.DISPLAY_TYPE_DIRECTORY || type == FileMetaAdapter.DISPLAY_TYPE_PLAYLIST) {
+                    if (type == FileMetaAdapter.DISPLAY_TYPE_DIRECTORY) {
+                        // a folder is a tile of one column, like a cover
+                        return 1;
+                    }
+                    if (type == FileMetaAdapter.DISPLAY_TYPE_PLAYLIST) {
                         return folderSpan(num);
                     }
 

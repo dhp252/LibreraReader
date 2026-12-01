@@ -15,6 +15,7 @@ import android.view.ViewGroup;
 import android.view.ViewGroup.LayoutParams;
 import android.widget.ImageView;
 import android.widget.ImageView.ScaleType;
+import android.text.TextUtils;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -126,7 +127,12 @@ public class FileMetaAdapter extends AppRecycleAdapter<FileMeta, RecyclerView.Vi
         }
 
         if (viewType == DISPLAY_TYPE_DIRECTORY) {
-            itemView = LayoutInflater.from(parent.getContext()).inflate(R.layout.browse_dir, parent, false);
+            // in a grid a folder is a tile like a cover, with its name below; in a list a row
+            final boolean grid = adapterType == ADAPTER_GRID || adapterType == ADAPTER_COVERS;
+            itemView = LayoutInflater.from(parent.getContext()).inflate(grid ? R.layout.browse_dir_grid : R.layout.browse_dir, parent, false);
+            if (grid && tempValue == TEMP_VALUE_STAR_GRID_ITEM) {
+                itemView.getLayoutParams().width = ViewGroup.LayoutParams.WRAP_CONTENT;
+            }
             return new DirectoryViewHolder(itemView);
         }
         if (viewType == DISPLAY_TYPE_PLAYLIST) {
@@ -443,6 +449,14 @@ public class FileMetaAdapter extends AppRecycleAdapter<FileMeta, RecyclerView.Vi
 
             if (AppState.get().appTheme == AppState.THEME_DARK_OLED && tempValue2 != TEMP2_RECENT_FROM_BOOK) {
                 paintRow(holder.parent, Color.BLACK);
+            }
+
+            final boolean folderCover = AppState.get().isFolderPreview && !new File(fileMeta.getPath(), "Fonts").isDirectory()
+                    && !(fileMeta.getCusType() != null && fileMeta.getCusType() == DISPLAY_TYPE_PLAYLIST);
+            if (holder.tile != null) {
+                layOutFolderTile(holder, folderCover);
+            } else if (holder.parent.getContext() instanceof MainTabs2 && (adapterType == ADAPTER_LIST || adapterType == ADAPTER_LIST_COMPACT)) {
+                alignFolderRow(holder);
             }
 
             TxtUtils.setInkTextView(holder.title, holder.path, holder.play, holder.count);
@@ -1181,9 +1195,12 @@ public class FileMetaAdapter extends AppRecycleAdapter<FileMeta, RecyclerView.Vi
         public TextView title, path, play, count;
         public ImageView image, starIcon, imageCloud;
         public View parent;
+        /** The tile a folder is drawn on in a grid (null in a list row). */
+        public View tile;
 
         public DirectoryViewHolder(View view) {
             super(view);
+            tile = view.findViewById(R.id.folderTile);
             title = (TextView) view.findViewById(R.id.text1);
             count = (TextView) view.findViewById(R.id.count);
             play = (TextView) view.findViewById(R.id.play);
@@ -1239,6 +1256,58 @@ public class FileMetaAdapter extends AppRecycleAdapter<FileMeta, RecyclerView.Vi
     }
 
     /** Fills a count badge in the row's accent, with a number legible against it. */
+    /**
+     * A folder in a grid: its tile has the width and the 2:3 shape of a book's cover in the same
+     * grid, the folder mark stands centred in it at a fixed size, and a folder's own cover (the
+     * preview) fills it.
+     */
+    private void layOutFolderTile(DirectoryViewHolder holder, boolean cover) {
+        int sizeDP = AppState.get().coverBigSize;
+        if (tempValue == TEMP_VALUE_STAR_GRID_ITEM) {
+            sizeDP = Math.max(80, AppState.get().coverSmallSize);
+        }
+        IMG.updateImageSizeBig(holder.tile, sizeDP);
+        holder.tile.setPadding(0, 0, 0, 0);
+        final ViewGroup.LayoutParams lp = holder.image.getLayoutParams();
+        if (cover) {
+            lp.width = ViewGroup.LayoutParams.MATCH_PARENT;
+            lp.height = ViewGroup.LayoutParams.MATCH_PARENT;
+            holder.image.setScaleType(ScaleType.CENTER_CROP);
+        } else {
+            lp.width = Dips.dpToPx(Math.max(40, sizeDP * 2 / 5));
+            lp.height = lp.width;
+            holder.image.setScaleType(ScaleType.FIT_CENTER);
+        }
+        holder.image.setLayoutParams(lp);
+        if (holder.tile instanceof CardView) {
+            ((CardView) holder.tile).setRadius(TintUtil.coverRadius());
+            // a soft panel behind the mark; the canvas look swaps in its own surface
+            ((CardView) holder.tile).setCardBackgroundColor(0x22888888);
+        }
+        holder.title.setLines(2);
+        holder.title.setMaxLines(2);
+        holder.title.setEllipsize(TextUtils.TruncateAt.END);
+    }
+
+    /**
+     * A folder in a list: its mark stands in a box as wide as a book's cover column, so folder
+     * and book rows start their text at the same place.
+     */
+    private static void alignFolderRow(DirectoryViewHolder holder) {
+        final View box = (View) holder.image.getParent();
+        final ViewGroup.LayoutParams boxLp = box.getLayoutParams();
+        if (boxLp != null) {
+            boxLp.width = Dips.dpToPx(AppState.get().coverSmallSize);
+            box.setLayoutParams(boxLp);
+        }
+        final ViewGroup.LayoutParams lp = holder.image.getLayoutParams();
+        if (lp != null && holder.image.getScaleType() == ScaleType.FIT_CENTER) {
+            lp.width = Dips.dpToPx(40);
+            lp.height = lp.width;
+            holder.image.setLayoutParams(lp);
+        }
+    }
+
     private static void bindCountBadge(TextView badge, CharSequence value) {
         if (badge == null) {
             return;

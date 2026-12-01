@@ -27,6 +27,7 @@
 
            <ImageView
                android:id="@+id/image1"
+               android:layout_centerHorizontal="true"
                android:layout_width="@dimen/wh_button"
                android:layout_height="@dimen/wh_button"
 
