@@ -68,7 +68,20 @@ public final class AiWork extends Worker {
         }
         try {
             return run(app, task, key);
+        } catch (Throwable e) {
+            // a failure outside the job (a notification, the job's set-up): the task ends as
+            // failed, so the screens, the turning ✦ and the next start do not wait for it forever
+            LOG.e(e);
+            final String message = e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName();
+            AiProgress.ended(key, AiProgress.FAILED, message);
+            try {
+                AiNotifications.stopped(app, task, message);
+            } catch (Throwable ignored) {
+                // already logged above; nothing more to tell
+            }
+            return Result.failure();
         } finally {
+            job = null;
             TURN.release();
         }
     }

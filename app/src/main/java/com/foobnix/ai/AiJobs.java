@@ -405,7 +405,7 @@ public final class AiJobs {
             if (activity != null) {
                 activity.runOnUiThread(() -> {
                     if (!cancelled && !Apps.isDestroyedActivity(activity)) {
-                        r.run();
+                        safely(r);
                     }
                 });
                 return;
@@ -413,14 +413,27 @@ public final class AiJobs {
             AiProgress.main(() -> {
                 final Activity owner = screenOwner;
                 if (!cancelled && (owner == null || !Apps.isDestroyedActivity(owner))) {
-                    r.run();
+                    safely(r);
                 }
             });
         }
 
+        /**
+         * A screen update of a job that runs on while its screen may be going away: a dialog shown
+         * or dismissed on a window that is gone (BadTokenException, "not attached to window
+         * manager") is logged instead of taking the app down.
+         */
+        private static void safely(Runnable r) {
+            try {
+                r.run();
+            } catch (RuntimeException e) {
+                LOG.e(e);
+            }
+        }
+
         /** A message for the reader when no screen shows it: a toast from a screen's job; a task's notification says it instead. */
         protected void tell(String text) {
-            if (activity != null) {
+            if (activity != null && !Apps.isDestroyedActivity(activity)) {
                 Toast.makeText(activity, text, Toast.LENGTH_LONG).show();
             }
         }
@@ -1189,7 +1202,7 @@ public final class AiJobs {
             final int count = placed.size();
             ui(() -> {
                 dc.saveAnnotationsToFile();
-                Toast.makeText(activity, string(R.string.ai_saved_into_pdf, count), Toast.LENGTH_LONG).show();
+                tell(string(R.string.ai_saved_into_pdf, count));
             });
         }
 

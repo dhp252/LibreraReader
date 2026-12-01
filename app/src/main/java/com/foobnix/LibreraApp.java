@@ -183,6 +183,9 @@ public class LibreraApp extends Application {
                 }
             });
         }
+        // the last crash's stack trace in Android/data/<package>/files/crash/last.txt (device only),
+        // then on to the handler above or Android's
+        com.foobnix.android.utils.CrashLog.install(this);
 
         WorkManager.getInstance(context).cancelUniqueWork(SEARCH_FRAGMENT_WORKER_NAME);
         WorkManager.getInstance(context).pruneWork();

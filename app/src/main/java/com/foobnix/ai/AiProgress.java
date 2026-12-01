@@ -130,7 +130,7 @@ public final class AiProgress {
             }
         }
         if (screen instanceof TaskScreen) {
-            main(() -> ((TaskScreen) screen).onWaiting(status));
+            toScreen(key, screen, () -> ((TaskScreen) screen).onWaiting(status));
         }
         changed(key);
     }
@@ -149,7 +149,7 @@ public final class AiProgress {
             }
         }
         if (screen instanceof TaskScreen) {
-            main(() -> ((TaskScreen) screen).onEnded(state, message));
+            toScreen(key, screen, () -> ((TaskScreen) screen).onEnded(state, message));
         }
         changed(key);
     }
@@ -169,9 +169,38 @@ public final class AiProgress {
         main(() -> {
             final int state = state(key);
             for (Listener l : listeners) {
-                l.onChanged(key, state);
+                try {
+                    l.onChanged(key, state);
+                } catch (RuntimeException e) {
+                    failed(e);
+                }
             }
         });
+    }
+
+    /**
+     * Tells a screen on the main thread, if it is still the task's screen and its activity is
+     * still there when the call runs: the reader may have closed since the task's thread asked
+     * (a dialog dismissed on a window that is gone crashed the app). A failing screen is logged.
+     */
+    private static void toScreen(String key, Object screen, Runnable call) {
+        main(() -> {
+            synchronized (entries) {
+                final Entry e = entries.get(key);
+                if (e == null || e.screen != screen || !alive(e)) {
+                    return;
+                }
+            }
+            try {
+                call.run();
+            } catch (RuntimeException e) {
+                failed(e);
+            }
+        });
+    }
+
+    private static void failed(RuntimeException e) {
+        android.util.Log.e("AiProgress", "a screen of an AI task failed", e);
     }
 
     // --- a screen's side ---
