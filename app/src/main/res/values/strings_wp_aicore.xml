@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- WP aicore: whole-book AI jobs as one Claude Message Batch -->
+    <string name="ai_batch_setting">Use batch for whole-book jobs (cheaper, slower)</string>
+    <string name="ai_batch_setting_info">Claude only. Key passages of the whole book, the whole-book summary and the book map go as one batch at half the price; answers can take minutes to 24 hours.</string>
+    <string name="ai_batch_sending">Sending a batch of %1$d requests…</string>
+    <string name="ai_batch_waiting">Waiting for batch (%1$d of %2$d done)</string>
+    <string name="ai_batch_waiting_unknown">Waiting for batch</string>
+    <string name="ai_batch_reading">Reading the batch\'s answers…</string>
+</resources>

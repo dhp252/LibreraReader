@@ -12,7 +12,6 @@ import android.os.Build;
 
 import androidx.core.app.NotificationCompat;
 import androidx.work.ForegroundInfo;
-import androidx.work.WorkManager;
 
 import com.foobnix.android.utils.LOG;
 import com.foobnix.librerax.LibreraX;
@@ -31,6 +30,8 @@ public final class AiNotifications {
 
     static final String CHANNEL = "ai_work";
     static final String ACTION_CONTINUE = "com.foobnix.ai.CONTINUE";
+    static final String ACTION_CANCEL = "com.foobnix.ai.CANCEL";
+    static final String EXTRA_KEY = "taskKey";
 
     private AiNotifications() {
     }
@@ -41,12 +42,20 @@ public final class AiNotifications {
                 .setContentText(status)
                 .setOngoing(true)
                 .setProgress(steps, Math.min(step, steps), steps <= 0)
-                .addAction(0, c.getString(R.string.cancel), WorkManager.getInstance(c).createCancelPendingIntent(work));
+                .addAction(0, c.getString(R.string.cancel), cancel(c, task));
         final Notification n = b.build();
         final int id = runningId(task);
         return Build.VERSION.SDK_INT >= 29
                 ? new ForegroundInfo(id, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
                 : new ForegroundInfo(id, n);
+    }
+
+    /** Cancel on the notification: the task stops and its batch, if any, is cancelled ({@link AiWork#cancel}). */
+    private static PendingIntent cancel(Context c, AiTask task) {
+        final Intent stop = new Intent(ACTION_CANCEL).setClass(c, AiWork.Continue.class)
+                .putExtra(EXTRA_KEY, task.key());
+        return PendingIntent.getBroadcast(c, runningId(task), stop,
+                PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
     }
 
     /** Between two runs: why it waits; it goes on by itself. */

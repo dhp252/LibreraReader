@@ -116,7 +116,7 @@ public final class ReadsAutoZoom {
             final ReadsSignals s = ReadsStore.signals(book, r.key);
             s.fit(r.pages());
             final double p = ReadsStore.state(book).pace;
-            a.runOnUiThread(() -> {
+            com.foobnix.ai.SafeRun.ui(a, () -> {
                 if (Apps.isDestroyedActivity(a) || range != r) {
                     return;
                 }
@@ -136,7 +136,7 @@ public final class ReadsAutoZoom {
         }
         readingText = true;
         final BookChapters.Range r = range;
-        new Thread(() -> {
+        com.foobnix.ai.SafeRun.thread(() -> {
             final List<String> pages = new ArrayList<>();
             try (BookText t = BookText.open(target.path, target.width, target.height, target.fontSize)) {
                 if (t != null) {
@@ -148,7 +148,7 @@ public final class ReadsAutoZoom {
                 LOG.e(e);
             }
             final ZoomText read = ZoomText.of(pages);
-            a.runOnUiThread(() -> {
+            com.foobnix.ai.SafeRun.ui(a, () -> {
                 readingText = false;
                 if (Apps.isDestroyedActivity(a) || range != r) {
                     return;

@@ -83,7 +83,7 @@ final class ReadsStoredScreen {
             if (Apps.isDestroyedActivity(a)) {
                 return;
             }
-            a.runOnUiThread(() -> {
+            com.foobnix.ai.SafeRun.ui(a, () -> {
                 if (dialog.isShowing()) {
                     items = found;
                     render();
@@ -170,7 +170,7 @@ final class ReadsStoredScreen {
             if (Apps.isDestroyedActivity(a)) {
                 return;
             }
-            a.runOnUiThread(() -> {
+            com.foobnix.ai.SafeRun.ui(a, () -> {
                 if (onDeleted != null) {
                     onDeleted.run();
                 }

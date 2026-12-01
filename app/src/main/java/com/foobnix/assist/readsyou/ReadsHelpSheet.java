@@ -148,7 +148,7 @@ final class ReadsHelpSheet implements ReadsHelpJob.Screen {
         // the passage and the lens: read from the device, nothing is sent
         final String selected = AppState.get().selectedText;
         final int[] real = ReadingTracker.realPages(dc, dc.getCurentPageFirst1());
-        new Thread(() -> {
+        com.foobnix.ai.SafeRun.thread(() -> {
             final StringBuilder page = new StringBuilder();
             if (selected == null || selected.trim().isEmpty()) {
                 try (BookText text = BookText.open(target.path, target.width, target.height, target.fontSize)) {
@@ -176,7 +176,7 @@ final class ReadsHelpSheet implements ReadsHelpJob.Screen {
             if (Apps.isDestroyedActivity(a)) {
                 return;
             }
-            a.runOnUiThread(() -> {
+            com.foobnix.ai.SafeRun.ui(a, () -> {
                 if (dialog.isShowing()) {
                     ready(sent, fromSelection, cut, profile);
                 }

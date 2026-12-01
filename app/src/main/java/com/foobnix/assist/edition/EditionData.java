@@ -14,7 +14,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.TimeZone;
 import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 
 /**
  * A book's edition as read from the store: the items of the book's assist file and the library's
@@ -24,7 +23,7 @@ import java.util.concurrent.Executors;
 final class EditionData {
 
     /** One thread for the edition's reads and writes, so a save and the load after it keep their order. */
-    static final ExecutorService IO = Executors.newSingleThreadExecutor();
+    static final ExecutorService IO = com.foobnix.ai.SafeRun.singleThread();
 
     final String bookName;
     final EditionModel model;

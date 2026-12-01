@@ -99,7 +99,7 @@ final class ReadsMapScreen {
                 LOG.e(e);
             }
             final boolean found = ok;
-            a.runOnUiThread(() -> {
+            com.foobnix.ai.SafeRun.ui(a, () -> {
                 if (Apps.isDestroyedActivity(a) || !Assist.READS_YOU.isOn()) {
                     return;
                 }

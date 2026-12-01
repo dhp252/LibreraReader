@@ -379,13 +379,21 @@ public final class StudySession {
         final List<BookChapters.Range> known = opening ? null : chapters;
         final java.util.Set<String> knownSplit = new java.util.HashSet<>(book.split);
         new Thread(() -> {
-            final StudyBook b = StudyStore.get().load(name);
+            final StudyBook b;
             List<BookChapters.Range> ch = null;
-            if (b.on && b.hasPreview()) {
-                ch = known != null && !fixed && b.split.equals(knownSplit) ? known : fixed ? stored(b, docPages) : null;
-                if (ch == null) {
-                    ch = fromToc(target, b);
+            try {
+                b = StudyStore.get().load(name);
+                if (b.on && b.hasPreview()) {
+                    ch = known != null && !fixed && b.split.equals(knownSplit) ? known : fixed ? stored(b, docPages) : null;
+                    if (ch == null) {
+                        ch = fromToc(target, b);
+                    }
                 }
+            } catch (RuntimeException e) {
+                // also run when a background preview ends (reloadIfOpen): a failure here must not
+                // take the app down; the study data stays as it was
+                LOG.e(e);
+                return;
             }
             final List<BookChapters.Range> found = ch;
             post(() -> {

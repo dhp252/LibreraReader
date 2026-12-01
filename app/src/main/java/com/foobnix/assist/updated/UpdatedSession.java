@@ -67,7 +67,7 @@ public final class UpdatedSession {
     }
 
     private void load() {
-        new Thread(() -> {
+        com.foobnix.ai.SafeRun.thread(() -> {
             final Map<String, UpdatedChapter> stored = new HashMap<>();
             try {
                 for (Map.Entry<String, JSONObject> e : AssistStore.get().items(name, UpdatedChapter.PREFIX).entrySet()) {

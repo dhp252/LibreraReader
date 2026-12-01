@@ -82,7 +82,7 @@ public final class LensBridgeScreen implements LensJob.Screen<LensBridge> {
         }
         final AiJobs.Target t = AiJobs.Target.of(dc);
         final String author = author(dc);
-        new Thread(() -> {
+        com.foobnix.ai.SafeRun.thread(() -> {
             LensProfile profile = null;
             LensProfile.Level level = LensProfile.Level.NEW;
             BookChapters.Range range = null;
@@ -110,7 +110,7 @@ public final class LensBridgeScreen implements LensJob.Screen<LensBridge> {
             if (Apps.isDestroyedActivity(a)) {
                 return;
             }
-            a.runOnUiThread(() -> {
+            com.foobnix.ai.SafeRun.ui(a, () -> {
                 if (p == null || !p.isSet()) {
                     // the first entry: say what you know well, then come back here
                     LensSetupScreen.show(a, dc, () -> showHere(a, dc));
@@ -409,7 +409,7 @@ public final class LensBridgeScreen implements LensJob.Screen<LensBridge> {
 
     /** The lens was saved: the chip and the "another lens" note follow it. */
     private void lensChanged() {
-        new Thread(() -> {
+        com.foobnix.ai.SafeRun.thread(() -> {
             LensProfile p = null;
             LensProfile.Level l = LensProfile.Level.NEW;
             try {
@@ -423,7 +423,7 @@ public final class LensBridgeScreen implements LensJob.Screen<LensBridge> {
             if (saved == null || Apps.isDestroyedActivity(a)) {
                 return;
             }
-            a.runOnUiThread(() -> {
+            com.foobnix.ai.SafeRun.ui(a, () -> {
                 profile = saved;
                 level = savedLevel;
                 if (dialog.isShowing()) {

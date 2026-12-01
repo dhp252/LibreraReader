@@ -514,7 +514,7 @@ final class EditionScreen implements EditionJob.Screen {
     }
 
     private void ui(Runnable r) {
-        a.runOnUiThread(() -> {
+        com.foobnix.ai.SafeRun.ui(a, () -> {
             if (!Apps.isDestroyedActivity(a) && dialog.isShowing()) {
                 r.run();
             }

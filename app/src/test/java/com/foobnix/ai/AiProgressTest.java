@@ -130,4 +130,46 @@ public class AiProgressTest {
         AiProgress.queued(KEY);
         assertEquals("[" + KEY + "=0, " + KEY + "=1, " + KEY + "=0, " + KEY + "=2]", heard.toString());
     }
+
+    @Test
+    public void aScreenThatFailsOrALeftScreenDoesNotStopTheOthers() {
+        // calls queued for the main thread run later, as on a device
+        final List<Runnable> queued = new ArrayList<>();
+        AiProgress.main = queued::add;
+        final List<String> heard = new ArrayList<>();
+        AiProgress.listen((key, state) -> {
+            throw new IllegalStateException("a listener on a closed screen");
+        });
+        AiProgress.listen((key, state) -> heard.add("state " + state));
+        final Screen left = new Screen();
+        AiProgress.attach(KEY, null, left);
+        AiProgress.started(KEY, new Job());
+        AiProgress.ended(KEY, AiProgress.DONE, "done");
+        // the screen closed after the task's thread asked, before the main thread ran the call
+        AiProgress.detach(KEY, left);
+        for (Runnable r : queued) {
+            r.run();
+        }
+        assertTrue(left.heard.isEmpty());
+        assertEquals("[state 2, state 2]", heard.toString());
+
+        final AiProgress.TaskScreen failing = new AiProgress.TaskScreen() {
+            @Override
+            public void onWaiting(String status) {
+                throw new IllegalArgumentException("View not attached to window manager");
+            }
+
+            @Override
+            public void onEnded(int state, String message) {
+                throw new IllegalArgumentException("View not attached to window manager");
+            }
+        };
+        queued.clear();
+        AiProgress.attach(KEY, null, failing);
+        AiProgress.waiting(KEY, "network");
+        for (Runnable r : queued) {
+            r.run();
+        }
+        assertEquals(AiProgress.WAITING, AiProgress.state(KEY));
+    }
 }

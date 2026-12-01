@@ -229,7 +229,7 @@ public final class PathSession {
         final AiJobs.Target target = AiJobs.Target.of(dc);
         final String layout = layoutOf(dc);
         readingRanges = true;
-        new Thread(() -> {
+        com.foobnix.ai.SafeRun.thread(() -> {
             final PathData stored = PathStore.load(name);
             // the table of contents is read only for a path with something left to read
             final Ranges found = needsRanges(stored) || goToKey != null ? read(target) : null;
@@ -275,7 +275,7 @@ public final class PathSession {
             prevFrom = -1;
             prevLast = -1;
             final AiJobs.Target target = AiJobs.Target.of(dc);
-            new Thread(() -> {
+            com.foobnix.ai.SafeRun.thread(() -> {
                 final Ranges found = read(target);
                 post(() -> {
                     readingRanges = false;

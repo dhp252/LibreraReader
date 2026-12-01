@@ -85,7 +85,7 @@ public final class XrayScreen implements XrayJob.Screen {
             show(a, dc, known.key);
             return;
         }
-        new Thread(() -> {
+        com.foobnix.ai.SafeRun.thread(() -> {
             String key = null;
             try (BookText text = BookText.open(t.path, t.width, t.height, t.fontSize)) {
                 if (text != null) {
@@ -96,7 +96,7 @@ public final class XrayScreen implements XrayJob.Screen {
             }
             final String found = key;
             if (!Apps.isDestroyedActivity(a)) {
-                a.runOnUiThread(() -> show(a, dc, found));
+                com.foobnix.ai.SafeRun.ui(a, () -> show(a, dc, found));
             }
         }, "@T X-ray").start();
     }
@@ -141,10 +141,10 @@ public final class XrayScreen implements XrayJob.Screen {
         render();
 
         final String book = AiHighlights.bookName(dc.getCurrentBook().getPath());
-        new Thread(() -> {
+        com.foobnix.ai.SafeRun.thread(() -> {
             final XrayRatings stored = XrayChapter.load(book, chapter, tree);
             if (stored != null && !Apps.isDestroyedActivity(a)) {
-                a.runOnUiThread(() -> {
+                com.foobnix.ai.SafeRun.ui(a, () -> {
                     if (dialog.isShowing() && job == null) {
                         ratings = stored;
                         render();

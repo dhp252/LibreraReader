@@ -59,7 +59,7 @@ final class EditionPdf {
         }
         busy = true;
         Toast.makeText(a, R.string.canvas_t26_pdf_making, Toast.LENGTH_SHORT).show();
-        new Thread(() -> {
+        com.foobnix.ai.SafeRun.thread(() -> {
             File file = null;
             String error = null;
             try {

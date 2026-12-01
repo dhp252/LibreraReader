@@ -304,7 +304,7 @@ final class UseCheckinScreen {
 
     /** After a write: says how it went, closes the screen, tells the caller. */
     private void done(String failure, int message) {
-        a.runOnUiThread(() -> {
+        com.foobnix.ai.SafeRun.ui(a, () -> {
             saving = false;
             if (Apps.isDestroyedActivity(a)) {
                 return;

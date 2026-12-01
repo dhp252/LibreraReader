@@ -68,7 +68,20 @@ public final class AiWork extends Worker {
         }
         try {
             return run(app, task, key);
+        } catch (Throwable e) {
+            // a failure outside the job (a notification, the job's set-up): the task ends as
+            // failed, so the screens, the turning ✦ and the next start do not wait for it forever
+            LOG.e(e);
+            final String message = e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName();
+            AiProgress.ended(key, AiProgress.FAILED, message);
+            try {
+                AiNotifications.stopped(app, task, message);
+            } catch (Throwable ignored) {
+                // already logged above; nothing more to tell
+            }
+            return Result.failure();
         } finally {
+            job = null;
             TURN.release();
         }
     }
@@ -85,6 +98,7 @@ public final class AiWork extends Worker {
         final AiJobs.Job j = job(app, task);
         job = j;
         j.setSteps((status, step, steps) -> foreground(app, task, status, step, steps));
+        j.setTask(task);
         AiProgress.started(key, j);
         if (isStopped()) {
             j.cancel();
@@ -93,6 +107,9 @@ public final class AiWork extends Worker {
         job = null;
 
         if (o.state == AiJobs.Job.Outcome.OK) {
+            if (j.batchUsed()) {
+                AiBatches.clear(app, key);
+            }
             AiProgress.ended(key, AiProgress.DONE, o.message);
             if (o.message != null && !o.message.isEmpty()) {
                 AiNotifications.done(app, task, o.message);
@@ -111,7 +128,16 @@ public final class AiWork extends Worker {
             // the result of a stopped work is not used
             return Result.failure();
         }
-        if (AiRetry.retryTask(o.retryable, getRunAttemptCount())) {
+        if (o.state == AiJobs.Job.Outcome.WAITING) {
+            // its batch is not answered yet: looked at again after WorkManager's growing backoff
+            // (30 s, 1 min, 2 min ... at most 5 h), or when the app or a book opens (AiBatches)
+            AiProgress.waiting(key, o.message);
+            AiNotifications.waiting(app, task, o.message);
+            return Result.retry();
+        }
+        // runs that only waited for a batch are not failures
+        final int failedRuns = Math.max(0, getRunAttemptCount() - AiBatches.waits(app, key));
+        if (AiRetry.retryTask(o.retryable, failedRuns)) {
             final String message = app.getString(R.string.ai_task_waiting_network);
             AiProgress.waiting(key, message);
             AiNotifications.waiting(app, task, message);
@@ -185,9 +211,24 @@ public final class AiWork extends Worker {
         WorkManager.getInstance(app).enqueueUniqueWork(task.key(), policy, request);
     }
 
-    /** Stops the task (its saved steps stay). */
+    /** Stops the task (its saved steps stay; its batch, if any, is cancelled). */
     public static void cancel(Context c, String key) {
         WorkManager.getInstance(c.getApplicationContext()).cancelUniqueWork(key);
+        AiBatches.cancel(c, key);
+    }
+
+    /** Whether the task is queued and not running (waiting for its turn, the network or a retry). Off the main thread. */
+    static boolean isWaitingToRun(Context c, String key) {
+        try {
+            for (WorkInfo w : WorkManager.getInstance(c.getApplicationContext()).getWorkInfosForUniqueWork(key).get()) {
+                if (w.getState() == WorkInfo.State.ENQUEUED) {
+                    return true;
+                }
+            }
+        } catch (Exception e) {
+            LOG.e(e);
+        }
+        return false;
     }
 
     /** Whether the task is queued, waiting or running. Off the main thread. */
@@ -208,6 +249,14 @@ public final class AiWork extends Worker {
     public static final class Continue extends BroadcastReceiver {
         @Override
         public void onReceive(Context context, Intent intent) {
+            if (AiNotifications.ACTION_CANCEL.equals(intent.getAction())) {
+                // Cancel on the running notification: as Cancel on the task's screen
+                final String key = intent.getStringExtra(AiNotifications.EXTRA_KEY);
+                if (key != null) {
+                    cancel(context, key);
+                }
+                return;
+            }
             final Bundle extras = intent.getExtras();
             if (extras == null) {
                 return;

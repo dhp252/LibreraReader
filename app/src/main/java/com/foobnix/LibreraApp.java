@@ -183,6 +183,9 @@ public class LibreraApp extends Application {
                 }
             });
         }
+        // the last crash's stack trace in Android/data/<package>/files/crash/last.txt (device only),
+        // then on to the handler above or Android's
+        com.foobnix.android.utils.CrashLog.install(this);
 
         WorkManager.getInstance(context).cancelUniqueWork(SEARCH_FRAGMENT_WORKER_NAME);
         WorkManager.getInstance(context).pruneWork();
@@ -191,6 +194,8 @@ public class LibreraApp extends Application {
         com.foobnix.webdav.SyncEvents.init(this);
         com.foobnix.stats.StatsLog.init(this);
         com.foobnix.webdav.ForegroundSync.register(this);
+        // a long AI task waiting for its Claude batch looks at it now
+        com.foobnix.ai.AiBatches.lookSoon(this);
 
 
 

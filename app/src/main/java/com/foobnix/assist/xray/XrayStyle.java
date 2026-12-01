@@ -75,7 +75,7 @@ public final class XrayStyle {
     public static void setMarksShown(final boolean on) {
         marks = on;
         EventBus.getDefault().post(new MessageAiHighlights());
-        new Thread(() -> {
+        com.foobnix.ai.SafeRun.thread(() -> {
             try {
                 AssistStore.get().put(AssistStore.LIBRARY, KEY, new JSONObject().put("marks", on));
             } catch (Exception e) {
@@ -88,7 +88,7 @@ public final class XrayStyle {
         if (!loading.compareAndSet(false, true)) {
             return;
         }
-        new Thread(() -> {
+        com.foobnix.ai.SafeRun.thread(() -> {
             boolean on = true;
             try {
                 final JSONObject o = AssistStore.get().item(AssistStore.LIBRARY, KEY);
