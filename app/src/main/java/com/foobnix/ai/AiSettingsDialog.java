@@ -53,6 +53,7 @@ public class AiSettingsDialog {
     private EditText masterPrompt;
     private EditText maxChars;
     private CheckBox mapFromIdeas;
+    private CheckBox useBatch;
     private CheckBox show;
     private CheckBox bars;
     private CheckBox sentences;
@@ -96,6 +97,7 @@ public class AiSettingsDialog {
         masterPrompt = view.findViewById(R.id.aiMasterPrompt);
         maxChars = view.findViewById(R.id.aiMaxChars);
         mapFromIdeas = view.findViewById(R.id.aiMapFromIdeas);
+        useBatch = view.findViewById(R.id.aiUseBatch);
         show = view.findViewById(R.id.aiShow);
         bars = view.findViewById(R.id.aiBars);
         sentences = view.findViewById(R.id.aiSentences);
@@ -129,6 +131,7 @@ public class AiSettingsDialog {
                 other.barsVisible = settings.barsVisible;
                 other.sentencesVisible = settings.sentencesVisible;
                 other.mapFromIdeas = settings.mapFromIdeas;
+                other.useBatch = settings.useBatch;
                 settings = other;
                 fill();
             }
@@ -275,6 +278,7 @@ public class AiSettingsDialog {
         masterPrompt.setText(settings.masterPrompt);
         maxChars.setText(String.valueOf(settings.maxChars));
         mapFromIdeas.setChecked(settings.mapFromIdeas);
+        useBatch.setChecked(settings.useBatch);
         show.setChecked(settings.highlightsVisible);
         bars.setChecked(settings.barsVisible);
         sentences.setChecked(settings.sentencesVisible);
@@ -295,6 +299,7 @@ public class AiSettingsDialog {
         settings.answerLanguage = language.getText().toString().trim();
         settings.masterPrompt = masterPrompt.getText().toString().trim();
         settings.mapFromIdeas = mapFromIdeas.isChecked();
+        settings.useBatch = useBatch.isChecked();
         settings.highlightsVisible = show.isChecked();
         settings.barsVisible = bars.isChecked();
         settings.sentencesVisible = sentences.isChecked();
