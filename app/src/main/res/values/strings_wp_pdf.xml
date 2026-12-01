@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Remove highlights from this PDF (reader's more-menu) -->
+    <string name="remove_highlights_row">Remove highlights from this PDF…</string>
+    <string name="remove_highlights_scanning">Looking for highlights…</string>
+    <string name="remove_highlights_none">This PDF has no highlights, underlines or strike-outs.</string>
+    <string name="remove_highlights_title">Remove highlights</string>
+    <string name="remove_highlights_warning">This rewrites the PDF file and cannot be undone. Highlights the AI saved into the file are no longer kept by the app, so they do not come back. Ones saved before the AI was named as their author are found by their color.</string>
+    <string name="remove_highlights_ai">Only highlights saved by AI (%1$d)</string>
+    <string name="remove_highlights_all">All highlights, underlines and strike-outs (%1$d)</string>
+    <string name="remove_highlights_do">Remove</string>
+    <string name="remove_highlights_working">Removing highlights…</string>
+    <string name="remove_highlights_done">Removed %1$d highlights, underlines and strike-outs</string>
+    <string name="remove_highlights_failed">Could not remove them. The file was not changed.</string>
+    <string name="remove_highlights_save_first">Could not save your latest annotations first. Nothing was removed.</string>
+</resources>

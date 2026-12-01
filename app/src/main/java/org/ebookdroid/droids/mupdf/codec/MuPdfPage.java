@@ -347,6 +347,50 @@ public class MuPdfPage extends AbstractCodecPage {
 
     private native float[][] getAnnotationDetailsInternal(long docHandle, long pageHandle);
 
+    private native boolean setAnnotationAuthorInternal(long docHandle, long pageHandle, int index, byte[] text);
+
+    private native byte[][] getAnnotationAuthorsInternal(long docHandle, long pageHandle);
+
+    /** Fork (remove highlights); only libMuPDF built from libmupdf_librera_1_28_5.c has it. */
+    @Override
+    public boolean setAnnotationAuthor(int index, String author) {
+        TempHolder.lock.lock();
+        try {
+            if (isRecycled() || author == null) {
+                return false;
+            }
+            return setAnnotationAuthorInternal(docHandle, pageHandle, index, author.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        } catch (UnsatisfiedLinkError e) {
+            LOG.e(e);
+            return false;
+        } finally {
+            TempHolder.lock.unlock();
+        }
+    }
+
+    /** Fork (remove highlights): the author of each annotation, in the order of {@link #getAnnotationsImpl}; null where there is none. */
+    @Override
+    public List<String> getAnnotationAuthors() {
+        final List<String> authors = new ArrayList<>();
+        TempHolder.lock.lock();
+        try {
+            if (isRecycled()) {
+                return authors;
+            }
+            final byte[][] raw = getAnnotationAuthorsInternal(docHandle, pageHandle);
+            if (raw != null) {
+                for (byte[] b : raw) {
+                    authors.add(b == null ? null : new String(b, java.nio.charset.StandardCharsets.UTF_8));
+                }
+            }
+        } catch (UnsatisfiedLinkError e) {
+            LOG.e(e);
+        } finally {
+            TempHolder.lock.unlock();
+        }
+        return authors;
+    }
+
     /** Fork (F-008); only libMuPDF built from libmupdf_librera_1_28_5.c has it. */
     @Override
     public boolean setAnnotationContents(int index, String text) {
