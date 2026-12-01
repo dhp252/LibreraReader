@@ -19,6 +19,7 @@ import com.foobnix.model.AppBook;
 import com.foobnix.model.AppProfile;
 import com.foobnix.model.AppSP;
 import com.foobnix.model.AppState;
+import com.foobnix.model.StoragePaths;
 import com.foobnix.pdf.info.ExtUtils;
 import com.foobnix.pdf.info.wrapper.MagicHelper;
 import com.foobnix.ui2.AppDB;
@@ -38,7 +39,8 @@ import java.util.List;
 import java.util.Locale;
 
 public class BookCSS {
-    /// PATHS
+    /// PATHS: in Download/Yggdrasil (Download/Librera before, renamed by StorageSetup). The
+    /// Librera.Cloud-* folder names stay: the Dropbox and Google Drive sync use them.
 
     public static final String LIBRERA_CLOUD_DROPBOX = "Librera.Cloud-Dropbox";
     public static final String LIBRERA_CLOUD_GOOGLEDRIVE = "Librera.Cloud-GoogleDrive";
@@ -66,16 +68,16 @@ public class BookCSS {
     private static BookCSS instance = new BookCSS();
     public String searchPathsJson;
 
-    public String cachePath = new File(AppProfile.DOWNLOADS_DIR, "Librera/Cache").getPath();
+    public String cachePath = new File(AppProfile.DOWNLOADS_DIR, StoragePaths.NEW_NAME + "/Cache").getPath();
     public String downlodsPath;
 
     ///
-    public String ttsSpeakPath = new File(AppProfile.DOWNLOADS_DIR, "Librera/TTS").getPath();
-    public String backupPath = new File(AppProfile.DOWNLOADS_DIR, "Librera/Backup").getPath();
+    public String ttsSpeakPath = new File(AppProfile.DOWNLOADS_DIR, StoragePaths.NEW_NAME + "/TTS").getPath();
+    public String backupPath = new File(AppProfile.DOWNLOADS_DIR, StoragePaths.NEW_NAME + "/Backup").getPath();
 
-    public String syncDropboxPath = new File(AppProfile.DOWNLOADS_DIR, "Librera/" + LIBRERA_CLOUD_DROPBOX).getPath();
-    public String syncGdrivePath = new File(AppProfile.DOWNLOADS_DIR, "Librera/" + LIBRERA_CLOUD_GOOGLEDRIVE).getPath();
-    public String syncOneDrivePath = new File(AppProfile.DOWNLOADS_DIR, "Librera/" + LIBRERA_CLOUD_ONEDRIVE).getPath();
+    public String syncDropboxPath = new File(AppProfile.DOWNLOADS_DIR, StoragePaths.NEW_NAME + "/" + LIBRERA_CLOUD_DROPBOX).getPath();
+    public String syncGdrivePath = new File(AppProfile.DOWNLOADS_DIR, StoragePaths.NEW_NAME + "/" + LIBRERA_CLOUD_GOOGLEDRIVE).getPath();
+    public String syncOneDrivePath = new File(AppProfile.DOWNLOADS_DIR, StoragePaths.NEW_NAME + "/" + LIBRERA_CLOUD_ONEDRIVE).getPath();
     public String dictPath;
     public String fontFolder;
     public volatile int fontSizeSp = Dips.isXLargeScreen() ? 24 : 20;
@@ -215,7 +217,7 @@ public class BookCSS {
         fontWeight = 400;
 
         fontFolder = AppProfile.syncFontFolder.getPath();
-        downlodsPath = new File(AppProfile.DOWNLOADS_DIR, "Librera").getPath();
+        downlodsPath = new File(AppProfile.DOWNLOADS_DIR, StoragePaths.NEW_NAME).getPath();
         displayFontName = DEFAULT_FONT;
         normalFont = DEFAULT_FONT;
         boldFont = DEFAULT_FONT;

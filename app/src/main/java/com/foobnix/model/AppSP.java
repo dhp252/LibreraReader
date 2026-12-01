@@ -48,6 +48,8 @@ public class AppSP {
 
     public String currentProfile = "";
     public String rootPath1 = getRootDir();
+    /** The old default folders (Librera) were looked at once: renamed, or kept (StorageSetup). */
+    public boolean storageMigrated = false;
 
     // Eye mode (F-010): on this device only (D-91)
     public boolean eyeExplained = false;
@@ -78,30 +80,78 @@ public class AppSP {
     public void init(Context c) {
         sp = c.getSharedPreferences("AppTemp", Context.MODE_PRIVATE);
         load(c);
+        if (!currentProfile.isEmpty() && !sp.contains("rootPath1")) {
+            // saved before the root was: it was the old default folder, renamed by migrateOnce
+            rootPath1 = StorageSetup.oldRoot().getPath();
+        }
         getRootPath(c);
+        if (Android6.canWrite(c) && !isTempRoot(c)) {
+            StorageSetup.migrateOnce(c, this);
+        }
     }
 
+    /**
+     * The folder used while the app may not write to the storage: private to the app, so nothing
+     * there survives a reinstall. Left as soon as the permission is granted ({@link #getRootPath}).
+     */
     public String getTempDir(Context c){
         return new File(c.getExternalFilesDir(null), "Demo").toString();
     }
+
+    /** The default root of a new install: {@code <storage>/Yggdrasil}. */
     public String getRootDir(){
-        return new File(Environment.getExternalStorageDirectory(), "Librera").toString();
+        return new File(Environment.getExternalStorageDirectory(), StoragePaths.NEW_NAME).toString();
     }
+
+    /** The name of the profile a new install starts with. */
+    public static String defaultProfile() {
+        return AppsConfig.IS_LOG ? "BETA" : StoragePaths.NEW_NAME;
+    }
+
     public File getTempDownloadBooks(Context c){
         return new File(c.getExternalFilesDir(null), "TempDownloads");
     }
 
+    /** True while the app works in its private folder because it could not write to the storage. */
+    public boolean isTempRoot(Context c) {
+        return rootPath1 != null && rootPath1.equals(getTempDir(c));
+    }
+
+    /**
+     * The root folder. With no saved profile (a first run, also after a reinstall) the profiles
+     * already on the device are used ({@link StorageSetup#findExisting}); only when there are none
+     * does an empty default profile start in {@code Yggdrasil/}. Nothing is downloaded. Without
+     * the storage permission the app's private folder stands in until the permission is granted:
+     * then the choice is made again, on the next call.
+     */
     public String getRootPath(Context c){
         LOG.d("rootPath2","getRootPath-1",rootPath1, currentProfile);
+        if (!instance.currentProfile.isEmpty() && instance.isTempRoot(c) && Android6.canWrite(c)) {
+            LOG.d("rootPath2", "storage permission granted: choose the profile again");
+            instance.currentProfile = "";
+        }
         if(instance.currentProfile.isEmpty()) {
             if (!Android6.canWrite(c)) {
                 instance.rootPath1 = getTempDir(c);
-                instance.currentProfile = "Demo";
+                instance.currentProfile = defaultProfile();
             } else {
-                instance.rootPath1 =getRootDir();
-                instance.currentProfile = AppsConfig.IS_LOG ? "BETA" : "Librera";
+                StorageSetup.Choice found = null;
+                try {
+                    found = StorageSetup.findExisting();
+                } catch (Exception e) {
+                    LOG.e(e);
+                }
+                if (found != null) {
+                    instance.rootPath1 = found.root;
+                    instance.currentProfile = found.profile;
+                } else {
+                    instance.rootPath1 = getRootDir();
+                    instance.currentProfile = defaultProfile();
+                }
             }
-
+            if (sp != null) {
+                save();
+            }
         }
         LOG.d("rootPath2","getRootPath-2",rootPath1, currentProfile);
         return instance.rootPath1;

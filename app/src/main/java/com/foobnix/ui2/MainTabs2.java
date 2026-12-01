@@ -873,6 +873,17 @@ public class MainTabs2 extends AdsFragmentActivity {
         AppsConfig.isCloudsEnable = false;
 
         LOG.d(TAG, "onResume");
+        if (AppSP.get().isTempRoot(this) && Android6.canWrite(this)) {
+            // the storage permission was granted outside the app (system settings): the profiles
+            // already in Yggdrasil/ (or Librera/) are found and used, and the screen opened again
+            AppProfile.init(this);
+            if (!AppSP.get().isTempRoot(this)) {
+                LOG.d(TAG, "storage permission granted: restart");
+                finish();
+                startActivity(new Intent(this, MainTabs2.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
+                return;
+            }
+        }
         if (Dips.isEInk()) {
             getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         } else {
