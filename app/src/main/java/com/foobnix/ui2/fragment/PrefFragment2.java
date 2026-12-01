@@ -473,6 +473,11 @@ public class PrefFragment2 extends UIFragment {
                     View handle = child.findViewById(R.id.imageDrag);
                     dragLinearLayout.setViewDraggable(child, handle);
                 }
+                // Rows made again here (the "Animate Preferences" box, a Show box) were left in
+                // the old look: the panel's canvas pass ran once, on the first rows.
+                if (CanvasLook.isOn()) {
+                    PrefsLook.tabRows(dragLinearLayout);
+                }
             }
         };
         dragLinear.run();
