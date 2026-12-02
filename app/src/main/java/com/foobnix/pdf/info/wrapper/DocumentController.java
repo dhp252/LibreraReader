@@ -842,6 +842,41 @@ public abstract class DocumentController {
             final long lastRead = bs.t;
             bs.currentPageChanged(getCurentPageFirst1(), getPageCount());
             com.foobnix.stats.ReadingTracker.pageShown(this);
+            com.foobnix.webdav.OpenPositions.pageShown(this);
+            // the reading tools look at the page once it is up: on the first page of an open
+            // they wait a moment, so nothing of theirs is in the way of showing it (DHP 2026-12-03)
+            final Runnable hooks = () -> pageHooks(lastRead);
+            if (firstPageHooks != null) {
+                // a page turned before the first page's turn came: those go first, in order
+                handler2.removeCallbacks(firstPageHooks);
+                final Runnable first = firstPageHooks;
+                firstPageHooks = null;
+                first.run();
+            }
+            if (!firstPageShown) {
+                firstPageShown = true;
+                firstPageHooks = () -> {
+                    firstPageHooks = null;
+                    hooks.run();
+                };
+                handler2.postDelayed(firstPageHooks, FIRST_PAGE_HOOKS_MS);
+            } else {
+                hooks.run();
+            }
+
+            handler2.removeCallbacks(saveCurrentPageRunnable);
+            handler2.postDelayed(saveCurrentPageRunnable, 1000);
+        }
+    }
+
+    /** How long the reading tools wait after the first page of an open shows. */
+    private static final long FIRST_PAGE_HOOKS_MS = 600;
+    private boolean firstPageShown;
+    private Runnable firstPageHooks;
+
+    /** The reading tools that look at each page shown; {@code lastRead}: when the book was read last, before this page. */
+    private void pageHooks(final long lastRead) {
+        try {
             // before Study: its welcome back asks the recap whether it takes its place
             if (com.foobnix.assist.Assist.RECAP.isOn()) com.foobnix.assist.recap.Recap.pageShown(this, lastRead);
             com.foobnix.study.StudySession.pageShown(this, lastRead);
@@ -869,9 +904,8 @@ public abstract class DocumentController {
             if (com.foobnix.assist.Assist.READS_YOU.isOn()) {
                 com.foobnix.assist.readsyou.ReadsYou.pageShown(this);
             }
-
-            handler2.removeCallbacks(saveCurrentPageRunnable);
-            handler2.postDelayed(saveCurrentPageRunnable, 1000);
+        } catch (Exception e) {
+            LOG.e(e);
         }
     }
 

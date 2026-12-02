@@ -1111,24 +1111,28 @@ public class HorizontalViewActivity extends AdsFragmentActivity {
             @Override
             protected Object doInBackground(Object... params) {
                 try {
-                    // where another device left this book, before the position is read
-                    com.foobnix.webdav.WebDav.refreshPositions(getApplicationContext());
+                    // where another device left this book: synced in the background, the book does
+                    // not wait for it (OpenPositions moves it there if the reader has not moved yet)
+                    com.foobnix.webdav.OpenPositions.begin(HorizontalViewActivity.this,
+                            Apps.getBookPathFromActivity(HorizontalViewActivity.this));
                     LOG.d("doRotation(this)", AppState.get().orientation, HorizontalViewActivity.this.getRequestedOrientation());
                     try {
                         //Thread.sleep(3000);
 
+                        // the pager's size, looked at every frame rather than every quarter second
+                        // (a book waited up to 250 ms here for nothing, DHP 2026-12-03)
                         while (viewPager.getHeight() == 0) {
-                            Thread.sleep(250);
+                            Thread.sleep(16);
                         }
                         int count = 0;
                         if (AppState.get().orientation == ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE || AppState.get().orientation == ActivityInfo.SCREEN_ORIENTATION_REVERSE_LANDSCAPE || AppState.get().orientation == ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE) {
-                            while (viewPager.getHeight() > viewPager.getWidth() && count < 20) {
-                                Thread.sleep(250);
+                            while (viewPager.getHeight() > viewPager.getWidth() && count < 300) {
+                                Thread.sleep(16);
                                 count++;
                             }
                         } else if (AppState.get().orientation == ActivityInfo.SCREEN_ORIENTATION_PORTRAIT || AppState.get().orientation == ActivityInfo.SCREEN_ORIENTATION_REVERSE_PORTRAIT || AppState.get().orientation == ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT) {
-                            while (viewPager.getWidth() > viewPager.getHeight() && count < 20) {
-                                Thread.sleep(250);
+                            while (viewPager.getWidth() > viewPager.getHeight() && count < 300) {
+                                Thread.sleep(16);
                                 count++;
                             }
                         }

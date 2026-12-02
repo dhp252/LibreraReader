@@ -356,6 +356,29 @@ public class SharedBooks {
     }
 
     /** The record of a book as the progress file has it now, past the cache (what a sync brought). */
+    /**
+     * The newest record of a book among the other devices' progress files (not this device's),
+     * or null when no other device has read it. A record dated more than a day ahead (a wrong
+     * clock) is left out.
+     */
+    public static AppBook newestElsewhere(String fileName) {
+        AppBook best = null;
+        final long tooLate = System.currentTimeMillis() + 24L * 60 * 60 * 1000;
+        for (File file : AppProfile.getAllFiles(AppProfile.APP_PROGRESS_JSON)) {
+            if (file.equals(AppProfile.syncProgress)) {
+                continue;
+            }
+            final AppBook book = load(IO.readJsonObject(file), fileName);
+            if (TxtUtils.isEmpty(book.path) || book.t <= 0 || book.t > tooLate) {
+                continue;
+            }
+            if (best == null || book.t > best.t) {
+                best = book;
+            }
+        }
+        return best;
+    }
+
     public static AppBook loadFromFile(String fileName) {
         return load(IO.readJsonObject(AppProfile.syncProgress), fileName);
     }

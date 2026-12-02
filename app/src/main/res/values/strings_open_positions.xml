@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- A page turned in the first 2 s of an open waits for the shared positions (OpenPositions, DHP 2026-12-03); English only -->
+    <string name="sync_holding">Syncing with server…</string>
+    <!-- that note once the book went to where another device read last: %1$s the device, %2$d the page -->
+    <string name="sync_jumped_latest">Jumped to the latest place on %1$s (p. %2$d)</string>
+</resources>

@@ -471,26 +471,25 @@ public class WebDav {
         }
     }
 
-    /** How long a book waits for its position from the server before it opens anyway. */
-    private static final long OPEN_WAIT_MS = 1500;
-
     /**
-     * Before a book opens: the shared reading positions alone are synced, so the book opens where
-     * another device left it. Waits {@link #OPEN_WAIT_MS} at most; offline, Wi-Fi only without
-     * Wi-Fi, WebDAV off, or while a full sync runs, it returns at once. Call from a background thread.
+     * When a book opens: the shared reading positions alone are synced, in the background. The
+     * book does not wait for it (DHP 2026-12-03: "don't make the reader wait any moment"):
+     * {@code done} runs on the sync's thread once it is over, with whether this device's copy
+     * changed, and {@link OpenPositions} moves the open book there if the reader has not moved yet.
+     * Offline, Wi-Fi only without Wi-Fi, WebDAV off, or while a full sync runs (it brings the
+     * positions anyway), nothing starts and false comes back.
      */
-    public static void refreshPositions(final Context c) {
+    public static boolean refreshPositionsAsync(final Context c, final PositionsDone done) {
         if (!isEnabled(c) || AppProfile.SYNC_FOLDER_ROOT == null
                 || (BookCSS.get().isSyncWifiOnly && !Apps.isWifiEnabled(c))) {
-            return;
+            return false;
         }
         if (fullSyncRunning) {
-            // it would only wait for the lock (books opened slowly, DHP 2026-12-02); the full
-            // sync brings the positions anyway
-            return;
+            return false;
         }
         final String profile = currentProfile();
-        final Thread thread = new Thread(() -> {
+        new Thread(() -> {
+            boolean changed = false;
             // one sync of a profile at a time: they share its state file
             synchronized (WebDav.class) {
                 try {
@@ -498,18 +497,22 @@ public class WebDav {
                             .syncPaths(Collections.singleton(AppProfile.APP_PROGRESS_JSON));
                     if (r.changedLocal()) {
                         SharedBooks.preloadAll(true);
+                        changed = true;
                     }
                 } catch (Exception e) {
                     LOG.d("WebDav positions", e.getMessage());
                 }
             }
-        }, "@T webdav positions");
-        thread.start();
-        try {
-            thread.join(OPEN_WAIT_MS);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-        }
+            if (done != null) {
+                done.done(changed);
+            }
+        }, "@T webdav positions").start();
+        return true;
+    }
+
+    /** The end of {@link #refreshPositionsAsync}. */
+    public interface PositionsDone {
+        void done(boolean changed);
     }
 
     /**

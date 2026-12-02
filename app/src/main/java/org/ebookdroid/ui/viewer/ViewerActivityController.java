@@ -616,8 +616,9 @@ public class ViewerActivityController extends ActionController<VerticalViewActiv
             try {
                 //Thread.sleep(3000);
                 m_fileName = Apps.getBookPathFromActivity(getActivity());
-                // where another device left this book: read again after the shared positions came
-                com.foobnix.webdav.WebDav.refreshPositions(getActivity().getApplicationContext());
+                // where another device left this book: synced in the background, the book does
+                // not wait for it (OpenPositions moves it there if the reader has not moved yet)
+                com.foobnix.webdav.OpenPositions.begin(getActivity(), m_fileName);
                 SettingsManager.getBookSettings(m_fileName);
 
                 documentModel.open(m_fileName, m_password);

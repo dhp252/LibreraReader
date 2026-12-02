@@ -52,6 +52,7 @@ public final class BookSync {
             }
             shown = new WeakReference<>(dc);
             SyncEvents.bookShown(dc.getCurrentBook().getPath());
+            OpenPositions.shown(dc);
         } catch (Exception e) {
             LOG.e(e);
         }
@@ -100,16 +101,44 @@ public final class BookSync {
 
     /** Goes where another device read last, if that is newer than anything done here. */
     private static void follow(final DocumentController dc, final AppBook current, final AppBook synced) {
+        follow(dc, current, synced, current.t);
+    }
+
+    /**
+     * Just after a book opened without waiting for the positions (OpenPositions): goes where
+     * another device read last if that is newer than {@code knownBefore}, the newest read known
+     * here before the book opened. Opening itself dates this device's record, so it is not the
+     * one to compare with; the caller has checked the reader did not turn a page since.
+     */
+    static String followAfterOpen(final DocumentController dc, final long knownBefore, final AppBook elsewhere) {
+        try {
+            final AppBook current = SettingsManager.getBookSettings();
+            if (current == null || dc.getActivity() == null || dc.getActivity().isFinishing()) {
+                return null;
+            }
+            return follow(dc, current, elsewhere, knownBefore);
+        } catch (Exception e) {
+            LOG.e(e);
+            return null;
+        }
+    }
+
+    /**
+     * When the book went to the other device's page, a line saying so ("Jumped to the latest
+     * place on …"); null when it stayed.
+     */
+    private static String follow(final DocumentController dc, final AppBook current, final AppBook synced,
+                                 final long localTime) {
         final int pages = dc.getPageCount();
         if (pages <= 0 || synced.t <= 0) {
-            return;
+            return null;
         }
         final int page = dc.findBookmarkPage(synced.getCurrentPage(pages).viewIndex + 1, null, synced.pt);
         final int here = dc.getCurentPageFirst1();
         final boolean busy = TTSEngine.get().isPlaying() || AppState.get().isAutoScroll || AnnotationSession.isShownFor(dc);
         final String device = TextUtils.isEmpty(synced.dv) ? dc.getActivity().getString(R.string.sync_other_device) : synced.dv;
 
-        switch (JumpRule.decide(current.t, here, synced.t, page, busy)) {
+        switch (JumpRule.decide(localTime, here, synced.t, page, busy)) {
             case JumpRule.JUMP:
                 current.follow(synced, page);
                 com.foobnix.stats.ReadingTracker.nextJumpVia(com.foobnix.stats.StatsEvent.VIA_SYNC);
@@ -121,7 +150,7 @@ public final class BookSync {
                             com.foobnix.study.StudySession.nextJumpIsSync();
                             dc.onGoToPage(here);
                         });
-                break;
+                return dc.getActivity().getString(R.string.sync_jumped_latest, device, page);
             case JumpRule.OFFER:
                 note(dc.getActivity(), dc.getActivity().getString(R.string.sync_is_at, page, device),
                         dc.getActivity().getString(R.string.go), () -> {
@@ -130,9 +159,9 @@ public final class BookSync {
                             com.foobnix.study.StudySession.nextJumpIsSync();
                             dc.onGoToPage(page);
                         });
-                break;
+                return null;
             default:
-                break;
+                return null;
         }
     }
 
