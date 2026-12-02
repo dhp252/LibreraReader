@@ -26,17 +26,17 @@ public class AiMenuRowsTest {
                 heads.add(r);
             }
         }
-        assertEquals(Arrays.asList(Row.HEAD_CHAPTER, Row.HEAD_BOOK, Row.HEAD_REMEMBER, Row.HEAD_EXPLORE, Row.HEAD_MORE), heads);
-        assertEquals("the menu starts with a head", Row.HEAD_CHAPTER, AiMenuRows.main().get(0));
+        assertEquals(Arrays.asList(Row.HEAD_BOOK, Row.HEAD_CHAPTER, Row.HEAD_REMEMBER, Row.HEAD_EXPLORE, Row.HEAD_MORE), heads);
+        assertEquals("the menu starts with the whole book (DHP 2026-12-02)", Row.HEAD_BOOK, AiMenuRows.main().get(0));
     }
 
     @Test
     public void rowsUnderTheirHeads() {
         final List<Row> rows = AiMenuRows.main();
-        assertEquals(Arrays.asList(Row.HEAD_CHAPTER, Row.IN_SHORT, Row.MARK_CHAPTER, Row.XRAY, Row.LENS, Row.PICTURE,
-                Row.UPDATED, Row.ANOTHER_WAY), rows.subList(0, 8));
         assertEquals(Arrays.asList(Row.HEAD_BOOK, Row.SKELETON, Row.BOOK_MAP, Row.STUDY, Row.WHOS_WHO, Row.MARK_BOOK),
-                rows.subList(8, 14));
+                rows.subList(0, 6));
+        assertEquals(Arrays.asList(Row.HEAD_CHAPTER, Row.IN_SHORT, Row.MARK_CHAPTER, Row.XRAY, Row.LENS, Row.PICTURE,
+                Row.UPDATED, Row.ANOTHER_WAY), rows.subList(6, 14));
         assertEquals(Arrays.asList(Row.HEAD_REMEMBER, Row.RECALL, Row.REVIEW_CHAPTER, Row.REVIEW_TODAY, Row.USE_IT,
                 Row.EDITION), rows.subList(14, 20));
         assertEquals(Arrays.asList(Row.HEAD_EXPLORE, Row.PATH, Row.TOPIC, Row.CONNECTIONS), rows.subList(20, 24));

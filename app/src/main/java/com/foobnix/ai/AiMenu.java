@@ -7,27 +7,68 @@ import android.view.View;
 import com.foobnix.pdf.info.AppsConfig;
 import com.foobnix.pdf.info.R;
 import com.foobnix.pdf.info.view.MyPopupMenu;
+import com.foobnix.pdf.info.view.MyProgressDialog;
 import com.foobnix.pdf.info.wrapper.DocumentController;
 
 /**
  * The ✦ button at the top of an open book, Layout A (DHP 2026-12-02): one level, every AI tool
- * under the heads This chapter / This book / Remember / Explore / More ({@link AiMenuRows}). The
- * icon colour says whether its result is stored (accent) or opening it asks the API (muted); a
- * task going on says "running…". Settings for every book are in AI settings.
+ * under the heads This book / This chapter / Remember / Explore / More ({@link AiMenuRows}). A
+ * row whose result is stored ends in a "Ready" pill; a task going on says "running…". Settings
+ * for every book are in AI settings.
  */
 public final class AiMenu {
 
     private AiMenu() {
     }
 
+    /** A menu waiting for the book's chapters: a second tap does not open a second one. */
+    private static boolean opening;
+
+    /**
+     * Opens the menu. Its chapter rows can only say "Ready" once the chapter at the page is known,
+     * and that takes the book's table of contents: the first time in a layout it is read here, in
+     * the background (a "checking" note if it takes a moment), before the menu shows.
+     * <p>
+     * DHP 2026-12-02: on first open no chapter row said Ready; after one chapter tool was opened
+     * (which read the contents) they all did.
+     */
     public static void show(final Activity a, final View anchor, final DocumentController dc) {
-        if (dc == null || dc.getCurrentBook() == null) {
+        if (dc == null || dc.getCurrentBook() == null || opening) {
             return;
         }
         final AiJobs.Target target = AiJobs.Target.of(dc);
+        final BookChapters.Range known = AiJobs.knownChapter(target);
+        if (known != null) {
+            build(a, anchor, dc, target, known);
+            return;
+        }
+        opening = true;
+        final MyProgressDialog[] wait = {null};
+        final Runnable slow = () -> {
+            if (!a.isFinishing()) {
+                wait[0] = MyProgressDialog.show(a, a.getString(R.string.ai_menu_checking));
+            }
+        };
+        anchor.postDelayed(slow, 400);
+        new Thread(() -> {
+            final BookChapters.Range chapter = AiJobs.chapterAt(target);
+            a.runOnUiThread(() -> {
+                opening = false;
+                anchor.removeCallbacks(slow);
+                if (wait[0] != null) {
+                    wait[0].dismiss();
+                }
+                if (!a.isFinishing() && dc.getCurrentBook() != null) {
+                    build(a, anchor, dc, target, chapter);
+                }
+            });
+        }, "ai-menu-chapter").start();
+    }
+
+    private static void build(final Activity a, final View anchor, final DocumentController dc,
+                              final AiJobs.Target target, final BookChapters.Range chapter) {
         final AiStore.Book data = AiHighlights.get().data();
-        final BookChapters.Range chapter = AiJobs.knownChapter(target);
-        // accent icon: a result is stored (here or synced), muted: opening it asks the API (AiStored)
+        // a result stored here or synced says "Ready" (AiStored)
         final java.util.Set<String> assist = com.foobnix.assist.AssistStore.get().items(target.name, "").keySet();
         final String key = chapter == null ? null : chapter.key;
         final boolean marking = AiHighlightDialog.isBusy(dc);
