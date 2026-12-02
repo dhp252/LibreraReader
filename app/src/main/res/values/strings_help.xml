@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- the "?" beside settings that need explaining (canvas.HelpTip, DHP 2026-12-02); English only -->
+    <string name="help_tip_what_is">What is this?</string>
+    <string name="help_ai_show">Colours, in every book, the passages the AI marked with \"Mark key passages\". Off hides all AI marks; the stored results stay.</string>
+    <string name="help_ai_bars">A thin coloured bar in the left margin, beside a paragraph the AI says you should read in full, because one sentence is not enough to get its idea. The colour is the kind of idea (see Colors…). Only \"Mark key passages\" makes them, and many chapters have none: there the key sentences are enough.</string>
+    <string name="help_ai_sentences">Colours the one to three sentences that carry each idea the AI found. The colour is the kind of idea (see Colors…).</string>
+    <string name="help_ai_xray">Draws the same marks by the job they do instead of one fill: a claim gets the gold tint, evidence a solid underline, an example a dotted one, a caveat is greyed. Turn it on to see how an argument is built.</string>
+    <string name="help_ai_updated">A small round mark in the right margin beside a sentence that \"The book, updated\" has a note on: a fact or number that is out of date, or (orange) a story that is doubtful. The notes themselves are in \"The book, updated\" in the AI menu.</string>
+    <string name="help_ai_language">The language of the AI\'s own words: summaries, ideas, questions. Leave it empty to get the book\'s language.</string>
+    <string name="help_ai_master_prompt">Added to every AI request, for example \"I am a nurse; use examples from a hospital\". Leave it empty for none.</string>
+    <string name="help_ai_max_chars">How much book text goes in one request. A longer chapter or book is sent in parts. Bigger means fewer requests, but each costs more and some models refuse very long text.</string>
+    <string name="help_ai_map_from_ideas">When a chapter\'s key passages are already stored, the Book map is made from them instead of sending the chapter\'s text again: cheaper and faster, a little less detailed.</string>
+</resources>
