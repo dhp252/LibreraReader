@@ -13,8 +13,9 @@ import com.foobnix.pdf.info.R;
  * The look of the "Book That Reads You Back" canvas for the whole app: its colour tokens (day and
  * night), shapes, sizes and fonts.
  * <p>
- * The palette is "Forest and gold", from the app icon (forest #2E6B4F, gold #D9961A): a warm
- * paper page, green-black ink, a forest accent and gold for highlights and the sensor. A palette
+ * By day the palette is "Forest and gold", from the app icon (forest #2E6B4F, gold #D9961A): a
+ * warm paper page, green-black ink, a forest accent and gold for highlights and the sensor. By
+ * night (Dark, Dark OLED) it is slate with a periwinkle accent #AEB9FF (DHP 2026-12-02). A palette
  * change is a change to the token values below, plus their XML copies in
  * {@code res/values/canvas_palette.xml} (CanvasPaletteTest checks the two agree).
  * <p>
@@ -45,22 +46,22 @@ public final class CanvasLook {
     /** A faint mark on the page: arrows, dashes, an empty or "before" state. */
     public static final int FAINT = 0xFFA3AAA1;
 
-    // night
-    public static final int BG_N = 0xFF111412;
-    public static final int SURFACE_N = 0xFF181D1A;
-    public static final int SURFACE_2_N = 0xFF1E2420;
-    public static final int LINE_N = 0xFF2B322D;
-    public static final int LINE_STRONG_N = 0xFF3A433C;
-    public static final int INK_N = 0xFFE7ECE6;
-    public static final int INK_2_N = 0xFFC2CBC3;
-    public static final int MUTED_N = 0xFF99A69B;
-    public static final int ACCENT_N = 0xFF86C9A4;
-    public static final int ACCENT_PRESSED_N = 0xFFA3D8BA;
-    public static final int ACCENT_TINT_N = 0xFF1D3328;
-    public static final int ACCENT_LINE_N = 0xFF2F5A44;
-    public static final int CLAIM_TINT_N = 0xFF4A3A17;
-    public static final int SENSOR_N = 0xFFE5B04A;
-    public static final int SENSOR_TINT_N = 0xFF4A3A17;
+    // night: slate, periwinkle accent
+    public static final int BG_N = 0xFF14161B;
+    public static final int SURFACE_N = 0xFF1B1E24;
+    public static final int SURFACE_2_N = 0xFF23262D;
+    public static final int LINE_N = 0xFF2A2D35;
+    public static final int LINE_STRONG_N = 0xFF3A3E48;
+    public static final int INK_N = 0xFFE9EBEF;
+    public static final int INK_2_N = 0xFFC3C7CF;
+    public static final int MUTED_N = 0xFF9AA0AA;
+    public static final int ACCENT_N = 0xFFAEB9FF;
+    public static final int ACCENT_PRESSED_N = 0xFFC8D0FF;
+    public static final int ACCENT_TINT_N = 0xFF23284A;
+    public static final int ACCENT_LINE_N = 0xFF3A4180;
+    public static final int CLAIM_TINT_N = 0xFF2A3060;
+    public static final int SENSOR_N = 0xFFF2A46B;
+    public static final int SENSOR_TINT_N = 0xFF5A3418;
     /** The page in the Dark OLED theme: true black. */
     public static final int BG_OLED = 0xFF000000;
 

@@ -193,7 +193,7 @@ public final class AiMenu {
         if (!com.foobnix.canvas.CanvasLook.isOn()) {
             return AiStored.color(stored, com.foobnix.canvas.CanvasLook.accent(), com.foobnix.canvas.CanvasLook.muted());
         }
-        // the menu's own day or night (a reader's page), not the app theme's
+        // the menu's own surface (its window's day or night)
         final int[] colors = com.foobnix.canvas.dialogs.CanvasDialogs.storedColors(a);
         return AiStored.color(stored, colors[0], colors[1]);
     }

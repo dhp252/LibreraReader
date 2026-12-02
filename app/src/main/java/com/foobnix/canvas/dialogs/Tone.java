@@ -31,33 +31,6 @@ final class Tone {
         this.night = night;
     }
 
-    /**
-     * For a popup menu, whose rows are all coloured here: in a reader it takes the page's day or
-     * night, as the reader's bars do ({@code ReaderChrome}), so a day page under a dark app theme
-     * gets a light menu (DHP 2026-12-02); elsewhere as {@link #of}.
-     */
-    static Tone ofPopup(Context c) {
-        if (inReader(c)) {
-            return new Tone(com.foobnix.pdf.info.wrapper.ReaderChrome.isNight());
-        }
-        return of(c);
-    }
-
-    /** The context is (or wraps) one of the two reader screens. */
-    static boolean inReader(Context c) {
-        for (int i = 0; c != null && i < 8; i++) {
-            if (c instanceof com.foobnix.pdf.search.activity.HorizontalViewActivity
-                    || c instanceof org.ebookdroid.ui.viewer.VerticalViewActivity) {
-                return true;
-            }
-            if (!(c instanceof android.content.ContextWrapper)) {
-                return false;
-            }
-            c = ((android.content.ContextWrapper) c).getBaseContext();
-        }
-        return false;
-    }
-
     static Tone of(Context c) {
         if (c == null) {
             return new Tone(CanvasLook.isNight());
