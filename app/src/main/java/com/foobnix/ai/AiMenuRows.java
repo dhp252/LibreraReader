@@ -1,42 +1,61 @@
 package com.foobnix.ai;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
 /**
- * The rows of the ✦ menu's Key passages popup (design-2026-10-25-ai-menu.md): the ideas first,
- * then running and removing them (showing them is in AI settings only, DHP 2026-12-01). While they run, one row shows the progress, and nothing
- * that writes the same AI file is offered.
+ * The rows of the ✦ menu, Layout A (DHP 2026-12-02): one level, under the heads This chapter,
+ * This book, Remember, Explore and More; every tool always there. Only the destructive key
+ * passage tools are one popup down ({@link #keyPassageTools}). No Android here.
  */
 public final class AiMenuRows {
 
     public enum Row {
-        IDEAS, HIGHLIGHT_CHAPTER, HIGHLIGHT_BOOK, PROGRESS, GOAL, REMOVE_CHAPTER, REMOVE_BOOK, SAVE_INTO_PDF
+        HEAD_CHAPTER, IN_SHORT, MARK_CHAPTER, XRAY, LENS, PICTURE, UPDATED, ANOTHER_WAY,
+        HEAD_BOOK, SKELETON, BOOK_MAP, STUDY, WHOS_WHO, MARK_BOOK,
+        HEAD_REMEMBER, RECALL, REVIEW_CHAPTER, REVIEW_TODAY, USE_IT, EDITION,
+        HEAD_EXPLORE, PATH, TOPIC, CONNECTIONS,
+        HEAD_MORE, KEY_PASSAGE_TOOLS, HOW_YOU_READ, STORED;
+
+        /** A section head: named, not tapped. */
+        public boolean isHead() {
+            return name().startsWith("HEAD_");
+        }
     }
+
+    /** Rows of the Key passage tools popup. */
+    public enum Tool {
+        GOAL, REMOVE_CHAPTER, REMOVE_BOOK, SAVE_INTO_PDF
+    }
+
+    private static final List<Row> MAIN = Collections.unmodifiableList(Arrays.asList(Row.values()));
 
     private AiMenuRows() {
     }
 
+    /** The ✦ menu, in order: every tool shows, whatever is stored or switched on. */
+    public static List<Row> main() {
+        return MAIN;
+    }
+
     /**
+     * Key passage tools: the reading goal always; removing and saving them only when the book has
+     * marks and none are being made (that writes the same AI file).
+     *
      * @param busy        key passages of this book are queued or run
      * @param hasMarks    the book has AI highlights to remove or save
      * @param pdfDrawable a PDF the app may draw into
      */
-    public static List<Row> keyPassages(boolean busy, boolean hasMarks, boolean pdfDrawable) {
-        final List<Row> rows = new ArrayList<>();
-        rows.add(Row.IDEAS);
-        if (busy) {
-            rows.add(Row.PROGRESS);
-        } else {
-            rows.add(Row.HIGHLIGHT_CHAPTER);
-            rows.add(Row.HIGHLIGHT_BOOK);
-        }
-        rows.add(Row.GOAL);
+    public static List<Tool> keyPassageTools(boolean busy, boolean hasMarks, boolean pdfDrawable) {
+        final List<Tool> rows = new ArrayList<>();
+        rows.add(Tool.GOAL);
         if (!busy && hasMarks) {
-            rows.add(Row.REMOVE_CHAPTER);
-            rows.add(Row.REMOVE_BOOK);
+            rows.add(Tool.REMOVE_CHAPTER);
+            rows.add(Tool.REMOVE_BOOK);
             if (pdfDrawable) {
-                rows.add(Row.SAVE_INTO_PDF);
+                rows.add(Tool.SAVE_INTO_PDF);
             }
         }
         return rows;

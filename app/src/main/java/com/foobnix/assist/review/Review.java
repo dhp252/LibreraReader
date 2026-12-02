@@ -11,7 +11,6 @@ import com.foobnix.assist.Assist;
 import com.foobnix.assist.recall.Recall;
 import com.foobnix.assist.recall.RecallChapter;
 import com.foobnix.pdf.info.R;
-import com.foobnix.pdf.info.view.MyPopupMenu;
 import com.foobnix.pdf.info.wrapper.DocumentController;
 
 import java.util.List;
@@ -32,15 +31,6 @@ public final class Review {
     }
 
     /** The ✦ menu's rows (AiMenu, only while the switch is on). */
-    public static void menu(final Activity a, final DocumentController dc, MyPopupMenu menu) {
-        if (!Assist.REVIEW.isOn() || a == null || dc == null || menu == null) {
-            return;
-        }
-        menu.getMenu(R.drawable.canvas_t24_ic_review, R.string.canvas_t24_today, () -> today(a, dc));
-        menu.getMenu(R.drawable.canvas_t24_ic_add, R.string.canvas_t24_add_chapter, () -> addChapter(a, dc));
-        menu.getMenu(R.drawable.canvas_t25_ic_link, R.string.canvas_t25_connections, () -> ReviewLinksScreen.show(a, dc));
-    }
-
     /** Today's review, over the open book ({@code dc}) or the main screen (null). */
     public static void today(Activity a, DocumentController dc) {
         ReviewTodayScreen.show(a, dc, dc == null ? () -> ReviewDue.libraryResumed(a) : null);
@@ -134,7 +124,7 @@ public final class Review {
      * enter the queue, due today; then Today's review opens. Nothing is sent to the AI; a chapter
      * without key passages only says so.
      */
-    static void addChapter(final Activity a, final DocumentController dc) {
+    public static void addChapter(final Activity a, final DocumentController dc) {
         if (!Assist.REVIEW.isOn() || dc.getCurrentBook() == null || adding) {
             return;
         }

@@ -36,4 +36,12 @@ public final class AiStored {
     public static Boolean chapterSummary(AiStore.Book data, String chapterKey) {
         return chapterKey == null ? null : data.summary(chapterKey) != null;
     }
+
+    /** One row over two stores (e.g. Chapter in short: its zoom levels or the F-004 summary): stored when either is. */
+    public static Boolean either(Boolean one, Boolean other) {
+        if (one == null || other == null) {
+            return one == null ? other : one;
+        }
+        return one || other;
+    }
 }

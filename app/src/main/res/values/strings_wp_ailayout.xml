@@ -16,4 +16,15 @@
     <!-- AI settings › Highlights -->
     <string name="wp_ailayout_xray_style">Draw them as an X-ray (claim, evidence, example, caveat)</string>
     <string name="wp_ailayout_updated_marks">Margin marks of “The book, updated”</string>
+
+    <!-- The ✦ menu, Layout A -->
+    <string name="wp_ailayout_head_chapter">This chapter</string>
+    <string name="wp_ailayout_head_book">This book</string>
+    <string name="wp_ailayout_head_remember">Remember</string>
+    <string name="wp_ailayout_head_explore">Explore</string>
+    <string name="wp_ailayout_head_more">More</string>
+    <string name="wp_ailayout_in_short">Chapter in short</string>
+    <string name="wp_ailayout_mark_chapter">Mark key passages</string>
+    <string name="wp_ailayout_mark_book">Mark the whole book</string>
+    <string name="wp_ailayout_key_tools">Key passage tools  ›</string>
 </resources>

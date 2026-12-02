@@ -42,7 +42,7 @@ final class ReviewLinksScreen implements ReviewLinkJob.Screen {
         this.dc = dc;
     }
 
-    static void show(Activity a, DocumentController dc) {
+    public static void show(Activity a, DocumentController dc) {
         if (!Assist.REVIEW.isOn() || a == null || dc == null || dc.getCurrentBook() == null || Apps.isDestroyedActivity(a)) {
             return;
         }

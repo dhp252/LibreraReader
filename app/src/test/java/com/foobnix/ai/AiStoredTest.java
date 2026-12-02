@@ -43,4 +43,13 @@ public class AiStoredTest {
         assertTrue(AiStored.keyPassages(b, "two#0"));
         assertNull(AiStored.keyPassages(b, null));
     }
+
+    @Test
+    public void eitherStore() {
+        assertNull(AiStored.either(null, null));
+        assertTrue(AiStored.either(null, true));
+        assertFalse(AiStored.either(false, null));
+        assertTrue(AiStored.either(false, true));
+        assertFalse(AiStored.either(false, false));
+    }
 }
