@@ -3,6 +3,7 @@ package com.foobnix.canvas.dialogs;
 import android.app.AlertDialog;
 import android.content.Context;
 import android.content.res.ColorStateList;
+import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.PorterDuff;
 import android.text.SpannableString;
@@ -205,6 +206,39 @@ public final class CanvasDialogs {
      * app theme's day or night: {stored, asks the API}. Stored is the accent at full strength; the other is muted and faded toward
      * the menu's background, so a result that is here stands out (DHP 2026-12-02).
      */
+    /**
+     * The status word at the end of a menu row ("Ready" in the AI menu): the accent on its tint,
+     * in a pill, so a done row reads at a glance (DHP 2026-12-02). Without the canvas look, the
+     * theme colour in a ring.
+     */
+    public static void statusPill(TextView v) {
+        if (v == null) {
+            return;
+        }
+        final int padH = CanvasLook.dp(10);
+        final int padV = CanvasLook.dp(3);
+        v.setPadding(padH, padV, padH, padV);
+        v.setAllCaps(false);
+        v.setSingleLine(true);
+        v.setGravity(android.view.Gravity.CENTER);
+        if (v.getLayoutParams() instanceof ViewGroup.MarginLayoutParams) {
+            final ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) v.getLayoutParams();
+            lp.leftMargin = CanvasLook.dp(8);
+            lp.rightMargin = CanvasLook.dp(12);
+            v.setLayoutParams(lp);
+        }
+        if (CanvasLook.isOn()) {
+            final Tone t = Tone.of(v.getContext());
+            t.text(v, 12f, 600, t.accent());
+            v.setBackground(com.foobnix.canvas.CanvasParts.round(t.accentTint(), t.accentTint(), CanvasLook.dp(12)));
+        } else {
+            final int color = com.foobnix.pdf.info.TintUtil.color;
+            v.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 12);
+            v.setTextColor(color);
+            v.setBackground(com.foobnix.canvas.CanvasParts.round(Color.TRANSPARENT, color, CanvasLook.dp(12)));
+        }
+    }
+
     public static int[] storedColors(Context c) {
         final Tone t = Tone.of(c);
         return new int[]{t.accent(), androidx.core.graphics.ColorUtils.blendARGB(t.muted(), t.bg(), 0.45f)};

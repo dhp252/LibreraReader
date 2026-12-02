@@ -1,0 +1,13 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="32dp"
+    android:height="32dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- AI menu: Mark key passages, a large and a small spark. One set with the canvas_t* icons: outline, 1.8 stroke, round ends (DHP 2026-12-02) -->
+    <path
+        android:pathData="M10,3.5l1.6,4.4l4.4,1.6l-4.4,1.6l-1.6,4.4l-1.6,-4.4l-4.4,-1.6l4.4,-1.6zM18,14.5l0.8,2.2l2.2,0.8l-2.2,0.8l-0.8,2.2l-0.8,-2.2l-2.2,-0.8l2.2,-0.8z"
+        android:strokeWidth="1.8"
+        android:strokeColor="@color/black"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

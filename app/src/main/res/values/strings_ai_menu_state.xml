@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- AI menu: the pill at the end of a row whose result is stored (AiMenu.row, DHP 2026-12-02); English only -->
+    <string name="ai_menu_ready">Ready</string>
+</resources>

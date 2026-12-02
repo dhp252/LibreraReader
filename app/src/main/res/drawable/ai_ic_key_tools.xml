@@ -1,0 +1,13 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="32dp"
+    android:height="32dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- AI menu: Key passage tools, a tag. One set with the canvas_t* icons: outline, 1.8 stroke, round ends (DHP 2026-12-02) -->
+    <path
+        android:pathData="M3.5,12.1V4.5a1,1 0,0 1,1 -1h7.6a1,1 0,0 1,0.7 0.3l8,8a1,1 0,0 1,0 1.4l-7.6,7.6a1,1 0,0 1,-1.4 0l-8,-8a1,1 0,0 1,-0.3 -0.7zM8,8m-1.5,0a1.5,1.5 0,1 0,3 0a1.5,1.5 0,1 0,-3 0"
+        android:strokeWidth="1.8"
+        android:strokeColor="@color/black"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>
