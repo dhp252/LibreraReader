@@ -45,6 +45,8 @@ public class AiSummaryDialog implements AiJobs.SummaryScreen, AiProgress.TaskScr
     /** The whole book's summary task, when this dialog shows it. */
     private final String key;
     private boolean attached;
+    /** Runs when the dialog closes (Chapter in short, Skeleton: read the stored summary again); may be null. */
+    private Runnable onClosed;
 
     private AiSummaryDialog(Activity activity, AiJobs.Target target, boolean wholeBook, BookChapters.Range chapter) {
         this.activity = activity;
@@ -63,10 +65,27 @@ public class AiSummaryDialog implements AiJobs.SummaryScreen, AiProgress.TaskScr
 
     /** The summary of one chapter, wherever the reader is (study mode's chapters). */
     public static void show(Activity activity, DocumentController dc, BookChapters.Range chapter) {
+        show(activity, dc, chapter, null);
+    }
+
+    /** The summary of one chapter; {@code onClosed} runs when the dialog closes. */
+    public static void show(Activity activity, DocumentController dc, BookChapters.Range chapter, Runnable onClosed) {
         if (dc == null || dc.getCurrentBook() == null) {
             return;
         }
-        new AiSummaryDialog(activity, AiJobs.Target.of(dc), false, chapter).open();
+        final AiSummaryDialog d = new AiSummaryDialog(activity, AiJobs.Target.of(dc), false, chapter);
+        d.onClosed = onClosed;
+        d.open();
+    }
+
+    /** The whole book's summary; {@code onClosed} runs when the dialog closes (its task goes on). */
+    public static void showBook(Activity activity, DocumentController dc, Runnable onClosed) {
+        if (dc == null || dc.getCurrentBook() == null) {
+            return;
+        }
+        final AiSummaryDialog d = new AiSummaryDialog(activity, AiJobs.Target.of(dc), true, null);
+        d.onClosed = onClosed;
+        d.open();
     }
 
     private void open() {
@@ -103,7 +122,12 @@ public class AiSummaryDialog implements AiJobs.SummaryScreen, AiProgress.TaskScr
             });
             updateButtons();
         });
-        dialog.setOnDismissListener(d -> stop());
+        dialog.setOnDismissListener(d -> {
+            stop();
+            if (onClosed != null) {
+                onClosed.run();
+            }
+        });
         dialog.show();
         if (com.foobnix.canvas.CanvasLook.isOn()) {
             com.foobnix.canvas.dialogs.CanvasAi.summary(dialog, view);

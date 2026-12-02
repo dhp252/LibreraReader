@@ -1202,11 +1202,6 @@ public abstract class DocumentController {
     public void addInk(int page, List<PointF[]> arcs, int color, float width) {
     }
 
-    /** The AI mark at a point over the pages (view coordinates), or null. */
-    public com.foobnix.ai.AiHighlights.Band aiMarkAt(float x, float y) {
-        return null;
-    }
-
     /**
      * Selects the text between two points over the pages (DrawView points), as the selection
      * anchors do.

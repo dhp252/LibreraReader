@@ -5,14 +5,11 @@ import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.inputmethod.EditorInfo;
-import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import com.foobnix.ai.AiHighlights;
 import com.foobnix.android.utils.Apps;
-import com.foobnix.assist.Assist;
 import com.foobnix.canvas.CanvasLook;
 import com.foobnix.canvas.CanvasParts;
 import com.foobnix.pdf.info.R;
@@ -21,10 +18,10 @@ import com.foobnix.pdf.info.wrapper.DocumentController;
 import java.util.List;
 
 /**
- * "Shortest path to one idea", the block of the skeleton screen (canvas artboard Skeleton): a
- * field for what the reader wants to understand and one button; with a path already stored, its
- * chapters in short and "5 of 32 chapters. Skips the 27 you don't need for this." The path itself
- * is made and shown by {@link PathScreen}. Nothing while {@link Assist#PATH} is off.
+ * "Shortest path to one idea", the block of the skeleton screen (canvas artboard Skeleton), read
+ * only (Layout A, DHP 2026-12-02): the stored path's chapters in short and "5 of 32 chapters.
+ * Skips the 27 you don't need for this.", and a button to the path. Nothing until a path is stored;
+ * a path is asked for only from the ✦ menu's "Shortest path" ({@link PathScreen}).
  */
 public final class PathBlock {
 
@@ -33,10 +30,10 @@ public final class PathBlock {
 
     /**
      * @param close closes the skeleton screen before the path screen opens
-     * @return the block with its own margins, or null while the feature is off
+     * @return the block with its own margins, hidden until a stored path was read
      */
     public static View view(Activity a, DocumentController dc, Runnable close) {
-        if (!Assist.PATH.isOn() || a == null || dc == null || dc.getCurrentBook() == null) {
+        if (a == null || dc == null || dc.getCurrentBook() == null) {
             return null;
         }
         final String book = AiHighlights.bookName(dc.getCurrentBook().getPath());
@@ -44,6 +41,7 @@ public final class PathBlock {
         box.setOrientation(LinearLayout.VERTICAL);
         box.setPadding(dp(14), dp(14), dp(14), dp(14));
         box.setBackground(CanvasParts.round(CanvasLook.bg(), CanvasLook.line(), dp(16)));
+        box.setVisibility(View.GONE);
 
         final LinearLayout head = new LinearLayout(a);
         head.setOrientation(LinearLayout.HORIZONTAL);
@@ -56,47 +54,32 @@ public final class PathBlock {
         head.addView(title);
         box.addView(head);
 
-        final EditText field = PathViews.field(a, a.getString(R.string.canvas_t20_block_hint), true);
-        field.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 15);
-        field.setMinHeight(CanvasLook.target());
-        box.addView(field, PathViews.wide(10));
-
-        // the stored path in short, once read
+        // what the reader wanted to understand, then the stored path in short
+        final TextView goal = PathViews.text(a, "", 14, 400, CanvasLook.ink2());
+        box.addView(goal, PathViews.wide(8));
         final LinearLayout stored = new LinearLayout(a);
         stored.setOrientation(LinearLayout.VERTICAL);
         box.addView(stored, PathViews.wide());
 
-        final TextView button = PathViews.primary(a, a.getString(R.string.canvas_t20_find));
-        final Runnable go = () -> {
-            PathViews.hideKeyboard(field);
-            final String goal = field.getText().toString().trim();
-            if (close != null) {
-                close.run();
-            }
-            PathScreen.show(a, dc, goal);
-        };
-        button.setOnClickListener(v -> go.run());
-        field.setImeOptions(EditorInfo.IME_ACTION_SEARCH);
-        field.setOnEditorActionListener((v, action, event) -> {
-            if (action == EditorInfo.IME_ACTION_SEARCH || action == EditorInfo.IME_ACTION_DONE) {
-                go.run();
-                return true;
-            }
-            return false;
-        });
+        final TextView button = PathViews.primary(a, a.getString(R.string.canvas_t20_open_path));
         box.addView(button, PathViews.wide(48, 10));
 
         com.foobnix.ai.SafeRun.thread(() -> {
             final PathData data = PathStore.load(book);
             com.foobnix.ai.SafeRun.ui(a, () -> {
-                if (Apps.isDestroyedActivity(a) || data.isEmpty() || !Assist.PATH.isOn()) {
+                if (Apps.isDestroyedActivity(a) || data.isEmpty()) {
                     return;
                 }
-                if (TextUtils.isEmpty(field.getText())) {
-                    field.setText(data.goal);
-                }
+                goal.setText(data.goal);
+                goal.setVisibility(TextUtils.isEmpty(data.goal) ? View.GONE : View.VISIBLE);
                 fill(a, stored, data);
-                button.setText(R.string.canvas_t20_open_path);
+                button.setOnClickListener(v -> {
+                    if (close != null) {
+                        close.run();
+                    }
+                    PathScreen.show(a, dc, data.goal);
+                });
+                box.setVisibility(View.VISIBLE);
             });
         }, "@T Path").start();
 

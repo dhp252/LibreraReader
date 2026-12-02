@@ -27,4 +27,22 @@
     <string name="wp_ailayout_mark_chapter">Mark key passages</string>
     <string name="wp_ailayout_mark_book">Mark the whole book</string>
     <string name="wp_ailayout_key_tools">Key passage tools  ›</string>
+
+    <!-- Chapter in short (was Semantic zoom; the chapter summary is its Summary level) -->
+    <string name="wp_ailayout_level_summary">Summary</string>
+    <string name="wp_ailayout_status_summary">Summary · a few paragraphs, kept with the book</string>
+    <string name="wp_ailayout_summary_none">This chapter has no summary yet.</string>
+    <string name="wp_ailayout_summary_make">Summarize this chapter</string>
+    <string name="wp_ailayout_summary_more">Copy, share or make it again</string>
+    <string name="wp_ailayout_in_short_intro">Read this chapter from further away or closer. 1 line gives each section in a sentence, Summary a few paragraphs, Claims only the argument, Lean the chapter with the repetition cut. Full is the book itself.</string>
+
+    <!-- Skeleton first: the book's overview in one place -->
+    <string name="wp_ailayout_sk_gist">Gist</string>
+    <string name="wp_ailayout_sk_map">Map</string>
+    <string name="wp_ailayout_sk_outline">Outline</string>
+    <string name="wp_ailayout_book_summary_none">No summary of the whole book yet.</string>
+    <string name="wp_ailayout_book_summary_make">Summarize the whole book</string>
+    <string name="wp_ailayout_outline_note">Study\'s outline: the book\'s chapters as a map you can open and go to.</string>
+    <string name="wp_ailayout_outline_none">The outline comes with studying the book: a preview of every chapter first, then a map of them.</string>
+    <string name="wp_ailayout_outline_open">Open the outline</string>
 </resources>

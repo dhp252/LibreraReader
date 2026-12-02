@@ -36,7 +36,6 @@ import com.foobnix.ai.AiSettingsDialog;
 import com.foobnix.ai.BookChapters;
 import com.foobnix.android.utils.Apps;
 import com.foobnix.android.utils.LOG;
-import com.foobnix.assist.Assist;
 import com.foobnix.canvas.CanvasLook;
 import com.foobnix.canvas.CanvasParts;
 import com.foobnix.pdf.info.R;
@@ -76,6 +75,8 @@ public final class RecallScreen implements RecallJob.Screen, VoiceInput.Listener
     private final String chapterTitle;
     private final boolean dark = CanvasLook.isNight();
     private final Handler handler = new Handler(Looper.getMainLooper());
+    /** Questions to recall by (Study's after card: the chapter's questions); empty: none. */
+    private List<String> prompts = new ArrayList<>();
 
     private Dialog dialog;
     private LinearLayout page;
@@ -131,7 +132,7 @@ public final class RecallScreen implements RecallJob.Screen, VoiceInput.Listener
 
     /** The recall of the chapter at the reader's page (the ✦ menu's "Blank-page recall"). */
     public static void showHere(final Activity a, final DocumentController dc) {
-        if (!Assist.RECALL.isOn() || dc == null || dc.getCurrentBook() == null) {
+        if (dc == null || dc.getCurrentBook() == null) {
             return;
         }
         final AiJobs.Target t = AiJobs.Target.of(dc);
@@ -156,11 +157,26 @@ public final class RecallScreen implements RecallJob.Screen, VoiceInput.Listener
 
     /** The recall of a chapter: its latest results when it has an attempt, else the blank page. */
     public static void show(Activity a, DocumentController dc, BookChapters.Range range) {
-        if (!Assist.RECALL.isOn() || a == null || Apps.isDestroyedActivity(a) || dc == null
-                || dc.getCurrentBook() == null || range == null) {
+        show(a, dc, range, null);
+    }
+
+    /**
+     * The recall of a chapter with questions to recall by, shown over the blank page (Study's after
+     * card: one chapter-end check, DHP 2026-12-02).
+     */
+    public static void show(Activity a, DocumentController dc, BookChapters.Range range, List<String> prompts) {
+        if (a == null || Apps.isDestroyedActivity(a) || dc == null || dc.getCurrentBook() == null || range == null) {
             return;
         }
-        new RecallScreen(a, dc, range).open();
+        final RecallScreen screen = new RecallScreen(a, dc, range);
+        if (prompts != null) {
+            for (String p : prompts) {
+                if (p != null && !p.trim().isEmpty()) {
+                    screen.prompts.add(p.trim());
+                }
+            }
+        }
+        screen.open();
     }
 
     /** The reader said not now, or skipped: kept so the chapter is not offered again. Nothing is asked of the AI. */
@@ -422,6 +438,21 @@ public final class RecallScreen implements RecallJob.Screen, VoiceInput.Listener
 
     private void blank(boolean focus) {
         header(voiceOk ? R.string.canvas_t17_blank_sub : R.string.canvas_t17_blank_sub_type);
+
+        // Study's questions for the chapter, to recall by
+        if (!prompts.isEmpty()) {
+            final LinearLayout box = new LinearLayout(a);
+            box.setOrientation(LinearLayout.VERTICAL);
+            box.setBackground(CanvasParts.round(CanvasLook.surface(), CanvasLook.line(), CanvasLook.dp(14)));
+            box.setPadding(CanvasLook.dp(14), CanvasLook.dp(12), CanvasLook.dp(14), CanvasLook.dp(12));
+            box.addView(text(a.getString(R.string.wp_ailayout_recall_prompts), 13, 600, CanvasLook.ink()));
+            for (int i = 0; i < prompts.size(); i++) {
+                final TextView q = text((i + 1) + ".  " + prompts.get(i), 14, 400, CanvasLook.ink2());
+                q.setPadding(0, CanvasLook.dp(6), 0, 0);
+                box.addView(q);
+            }
+            content.addView(box, margins(16, 16, 16, 0));
+        }
 
         // first, a guess
         final LinearLayout guess = new LinearLayout(a);
