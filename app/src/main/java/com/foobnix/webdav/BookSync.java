@@ -78,7 +78,10 @@ public final class BookSync {
                 if (current != null) {
                     // the reader keeps the record it saves to
                     SharedBooks.cache.put(ExtUtils.getFileName(book), current);
-                    follow(dc, current, SharedBooks.loadFromFile(book));
+                    // just opened: judged against the read known before opening (OpenPositions)
+                    if (!OpenPositions.pulled(dc, book)) {
+                        follow(dc, current, SharedBooks.loadFromFile(book));
+                    }
                 }
             }
             final String name = AiHighlights.bookName(book);

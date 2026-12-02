@@ -2347,9 +2347,11 @@ public class PrefFragment2 extends UIFragment {
         {
             Runnable onAccent = new Runnable() {
                 @Override public void run() {
-                    if (AppState.get().isUiTextColor && AppState.get().uiTextColorUser != AppState.get().tintThemeColor) {
-                        AppState.get().statusBarColorDay = AppState.get().uiTextColorUser;
-                        AppState.get().statusBarColorNight = AppState.get().uiTextColorUser;
+                    // never the magenta "nothing picked" default (AppState.accentTextColor)
+                    final int accent = AppState.get().accentTextColor();
+                    if (AppState.get().isUiTextColor && accent != AppState.get().tintThemeColor) {
+                        AppState.get().statusBarColorDay = accent;
+                        AppState.get().statusBarColorNight = accent;
                     } else {
                         AppState.get().statusBarColorDay = Color.parseColor(AppState.TEXT_COLOR_DAY);
                         AppState.get().statusBarColorNight = Color.parseColor(AppState.TEXT_COLOR_NIGHT);
@@ -2372,6 +2374,11 @@ public class PrefFragment2 extends UIFragment {
             isAccentTextColor.setOnCheckedChangeListener(new OnCheckedChangeListener() {
                 @Override public void onCheckedChanged(CompoundButton compoundButton, boolean b) {
                     AppState.get().isUiTextColor = b;
+                    final int ui = AppState.get().uiTextColor;
+                    if (b && (ui == Color.BLUE || ui == AppState.NO_PICK)) {
+                        // ticked with no colour tapped: the old defaults (blue, magenta) are not a choice
+                        AppState.get().uiTextColor = AppState.get().accentTextColor();
+                    }
                     onAccent.run();
                 }
             });

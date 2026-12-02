@@ -75,6 +75,8 @@ public final class OpenPositions {
         int firstPage = -1;
         boolean moved;
         boolean done;
+        /** No sync of its own started (a full sync was running): nothing to hold for, a pull may still come. */
+        boolean noHold;
         Hold hold;
 
         Pending(String path, long knownBefore) {
@@ -91,13 +93,16 @@ public final class OpenPositions {
     public static void begin(Activity a, String path) {
         try {
             if (a == null || path == null || AppState.get().isAlwaysOpenOnPage1
-                    || a.getIntent().getFloatExtra(DocumentController.EXTRA_PERCENT, 0f) > 0f) {
+                    || a.getIntent().getFloatExtra(DocumentController.EXTRA_PERCENT, 0f) > 0f
+                    || !WebDav.isEnabled(a.getApplicationContext())) {
                 return;
             }
             final Pending p = new Pending(path, SharedBooks.load(path).t);
             MAIN.post(() -> pending = p);
             final boolean started = WebDav.refreshPositionsAsync(a.getApplicationContext(), changed -> {
-                final AppBook there = changed ? SharedBooks.newestElsewhere(path) : null;
+                // whatever brought them (this sync, or the book's own pull that came first), the
+                // files hold the other devices' reads now: compared with what was known before
+                final AppBook there = SharedBooks.newestElsewhere(path);
                 MAIN.post(() -> {
                     p.synced = true;
                     p.elsewhere = there;
@@ -105,14 +110,9 @@ public final class OpenPositions {
                 });
             });
             if (!started) {
-                // nothing to wait for: no hold, no jump
-                MAIN.post(() -> {
-                    p.synced = true;
-                    p.done = true;
-                    if (pending == p) {
-                        pending = null;
-                    }
-                });
+                // a full sync runs (or Wi-Fi only without Wi-Fi): nothing to hold the page for;
+                // a pull of the book that brings positions still comes here (pulled)
+                MAIN.post(() -> p.noHold = true);
             }
         } catch (Exception e) {
             LOG.e(e);
@@ -126,7 +126,7 @@ public final class OpenPositions {
             return;
         }
         p.dc = dc;
-        if (!p.synced && p.hold == null) {
+        if (!p.synced && !p.noHold && p.hold == null) {
             p.hold = Hold.over(dc.getActivity());
             if (p.hold != null) {
                 MAIN.postDelayed(p.hold.timeUp = () -> {
@@ -136,6 +136,26 @@ public final class OpenPositions {
             }
         }
         check(p);
+    }
+
+    /**
+     * The book's own pull (BookSync.pulled, on showing it) brought positions while the open is
+     * still pending: they are judged here, against the read known before the book opened, since
+     * opening itself dated this device's record (DHP 2026-12-03: no jump was seen). False when
+     * no open is pending for {@code book}.
+     */
+    static boolean pulled(DocumentController dc, String book) {
+        final Pending p = pending;
+        if (p == null || p.done || book == null || !p.path.equals(book)) {
+            return false;
+        }
+        p.synced = true;
+        p.elsewhere = SharedBooks.newestElsewhere(book);
+        if (p.dc == null) {
+            p.dc = dc;
+        }
+        check(p);
+        return true;
     }
 
     /** Every page the reader shows (DocumentController.saveCurrentPage): a second page means they read on. */
