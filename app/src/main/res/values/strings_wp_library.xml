@@ -8,6 +8,8 @@
     <string name="webdav_download_all_sub_confirm_nosize">%1$d books in this folder and its subfolders are not on this device yet.</string>
     <string name="webdav_download_with_subfolders">With subfolders</string>
     <string name="webdav_download_none">Every book here is already on this device.</string>
+    <string name="webdav_download_listing_folder">Looking at the folder…</string>
+    <string name="webdav_download_stop_row">Stop downloading (%1$d left)</string>
     <string name="webdav_download_listing">Looking at the subfolders…</string>
     <string name="webdav_download_stop_confirm">Stop downloading? %1$d books are left.</string>
     <string name="webdav_download_stop">Stop</string>

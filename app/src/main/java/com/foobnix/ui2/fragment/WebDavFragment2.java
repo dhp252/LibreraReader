@@ -964,10 +964,14 @@ public class WebDavFragment2 extends UIFragment<FileMeta> {
 
     private void onLongClick(final FileMeta item) {
         final WebDavClient.Entry entry = entries.get(item.getPath());
-        if (entry == null || entry.directory || getActivity() == null) {
+        if (entry == null || getActivity() == null) {
             return;
         }
         final Activity a = getActivity();
+        if (entry.directory) {
+            onFolderLongClick(a, entry);
+            return;
+        }
         final File local = WebDav.books(a, WebDavCovers.sharedClient(a)).localFileOf(entry);
         final boolean onDevice = local != null && local.isFile();
         final List<String> actions = new ArrayList<>();
@@ -975,6 +979,10 @@ public class WebDavFragment2 extends UIFragment<FileMeta> {
         actions.add(a.getString(R.string.open_with));
         if (onDevice) {
             actions.add(a.getString(R.string.webdav_remove_local));
+        }
+        // the reader's own marks of the downloaded copy (not the AI's, not those inside a PDF)
+        if (onDevice && com.foobnix.annotation.EraseMarks.count(local.getPath()) > 0) {
+            actions.add(a.getString(R.string.erase_marks_row));
         }
         actions.add(a.getString(R.string.webdav_delete_server));
 
@@ -992,8 +1000,33 @@ public class WebDavFragment2 extends UIFragment<FileMeta> {
                             LOG.d("WebDAV cannot delete", local);
                         }
                         populate();
+                    } else if (action.equals(a.getString(R.string.erase_marks_row))) {
+                        com.foobnix.annotation.EraseMarks.ask(a, local.getPath());
                     } else {
                         confirmDelete(entry);
+                    }
+                })
+                .show();
+    }
+
+    /** A folder's long press (DHP 2026-12-02): open it, or download every book in it that is not here yet. */
+    private void onFolderLongClick(final Activity a, final WebDavClient.Entry entry) {
+        final List<String> actions = new ArrayList<>();
+        actions.add(a.getString(R.string.webdav_open));
+        actions.add(a.getString(R.string.webdav_download_all));
+        final int left = WebDavDownloads.get().queuePending();
+        if (left > 0) {
+            actions.add(getString(R.string.webdav_download_stop_row, left));
+        }
+        new AlertDialog.Builder(a)
+                .setTitle(entry.getName())
+                .setItems(actions.toArray(new String[0]), (d, which) -> {
+                    if (which == 0) {
+                        load(entry.path);
+                    } else if (which == 1) {
+                        downloadAllIn(entry.path);
+                    } else {
+                        WebDavDownloads.get().cancelAll();
                     }
                 })
                 .show();
@@ -1078,6 +1111,8 @@ public class WebDavFragment2 extends UIFragment<FileMeta> {
         }
         final WebDavDownloads queue = WebDavDownloads.get();
         final int left = queue.queuePending();
+        // "Download all" is on a folder's long press; the button only stops a running download
+        downloadAll.setVisibility(left > 0 ? View.VISIBLE : View.GONE);
         downloadAll.setImageResource(left > 0 ? R.drawable.glyphicons_599_menu_close : R.drawable.glyphicons_302_square_download);
         downloadAll.setContentDescription(getString(left > 0 ? R.string.webdav_download_stop : R.string.webdav_download_all));
         if (left > 0) {
@@ -1106,6 +1141,7 @@ public class WebDavFragment2 extends UIFragment<FileMeta> {
         }
     }
 
+    /** The button, shown only while books are coming down: it stops them. */
     private void downloadAllClicked() {
         final Activity a = getActivity();
         if (a == null) {
@@ -1118,14 +1154,24 @@ public class WebDavFragment2 extends UIFragment<FileMeta> {
                     .setPositiveButton(R.string.webdav_download_stop, (d, w) -> queue.cancelAll())
                     .setNegativeButton(R.string.webdav_download_keep, null)
                     .show();
+        }
+    }
+
+    /** Asks to download the books of the server folder {@code path} that are not on this device. */
+    private void downloadAllIn(final String path) {
+        final Activity a = getActivity();
+        if (a == null) {
             return;
         }
-        final String path = folder;
         final Context c = a.getApplicationContext();
+        setStatus(getString(R.string.webdav_download_listing_folder));
         background(() -> {
-            final FolderSync books = WebDav.books(c, WebDavCovers.sharedClient(c));
+            final WebDavClient client = WebDavCovers.sharedClient(c);
+            final FolderSync books = WebDav.books(c, client);
             final WebDavListings.Listing listed = kept(c).get(path);
-            final List<WebDavClient.Entry> entriesHere = listed == null ? new ArrayList<WebDavClient.Entry>() : listed.entries;
+            // a folder never opened on this device is listed now
+            final List<WebDavClient.Entry> entriesHere = listed != null ? listed.entries : client.list(path);
+            ui(() -> setStatus(null));
             boolean sub = false;
             for (WebDavClient.Entry e : entriesHere) {
                 sub |= e.directory && !e.getName().startsWith(".");

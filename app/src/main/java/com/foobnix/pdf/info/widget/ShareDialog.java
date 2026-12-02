@@ -321,6 +321,7 @@ public class ShareDialog {
         final boolean canRemoveHighlights = dc != null && com.foobnix.annotation.RemoveHighlights.canOffer(dc);
         if (canRemoveHighlights) {
             items.add(iconText(a, "⌫", R.string.remove_highlights_row));
+            icons.add(R.drawable.ic_annot_eraser);
         }
 
         final boolean isExternalOrCloud = ExtUtils.isExteralSD(file.getPath()) || Clouds.isCloud(file.getPath());
@@ -388,6 +389,12 @@ public class ShareDialog {
             items.add(iconText(a, "↶", R.string.delete_reading_progress));
             icons.add(R.drawable.glyphicons_885_step_back);
 
+        }
+        // the reader's own marks (not the AI's, not those inside a PDF): only when there are some
+        final boolean canEraseMarks = isMainTabs && com.foobnix.annotation.EraseMarks.count(file.getPath()) > 0;
+        if (canEraseMarks) {
+            items.add(iconText(a, "⌫", R.string.erase_marks_row));
+            icons.add(R.drawable.ic_annot_eraser);
         }
 
         if (isShowInfo) {
@@ -600,6 +607,8 @@ public class ShareDialog {
                     EventBus.getDefault()
                             .post(new UpdateAllFragments());
 
+                } else if (canEraseMarks && which == i++) {
+                    com.foobnix.annotation.EraseMarks.ask(a, file.getPath());
                 } else if (isShowInfo && which == i++) {
                     FileInformationDialog.showFileInfoDialog(a, file, onDeleteAction);
                 }
