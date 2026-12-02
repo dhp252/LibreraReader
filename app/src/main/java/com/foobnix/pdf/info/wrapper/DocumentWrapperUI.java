@@ -1027,6 +1027,7 @@ public class DocumentWrapperUI {
             // lockUnlockTop.setColorFilter(a.getResources().getColor(R.color.tint_white));
             // mode = View.GONE;
         }
+        com.foobnix.canvas.reader.ReaderLook.guardBars(a);
         //TxtUtils.updateAllLinks(parentParent);
 //        if (AppState.get().l) {
 //            TintUtil.setTintImageWithAlpha(moveCenter, Color.LTGRAY);
@@ -1596,6 +1597,7 @@ public class DocumentWrapperUI {
 
         // lirbiLogo.getLayoutParams().height = panelSize;
 
+        com.foobnix.canvas.reader.ReaderLook.guardBars(a);
     }
 
     @Subscribe

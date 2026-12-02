@@ -23,7 +23,14 @@ public final class HighlightRemoval {
         /** Only the highlights the AI saved. */
         AI_ONLY,
         /** Every highlight, underline and strike-out, whoever made it. */
-        ALL_MARKUP
+        ALL_MARKUP,
+        /**
+         * "Erase my annotations" (DHP 2026-12-02): every mark a reader puts on a page and can
+         * take off again (highlights, underlines, strike-outs, squiggles, pen strokes, notes,
+         * shapes, stamps), whichever app made it, except those the AI signed. Never links,
+         * form fields or attachments: they belong to the document.
+         */
+        USER_MARKS
     }
 
     /** What the filter needs to know of one annotation. */
@@ -47,6 +54,37 @@ public final class HighlightRemoval {
     /** Highlight, underline or strike-out: the marks of the annotation toolbar's text tools. */
     public static boolean isMarkup(AnnotationType type) {
         return type == AnnotationType.HIGHLIGHT || type == AnnotationType.UNDERLINE || type == AnnotationType.STRIKEOUT;
+    }
+
+    /** A mark a reader makes on a page: what {@link Scope#USER_MARKS} takes off. */
+    public static boolean isUserMark(AnnotationType type) {
+        if (type == null) {
+            return false;
+        }
+        switch (type) {
+            case HIGHLIGHT:
+            case UNDERLINE:
+            case STRIKEOUT:
+            case SQUIGGLY:
+            case INK:
+            case TEXT:
+            case FREETEXT:
+            case LINE:
+            case SQUARE:
+            case CIRCLE:
+            case POLYGON:
+            case POLYLINE:
+            case CARET:
+            case STAMP:
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    /** Signed by the AI ({@link #AI_AUTHOR}). Unlike {@link #isAi}, the colour alone never counts. */
+    public static boolean isSignedByAi(Item item) {
+        return item != null && item.author != null && AI_AUTHOR.equalsIgnoreCase(item.author.trim());
     }
 
     private static int rgb(int color) {
@@ -78,6 +116,10 @@ public final class HighlightRemoval {
     }
 
     public static boolean matches(Scope scope, Item item, Set<Integer> aiColors) {
+        if (scope == Scope.USER_MARKS) {
+            // a highlight in an AI colour with no author may be the reader's own: only a signature counts
+            return item != null && isUserMark(item.type) && !isSignedByAi(item);
+        }
         if (item == null || !isMarkup(item.type)) {
             return false;
         }

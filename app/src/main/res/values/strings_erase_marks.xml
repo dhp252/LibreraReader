@@ -1,14 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- a book's long-press menu: erase the reader's own marks (annotation.EraseMarks); English only -->
+    <!-- a book's long-press menu: erase the reader's own marks (annotation.EraseMarks); English only.
+         Escape every ' and " (aapt2 fails the build on a bare one). -->
     <string name="erase_marks_row">Erase my annotations</string>
     <string name="erase_marks_title">Erase my annotations</string>
-    <plurals name="erase_marks_confirm">
-        <item quantity="one">Erase the %1$d highlight, underline, note or pen stroke you made in this book? AI highlights and annotations saved inside the file stay. This cannot be undone and reaches your other devices at the next sync.</item>
-        <item quantity="other">Erase the %1$d highlights, underlines, notes and pen strokes you made in this book? AI highlights and annotations saved inside the file stay. This cannot be undone and reaches your other devices at the next sync.</item>
+    <string name="erase_marks_looking">Looking for annotations…</string>
+    <plurals name="erase_marks_app">
+        <item quantity="one">%1$d highlight, underline, note or pen stroke made in Yggdrasil</item>
+        <item quantity="other">%1$d highlights, underlines, notes and pen strokes made in Yggdrasil</item>
     </plurals>
+    <plurals name="erase_marks_file">
+        <item quantity="one">%1$d annotation saved in the PDF file (a highlight, pen stroke or note, from this or another app)</item>
+        <item quantity="other">%1$d annotations saved in the PDF file (highlights, pen strokes and notes, from this or another app)</item>
+    </plurals>
+    <string name="erase_marks_confirm_head">This erases:</string>
+    <string name="erase_marks_keep">AI highlights stay, and so does what is printed on the page. This cannot be undone.</string>
+    <string name="erase_marks_keep_file">The PDF file is rewritten without them, and your other devices get the cleaned file at the next sync.</string>
     <string name="erase_marks_do">Erase</string>
-    <string name="erase_marks_none">You have no highlights, underlines, notes or pen strokes of your own in this book. AI highlights are hidden in AI settings; highlights saved inside a PDF are removed with \"Remove highlights from this PDF…\" in the reader\'s menu.</string>
+    <string name="erase_marks_none">This book has no annotations to erase: none made in Yggdrasil, and none saved in the file that can be taken off. AI highlights are switched off in AI settings.</string>
     <string name="erase_marks_done">Your annotations were erased</string>
     <string name="erase_marks_failed">Could not erase them. Nothing was changed.</string>
+    <string name="erase_marks_file_failed">Your Yggdrasil annotations were erased, but the PDF file could not be rewritten, so the ones saved in it stay.</string>
 </resources>

@@ -740,7 +740,7 @@ public class DragingDialogs {
                 ImageView onCenter = view.findViewById(R.id.onCenter);
                 final ImageView onCrop = view.findViewById(R.id.onCrop);
 
-                if (AppState.get().isDayNotInvert) {
+                if (TintUtil.isLightSheet()) {
                     TintUtil.setTintImageWithAlpha(onUp);
                     TintUtil.setTintImageWithAlpha(onDonw);
                     TintUtil.setTintImageWithAlpha(onLeft);
@@ -770,7 +770,7 @@ public class DragingDialogs {
                             TintUtil.setTintImageWithAlpha(onCrop, TintUtil.COLOR_ORANGE);
                         } else {
                             TintUtil.setTintImageWithAlpha(onCrop,
-                                                           AppState.get().isDayNotInvert ?
+                                                           TintUtil.isLightSheet() ?
                                                            TintUtil.color :
                                                            Color.WHITE);
                         }
@@ -781,7 +781,7 @@ public class DragingDialogs {
                     TintUtil.setTintImageWithAlpha(onCrop, TintUtil.COLOR_ORANGE);
                 } else {
                     TintUtil.setTintImageWithAlpha(onCrop,
-                                                   AppState.get().isDayNotInvert ? TintUtil.color : Color.WHITE);
+                                                   TintUtil.isLightSheet() ? TintUtil.color : Color.WHITE);
                 }
 
                 OnClickListener listner = new OnClickListener() {

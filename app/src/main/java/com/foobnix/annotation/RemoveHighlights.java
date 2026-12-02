@@ -57,6 +57,25 @@ public final class RemoveHighlights {
                 && !dc.isTextFormat() && file.canWrite() && folder != null && folder.canWrite();
     }
 
+    /**
+     * A PDF this app may rewrite, found from the file alone (no open reader): annotations are
+     * enabled, and the file and its folder can be written (a rename is needed).
+     */
+    public static boolean canEdit(File file) {
+        if (file == null || !file.isFile()) {
+            return false;
+        }
+        final File folder = file.getParentFile();
+        return BookType.PDF.is(file.getPath()) && AppsConfig.isPDF_DRAW_ENABLE()
+                && file.canWrite() && folder != null && folder.canWrite();
+    }
+
+    /** How many marks of {@link HighlightRemoval.Scope#USER_MARKS} the PDF holds; -1 when it cannot be read. */
+    public static int userMarks(File file) {
+        final int[] counts = scan(file);
+        return counts == null ? -1 : counts[2];
+    }
+
     private static Set<Integer> aiColors() {
         final Set<Integer> colors = new HashSet<>();
         for (AiCategory category : AiCategory.values()) {
@@ -164,7 +183,10 @@ public final class RemoveHighlights {
         }, "remove-highlights").start();
     }
 
-    /** What the PDF holds: {AI highlights, all highlights, underlines and strike-outs}; null when it cannot be read. */
+    /**
+     * What the PDF holds: {AI highlights, all highlights, underlines and strike-outs, every mark
+     * of the reader's (USER_MARKS)}; null when it cannot be read.
+     */
     static int[] scan(File file) {
         final CodecDocument doc = ImageExtractor.singleCodecContext(file.getPath(), "");
         if (doc == null) {
@@ -174,6 +196,7 @@ public final class RemoveHighlights {
             final Set<Integer> ai = aiColors();
             int aiCount = 0;
             int allCount = 0;
+            int userCount = 0;
             final int pages = doc.getPageCount();
             for (int i = 0; i < pages; i++) {
                 final CodecPage page = doc.getPageInner(i);
@@ -184,11 +207,12 @@ public final class RemoveHighlights {
                     final List<HighlightRemoval.Item> items = items(page);
                     aiCount += HighlightRemoval.count(items, HighlightRemoval.Scope.AI_ONLY, ai);
                     allCount += HighlightRemoval.count(items, HighlightRemoval.Scope.ALL_MARKUP, ai);
+                    userCount += HighlightRemoval.count(items, HighlightRemoval.Scope.USER_MARKS, ai);
                 } finally {
                     page.recycle();
                 }
             }
-            return new int[]{aiCount, allCount};
+            return new int[]{aiCount, allCount, userCount};
         } catch (Exception e) {
             LOG.e(e);
             return null;
@@ -243,10 +267,17 @@ public final class RemoveHighlights {
                         continue;
                     }
                     try {
-                        final List<Integer> indexes = HighlightRemoval.indexesToDelete(items(page), scope, ai);
-                        for (int index : indexes) {
-                            doc.deleteAnnotation(page.getPageHandle(), index);
+                        // one at a time, the page listed again after each: deleting a mark can
+                        // take its pop-up note with it, which would shift the indexes of the rest
+                        int left = HighlightRemoval.indexesToDelete(items(page), scope, ai).size();
+                        for (int guard = left + 8; left > 0 && guard > 0; guard--) {
+                            final List<Integer> indexes = HighlightRemoval.indexesToDelete(items(page), scope, ai);
+                            if (indexes.isEmpty()) {
+                                break;
+                            }
+                            doc.deleteAnnotation(page.getPageHandle(), indexes.get(0));
                             removed++;
+                            left = indexes.size() - 1;
                         }
                     } finally {
                         page.recycle();

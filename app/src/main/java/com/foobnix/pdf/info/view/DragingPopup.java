@@ -412,6 +412,10 @@ public abstract class DragingPopup {
         TintUtil.setTintBg(left);
         TintUtil.setTintBg(right);
         PopupLook.chrome(popupView);
+        // last: an icon or word left white on the light sheet (DHP 2026-12-02) takes the sheet's ink
+        if (com.foobnix.canvas.CanvasLook.isOn()) {
+            com.foobnix.canvas.ContrastGuard.apply(popupContent, com.foobnix.canvas.CanvasLook.bg());
+        }
         return this;
 
     }
