@@ -23,8 +23,8 @@ import java.util.List;
  * The app's folders on the device (rules in {@link StoragePaths}):
  * <ul>
  * <li>{@link #findExisting}: on a first run (no saved profile, e.g. after a reinstall) the
- * profiles already on the device are used, in {@code Yggdrasil/}, else the old {@code Librera/};
- * nothing is downloaded and no demo profile is made.</li>
+ * profiles already on the device are used, in {@code Yggdrasil/} or the old {@code Librera/},
+ * the one that holds data first; nothing is downloaded and no demo profile is made.</li>
  * <li>{@link #migrateOnce}: an install whose saved paths point at the old default folders has
  * them renamed once ({@code <storage>/Librera} to {@code <storage>/Yggdrasil},
  * {@code Download/Librera} to {@code Download/Yggdrasil}; same volume, one rename, never a copy)
@@ -54,33 +54,40 @@ public final class StorageSetup {
     public static final class Choice {
         public final String root;
         public final String profile;
+        /** The profile holds AI results, progress, bookmarks or recent books. */
+        public final boolean hasData;
 
-        Choice(String root, String profile) {
+        Choice(String root, String profile, boolean hasData) {
             this.root = root;
             this.profile = profile;
+            this.hasData = hasData;
+        }
+
+        public boolean same(String root, String profile) {
+            return samePath(root, new File(this.root)) && this.profile.equals(profile);
         }
     }
 
     /**
-     * The default root that already holds profiles ({@code Yggdrasil/} first, then
-     * {@code Librera/}) and the profile this device used last in it; null when there is none.
-     * Needs the storage permission: without it the folders cannot be seen.
+     * The profile to open among those already on the device, in {@code Yggdrasil/} and the old
+     * {@code Librera/} together ({@link StoragePaths#pick}): one that holds data beats an empty
+     * one, then the one this device used last. Null when there is none. Needs the storage
+     * permission: without it the folders cannot be seen.
      */
     public static Choice findExisting() {
+        final List<StoragePaths.Found> found = new ArrayList<>();
         for (File root : new File[]{newRoot(), oldRoot()}) {
-            final List<String> names = profilesIn(root);
-            if (names.isEmpty()) {
-                continue;
+            for (String name : profilesIn(root)) {
+                final File profile = new File(root, AppProfile.PROFILE_PREFIX + name);
+                found.add(new StoragePaths.Found(root.getPath(), name, lastUsed(profile), StoragePaths.userData(profile)));
             }
-            final List<Long> times = new ArrayList<>();
-            for (String name : names) {
-                times.add(lastUsed(new File(root, AppProfile.PROFILE_PREFIX + name)));
-            }
-            final String pick = StoragePaths.pickProfile(names, times);
-            LOG.d(TAG, "found", root, names, pick);
-            return new Choice(root.getPath(), pick);
         }
-        return null;
+        final StoragePaths.Found pick = StoragePaths.pick(found);
+        if (pick == null) {
+            return null;
+        }
+        LOG.d(TAG, "found", found.size(), pick.root, pick.name, pick.data);
+        return new Choice(pick.root, pick.name, pick.data > 0);
     }
 
     static List<String> profilesIn(File root) {

@@ -1,5 +1,6 @@
 package com.foobnix.model;
 
+import java.io.File;
 import java.util.List;
 
 /**
@@ -108,26 +109,89 @@ public final class StoragePaths {
                 || c == ']' || c == '}' || c == ' ' || c == '\t';
     }
 
+    /** A profile found on the device, for {@link #pick}. */
+    public static final class Found {
+        public final String root;
+        public final String name;
+        /** When this device used it last: its device-only files' time, 0 when never. */
+        public final long lastUsed;
+        /** How much of the reader's own data it holds ({@link #userData}). */
+        public final int data;
+
+        public Found(String root, String name, long lastUsed, int data) {
+            this.root = root;
+            this.name = name;
+            this.lastUsed = lastUsed;
+            this.data = data;
+        }
+    }
+
     /**
-     * The profile to open on a first run, among the profiles found in a root: the one this device
-     * used last ({@code lastUsed}: the time of its device-only files, 0 when none); on a tie the
-     * first by name. Null when there is none.
+     * The profile to open on a first run, among the profiles of every default root (listed new
+     * root first): a profile that holds data beats an empty one, so a reinstall never opens a
+     * fresh empty profile while the AI results, progress and bookmarks sit in another; then the
+     * one this device used last, then the one with more data, then the first root, then the first by name. Null when
+     * there is none.
      */
-    public static String pickProfile(List<String> names, List<Long> lastUsed) {
-        String best = null;
-        long bestTime = Long.MIN_VALUE;
-        for (int i = 0; i < names.size(); i++) {
-            final String name = names.get(i);
-            if (name == null || name.isEmpty()) {
+    public static Found pick(List<Found> found) {
+        Found best = null;
+        for (Found f : found) {
+            if (f == null || f.name == null || f.name.isEmpty()) {
                 continue;
             }
-            final long time = lastUsed != null && i < lastUsed.size() && lastUsed.get(i) != null ? lastUsed.get(i) : 0;
-            if (best == null || time > bestTime || (time == bestTime && name.compareToIgnoreCase(best) < 0)) {
-                best = name;
-                bestTime = time;
+            if (best == null || better(f, best)) {
+                best = f;
             }
         }
         return best;
+    }
+
+    private static boolean better(Found a, Found b) {
+        if ((a.data > 0) != (b.data > 0)) {
+            return a.data > 0;
+        }
+        if (a.lastUsed != b.lastUsed) {
+            return a.lastUsed > b.lastUsed;
+        }
+        if (a.data != b.data) {
+            return a.data > b.data;
+        }
+        // the earlier root keeps its place; in one root, the first by name
+        final boolean sameRoot = a.root == null ? b.root == null : a.root.equals(b.root);
+        return sameRoot && a.name.compareToIgnoreCase(b.name) < 0;
+    }
+
+    /** The folders of a profile that hold the AI and assisted-reading results (F-004, F-015). */
+    static final String[] DATA_FOLDERS = {"ai", "assist"};
+    /** The files of a profile that hold the reading state. */
+    static final String[] DATA_FILES = {"app-Progress.json", "app-Bookmarks.json", "app-Recent.json"};
+    /** A JSON file this small holds nothing ("{}", "[ ]", "{\n}"); one real entry is longer. */
+    static final int EMPTY_BYTES = 8;
+
+    /**
+     * How much of the reader's own data a profile folder holds: one per file of AI or assisted
+     * reading results, one per non-empty progress, bookmarks or recent list. 0 for a profile that
+     * was only created (settings and empty lists alone).
+     */
+    public static int userData(File profile) {
+        int count = 0;
+        for (String name : DATA_FOLDERS) {
+            final File[] files = new File(profile, name).listFiles();
+            if (files != null) {
+                for (File f : files) {
+                    if (f.isFile() && f.getName().endsWith(".json") && f.length() > EMPTY_BYTES) {
+                        count++;
+                    }
+                }
+            }
+        }
+        for (String name : DATA_FILES) {
+            final File f = new File(profile, name);
+            if (f.isFile() && f.length() > EMPTY_BYTES) {
+                count++;
+            }
+        }
+        return count;
     }
 
     /**
