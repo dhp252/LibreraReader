@@ -45,4 +45,7 @@
     <string name="wp_ailayout_outline_note">Study\'s outline: the book\'s chapters as a map you can open and go to.</string>
     <string name="wp_ailayout_outline_none">The outline comes with studying the book: a preview of every chapter first, then a map of them.</string>
     <string name="wp_ailayout_outline_open">Open the outline</string>
+
+    <!-- Blank-page recall opened from Study's after card -->
+    <string name="wp_ailayout_recall_prompts">Study\'s questions for this chapter</string>
 </resources>

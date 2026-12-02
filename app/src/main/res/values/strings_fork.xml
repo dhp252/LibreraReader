@@ -62,9 +62,6 @@
 
     <string name="ai">AI</string>
     <string name="ai_summary_chapter">Summary of this chapter</string>
-    <string name="ai_summary_book">Summary of the whole book</string>
-    <string name="ai_highlight_chapter">Highlight this chapter</string>
-    <string name="ai_highlight_book">Highlight the whole book</string>
     <string name="ai_show_progress">Show progress</string>
     <string name="ai_remove_chapter">Remove from this chapter…</string>
     <string name="ai_remove_book">Remove from the whole book…</string>
@@ -95,15 +92,6 @@
     <string name="ai_cat_example_desc">stories, anecdotes, cases</string>
     <string name="ai_cat_yours">Yours</string>
     <string name="ai_cat_yours_desc">your own highlights; the AI never uses yellow</string>
-    <string name="ai_marked_as">AI: %1$s</string>
-    <string name="ai_paragraph">read the whole paragraph</string>
-    <string name="ai_explain">Explain</string>
-    <string name="ai_all_ideas">All ideas</string>
-    <string name="ai_idea_supports">Supports: %1$s</string>
-    <string name="ai_ideas_chapter">Ideas of this chapter</string>
-    <string name="ai_ideas_title">Ideas · %1$s</string>
-    <string name="ai_ideas_counts">%1$d ideas · %2$d not located</string>
-    <string name="ai_ideas_incomplete">The answer was cut off: ideas after the cut are missing. Run Key passages on this chapter again.</string>
     <string name="ai_ideas_none">No ideas for this chapter yet: run Key passages on it.</string>
     <string name="ai_not_located">not located</string>
     <string name="ai_show_bars">Paragraph bars</string>
@@ -287,11 +275,7 @@
     <string name="study_chapter_n">%1$d. %2$s</string>
     <string name="study_about">About %1$s</string>
     <string name="study_read_for">Read for:</string>
-    <string name="study_summary">Summary</string>
     <string name="study_next_chapter">Next chapter</string>
-    <string name="study_prepare">Prepare this chapter</string>
-    <string name="study_reprepare">Prepare again</string>
-    <string name="study_ideas">Ideas</string>
     <string name="study_go_to_chapter">Go to chapter</string>
     <string name="study_done_with">Done: %1$s</string>
     <string name="study_after_questions">Questions to check what stuck: %1$d.</string>
@@ -317,10 +301,6 @@
     <string name="study_mind_map">Mind map</string>
     <string name="study_outline">Outline</string>
     <string name="study_recall_hint">What do you still remember of this book?</string>
-    <string name="study_welcome_back">Welcome back</string>
-    <string name="study_last_read_days">Last read %1$d days ago.</string>
-    <string name="study_look_back">Look back first</string>
-    <string name="study_continue">Continue</string>
 
     <!-- Eye mode (F-010) -->
     <string name="eye_mode">Eye mode</string>
