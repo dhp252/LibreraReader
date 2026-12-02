@@ -416,8 +416,8 @@ public class ShareDialog {
             icons.add(R.drawable.glyphicons_885_step_back);
 
         }
-        // the reader's own marks (not the AI's, not those inside a PDF): only when there are some
-        final boolean canEraseMarks = isMainTabs && com.foobnix.annotation.EraseMarks.count(file.getPath()) > 0;
+        // the reader's own marks (not the AI's, not those inside a PDF); always offered, it says when there are none
+        final boolean canEraseMarks = isMainTabs;
         if (canEraseMarks) {
             items.add(iconText(a, "⌫", R.string.erase_marks_row));
             icons.add(R.drawable.ic_annot_eraser);
