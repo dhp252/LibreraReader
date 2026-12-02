@@ -1131,8 +1131,8 @@ public class DocumentWrapperUI {
             }
         });
 
-        TintUtil.setTintImageWithAlpha(anchorX, AppState.get().isDayNotInvert ? Color.BLUE : Color.YELLOW, 150);
-        TintUtil.setTintImageWithAlpha(anchorY, AppState.get().isDayNotInvert ? Color.BLUE : Color.YELLOW, 150);
+        TintUtil.setTintImageWithAlpha(anchorX, TintUtil.selectionMark(), 150);
+        TintUtil.setTintImageWithAlpha(anchorY, TintUtil.selectionMark(), 150);
 
         anchorX.setVisibility(View.GONE);
         anchorY.setVisibility(View.GONE);

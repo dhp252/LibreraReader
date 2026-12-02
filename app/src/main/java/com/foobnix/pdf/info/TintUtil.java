@@ -431,14 +431,61 @@ public class TintUtil {
      * as one more colour in the row.
      */
     public static void setColorSwatchOutline(View swatch, int color) {
+        setColorSwatchOutline(swatch, color, Dips.DP_2);
+    }
+
+    private static void setColorSwatchOutline(View swatch, int color, int width) {
         if (swatch == null) {
             return;
         }
         GradientDrawable shape = new GradientDrawable();
         shape.setCornerRadius(SWATCH_RADIUS);
         shape.setColor(Color.TRANSPARENT);
-        shape.setStroke(Dips.DP_2, color);
+        shape.setStroke(width, color);
         swatch.setBackground(shape);
+    }
+
+    /**
+     * The colour of a selection drawn on the page (the selected words, the link boxes, the two
+     * drag anchors), before its alpha: on a day page the forest accent with the canvas look on
+     * (Librera's pure blue there read as a purple wash on the paper, DHP 2026-12-02), else blue;
+     * yellow on a night page.
+     */
+    public static int selectionMark() {
+        if (!AppState.get().isDayNotInvert) {
+            return Color.YELLOW;
+        }
+        return com.foobnix.canvas.CanvasLook.isOn() ? com.foobnix.canvas.CanvasLook.ACCENT : Color.BLUE;
+    }
+
+    /** Whether {@code c} is a colour the reader picked with a "+" chip (not {@link AppState#NO_PICK}). */
+    public static boolean isPicked(int c) {
+        return c != AppState.NO_PICK && c != Color.TRANSPARENT;
+    }
+
+    /**
+     * The "+" chip that opens the colour picker: its plus and ring in the colour picked there
+     * last; before any pick, a plus in the sheet's ink on a quiet ring like the swatches'.
+     * Why (DHP 2026-12-02, "some component got weird purple color"): the chips drew the stored
+     * default, a bright magenta, on every install that had never picked a colour.
+     */
+    public static void setPickerChip(ImageView chip, int picked) {
+        if (chip == null) {
+            return;
+        }
+        if (isPicked(picked)) {
+            chip.setColorFilter(picked);
+            setColorSwatchOutline(chip, picked);
+            return;
+        }
+        final boolean canvas = com.foobnix.canvas.CanvasLook.isOn();
+        chip.setColorFilter(canvas ? com.foobnix.canvas.CanvasLook.ink2() : color);
+        setColorSwatchOutline(chip, canvas ? com.foobnix.canvas.CanvasLook.muted() : color, STROKE);
+    }
+
+    /** The colour the picker opens on: the one picked last, else the app's theme colour. */
+    public static int pickerStart(int picked) {
+        return isPicked(picked) ? picked : color;
     }
 
     /**

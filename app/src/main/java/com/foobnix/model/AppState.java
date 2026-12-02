@@ -332,14 +332,20 @@ public class AppState {
     public int pageNightForTheme = -1;
     public boolean isUiTextColor = false;
     public int uiTextColor = Color.BLUE;
-    public int uiTextColorUser = Color.MAGENTA;
+    /**
+     * "Nothing picked yet" for the colours chosen with the "+" chips (userColor, uiTextColorUser):
+     * the magenta Librera stored as their default, so profiles saved before still read as unpicked.
+     * The chips draw in the sheet's ink until a colour is picked (TintUtil.setPickerChip).
+     */
+    public static final int NO_PICK = Color.MAGENTA;
+    public int uiTextColorUser = NO_PICK;
     public int statusBarColorDay = Color.parseColor(TEXT_COLOR_DAY);
     public int statusBarColorNight = Color.parseColor(TEXT_COLOR_NIGHT);
     @IgnoreHashCode public String statusBarColorDays = "#888888, #000000";
     @IgnoreHashCode public String statusBarColorNights = "#888888, #e2e2e2";
     // public int tintColor =
     // Color.parseColor(STYLE_COLORS.get(STYLE_COLORS.size() - 2));
-    public int userColor = Color.MAGENTA;
+    public int userColor = NO_PICK;
     public int helpHash = 0;
     @IgnoreHashCode public int doubleClickAction1 = DOUBLE_CLICK_ADJUST_PAGE;
     @IgnoreHashCode public int inactivityTime = 5;

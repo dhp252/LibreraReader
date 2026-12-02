@@ -703,14 +703,13 @@ public class Dialogs {
         view.setBackgroundColor(Color.TRANSPARENT);
         final ImageView img = (ImageView) view.findViewById(R.id.itColor);
         img.setImageResource(R.drawable.glyphicons_371_plus);
-        img.setColorFilter(AppState.get().uiTextColorUser);
-        TintUtil.setColorSwatchOutline(img, AppState.get().uiTextColorUser);
+        TintUtil.setPickerChip(img, AppState.get().uiTextColorUser);
         colorsLine1.addView(view, new LayoutParams(Dips.dpToPx(30), Dips.dpToPx(30)));
 
         view.setOnClickListener(new OnClickListener() {
             @Override
             public void onClick(View v) {
-                new HSVColorPickerDialog(a, AppState.get().uiTextColorUser, new OnColorSelectedListener() {
+                new HSVColorPickerDialog(a, TintUtil.pickerStart(AppState.get().uiTextColorUser), new OnColorSelectedListener() {
 
                     @Override
                     public void colorSelected(Integer color) {
@@ -859,7 +858,7 @@ public class Dialogs {
             @Override
             public void onClick(View v) {
 
-                new HSVColorPickerDialog(c, AppState.get().uiTextColorUser, new OnColorSelectedListener() {
+                new HSVColorPickerDialog(c, TintUtil.pickerStart(AppState.get().uiTextColorUser), new OnColorSelectedListener() {
 
                     @Override
                     public void colorSelected(Integer color) {

@@ -6,8 +6,8 @@
 		>
 		<shape>
 			<gradient
-				android:endColor="#99000080"
-				android:startColor="#cc000080"
+				android:endColor="#992E6B4F"
+				android:startColor="#cc2E6B4F"
 				android:angle="-180" />
 			<stroke
 				android:width="2dp"
@@ -21,8 +21,8 @@
 		>
 		<shape>
 			<gradient
-				android:endColor="#99000080"
-				android:startColor="#cc000080"
+				android:endColor="#992E6B4F"
+				android:startColor="#cc2E6B4F"
 				android:angle="-180" />
 			<stroke
 				android:width="2dp"
@@ -36,8 +36,8 @@
 		>	
 		<shape>
 			<gradient
-				android:endColor="#99000090"
-				android:startColor="#cc000090"
+				android:endColor="#992E6B4F"
+				android:startColor="#cc2E6B4F"
 				android:angle="-180" />
 			<stroke
 				android:width="4dp"

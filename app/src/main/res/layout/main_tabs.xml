@@ -62,7 +62,7 @@
                                 android:layout_gravity="top"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:background="#0000ff"
+                            android:background="@color/canvas_accent"
                             android:orientation="horizontal">
 
                             <ImageView

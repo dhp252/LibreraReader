@@ -20,7 +20,7 @@
         android:layout_centerHorizontal="true"
         android:layout_marginBottom="20dip"
         android:text="10"
-        android:textColor="#900011ff"
+        android:textColor="@color/canvas_accent"
         android:textSize="24sp"
         android:textStyle="bold" />
 

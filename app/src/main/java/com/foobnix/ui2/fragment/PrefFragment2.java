@@ -2311,8 +2311,7 @@ public class PrefFragment2 extends UIFragment {
             view.setContentDescription(getString(R.string.color));
             final ImageView img = view.findViewById(R.id.itColor);
             img.setImageResource(R.drawable.glyphicons_371_plus);
-            img.setColorFilter(AppState.get().userColor);
-            TintUtil.setColorSwatchOutline(img, AppState.get().userColor);
+            TintUtil.setPickerChip(img, AppState.get().userColor);
             colorsLine.addView(view, new
 
                     LayoutParams(Dips.dpToPx(30), Dips.
@@ -2321,7 +2320,7 @@ public class PrefFragment2 extends UIFragment {
 
             view.setOnClickListener(new OnClickListener() {
                 @Override public void onClick(View v) {
-                    new HSVColorPickerDialog(getContext(), AppState.get().userColor, new OnColorSelectedListener() {
+                    new HSVColorPickerDialog(getContext(), TintUtil.pickerStart(AppState.get().userColor), new OnColorSelectedListener() {
 
                         @Override public void colorSelected(Integer color) {
                             AppState.get().userColor = color;
@@ -2421,13 +2420,13 @@ public class PrefFragment2 extends UIFragment {
             view.setContentDescription(getString(R.string.color));
             final ImageView img = view.findViewById(R.id.itColor);
             img.setImageResource(R.drawable.glyphicons_371_plus);
-            img.setColorFilter(AppState.get().userColor);
-            TintUtil.setColorSwatchOutline(img, AppState.get().userColor);
+            // the accent's own pick, not the theme colour's (it showed userColor before)
+            TintUtil.setPickerChip(img, AppState.get().uiTextColorUser);
             colorsLine.addView(view, new LayoutParams(Dips.dpToPx(30), Dips.dpToPx(30)));
 
             view.setOnClickListener(new OnClickListener() {
                 @Override public void onClick(View v) {
-                    new HSVColorPickerDialog(getContext(), AppState.get().userColor, new OnColorSelectedListener() {
+                    new HSVColorPickerDialog(getContext(), TintUtil.pickerStart(AppState.get().uiTextColorUser), new OnColorSelectedListener() {
 
                         @Override public void colorSelected(Integer color) {
                             AppState.get().isUiTextColor = true;
