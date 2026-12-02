@@ -836,6 +836,22 @@ public class AppState {
             instance.tintThemeColor = com.foobnix.canvas.CanvasLook.forestThemeColor(instance.tintThemeColor);
             instance.isTintForest2 = true;
         }
+        // the magenta "nothing picked" default leaked into the reader's footer and the interface
+        // text when the Accent box was ticked with no colour picked (DHP 2026-12-03)
+        if (instance.statusBarColorDay == NO_PICK) {
+            instance.statusBarColorDay = Color.parseColor(TEXT_COLOR_DAY);
+        }
+        if (instance.statusBarColorNight == NO_PICK) {
+            instance.statusBarColorNight = Color.parseColor(TEXT_COLOR_NIGHT);
+        }
+        if (instance.uiTextColor == NO_PICK) {
+            instance.uiTextColor = instance.tintThemeColor;
+        }
+    }
+
+    /** The interface-text colour of the Accent row: the colour picked with its "+", else the theme colour. */
+    public int accentTextColor() {
+        return uiTextColorUser != NO_PICK && uiTextColorUser != Color.TRANSPARENT ? uiTextColorUser : tintThemeColor;
     }
 
     public void save(final Context a) {
