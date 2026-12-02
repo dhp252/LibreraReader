@@ -72,9 +72,31 @@ public final class ReaderLook {
             }
             topBar(a);
             footer(a);
+            guardBars(a);
         } catch (Exception e) {
             LOG.e(e);
         }
+    }
+
+    /**
+     * The last pass over the reader's bars: a button or a word that has vanished on the bar
+     * (a white lock on the day bar, DHP 2026-12-02) takes the bar's ink. Call it again after
+     * anything that recolours a button later (the lock, the colour settings).
+     */
+    public static void guardBars(Activity a) {
+        if (a == null || !ReaderChrome.isOn()) {
+            return;
+        }
+        View top = a.findViewById(R.id.actionBar);
+        if (top == null) {
+            top = a.findViewById(R.id.menuLayout);
+        }
+        View bottom = a.findViewById(R.id.bottomBar1);
+        if (bottom == null) {
+            bottom = a.findViewById(R.id.bottomBar);
+        }
+        com.foobnix.canvas.ContrastGuard.apply(top, ReaderChrome.bg());
+        com.foobnix.canvas.ContrastGuard.apply(bottom, surface());
     }
 
     /**
@@ -110,7 +132,7 @@ public final class ReaderLook {
         return ReaderChrome.isNight() ? CanvasLook.MUTED_N : CanvasLook.MUTED;
     }
 
-    static int surface() {
+    public static int surface() {
         if (!ReaderChrome.isNight()) {
             return CanvasLook.SURFACE;
         }

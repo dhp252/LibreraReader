@@ -93,4 +93,31 @@ public class HighlightRemovalTest {
         assertEquals("Yggdrasil AI", items.get(1).author);
         assertEquals(null, items.get(2).author);
     }
+
+    @Test
+    public void userMarksTakeEveryPageMarkButTheAisSigned() {
+        final HighlightRemoval.Scope u = HighlightRemoval.Scope.USER_MARKS;
+        for (AnnotationType t : new AnnotationType[]{AnnotationType.HIGHLIGHT, AnnotationType.UNDERLINE,
+                AnnotationType.STRIKEOUT, AnnotationType.SQUIGGLY, AnnotationType.INK, AnnotationType.TEXT,
+                AnnotationType.FREETEXT, AnnotationType.SQUARE, AnnotationType.CIRCLE, AnnotationType.LINE,
+                AnnotationType.POLYGON, AnnotationType.POLYLINE, AnnotationType.CARET, AnnotationType.STAMP}) {
+            assertTrue(t.name(), HighlightRemoval.matches(u, item(t, YELLOW, null), AI));
+            assertTrue(t.name(), HighlightRemoval.matches(u, item(t, YELLOW, "Alice"), AI));
+        }
+        // the AI's signature keeps a highlight; an AI colour alone does not (DHP's own orange)
+        assertFalse(HighlightRemoval.matches(u, item(AnnotationType.HIGHLIGHT, RED, "Yggdrasil AI"), AI));
+        assertTrue(HighlightRemoval.matches(u, item(AnnotationType.HIGHLIGHT, RED, null), AI));
+    }
+
+    @Test
+    public void userMarksNeverTakeWhatBelongsToTheDocument() {
+        final HighlightRemoval.Scope u = HighlightRemoval.Scope.USER_MARKS;
+        for (AnnotationType t : new AnnotationType[]{AnnotationType.LINK, AnnotationType.WIDGET, AnnotationType.POPUP,
+                AnnotationType.FILEATTACHMENT, AnnotationType.SOUND, AnnotationType.MOVIE, AnnotationType.SCREEN,
+                AnnotationType.PRINTERMARK, AnnotationType.TRAPNET, AnnotationType.WATERMARK, AnnotationType.A3D,
+                AnnotationType.UNKNOWN}) {
+            assertFalse(t.name(), HighlightRemoval.matches(u, item(t, YELLOW, null), AI));
+        }
+        assertFalse(HighlightRemoval.matches(u, null, AI));
+    }
 }

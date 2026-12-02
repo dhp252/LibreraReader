@@ -1654,6 +1654,7 @@ public class HorizontalViewActivity extends AdsFragmentActivity {
         } else {
             lockModelImage.setImageResource(R.drawable.glyphicons_218_lock_open);
         }
+        com.foobnix.canvas.reader.ReaderLook.guardBars(this);
 //        if (AppState.get().l) {
 //            TintUtil.setTintImageWithAlpha(moveCenter, Color.LTGRAY);
 //        } else {

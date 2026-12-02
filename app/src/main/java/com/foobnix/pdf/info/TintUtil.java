@@ -101,7 +101,22 @@ public class TintUtil {
         if(AppState.get().appTheme == AppState.THEME_INK){
             return Color.BLACK;
         }
+        if (com.foobnix.canvas.CanvasLook.isOn()) {
+            // the reader's panels follow the app theme, not the page (DHP 2026-12-02)
+            return com.foobnix.canvas.CanvasLook.accent();
+        }
         return AppState.get().isDayNotInvert ? TintUtil.color : Color.LTGRAY;
+    }
+
+    /**
+     * Whether the reader's panels are light: with the canvas look they follow the app theme
+     * (DHP 2026-12-02), else, as Librera had it, the page's day or night.
+     */
+    public static boolean isLightSheet() {
+        if (com.foobnix.canvas.CanvasLook.isOn()) {
+            return !com.foobnix.canvas.CanvasLook.isNight();
+        }
+        return AppState.get().isDayNotInvert;
     }
 
     /**
@@ -604,11 +619,14 @@ public class TintUtil {
 
     public static ImageView setNoTintImage(ImageView img) {
         img.setColorFilter(null);
+        img.setTag(R.id.markColor, null);
         return img;
     }
 
     public static ImageView setTintImageWithAlpha(ImageView img, int color) {
         img.setColorFilter(color, Mode.SRC_ATOP);
+        // a colour filter cannot be read back before Android 10: ContrastGuard reads this
+        img.setTag(R.id.markColor, color);
         //ImageViewCompat.setImageTintList(img, ColorStateList.valueOf(color));
         img.setImageAlpha(230);
         return img;
@@ -616,6 +634,7 @@ public class TintUtil {
 
     public static ImageView setTintImageWithAlpha(ImageView img, int color, int alpha) {
         img.setColorFilter(color, Mode.SRC_ATOP);
+        img.setTag(R.id.markColor, color);
         //ImageViewCompat.setImageTintList(img, ColorStateList.valueOf(color));
         if (alpha > 0) {
             img.setImageAlpha(alpha);

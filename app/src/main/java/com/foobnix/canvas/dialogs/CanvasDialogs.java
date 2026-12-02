@@ -89,6 +89,8 @@ public final class CanvasDialogs {
             if (custom != null) {
                 fields(custom, t);
                 boxes(custom, t);
+                // last: a mark left white (or black) on the sheet takes the sheet's ink
+                com.foobnix.canvas.ContrastGuard.apply(custom, t.bg());
             }
         } catch (Exception e) {
             LOG.e(e);
