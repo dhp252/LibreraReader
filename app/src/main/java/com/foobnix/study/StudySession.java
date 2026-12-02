@@ -3,10 +3,8 @@ package com.foobnix.study;
 import android.app.Activity;
 import android.widget.Toast;
 
-import com.foobnix.ai.AiHighlightDialog;
 import com.foobnix.ai.AiHighlights;
 import com.foobnix.ai.AiJobs;
-import com.foobnix.ai.AiSummaryDialog;
 import com.foobnix.ai.BookChapters;
 import com.foobnix.ai.BookText;
 import com.foobnix.android.utils.Apps;
@@ -58,8 +56,6 @@ public final class StudySession {
     /** When the book was read last (any device) before this time it was opened. */
     private final long lastRead;
     private StudyCardView card;
-    /** Cards waiting behind the welcome-back card. */
-    private List<StudyCards.Card> waiting = Collections.emptyList();
     private final List<Runnable> listeners = new CopyOnWriteArrayList<>();
 
     private StudySession(DocumentController dc, String path, long lastRead) {
@@ -244,6 +240,18 @@ public final class StudySession {
         StudyAnswerDialog.show(owner, this, range);
     }
 
+    /** Blank-page recall of the chapter with its questions to recall by (its after card does not come again). */
+    public void recall(BookChapters.Range range, List<String> questions) {
+        final long now = System.currentTimeMillis();
+        change(b -> {
+            final StudyBook.Chapter x = b.chapter(range.key);
+            if (x != null && x.afterShown == 0) {
+                x.afterShown = now;
+            }
+        });
+        com.foobnix.assist.recall.RecallScreen.show(owner, dc, range, new ArrayList<>(questions));
+    }
+
     /** The chapter's branch of the map built again (answers and feedback stay), or for the first time. */
     public void rebuild(BookChapters.Range range) {
         final StudyBook.Chapter c = book.chapter(range.key);
@@ -330,25 +338,6 @@ public final class StudySession {
         return out;
     }
 
-    public void summary(BookChapters.Range range) {
-        AiSummaryDialog.show(owner, dc, range);
-    }
-
-    /** Marks the chapter by its ideas: must-read paragraphs and key sentences (design-2026-10-21-layered-marks.md). */
-    public void prepare(BookChapters.Range range) {
-        AiHighlightDialog.start(owner, dc, range);
-    }
-
-    /** The chapter has its ideas marked. */
-    public boolean prepared(BookChapters.Range range) {
-        final com.foobnix.ai.AiStore.Chapter c = AiHighlights.get().data().chapter(range.key);
-        return c != null && !c.ideas.isEmpty();
-    }
-
-    public void ideas(BookChapters.Range range) {
-        com.foobnix.ai.AiIdeasDialog.showKey(owner, dc, range.key);
-    }
-
     /** Minutes for a chapter at the reader's speed, by its label. */
     public int minutes(StudyBook.Chapter c) {
         return StudyTime.minutes(c.chars, c.label, ReadingSpeed.wpm(name));
@@ -379,13 +368,21 @@ public final class StudySession {
         final List<BookChapters.Range> known = opening ? null : chapters;
         final java.util.Set<String> knownSplit = new java.util.HashSet<>(book.split);
         new Thread(() -> {
-            final StudyBook b = StudyStore.get().load(name);
+            final StudyBook b;
             List<BookChapters.Range> ch = null;
-            if (b.on && b.hasPreview()) {
-                ch = known != null && !fixed && b.split.equals(knownSplit) ? known : fixed ? stored(b, docPages) : null;
-                if (ch == null) {
-                    ch = fromToc(target, b);
+            try {
+                b = StudyStore.get().load(name);
+                if (b.on && b.hasPreview()) {
+                    ch = known != null && !fixed && b.split.equals(knownSplit) ? known : fixed ? stored(b, docPages) : null;
+                    if (ch == null) {
+                        ch = fromToc(target, b);
+                    }
                 }
+            } catch (RuntimeException e) {
+                // also run when a background preview ends (reloadIfOpen): a failure here must not
+                // take the app down; the study data stays as it was
+                LOG.e(e);
+                return;
             }
             final List<BookChapters.Range> found = ch;
             post(() -> {
@@ -458,11 +455,14 @@ public final class StudySession {
         lastPage = page;
         // a page change takes the card away: it was there for a page
         hideCard();
-        waiting = Collections.emptyList();
         showCards(cards);
     }
 
-    /** The first page of this time the book is open: welcome back first, else its cards. */
+    /**
+     * The first page of this time the book is open: its cards. Coming back after days, the welcome
+     * back is the re-entry recap's (Assist.RECAP), which links to Study's map; Study has none of its
+     * own (DHP 2026-12-02).
+     */
     private void opened(int page) {
         final StudyBook b = book;
         final List<BookChapters.Range> all = chapters;
@@ -470,33 +470,10 @@ public final class StudySession {
             return;
         }
         final List<StudyCards.Card> cards = StudyCards.next(-1, page, false, 0, all, b);
-        if (StudyCards.welcomeBack(lastRead, System.currentTimeMillis())
-                && !com.foobnix.assist.recap.Recap.takeWelcome(path, () -> StudyMap.show(owner, this, true))) {
-            welcome(cards);
-        } else {
-            showCards(cards);
+        if (StudyCards.welcomeBack(lastRead, System.currentTimeMillis())) {
+            com.foobnix.assist.recap.Recap.takeWelcome(path, () -> StudyMap.show(owner, this, true));
         }
-    }
-
-    private void welcome(List<StudyCards.Card> after) {
-        final StudyCardView v = card();
-        v.clear();
-        v.title(owner.getString(R.string.study_welcome_back), null);
-        v.line(owner.getString(R.string.study_last_read_days, StudyCards.daysAway(lastRead, System.currentTimeMillis())));
-        waiting = after;
-        v.button(owner.getString(R.string.study_look_back), true, () -> {
-            waiting = Collections.emptyList();
-            StudyMap.show(owner, this, true);
-        });
-        v.button(owner.getString(R.string.study_continue), true, this::showWaiting);
-        v.onClose(this::showWaiting);
-        v.show(AnnotationSession.isShownFor(dc));
-    }
-
-    private void showWaiting() {
-        final List<StudyCards.Card> w = waiting;
-        waiting = Collections.emptyList();
-        showCards(w);
+        showCards(cards);
     }
 
     /** Shows the cards (an after card and a before card share one); false when there was nothing to show. */
@@ -559,16 +536,7 @@ public final class StudySession {
         if (!StudyBook.SKIP.equals(ch.label)) {
             v.numbered(owner.getString(R.string.study_read_for), ch.questions);
         }
-        if (!StudyBook.READ.equals(ch.label)) {
-            v.button(owner.getString(R.string.study_summary), false, () -> summary(range));
-        }
-        if (!StudyBook.SKIP.equals(ch.label)) {
-            if (prepared(range)) {
-                v.button(owner.getString(R.string.study_ideas), false, () -> ideas(range));
-            } else {
-                v.button(owner.getString(R.string.study_prepare), true, () -> prepare(range));
-            }
-        }
+        // the chapter in short and its key passages are the ✦ menu's (no second entry here)
         if (StudyBook.SKIP.equals(ch.label)) {
             final BookChapters.Range next = next(range);
             if (next != null) {
@@ -581,8 +549,15 @@ public final class StudySession {
         v.title(owner.getString(R.string.study_done_with, title(range)), null);
         v.line(ch.questions.isEmpty() ? owner.getString(R.string.study_after_no_questions)
                 : owner.getString(R.string.study_after_questions, ch.questions.size()));
+        // one chapter-end check: the questions are answered in Blank-page recall
         v.button(owner.getString(ch.questions.isEmpty() ? R.string.study_add_to_map : R.string.study_answer), true,
-                () -> answer(range));
+                () -> {
+                    if (ch.questions.isEmpty()) {
+                        answer(range);
+                    } else {
+                        recall(range, ch.questions);
+                    }
+                });
         v.button(owner.getString(R.string.study_later), true, () -> {
         });
     }

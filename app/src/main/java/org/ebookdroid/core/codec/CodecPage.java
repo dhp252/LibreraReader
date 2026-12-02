@@ -49,6 +49,12 @@ public interface CodecPage {
 	/** Fork (F-008): the comment of annotation {@code index} of the page; false when it could not be set. */
 	boolean setAnnotationContents(int index, String text);
 
+	/** Fork (remove highlights): the author of annotation {@code index} of the page; false when it could not be set. */
+	boolean setAnnotationAuthor(int index, String author);
+
+	/** Fork (remove highlights): the author of each annotation, as {@link #getAnnotationsImpl} lists them (null when none); empty when unknown. */
+	List<String> getAnnotationAuthors();
+
     String getPageHTML();
 
     String getPageHTMLWithImages();

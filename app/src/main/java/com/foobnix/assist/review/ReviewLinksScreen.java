@@ -27,7 +27,7 @@ import java.util.List;
  * to 8 other books of the library, once ({@link ReviewLinkJob}). A tap on a connection opens its
  * card ({@link ReviewLinkScreen}).
  */
-final class ReviewLinksScreen implements ReviewLinkJob.Screen {
+public final class ReviewLinksScreen implements ReviewLinkJob.Screen {
 
     private final Activity a;
     private final DocumentController dc;
@@ -42,7 +42,7 @@ final class ReviewLinksScreen implements ReviewLinkJob.Screen {
         this.dc = dc;
     }
 
-    static void show(Activity a, DocumentController dc) {
+    public static void show(Activity a, DocumentController dc) {
         if (!Assist.REVIEW.isOn() || a == null || dc == null || dc.getCurrentBook() == null || Apps.isDestroyedActivity(a)) {
             return;
         }
@@ -215,7 +215,7 @@ final class ReviewLinksScreen implements ReviewLinkJob.Screen {
     }
 
     private void ui(Runnable r) {
-        a.runOnUiThread(() -> {
+        com.foobnix.ai.SafeRun.ui(a, () -> {
             if (!Apps.isDestroyedActivity(a) && page.dialog.isShowing()) {
                 r.run();
             }

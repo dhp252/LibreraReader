@@ -5,8 +5,6 @@
     <string name="canvas_t13_before_you_start">Before you start</string>
     <string name="canvas_t13_title">See the whole argument first</string>
     <string name="canvas_t13_one_line">1 line</string>
-    <string name="canvas_t13_one_paragraph">1 paragraph</string>
-    <string name="canvas_t13_chapter_map">Chapter map</string>
     <string name="canvas_t13_length">Skeleton length</string>
     <string name="canvas_t13_read_it_first">Read it first</string>
     <string name="canvas_t13_conclusion_in">The conclusion is in %1$s.</string>

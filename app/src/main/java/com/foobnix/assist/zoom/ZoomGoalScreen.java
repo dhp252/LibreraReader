@@ -120,7 +120,7 @@ final class ZoomGoalScreen {
         scroll.addView(body);
         page.addView(scroll, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
 
-        final TextView label = ZoomLook.mono(a, a.getString(R.string.zoom_title), CanvasLook.TEXT_LABEL, CanvasLook.accent(), true);
+        final TextView label = ZoomLook.mono(a, a.getString(R.string.wp_ailayout_in_short), CanvasLook.TEXT_LABEL, CanvasLook.accent(), true);
         label.setPadding(CanvasLook.dp(4), 0, 0, 0);
         body.addView(label);
         final TextView question = ZoomLook.text(a, a.getString(R.string.zoom_goal_question), 22, 600, CanvasLook.ink());

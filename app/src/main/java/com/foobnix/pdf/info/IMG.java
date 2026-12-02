@@ -225,7 +225,9 @@ public class IMG {
            .load(url)
            .override(imageSize)
                 .onlyRetrieveFromCache(false)
-           .diskCacheStrategy(DiskCacheStrategy.RESOURCE)
+           // covers are kept as thumbnails in the root folder (Thumbnails), not in Glide's
+           // cache in the app's data
+           .diskCacheStrategy(DiskCacheStrategy.NONE)
            //.override(imageSize)
               .signature(new ObjectKey(url.hashCode()))
            .listener(new RequestListener<>() {

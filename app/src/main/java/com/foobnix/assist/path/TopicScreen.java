@@ -131,7 +131,7 @@ public final class TopicScreen implements TopicJob.Screen {
     }
 
     private void load() {
-        new Thread(() -> {
+        com.foobnix.ai.SafeRun.thread(() -> {
             final List<TopicBooks.Item> found = TopicBooks.list();
             final List<TopicData> topics = new ArrayList<>();
             for (JSONObject o : AssistStore.get().items(AssistStore.LIBRARY, TopicData.PREFIX).values()) {
@@ -141,7 +141,7 @@ public final class TopicScreen implements TopicJob.Screen {
                 }
             }
             Collections.sort(topics, (x, y) -> Long.compare(y.made, x.made));
-            a.runOnUiThread(() -> {
+            com.foobnix.ai.SafeRun.ui(a, () -> {
                 if (!alive()) {
                     return;
                 }
@@ -569,11 +569,11 @@ public final class TopicScreen implements TopicJob.Screen {
         opening = true;
         error = null;
         render();
-        new Thread(() -> {
+        com.foobnix.ai.SafeRun.thread(() -> {
             final boolean here = book.equals(target.name);
             final PathSession.Ranges ranges = here ? PathSession.read(target) : null;
             final String path = here ? target.path : TopicBooks.pathOf(book);
-            a.runOnUiThread(() -> {
+            com.foobnix.ai.SafeRun.ui(a, () -> {
                 opening = false;
                 if (!alive()) {
                     return;

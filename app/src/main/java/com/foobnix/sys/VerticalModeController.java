@@ -406,25 +406,6 @@ public class VerticalModeController extends DocumentController {
                 });
     }
 
-    @Override
-    public com.foobnix.ai.AiHighlights.Band aiMarkAt(float x, float y) {
-        final com.foobnix.ai.AiHighlights highlights = com.foobnix.ai.AiHighlights.get();
-        if (!highlights.isVisible() || highlights.count() == 0) {
-            return null;
-        }
-        final List<PagePoint> at = toPageUnits(java.util.Collections.singletonList(new PointF(x, y)));
-        if (at == null || at.isEmpty() || at.get(0) == null) {
-            return null;
-        }
-        final PagePoint p = at.get(0);
-        final Page page = ctr.getDocumentModel().getPageByDocIndex(p.page);
-        if (page == null || page.cpi == null || page.cpi.width <= 0 || page.cpi.height <= 0) {
-            return null;
-        }
-        // bands are in page-relative coordinates, as the page's words
-        return highlights.bandAt(p.page, p.point.x / page.cpi.width, p.point.y / page.cpi.height);
-    }
-
     // ---- separate marks (F-008) ----
 
     @Override
@@ -702,8 +683,8 @@ public class VerticalModeController extends DocumentController {
             return;
         }
         final Page target = ctr.getDocumentModel().getPageByDocIndex(page);
-        ctr.getDecodeService().underlineText(page, toQuadPoints(lines), color, AnnotationType.HIGHLIGHT,
-                new ResultResponse<List<Annotation>>() {
+        ctr.getDecodeService().underlineText(page, toQuadPoints(lines), color, AnnotationType.HIGHLIGHT, null,
+                com.foobnix.annotation.HighlightRemoval.AI_AUTHOR, new ResultResponse<List<Annotation>>() {
 
                     @Override
                     public boolean onResultRecive(List<Annotation> annotations) {

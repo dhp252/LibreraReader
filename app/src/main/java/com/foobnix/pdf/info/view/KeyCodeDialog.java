@@ -80,7 +80,7 @@ public class KeyCodeDialog {
 
         });
 
-        builder.show();
+        com.foobnix.canvas.dialogs.CanvasDialogs.style(builder.show());
     }
 
     private void init(final EditText keyNext, final EditText keyPrev) {

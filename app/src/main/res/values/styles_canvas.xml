@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Theme overlays of the canvas look (CanvasLook.theme, applied over StyledIndicatorsWhite or
+     Black in AdsFragmentActivity; never in the Ink theme): the platform's controls take the
+     canvas accent instead of the theme's teal, and links (textColorLink, which the old colour
+     passes paint boxes, rings and marks with) follow. The framework widgets read the android:
+     attributes and AppCompat the plain ones, so both are set. -->
+<resources>
+
+    <style name="CanvasControlsDay">
+        <item name="android:colorAccent">@color/canvas_accent</item>
+        <item name="android:colorControlActivated">@color/canvas_accent</item>
+        <item name="android:colorControlNormal">@color/canvas_muted</item>
+        <item name="android:textColorLink">@color/canvas_accent</item>
+        <item name="colorAccent">@color/canvas_accent</item>
+        <item name="colorControlActivated">@color/canvas_accent</item>
+        <item name="colorControlNormal">@color/canvas_muted</item>
+    </style>
+
+    <style name="CanvasControlsNight">
+        <item name="android:colorAccent">@color/canvas_accent_night</item>
+        <item name="android:colorControlActivated">@color/canvas_accent_night</item>
+        <item name="android:colorControlNormal">@color/canvas_muted_night</item>
+        <item name="android:textColorLink">@color/canvas_accent_night</item>
+        <item name="colorAccent">@color/canvas_accent_night</item>
+        <item name="colorControlActivated">@color/canvas_accent_night</item>
+        <item name="colorControlNormal">@color/canvas_muted_night</item>
+    </style>
+
+</resources>

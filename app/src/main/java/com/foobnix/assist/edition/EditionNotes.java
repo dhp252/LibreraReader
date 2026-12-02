@@ -61,7 +61,7 @@ public final class EditionNotes {
         final Place[] place = new Place[1];
         EditionData.IO.execute(() -> {
             final Place found = place(bookName, quote, title, body);
-            a.runOnUiThread(() -> {
+            com.foobnix.ai.SafeRun.ui(a, () -> {
                 if (found == null || Apps.isDestroyedActivity(a)) {
                     return;
                 }
@@ -95,7 +95,7 @@ public final class EditionNotes {
                 }
                 final String key = now;
                 final boolean error = failed;
-                a.runOnUiThread(() -> {
+                com.foobnix.ai.SafeRun.ui(a, () -> {
                     if (Apps.isDestroyedActivity(a)) {
                         return;
                     }

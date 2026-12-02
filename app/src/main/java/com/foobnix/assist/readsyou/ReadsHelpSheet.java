@@ -94,7 +94,8 @@ final class ReadsHelpSheet implements ReadsHelpJob.Screen {
      * @param pageMs how long the page has been on screen, for the label of a long page
      */
     static void show(Activity a, DocumentController dc, int why, long pageMs, Listener listener) {
-        if (!Assist.READS_YOU.isOn() || a == null || Apps.isDestroyedActivity(a) || dc == null
+        // asked by hand (the ✦ menu) it is a tool like the others; offered, it needs the switch
+        if ((why != BY_HAND && !Assist.READS_YOU.isOn()) || a == null || Apps.isDestroyedActivity(a) || dc == null
                 || dc.getCurrentBook() == null) {
             return;
         }
@@ -148,7 +149,7 @@ final class ReadsHelpSheet implements ReadsHelpJob.Screen {
         // the passage and the lens: read from the device, nothing is sent
         final String selected = AppState.get().selectedText;
         final int[] real = ReadingTracker.realPages(dc, dc.getCurentPageFirst1());
-        new Thread(() -> {
+        com.foobnix.ai.SafeRun.thread(() -> {
             final StringBuilder page = new StringBuilder();
             if (selected == null || selected.trim().isEmpty()) {
                 try (BookText text = BookText.open(target.path, target.width, target.height, target.fontSize)) {
@@ -176,7 +177,7 @@ final class ReadsHelpSheet implements ReadsHelpJob.Screen {
             if (Apps.isDestroyedActivity(a)) {
                 return;
             }
-            a.runOnUiThread(() -> {
+            com.foobnix.ai.SafeRun.ui(a, () -> {
                 if (dialog.isShowing()) {
                     ready(sent, fromSelection, cut, profile);
                 }
@@ -269,9 +270,6 @@ final class ReadsHelpSheet implements ReadsHelpJob.Screen {
         final String known = answers.get(chosen);
         if (known != null) {
             showAnswer(chosen, known);
-            return;
-        }
-        if (!Assist.READS_YOU.isOn()) {
             return;
         }
         resultLabel.setVisibility(View.GONE);

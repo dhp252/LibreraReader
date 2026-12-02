@@ -11,14 +11,14 @@ import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Set;
 
-/** The ✦ menu's colours: blue when a result is stored, grey when opening it asks the API. */
+/** The ✦ menu's colours: accent when a result is stored, muted when opening it asks the API. */
 public class AiStoredTest {
 
     @Test
     public void colours() {
-        assertEquals(Integer.valueOf(AiStored.STORED), AiStored.color(true));
-        assertEquals(Integer.valueOf(AiStored.NOT_STORED), AiStored.color(false));
-        assertNull(AiStored.color(null));
+        assertEquals(Integer.valueOf(0xff2e6b4f), AiStored.color(true, 0xff2e6b4f, 0xff5e6570));
+        assertEquals(Integer.valueOf(0xff5e6570), AiStored.color(false, 0xff2e6b4f, 0xff5e6570));
+        assertNull(AiStored.color(null, 0xff2e6b4f, 0xff5e6570));
     }
 
     @Test
@@ -42,5 +42,14 @@ public class AiStoredTest {
         assertFalse(AiStored.keyPassages(b, "one#0"));
         assertTrue(AiStored.keyPassages(b, "two#0"));
         assertNull(AiStored.keyPassages(b, null));
+    }
+
+    @Test
+    public void eitherStore() {
+        assertNull(AiStored.either(null, null));
+        assertTrue(AiStored.either(null, true));
+        assertFalse(AiStored.either(false, null));
+        assertTrue(AiStored.either(false, true));
+        assertFalse(AiStored.either(false, false));
     }
 }

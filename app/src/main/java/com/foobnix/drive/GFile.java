@@ -15,6 +15,7 @@ import com.foobnix.android.utils.LOG;
 import com.foobnix.android.utils.TxtUtils;
 import com.foobnix.dao2.FileMeta;
 import com.foobnix.model.AppProfile;
+import com.foobnix.model.StoragePaths;
 import com.foobnix.model.AppSP;
 import com.foobnix.model.TagData;
 import com.foobnix.pdf.info.AppsConfig;
@@ -695,6 +696,10 @@ public class GFile {
                 continue;
             }
             for (java.io.File child : children) {
+                if (isDeviceOnly(child)) {
+                    // never synced: a new thumbnail is no reason to sync
+                    continue;
+                }
                 hash = 31 * hash + child.getPath().hashCode();
                 if (child.isDirectory()) {
                     stack.push(child);
@@ -974,7 +979,7 @@ public class GFile {
                     continue;
                 }
                 String filePath = findFile(remote, map);
-                if (filePath.startsWith(SKIP)) {
+                if (filePath.startsWith(SKIP) || StoragePaths.isDeviceOnly(filePath)) {
                     LOG.d(TAG, "Skip", filePath);
                     continue;
                 }
@@ -1107,6 +1112,10 @@ public class GFile {
             return;
         }
         for (java.io.File local : files) {
+            if (isDeviceOnly(local)) {
+                // this device's secrets and thumbnails stay here
+                continue;
+            }
             File remote = map2.get(local);
             if (remote != null && Boolean.TRUE.equals(remote.getTrashed())) {
                 // The remote copy is in the trash, i.e. deleted on some device. Skip it:
@@ -1166,7 +1175,7 @@ public class GFile {
         final Map<java.io.File, File> res = new HashMap<>();
         for (File file : all) {
             final String filePath = findFile(file, byId);
-            if (filePath.startsWith(SKIP)) {
+            if (filePath.startsWith(SKIP) || StoragePaths.isDeviceOnly(filePath)) {
                 continue;
             }
             final java.io.File local = new java.io.File(ioRoot, filePath);
@@ -1202,6 +1211,17 @@ public class GFile {
             LOG.e(e);
             return false;
         }
+    }
+
+    /** A local file of the sync folder that never goes to Drive (profile .local/, thumbnails/). */
+    private static boolean isDeviceOnly(java.io.File local) {
+        final java.io.File root = AppProfile.SYNC_FOLDER_ROOT;
+        if (root == null) {
+            return false;
+        }
+        final String rootPath = root.getPath();
+        final String path = local.getPath();
+        return path.startsWith(rootPath) && StoragePaths.isDeviceOnly(path.substring(rootPath.length()));
     }
 
     private static String findFile(File file, Map<String, File> map) {

@@ -216,13 +216,13 @@ final class EditionScreen implements EditionJob.Screen {
         final FrameLayout stack = new FrameLayout(a);
         final boolean night = CanvasLook.isNight();
         final View back = new View(a);
-        back.setBackground(CanvasParts.round(night ? CanvasLook.LINE_N : 0xFFE9EBEF, 0, CanvasLook.dp(14)));
+        back.setBackground(CanvasParts.round(night ? CanvasLook.LINE_N : CanvasLook.LINE, 0, CanvasLook.dp(14)));
         final FrameLayout.LayoutParams backLp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT);
         backLp.setMargins(CanvasLook.dp(16), CanvasLook.dp(12), 0, 0);
         stack.addView(back, backLp);
         final View middle = new View(a);
-        middle.setBackground(CanvasParts.round(night ? CanvasLook.LINE_STRONG_N : 0xFFC9CDD5, 0, CanvasLook.dp(14)));
+        middle.setBackground(CanvasParts.round(night ? CanvasLook.LINE_STRONG_N : CanvasLook.LINE_STRONG, 0, CanvasLook.dp(14)));
         final FrameLayout.LayoutParams middleLp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT);
         middleLp.setMargins(CanvasLook.dp(8), CanvasLook.dp(6), CanvasLook.dp(8), CanvasLook.dp(6));
@@ -514,7 +514,7 @@ final class EditionScreen implements EditionJob.Screen {
     }
 
     private void ui(Runnable r) {
-        a.runOnUiThread(() -> {
+        com.foobnix.ai.SafeRun.ui(a, () -> {
             if (!Apps.isDestroyedActivity(a) && dialog.isShowing()) {
                 r.run();
             }

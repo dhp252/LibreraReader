@@ -61,10 +61,10 @@ import java.util.List;
 public final class TeachScreen implements TeachJob.Screen, VoiceInput.Listener {
 
     /** The canvas's gap orange, its fills by day and by night. */
-    private static final int GAP_LINE = 0xFFF27420;
-    private static final int GAP_FILL = 0xFFFFF8F3;
-    private static final int GAP_FILL_N = 0xFF2B2018;
-    private static final int GAP_CHIP = 0xFFFFF1E6;
+    private static final int GAP_LINE = com.foobnix.canvas.CanvasLook.WARN;
+    private static final int GAP_FILL = com.foobnix.canvas.CanvasLook.WARN_CARD;
+    private static final int GAP_FILL_N = com.foobnix.canvas.CanvasLook.WARN_CARD_N;
+    private static final int GAP_CHIP = com.foobnix.canvas.CanvasLook.WARN_TINT;
 
     private final Activity a;
     private final DocumentController dc;
@@ -119,10 +119,10 @@ public final class TeachScreen implements TeachJob.Screen, VoiceInput.Listener {
             show(a, dc, known, null);
             return;
         }
-        new Thread(() -> {
+        com.foobnix.ai.SafeRun.thread(() -> {
             final BookChapters.Range found = AiJobs.chapterAt(t);
             if (!Apps.isDestroyedActivity(a)) {
-                a.runOnUiThread(() -> {
+                com.foobnix.ai.SafeRun.ui(a, () -> {
                     if (found == null || found.to <= found.from) {
                         Toast.makeText(a, R.string.ai_cannot_open, Toast.LENGTH_LONG).show();
                     } else {
@@ -206,10 +206,10 @@ public final class TeachScreen implements TeachJob.Screen, VoiceInput.Listener {
 
         final String book = target.name;
         final String key = range.key;
-        new Thread(() -> {
+        com.foobnix.ai.SafeRun.thread(() -> {
             final Recall.Attempt stored = RecallChapter.load(book, key);
             if (!Apps.isDestroyedActivity(a)) {
-                a.runOnUiThread(() -> {
+                com.foobnix.ai.SafeRun.ui(a, () -> {
                     if (dialog.isShowing()) {
                         loaded(stored, question);
                     }
@@ -301,7 +301,7 @@ public final class TeachScreen implements TeachJob.Screen, VoiceInput.Listener {
             LOG.e(e);
             return;
         }
-        new Thread(() -> {
+        com.foobnix.ai.SafeRun.thread(() -> {
             try {
                 AssistStore.get().put(book, key, new JSONObject(json));
             } catch (Exception e) {

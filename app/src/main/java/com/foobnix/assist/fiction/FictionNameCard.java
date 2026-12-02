@@ -85,7 +85,7 @@ public final class FictionNameCard {
         final AiJobs.Target target = AiJobs.Target.of(dc);
         final int page = FictionBook.readerPage(dc);
         final int pages = FictionBook.readerPages(dc);
-        new Thread(() -> {
+        com.foobnix.ai.SafeRun.thread(() -> {
             try {
                 final FictionCast cast = FictionStore.cast(target.name);
                 if (cast.isEmpty()) {
@@ -106,7 +106,7 @@ public final class FictionNameCard {
                 if (person == null || a == null) {
                     return;
                 }
-                a.runOnUiThread(() -> {
+                com.foobnix.ai.SafeRun.ui(a, () -> {
                     if (Apps.isDestroyedActivity(a) || !line.isAttachedToWindow() || !Assist.FICTION.isOn()) {
                         return;
                     }

@@ -55,21 +55,6 @@ public class AiHighlights {
         }
     }
 
-    /** What a tapped mark stands for: its chapter, its words, and the idea it carries (null for key passages from before ideas). */
-    public static final class Mark {
-        public final AiStore.Chapter chapter;
-        public final AiStore.Quote quote;
-        public final AiStore.Idea idea;
-        public final boolean paragraph;
-
-        Mark(AiStore.Chapter chapter, AiStore.Quote quote, boolean paragraph) {
-            this.chapter = chapter;
-            this.quote = quote;
-            this.idea = quote.idea >= 0 ? chapter.idea(quote.idea) : null;
-            this.paragraph = paragraph;
-        }
-    }
-
     private static class Cached {
         final TextWord[][] text;
         final int version;
@@ -361,56 +346,24 @@ public class AiHighlights {
         return bars;
     }
 
+    /**
+     * Keeps a paragraph bar on the page as drawn ({@code at}, screen coordinates): a bar sits in the
+     * margin left of the text, so on a cropped page (no margin left) it fell off the page's left
+     * edge ({@code pageLeft}) and never showed. It is moved just inside that edge.
+     */
+    public static RectF onPage(RectF band, RectF at, float pageLeft) {
+        if (band instanceof Band && ((Band) band).bar && at.left < pageLeft) {
+            at.offset(pageLeft - at.left, 0);
+        }
+        return at;
+    }
+
     /** The paint of a band from {@link #bandsFor}: its category's color, see-through for a sentence. */
     public synchronized Paint paint(RectF band) {
         paint.setStyle(Paint.Style.FILL);
         paint.setColor(band instanceof Band ? ((Band) band).category.color : AiCategory.MAIN.color);
         paint.setAlpha(band instanceof Band && ((Band) band).bar ? BAR_ALPHA : ALPHA);
         return paint;
-    }
-
-    /**
-     * The mark at a point of a page drawn lately (page-relative coordinates, 0..1), or null. A
-     * bar is hard to hit with a finger: it counts a little wider, and a sentence wins over it.
-     */
-    public synchronized Band bandAt(int docPage, float x, float y) {
-        if (!visible) {
-            return null;
-        }
-        final Cached cached = cache.get(docPage);
-        if (cached == null || cached.version != version) {
-            return null;
-        }
-        Band bar = null;
-        for (RectF r : cached.bands) {
-            if (!(r instanceof Band)) {
-                continue;
-            }
-            final Band band = (Band) r;
-            if (!band.bar && band.contains(x, y)) {
-                return band;
-            }
-            if (band.bar && bar == null && x >= band.left - BAR_HIT && x <= band.right + BAR_HIT
-                    && y >= band.top && y <= band.bottom) {
-                bar = band;
-            }
-        }
-        return bar;
-    }
-
-    /** How much wider than drawn a bar counts for a tap, either side, in page widths. */
-    static final float BAR_HIT = 0.02f;
-
-    /** What a band stands for in the stored data, or null when it is gone. */
-    public synchronized Mark mark(Band band) {
-        for (AiStore.Chapter chapter : data.highlights) {
-            for (AiStore.Quote quote : band.bar ? chapter.paragraphs : chapter.quotes) {
-                if (band.key.equals(QuoteMatcher.key(quote.text))) {
-                    return new Mark(chapter, quote, band.bar);
-                }
-            }
-        }
-        return null;
     }
 
     private void changed() {

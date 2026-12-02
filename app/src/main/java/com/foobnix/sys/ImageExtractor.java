@@ -348,6 +348,18 @@ public class ImageExtractor {
 
         LOG.d("proccessCoverPage fileMeta", fileMeta, pageUrl);
 
+        // the book's thumbnail (root/thumbnails), when the library already knows the book: the
+        // book itself is not opened
+        final File bookFile = new File(path);
+        final File thumb = Thumbnails.forLocalBook(path);
+        if (thumb != null && Integer.valueOf(FileMetaCore.STATE_FULL).equals(fileMeta.getState())) {
+            final Bitmap stored = Thumbnails.read(thumb, bookFile, pageUrl.getWidth());
+            if (stored != null) {
+                LOG.d("proccessCoverPage thumbnail", thumb);
+                return stored;
+            }
+        }
+
         EbookMeta ebookMeta = FileMetaCore.get().getEbookMeta(path, CacheDir.ZipApp, CalirbeExtractor.isCalibre(fileMeta.getPath()) || fileMeta.getState() != FileMetaCore.STATE_FULL);
         String unZipPath = ebookMeta.getUnzipPath();
 
@@ -415,6 +427,10 @@ public class ImageExtractor {
         if (cover == null) {
             cover = BaseExtractor.getBookCoverWithTitle(fileMeta.getAuthor(), fileMeta.getTitle(), true);
             pageUrl.tempWithWatermakr = true;
+        } else if (thumb != null && !pageUrl.tempWithWatermakr) {
+            // a real cover (not one drawn from the title): kept for next time, in place of the
+            // app's own cache
+            Thumbnails.keep(thumb, bookFile, cover);
         }
 
         LOG.d("udpateFullMeta ImageExtractor", fileMeta.getAuthor());

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The canvas look's colours that only XML can reach: the theme attributes the platform's own
+     controls read (check boxes, radios, switches, seek bars, text fields, links), set by the
+     overlays in styles_canvas.xml (CanvasLook.theme), and the fills of the old drawables and
+     layouts that used to carry the old indigo (bg_search_second*, bg_search_edit*, bg_pill_filled,
+     color_test, the hidden tab strips). Each is a copy of a CanvasLook token: change both
+     together (CanvasPaletteTest fails when they differ). -->
+<resources>
+    <!-- CanvasLook.ACCENT / ACCENT_N -->
+    <color name="canvas_accent">#2E6B4F</color>
+    <color name="canvas_accent_night">#86C9A4</color>
+    <!-- CanvasLook.ACCENT at half strength (a pressed fill in the old drawables) -->
+    <color name="canvas_accent_half">#802E6B4F</color>
+    <!-- CanvasLook.MUTED / MUTED_N -->
+    <color name="canvas_muted">#626B61</color>
+    <color name="canvas_muted_night">#99A69B</color>
+</resources>

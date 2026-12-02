@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A folder in a grid: a tile of the size and shape of a book's cover with the folder mark
+     centred on it, the name below it where a book's title stands, and how many books it holds
+     in the tile's corner. The ids are those of browse_dir, so one holder serves both. -->
+<androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:card_view="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/card_view"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_margin="@dimen/dv"
+    android:background="?android:attr/selectableItemBackground"
+    card_view:cardCornerRadius="@dimen/radius"
+    card_view:cardElevation="0dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="?android:attr/selectableItemBackground"
+        android:orientation="vertical">
+
+        <androidx.cardview.widget.CardView
+            android:id="@+id/folderTile"
+            android:layout_width="wrap_content"
+            android:layout_height="150dip"
+            android:layout_gravity="center"
+            android:padding="0dip"
+            card_view:cardBackgroundColor="@color/transparent"
+            card_view:cardCornerRadius="8dp"
+            card_view:cardElevation="0dp">
+
+            <ImageView
+                android:id="@+id/image1"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_gravity="center"
+                android:scaleType="fitCenter"
+                android:src="@drawable/glyphicons_145_folder_open" />
+
+            <TextView
+                android:id="@+id/count"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="bottom|end"
+                android:layout_margin="6dip"
+                android:gravity="center"
+                android:minWidth="20dip"
+                android:paddingLeft="5dip"
+                android:paddingRight="5dip"
+                android:text="123"
+                android:textColor="@color/white"
+                android:textSize="12sp" />
+
+            <ImageView
+                android:id="@+id/starIcon"
+                android:layout_width="@dimen/row_action_size"
+                android:layout_height="@dimen/row_action_size"
+                android:layout_gravity="top|end"
+                android:background="@drawable/bg_round_press"
+                android:padding="@dimen/row_action_pad"
+                android:src="@drawable/glyphicons_9_heart_empty"
+                android:tint="@color/tint_gray" />
+        </androidx.cardview.widget.CardView>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="2dip">
+
+            <TextView
+                android:id="@+id/text1"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:gravity="top"
+                android:lines="2"
+                android:maxLines="2"
+                android:text="Folder"
+                android:textSize="14sp" />
+
+            <!-- not shown in a grid; kept so the holder finds the ids it reads -->
+            <TextView
+                android:id="@+id/text2"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:singleLine="true"
+                android:text="/path/"
+                android:textSize="12sp"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/play"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/play"
+                android:visibility="gone" />
+
+            <ImageView
+                android:id="@+id/imageCloud"
+                android:layout_width="1dp"
+                android:layout_height="1dp"
+                android:visibility="gone" />
+        </LinearLayout>
+    </LinearLayout>
+</androidx.cardview.widget.CardView>

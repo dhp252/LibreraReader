@@ -318,6 +318,12 @@ public class DecodeServiceBase implements DecodeService {
     @Override
     public void underlineText(final int page, final PointF[] points, final int color, final AnnotationType type, final String note,
                               final ResultResponse<List<Annotation>> callback) {
+        underlineText(page, points, color, type, note, null, callback);
+    }
+
+    @Override
+    public void underlineText(final int page, final PointF[] points, final int color, final AnnotationType type, final String note,
+                              final String author, final ResultResponse<List<Annotation>> callback) {
         executor.addAny(new Task(0) {
 
             @Override
@@ -327,6 +333,9 @@ public class DecodeServiceBase implements DecodeService {
                 if (note != null && !note.isEmpty()) {
                     // the new annotation is the page's last one
                     codecPage.setAnnotationContents(codecPage.getAnnotationsImpl().size() - 1, note);
+                }
+                if (author != null && !author.isEmpty()) {
+                    codecPage.setAnnotationAuthor(codecPage.getAnnotationsImpl().size() - 1, author);
                 }
                 pages.clear();
                 callback.onResultRecive(getPage(page).getAnnotations());

@@ -13,8 +13,6 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
-import com.foobnix.ai.AiLegend;
-import com.foobnix.ai.AiStore;
 import com.foobnix.ai.BookChapters;
 import com.foobnix.android.utils.Dips;
 import com.foobnix.annotation.MarksExport;
@@ -106,9 +104,9 @@ public final class StudyPanel {
             // the canvas look (T9): the thesis on the tinted card
             list.addView(com.foobnix.canvas.CanvasLook.isOn() ? com.foobnix.canvas.dialogs.CanvasStudy.thesis(thesis) : thesis);
         }
-        final TextView goal = text(a.getString(R.string.study_goal, book.goal.isEmpty() ? a.getString(R.string.study_no_goal) : book.goal) + "  ✎", 14, false);
+        // the book's one reading goal: changed in the ✦ menu's Key passage tools
+        final TextView goal = text(a.getString(R.string.study_goal, book.goal.isEmpty() ? a.getString(R.string.study_no_goal) : book.goal), 14, false);
         goal.setPadding(0, Dips.dpToPx(6), 0, 0);
-        goal.setOnClickListener(v -> editGoal());
         list.addView(goal);
 
         final StudyTime.Plan plan = StudyTime.plan(chapters(book), ReadingSpeed.wpm(s.bookName()));
@@ -119,10 +117,6 @@ public final class StudyPanel {
         actions.addView(action(a.getString(R.string.study_map), () -> {
             popup.closeDialog();
             StudyMap.show(a, s, false);
-        }));
-        actions.addView(action(a.getString(R.string.book_map), () -> {
-            popup.closeDialog();
-            com.foobnix.bookmap.BookMapView.show(a, s.controller());
         }));
         actions.addView(action(a.getString(R.string.study_more), this::more));
         list.addView(actions);
@@ -220,13 +214,7 @@ public final class StudyPanel {
         } else if (StudyBook.SKIP.equals(c.label) || c.questions.isEmpty()) {
             buttons.addView(action(a.getString(R.string.study_add_to_map), () -> s.rebuild(range)));
         }
-        buttons.addView(action(a.getString(R.string.study_summary), () -> s.summary(range)));
-        if (s.prepared(range)) {
-            buttons.addView(action(a.getString(R.string.study_ideas), () -> s.ideas(range)));
-            buttons.addView(action(a.getString(R.string.study_reprepare), () -> s.prepare(range)));
-        } else {
-            buttons.addView(action(a.getString(R.string.study_prepare), () -> s.prepare(range)));
-        }
+        // the chapter in short and its key passages are the ✦ menu's (no second entry here)
         final HorizontalScrollView hs = new HorizontalScrollView(a);
         hs.setHorizontalScrollBarEnabled(false);
         hs.addView(buttons);
@@ -247,22 +235,7 @@ public final class StudyPanel {
                 }));
         menu.getMenu(R.drawable.glyphicons_578_share, R.string.study_export_notes,
                 () -> MarksExport.start(a, dc.getCurrentBook().getPath(), dc));
-        final com.foobnix.ai.AiHighlights h = com.foobnix.ai.AiHighlights.get();
-        menu.getMenu().setIcon(R.drawable.glyphicons_25_eye)
-                .addCheckbox(a.getString(R.string.ai_show_bars), h.isBarsVisible(),
-                        (button, checked) -> com.foobnix.ai.AiMenu.showLayers(a, checked, h.isSentencesVisible()));
-        menu.getMenu().setIcon(R.drawable.glyphicons_25_eye)
-                .addCheckbox(a.getString(R.string.ai_show_sentences), h.isSentencesVisible(),
-                        (button, checked) -> com.foobnix.ai.AiMenu.showLayers(a, h.isBarsVisible(), checked));
         menu.show();
-    }
-
-    private void editGoal() {
-        final String name = s.bookName();
-        new Thread(() -> {
-            final String current = AiStore.get().load(name).goal;
-            a.runOnUiThread(() -> AiLegend.askGoal(a, name, current, () -> StudyStart.goalChanged(a, dc)));
-        }, "@T Study goal").start();
     }
 
     private String labelName(String label) {

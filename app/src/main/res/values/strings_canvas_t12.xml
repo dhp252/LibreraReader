@@ -13,7 +13,6 @@
     <string name="xray_marks_on">X-ray on · marks show the job each phrase does</string>
     <string name="xray_marks_off">X-ray marks off · key passages show their colours</string>
     <string name="xray_marks_switch">X-ray marks on the page</string>
-    <string name="xray_hidden">Key passages are hidden now: ✦ › Key passages › Show AI highlights.</string>
     <string name="xray_jump">Jump ↑</string>
     <string name="xray_supported_by">Supported by %1$d · %2$d caveats</string>
     <string name="xray_page">p. %1$d</string>

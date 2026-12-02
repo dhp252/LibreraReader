@@ -107,7 +107,7 @@ public final class UpdatedMarks {
      * @param unit where the whole page is on the canvas (the unit square of its words)
      */
     public static void draw(Canvas canvas, int docPage, TextWord[][] pageText, RectF unit) {
-        if (entries.isEmpty() || pageText == null || unit == null || unit.width() <= 0 || !Assist.UPDATED.isOn()) {
+        if (entries.isEmpty() || pageText == null || unit == null || unit.width() <= 0 || !com.foobnix.assist.AssistSwitch.UPDATED_MARKS.isOn()) {
             return;
         }
         try {

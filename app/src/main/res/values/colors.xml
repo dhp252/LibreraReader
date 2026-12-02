@@ -40,7 +40,7 @@
     <color name="tint_selector">#aa03A9F4</color>
 
     
-    <color name="color_test">#3949AB</color>
+    <color name="color_test">@color/canvas_accent</color>
 
     
     <color name="title_text_color">#000000</color>

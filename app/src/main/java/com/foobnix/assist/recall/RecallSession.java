@@ -68,7 +68,7 @@ public final class RecallSession {
     public static void pageShown(DocumentController dc) {
         try {
             if (dc == null || dc.getCurrentBook() == null || dc.getPageCount() <= 0 || dc.getActivity() == null
-                    || !Assist.RECALL.isOn()) {
+                    || !com.foobnix.assist.AssistSwitch.RECALL_OFFER.isOn()) {
                 return;
             }
             if (Looper.myLooper() != Looper.getMainLooper()) {
@@ -117,7 +117,7 @@ public final class RecallSession {
 
     private void load() {
         final String book = name;
-        new Thread(() -> {
+        com.foobnix.ai.SafeRun.thread(() -> {
             final Set<String> stored = new HashSet<>();
             for (String key : AssistStore.get().items(book, Recall.PREFIX).keySet()) {
                 stored.add(key.substring(Recall.PREFIX.length()));
@@ -184,7 +184,7 @@ public final class RecallSession {
         pendingOffer = () -> {
             pendingOffer = null;
             final DocumentController now = dc();
-            if (current != this || owner() == null || now == null || lastFrom != page || !Assist.RECALL.isOn()
+            if (current != this || owner() == null || now == null || lastFrom != page || !com.foobnix.assist.AssistSwitch.RECALL_OFFER.isOn()
                     || seen.contains(r.key)) {
                 return;
             }
@@ -223,7 +223,7 @@ public final class RecallSession {
         reading = true;
         final AiJobs.Target t = AiJobs.Target.of(dc);
         final int page = lastFrom;
-        new Thread(() -> {
+        com.foobnix.ai.SafeRun.thread(() -> {
             List<BookChapters.Range> found = Collections.emptyList();
             try (BookText text = BookText.open(t.path, t.width, t.height, t.fontSize)) {
                 if (text != null) {

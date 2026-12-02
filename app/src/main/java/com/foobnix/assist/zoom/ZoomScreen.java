@@ -38,24 +38,28 @@ import com.foobnix.pdf.info.wrapper.DocumentController;
 import com.foobnix.stats.ReadingSpeed;
 
 /**
- * Semantic zoom of the chapter at the reader's page (canvas ZoomFull, ZoomLean, ZoomClaims,
- * ZoomLine): a full-screen reading view with the zoom bar Full / Lean / Claims / 1 line. Full is
- * the book itself, so it closes the view. The other levels come from one AI request for the
- * chapter ({@link ZoomJob}), sent the first time the reader picks one and kept with the book's
- * assist data; later they open from the device. A claim, a one-line row or a folded part goes to
- * its place in the book. Opened from the ✦ menu, only when Assist.ZOOM is on.
+ * "Chapter in short" (✦ menu, Layout A; was Semantic zoom, canvas ZoomFull, ZoomLean, ZoomClaims,
+ * ZoomLine): the chapter at the reader's page from further away or closer, on the bar
+ * 1 line / Summary / Claims / Lean / Full. Full is the book itself, so it closes the view.
+ * Summary is the chapter's F-004 summary (the AI file, as before: written by
+ * {@link com.foobnix.ai.AiSummaryDialog}, or by the agent). 1 line, Claims and Lean come from one
+ * AI request for the chapter ({@link ZoomJob}), sent the first time the reader picks one and kept
+ * with the book's assist data; later they open from the device. A claim, a one-line row or a
+ * folded part goes to its place in the book.
  * <p>
  * Extras (canvas ZoomExpand, ZoomGoal): a tap on a Lean sentence shows the author's own passage
  * under it, found again in the chapter's text; before a book's first request the reader says why
- * they read it ({@link ZoomGoalScreen}), and that goal goes with every request of the book; with
- * Assist.XRAY on the bar ends in an X-ray button.
+ * they read it ({@link ZoomGoalScreen}). The words are the book's one reading goal (the AI file's,
+ * also key passages' and Study's); only the kind is kept with zoom.
  */
 public final class ZoomScreen implements ZoomJob.Screen {
 
-    private static final int FULL = 0;
-    private static final int LEAN = 1;
+    /** The bar from far to close. */
+    private static final int LINE = 0;
+    private static final int SUMMARY = 1;
     private static final int CLAIMS = 2;
-    private static final int LINE = 3;
+    private static final int LEAN = 3;
+    private static final int FULL = 4;
 
     private final Activity a;
     private final DocumentController dc;
@@ -65,6 +69,8 @@ public final class ZoomScreen implements ZoomJob.Screen {
     /** The chapter was looked up and its stored levels read. */
     private boolean ready;
     private ZoomData data;
+    /** The chapter's F-004 summary, or null: the Summary level. */
+    private com.foobnix.ai.AiStore.Summary summary;
     private int level = FULL;
     private ZoomJob job;
     private int received;
@@ -96,9 +102,9 @@ public final class ZoomScreen implements ZoomJob.Screen {
         this.target = AiJobs.Target.of(dc);
     }
 
-    /** The zoom view of the chapter at the reader's page (the ✦ menu's "Semantic zoom"). */
+    /** "Chapter in short" of the chapter at the reader's page (the ✦ menu). */
     public static void showHere(final Activity a, final DocumentController dc) {
-        if (!Assist.ZOOM.isOn() || a == null || dc == null || dc.getCurrentBook() == null) {
+        if (a == null || dc == null || dc.getCurrentBook() == null) {
             return;
         }
         new ZoomScreen(a, dc).open();
@@ -132,15 +138,16 @@ public final class ZoomScreen implements ZoomJob.Screen {
         render();
 
         // the chapter and what is stored for it: read off the main thread, nothing is sent
-        new Thread(() -> {
+        com.foobnix.ai.SafeRun.thread(() -> {
             final BookChapters.Range found = AiJobs.chapterAt(target);
             final ZoomData stored = found == null ? null : ZoomStore.load(target.name, found.key);
             final ZoomGoal storedGoal = ZoomStore.loadGoal(target.name);
             final String keyPassagesGoal = ZoomStore.bookGoal(target.name);
+            final com.foobnix.ai.AiStore.Summary storedSummary = found == null ? null : summaryOf(found.key);
             if (Apps.isDestroyedActivity(a)) {
                 return;
             }
-            a.runOnUiThread(() -> {
+            com.foobnix.ai.SafeRun.ui(a, () -> {
                 if (!dialog.isShowing()) {
                     return;
                 }
@@ -148,11 +155,14 @@ public final class ZoomScreen implements ZoomJob.Screen {
                 data = stored;
                 goal = storedGoal;
                 bookGoal = keyPassagesGoal;
+                summary = storedSummary;
                 ready = true;
                 if (found == null) {
                     error = a.getString(R.string.ai_cannot_open);
                 } else if (stored != null) {
                     level = LEAN;
+                } else if (storedSummary != null) {
+                    level = SUMMARY;
                 }
                 render();
             });
@@ -181,7 +191,7 @@ public final class ZoomScreen implements ZoomJob.Screen {
         title.setSingleLine(true);
         title.setEllipsize(TextUtils.TruncateAt.END);
         titles.addView(title);
-        subtitle = ZoomLook.text(a, a.getString(R.string.zoom_title), CanvasLook.TEXT_SMALL, 400, CanvasLook.muted());
+        subtitle = ZoomLook.text(a, a.getString(R.string.wp_ailayout_in_short), CanvasLook.TEXT_SMALL, 400, CanvasLook.muted());
         subtitle.setGravity(Gravity.CENTER);
         subtitle.setSingleLine(true);
         subtitle.setEllipsize(TextUtils.TruncateAt.END);
@@ -200,25 +210,11 @@ public final class ZoomScreen implements ZoomJob.Screen {
 
         final LinearLayout row = new LinearLayout(a);
         row.setOrientation(LinearLayout.HORIZONTAL);
-        bar = CanvasSegmented.create(a, a.getString(R.string.zoom_full), a.getString(R.string.zoom_lean),
-                a.getString(R.string.zoom_claims), a.getString(R.string.zoom_line));
-        bar.getView().setContentDescription(a.getString(R.string.zoom_title));
+        bar = CanvasSegmented.create(a, a.getString(R.string.zoom_line), a.getString(R.string.wp_ailayout_level_summary),
+                a.getString(R.string.zoom_claims), a.getString(R.string.zoom_lean), a.getString(R.string.zoom_full));
+        bar.getView().setContentDescription(a.getString(R.string.wp_ailayout_in_short));
         bar.setOnSelectListener(this::pick);
         row.addView(bar.getView(), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
-        if (Assist.XRAY.isOn()) {
-            // The Argument X-ray is another feature on another branch: until the two are joined this
-            // button only goes back to the book, where the X-ray's marks and its ✦ row are. To wire:
-            // call com.foobnix.assist.xray.XrayScreen.showHere(a, dc) after the dismiss.
-            final TextView xray = ZoomLook.text(a, a.getString(R.string.zoom_xray), 13, 600, CanvasLook.ink2());
-            xray.setGravity(Gravity.CENTER);
-            xray.setPadding(CanvasLook.dp(12), 0, CanvasLook.dp(12), 0);
-            xray.setBackground(CanvasParts.ripple(CanvasParts.round(CanvasLook.bg(), CanvasLook.line(), CanvasLook.dp(13))));
-            xray.setOnClickListener(v -> dialog.dismiss());
-            final LinearLayout.LayoutParams xlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
-                    ViewGroup.LayoutParams.MATCH_PARENT);
-            xlp.leftMargin = CanvasLook.dp(8);
-            row.addView(xray, xlp);
-        }
         box.addView(row);
 
         status = ZoomLook.text(a, "", CanvasLook.TEXT_SMALL, 400, CanvasLook.muted());
@@ -252,18 +248,34 @@ public final class ZoomScreen implements ZoomJob.Screen {
         final int wpm = ReadingSpeed.wpm(target.name);
         ZoomGoalScreen.show(a, target.title, goal, bookGoal, data, data == null ? 0 : ZoomTime.minutes(data.chars, wpm),
                 data == null ? 0 : ZoomTime.minutes(data.leanChars(), wpm), chosen -> {
-                    goal = chosen;
-                    new Thread(() -> {
+                    // one goal per book: words typed here become the book's reading goal (the AI
+                    // file's, which key passages and Study follow); zoom keeps only the kind
+                    final String words = chosen.text;
+                    goal = new ZoomGoal(chosen.kind, null);
+                    final ZoomGoal kept = goal;
+                    if (words != null) {
+                        bookGoal = words;
+                    }
+                    com.foobnix.ai.SafeRun.thread(() -> {
                         try {
-                            ZoomStore.saveGoal(target.name, chosen);
+                            if (words != null) {
+                                final com.foobnix.ai.AiStore.Book book = com.foobnix.ai.AiStore.get()
+                                        .update(target.name, b -> b.goal = words);
+                                com.foobnix.ai.AiHighlights.get().set(target.name, book);
+                            }
+                            ZoomStore.saveGoal(target.name, kept);
                         } catch (Exception e) {
                             LOG.e(e);
+                        }
+                        if (words != null) {
+                            // a studied book judged against another goal is offered a new preview
+                            com.foobnix.ai.SafeRun.ui(a, () -> com.foobnix.study.StudyStart.goalChanged(a, dc));
                         }
                     }, "@T Zoom goal").start();
                     if (!dialog.isShowing()) {
                         return;
                     }
-                    if (data == null && wanted > FULL) {
+                    if (data == null && wanted >= 0 && wanted != FULL && wanted != SUMMARY) {
                         level = wanted;
                         request();
                     } else {
@@ -286,6 +298,18 @@ public final class ZoomScreen implements ZoomJob.Screen {
             bar.select(level);
             return;
         }
+        if (index == SUMMARY) {
+            // the F-004 summary: no zoom request and no goal screen; made by its own dialog
+            level = SUMMARY;
+            error = null;
+            opened = null;
+            render();
+            scroll.scrollTo(0, 0);
+            if (summary == null && job == null) {
+                makeSummary();
+            }
+            return;
+        }
         if (data == null && job == null && goal == null) {
             // the book's first request: why the reader reads it comes first
             bar.select(level);
@@ -305,9 +329,38 @@ public final class ZoomScreen implements ZoomJob.Screen {
 
     // ------------------------------------------------------------------ the request
 
+    /** The chapter's stored F-004 summary (off the main thread), or null. */
+    private com.foobnix.ai.AiStore.Summary summaryOf(String key) {
+        try {
+            return com.foobnix.ai.AiStore.get().load(target.name).summary(key);
+        } catch (Exception e) {
+            LOG.e(e);
+            return null;
+        }
+    }
+
+    /** The Summary level: its dialog writes the chapter's summary (or shows it to make again); read back when closed. */
+    private void makeSummary() {
+        if (range == null) {
+            return;
+        }
+        com.foobnix.ai.AiSummaryDialog.show(a, dc, range, () -> {
+            final BookChapters.Range at = range;
+            com.foobnix.ai.SafeRun.thread(() -> {
+                final com.foobnix.ai.AiStore.Summary read = summaryOf(at.key);
+                com.foobnix.ai.SafeRun.ui(a, () -> {
+                    if (dialog.isShowing() && at == range) {
+                        summary = read;
+                        render();
+                    }
+                });
+            }, "@T Zoom summary").start();
+        });
+    }
+
     /** Asks the AI for the chapter's levels: only ever from a tap. */
     private void request() {
-        if (job != null || range == null || !Assist.ZOOM.isOn()) {
+        if (job != null || range == null) {
             return;
         }
         error = null;
@@ -393,6 +446,8 @@ public final class ZoomScreen implements ZoomJob.Screen {
         } else if (job != null) {
             busyNote = busy(a.getString(R.string.zoom_working), received > 0 ? a.getString(R.string.zoom_received, received)
                     : a.getString(R.string.zoom_working_note));
+        } else if (level == SUMMARY) {
+            summaryLevel();
         } else if (auto != null && auto.render(body, data, range)) {
             // Auto-zoom drew the chapter
             made();
@@ -432,6 +487,9 @@ public final class ZoomScreen implements ZoomJob.Screen {
     }
 
     private String statusText() {
+        if (level == SUMMARY) {
+            return a.getString(R.string.wp_ailayout_status_summary);
+        }
         if (data == null || level == FULL) {
             return a.getString(R.string.zoom_status_full);
         }
@@ -469,9 +527,30 @@ public final class ZoomScreen implements ZoomJob.Screen {
         return n;
     }
 
+    /** The Summary level: the stored summary in the book serif, or the way to have one written. */
+    private void summaryLevel() {
+        if (summary == null || summary.text == null || summary.text.trim().isEmpty()) {
+            body.addView(ZoomLook.text(a, a.getString(R.string.wp_ailayout_summary_none), CanvasLook.TEXT_BODY, 400,
+                    CanvasLook.ink2()));
+            body.addView(link(a.getString(R.string.wp_ailayout_summary_make), this::makeSummary), wrapTop(8));
+            return;
+        }
+        body.addView(ZoomLook.book(a, summary.text.trim(), 17, 1.5f, CanvasLook.ink()), matchWrap());
+        // copy, share and make again are the summary dialog's
+        body.addView(link(a.getString(R.string.wp_ailayout_summary_more), this::makeSummary), wrapTop(12));
+    }
+
+    private TextView link(String text, Runnable run) {
+        final TextView t = ZoomLook.text(a, text, CanvasLook.TEXT_SMALL, 600, CanvasLook.accent());
+        t.setGravity(Gravity.CENTER_VERTICAL);
+        t.setMinHeight(CanvasLook.target());
+        t.setOnClickListener(v -> run.run());
+        return t;
+    }
+
     /** Before the chapter has its levels: what they are, and that picking one sends the chapter once. */
     private void intro() {
-        final LinearLayout card = CanvasCard.answers(a, a.getString(R.string.zoom_title), a.getString(R.string.zoom_intro));
+        final LinearLayout card = CanvasCard.answers(a, a.getString(R.string.wp_ailayout_in_short), a.getString(R.string.wp_ailayout_in_short_intro));
         body.addView(card, matchWrap());
         if (range != null) {
             final TextView note = ZoomLook.text(a, a.getString(R.string.zoom_intro_send), 13, 400, CanvasLook.ink2());
@@ -569,7 +648,7 @@ public final class ZoomScreen implements ZoomJob.Screen {
         final LinearLayout card = new LinearLayout(a);
         card.setOrientation(LinearLayout.VERTICAL);
         card.setPadding(CanvasLook.dp(14), CanvasLook.dp(4), CanvasLook.dp(4), CanvasLook.dp(14));
-        card.setBackground(CanvasParts.round(CanvasLook.isNight() ? CanvasLook.accentTint() : 0xFFF7F8FF,
+        card.setBackground(CanvasParts.round(CanvasLook.accentTint(),
                 CanvasLook.accentLine(), CanvasLook.dp(CanvasLook.RADIUS_LARGE_DP)));
 
         ZoomText.Place place = null;
@@ -645,7 +724,7 @@ public final class ZoomScreen implements ZoomJob.Screen {
         readingText = true;
         final BookChapters.Range chapter = range;
         final int max = ZoomJob.maxChars(AiSettings.load(a));
-        new Thread(() -> {
+        com.foobnix.ai.SafeRun.thread(() -> {
             ZoomText read = null;
             try (BookText text = BookText.open(target.path, target.width, target.height, target.fontSize)) {
                 if (text != null) {
@@ -660,7 +739,7 @@ public final class ZoomScreen implements ZoomJob.Screen {
             if (Apps.isDestroyedActivity(a)) {
                 return;
             }
-            a.runOnUiThread(() -> {
+            com.foobnix.ai.SafeRun.ui(a, () -> {
                 chapterText = done;
                 readingText = false;
                 if (dialog.isShowing() && opened != null && job == null) {

@@ -147,6 +147,16 @@ public final class AiJobs {
     public static class Cancelled extends Exception {
     }
 
+    /** The task's batch is not answered yet: the task ends this run and looks again later ({@link AiWork}). */
+    public static class BatchWait extends Exception {
+        BatchWait(String status) {
+            super(status);
+        }
+    }
+
+    /** Looks at a batch within one run of its task, before the task waits between runs. */
+    static final long[] BATCH_LOOKS = {15000, 30000};
+
     /**
      * A job on a thread of its own; its results go to the main thread while it is not cancelled.
      * Started from a reader screen it belongs to that screen; run as a task ({@link AiWork}) it
@@ -172,6 +182,13 @@ public final class AiJobs {
         protected volatile String result;
         /** A failure the job already reported itself (then the task stops without retrying). */
         private volatile String reported;
+        /** The task this job runs, or null for a screen's job. */
+        private volatile AiTask task;
+        /** Answers of the task's batch, by request ({@link AiBatch#customId}), taken by {@link #ask}. */
+        private final Map<String, AiBatch.Answer> batched = new HashMap<>();
+        private volatile AiBatchClient batchClient;
+        /** This run read its batch's answers (or gave the batch up): the batch is no longer needed when it succeeds. */
+        private volatile boolean batchUsed;
 
         protected Job(Activity activity, Target target) {
             this.activity = activity;
@@ -214,6 +231,8 @@ public final class AiJobs {
             public static final int OK = 0;
             public static final int CANCELLED = 1;
             public static final int FAILED = 2;
+            /** Waits for its batch: runs again later. */
+            public static final int WAITING = 3;
 
             public final int state;
             public final String message;
@@ -242,6 +261,9 @@ public final class AiJobs {
                         : new Outcome(Outcome.OK, result, false, false);
             } catch (Cancelled e) {
                 return new Outcome(Outcome.CANCELLED, null, false, false);
+            } catch (BatchWait e) {
+                return cancelled ? new Outcome(Outcome.CANCELLED, null, false, false)
+                        : new Outcome(Outcome.WAITING, e.getMessage(), true, false);
             } catch (Throwable e) {
                 LOG.e(e);
                 return cancelled ? new Outcome(Outcome.CANCELLED, null, false, false)
@@ -264,6 +286,126 @@ public final class AiJobs {
             if (c != null) {
                 c.cancel();
             }
+            final AiBatchClient b = batchClient;
+            if (b != null) {
+                b.cancelCall();
+            }
+        }
+
+        /** Run as this task ({@link AiWork}): it may send its requests as a batch. */
+        public void setTask(AiTask task) {
+            this.task = task;
+        }
+
+        public boolean batchUsed() {
+            return batchUsed;
+        }
+
+        /** The task's requests may go as one batch (AiSettings: asked for, Claude). */
+        protected boolean batching() {
+            return background && task != null && settings.batches();
+        }
+
+        /**
+         * Sends the requests the task is about to ask as one Message Batch, or picks up the batch
+         * it sent in an earlier run, and takes its answers: {@link #ask} then returns them instead
+         * of asking, so the job parses, places and stores them exactly as without a batch. A
+         * request the batch did not answer (errored, expired, refused) is asked normally. Does
+         * nothing unless {@link #batching}.
+         *
+         * @throws BatchWait the batch is not done yet: the task ends this run and looks again later
+         */
+        protected void batch(List<AiBatch.Item> items) throws IOException, Cancelled, BatchWait {
+            if (!batching() || items.size() < 2) {
+                return;
+            }
+            final Set<String> wanted = AiBatch.ids(items);
+            final AiBatchState state = AiBatches.state(context, task.key());
+            if (state.failed) {
+                batchUsed = true;
+                return;
+            }
+            final AiBatchClient c = new AiBatchClient(settings);
+            batchClient = c;
+            try {
+                if (state.batchId != null && !state.covers(wanted)) {
+                    // sent for other text (another layout, model or chapter list): not these answers
+                    AiBatches.cancelQuietly(c, state.batchId);
+                    state.reset();
+                }
+                AiBatch.Status s;
+                try {
+                    if (state.batchId == null) {
+                        checkCancelled();
+                        final String sending = string(R.string.ai_batch_sending, wanted.size());
+                        showStatus(sending);
+                        step(sending, 0, 0);
+                        s = c.create(AiBatch.createBody(items, settings.model, new AiClient(settings).maxTokens()));
+                        state.batchId = s.id;
+                        state.ids.clear();
+                        state.ids.addAll(wanted);
+                        state.task.clear();
+                        state.task.putAll(task.toMap());
+                        state.waits = 0;
+                        state.save();
+                        LOG.d("AI batch: sent", s.id, wanted.size(), "requests");
+                    } else {
+                        s = c.get(state.batchId);
+                    }
+                    for (int look = 0; !s.ended() && look < BATCH_LOOKS.length; look++) {
+                        final String waiting = batchWaiting(s);
+                        showStatus(waiting);
+                        step(waiting, Math.max(0, s.done), Math.max(0, s.total));
+                        pause(BATCH_LOOKS[look]);
+                        s = c.get(state.batchId);
+                    }
+                } catch (AiClient.AiException e) {
+                    if (e.retryable || cancelled) {
+                        throw e;
+                    }
+                    // refused (a server without batches, a batch gone): the requests are asked one by one
+                    LOG.e(e, "AI batch not used");
+                    state.failed = true;
+                    state.save();
+                    batchUsed = true;
+                    return;
+                } catch (org.json.JSONException | IllegalArgumentException e) {
+                    LOG.e(e, "AI batch not used");
+                    return;
+                }
+                state.polled = System.currentTimeMillis();
+                if (!s.ended()) {
+                    state.waits++;
+                    state.save();
+                    throw new BatchWait(batchWaiting(s));
+                }
+                if (s.resultsUrl == null) {
+                    state.failed = true;
+                    state.save();
+                    batchUsed = true;
+                    return;
+                }
+                showStatus(string(R.string.ai_batch_reading));
+                final Map<String, AiBatch.Answer> found = new HashMap<>();
+                c.results(s.resultsUrl, line -> {
+                    final AiBatch.Answer a = AiBatch.answer(line);
+                    if (a != null && a.usable() && wanted.contains(a.id)) {
+                        found.put(a.id, a);
+                    }
+                });
+                state.save();
+                synchronized (batched) {
+                    batched.putAll(found);
+                }
+                batchUsed = true;
+                LOG.d("AI batch:", found.size(), "of", wanted.size(), "answered; the others are asked one by one");
+            } finally {
+                batchClient = null;
+            }
+        }
+
+        private String batchWaiting(AiBatch.Status s) {
+            return s.total > 0 ? string(R.string.ai_batch_waiting, s.done, s.total) : string(R.string.ai_batch_waiting_unknown);
         }
 
         public boolean isCancelled() {
@@ -348,6 +490,18 @@ public final class AiJobs {
 
         private String askOnce(String system, String user, AiClient.Output output) throws IOException, Cancelled {
             checkCancelled();
+            final AiBatch.Answer fromBatch;
+            synchronized (batched) {
+                fromBatch = batched.isEmpty() ? null : batched.remove(AiBatch.customId(system, user));
+            }
+            if (fromBatch != null) {
+                // answered by the task's batch
+                stopReason = fromBatch.stopReason;
+                if (output != null) {
+                    output.onText(fromBatch.text);
+                }
+                return fromBatch.text;
+            }
             final AiClient c = new AiClient(settings);
             client = c;
             try {
@@ -405,7 +559,7 @@ public final class AiJobs {
             if (activity != null) {
                 activity.runOnUiThread(() -> {
                     if (!cancelled && !Apps.isDestroyedActivity(activity)) {
-                        r.run();
+                        safely(r);
                     }
                 });
                 return;
@@ -413,14 +567,27 @@ public final class AiJobs {
             AiProgress.main(() -> {
                 final Activity owner = screenOwner;
                 if (!cancelled && (owner == null || !Apps.isDestroyedActivity(owner))) {
-                    r.run();
+                    safely(r);
                 }
             });
         }
 
+        /**
+         * A screen update of a job that runs on while its screen may be going away: a dialog shown
+         * or dismissed on a window that is gone (BadTokenException, "not attached to window
+         * manager") is logged instead of taking the app down.
+         */
+        private static void safely(Runnable r) {
+            try {
+                r.run();
+            } catch (RuntimeException e) {
+                LOG.e(e);
+            }
+        }
+
         /** A message for the reader when no screen shows it: a toast from a screen's job; a task's notification says it instead. */
         protected void tell(String text) {
-            if (activity != null) {
+            if (activity != null && !Apps.isDestroyedActivity(activity)) {
                 Toast.makeText(activity, text, Toast.LENGTH_LONG).show();
             }
         }
@@ -641,6 +808,18 @@ public final class AiJobs {
                     // a whole book's parts are kept as they come: a run broken off goes on from the next one
                     final AiParts kept = wholeBook ? AiParts.open(AiParts.folder(context), target.name,
                             AiParts.key(target, settings.model, settings.maxChars, parts.size())) : null;
+                    if (wholeBook && batching()) {
+                        // the parts not kept yet as one batch (AiSettings.useBatch); asked below as always
+                        final List<AiBatch.Item> items = new ArrayList<>();
+                        for (int i = 0; i < parts.size(); i++) {
+                            if (kept == null || kept.get(i) == null) {
+                                final BookChapters.Range part = parts.get(i);
+                                items.add(new AiBatch.Item(system, AiPrompts.partSummary(target.title, part.title,
+                                        join(plain, part.from, part.to))));
+                            }
+                        }
+                        batch(items);
+                    }
                     List<String> summaries = new ArrayList<>();
                     for (int i = 0; i < parts.size(); i++) {
                         final String done = kept == null ? null : kept.get(i);
@@ -715,47 +894,6 @@ public final class AiJobs {
                 n += t.length();
             }
             return n;
-        }
-    }
-
-    // --- explaining a mark ---
-
-    /** What the explanation of a mark shows; called on the main thread. */
-    public interface ExplainScreen {
-        void onText(String delta);
-
-        void onDone();
-
-        void onError(String message);
-
-        void onNeedSettings();
-    }
-
-    /** One request about a tapped mark, streamed and not stored. */
-    public static class ExplainJob extends Job {
-        private final String user;
-        private final ExplainScreen screen;
-
-        public ExplainJob(Activity activity, Target target, String user, ExplainScreen screen) {
-            super(activity, target);
-            this.user = user;
-            this.screen = screen;
-        }
-
-        @Override
-        protected void failed(String message) {
-            ui(() -> screen.onError(message));
-        }
-
-        @Override
-        protected void work() throws Exception {
-            if (!settings.isReady()) {
-                ui(screen::onNeedSettings);
-                return;
-            }
-            ask(AiPrompts.withMaster(settings.masterPrompt, AiPrompts.explainSystem(settings.answerLanguage)), user,
-                    delta -> ui(() -> screen.onText(delta)));
-            ui(screen::onDone);
         }
     }
 
@@ -924,6 +1062,29 @@ public final class AiJobs {
                 boolean anyCutOff = false;
                 final String[] plain = new String[pages];
                 final int[] lengths = new int[pages];
+                final String goalText = hasGoal ? goal : "";
+                final int partChars = Math.min(settings.maxChars, IDEAS_PART_CHARS);
+                // pages read ahead for a batch: their words, so they are not read twice
+                final Map<Integer, List<String>> readAhead = new HashMap<>();
+                if (wholeBook && batching()) {
+                    // every chapter's idea requests as one batch (AiSettings.useBatch); the loop
+                    // below asks, parses and places them as always, the repairs one by one
+                    final List<AiBatch.Item> items = new ArrayList<>();
+                    for (BookChapters.Range chapter : todo) {
+                        status(string(R.string.ai_reading_book));
+                        for (int p = Math.max(0, chapter.from); p < chapter.to && p < pages; p++) {
+                            checkCancelled();
+                            final TextWord[][] page = text.body(p);
+                            readAhead.put(p, BookText.words(page));
+                            plain[p] = BookText.plain(page);
+                            lengths[p] = plain[p].length();
+                        }
+                        for (BookChapters.Range part : BookChapters.parts(Collections.singletonList(chapter), lengths, partChars)) {
+                            items.add(new AiBatch.Item(system, ideasRequest(chapter, part, plain, goalText)));
+                        }
+                    }
+                    batch(items);
+                }
                 for (int i = 0; i < todo.size(); i++) {
                     final BookChapters.Range chapter = todo.get(i);
                     status(string(R.string.ai_chapter_progress, i + 1, todo.size(), marked));
@@ -933,13 +1094,17 @@ public final class AiJobs {
                     final List<Integer> wordPage = new ArrayList<>();
                     for (int p = chapter.from; p < chapter.to; p++) {
                         checkCancelled();
-                        final TextWord[][] page = text.body(p);
-                        for (String w : BookText.words(page)) {
+                        List<String> pageWords = readAhead.remove(p);
+                        if (pageWords == null || plain[p] == null) {
+                            final TextWord[][] page = text.body(p);
+                            pageWords = BookText.words(page);
+                            plain[p] = BookText.plain(page);
+                            lengths[p] = plain[p].length();
+                        }
+                        for (String w : pageWords) {
                             words.add(w);
                             wordPage.add(p);
                         }
-                        plain[p] = BookText.plain(page);
-                        lengths[p] = plain[p].length();
                     }
                     if (BookChapters.length(lengths, chapter.from, chapter.to) == 0) {
                         withoutText++;
@@ -949,12 +1114,12 @@ public final class AiJobs {
 
                     // every idea of each part, with its anchors (design-2026-10-21-layered-marks.md)
                     final List<BookChapters.Range> parts = BookChapters.parts(Collections.singletonList(chapter), lengths,
-                            Math.min(settings.maxChars, IDEAS_PART_CHARS));
+                            partChars);
                     final List<List<AiPrompts.Idea>> partIdeas = new ArrayList<>();
                     boolean cutOff = false;
                     for (BookChapters.Range part : parts) {
-                        final AiPrompts.Ideas answer = AiPrompts.parseIdeas(ask(system, AiPrompts.ideas(target.title,
-                                chapterTitle(chapter), join(plain, part.from, part.to), hasGoal ? goal : ""), null));
+                        final AiPrompts.Ideas answer = AiPrompts.parseIdeas(ask(system,
+                                ideasRequest(chapter, part, plain, goalText), null));
                         cutOff |= answer.cutOff || wasCutOff();
                         final List<AiPrompts.Idea> ideas = new ArrayList<>();
                         for (AiPrompts.Idea idea : answer.ideas) {
@@ -1016,6 +1181,11 @@ public final class AiJobs {
                 }
                 finished(message.toString());
             }
+        }
+
+        /** The request for the ideas of a part of a chapter: the same text with or without a batch. */
+        private String ideasRequest(BookChapters.Range chapter, BookChapters.Range part, String[] plain, String goal) {
+            return AiPrompts.ideas(target.title, chapterTitle(chapter), join(plain, part.from, part.to), goal);
         }
 
         /** The book's chapters as this layout counts them, for "every chapter is done" (the menu's ✓). */
@@ -1189,7 +1359,7 @@ public final class AiJobs {
             final int count = placed.size();
             ui(() -> {
                 dc.saveAnnotationsToFile();
-                Toast.makeText(activity, string(R.string.ai_saved_into_pdf, count), Toast.LENGTH_LONG).show();
+                tell(string(R.string.ai_saved_into_pdf, count));
             });
         }
 

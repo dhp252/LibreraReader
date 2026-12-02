@@ -609,7 +609,7 @@ public class Dialogs {
 
             }
         });
-        builder.show();
+        com.foobnix.canvas.dialogs.CanvasDialogs.style(builder.show());
 
     }
 
@@ -783,7 +783,7 @@ public class Dialogs {
             builder.setView(view);
             builder.setCancelable(false);
 
-            AlertDialog dialog = builder.show();
+            AlertDialog dialog = com.foobnix.canvas.dialogs.CanvasDialogs.style(builder.show());
             dialog.getWindow().clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
 
             if (AppState.get().isExperimental) {

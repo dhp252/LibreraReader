@@ -3,7 +3,6 @@ package com.foobnix.study;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.Dialog;
-import android.graphics.Color;
 import android.graphics.Typeface;
 import android.text.InputType;
 import android.util.TypedValue;
@@ -80,7 +79,7 @@ public final class StudyMap {
 
         final LinearLayout page = new LinearLayout(a);
         page.setOrientation(LinearLayout.VERTICAL);
-        page.setBackgroundColor(dark ? 0xff14161b : Color.WHITE);
+        page.setBackgroundColor(dark ? com.foobnix.canvas.CanvasLook.BG_N : com.foobnix.canvas.CanvasLook.BG);
 
         // top bar: title, Mind map / Outline, close
         final LinearLayout bar = new LinearLayout(a);
@@ -149,7 +148,7 @@ public final class StudyMap {
         ws.setBlockNetworkLoads(true);
         ws.setAllowFileAccess(true);
         ws.setAllowContentAccess(false);
-        w.setBackgroundColor(dark ? 0xff14161b : Color.WHITE);
+        w.setBackgroundColor(dark ? com.foobnix.canvas.CanvasLook.BG_N : com.foobnix.canvas.CanvasLook.BG);
         w.addJavascriptInterface(new Bridge(), "Study");
         final String data;
         try {
@@ -163,6 +162,8 @@ public final class StudyMap {
         w.setWebViewClient(new WebViewClient() {
             @Override
             public void onPageFinished(WebView view, String url) {
+                // the canvas palette (CanvasLook), so the page's colours are not a second copy
+                view.evaluateJavascript(com.foobnix.canvas.CanvasLook.cssTokens(dark), null);
                 view.evaluateJavascript("render(" + data + "," + dark + "," + level + ")", null);
             }
 

@@ -4,12 +4,13 @@
     android:layout_height="wrap_content">
 
     <LinearLayout
+        android:id="@+id/aiList"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:padding="8dip">
 
-        <!-- how the AI highlights are drawn, in every book (the ✦ menu keeps Show) -->
+        <!-- whether and how the AI highlights are drawn, in every book: the only place (DHP 2026-12-01) -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -20,16 +21,39 @@
             android:textStyle="bold" />
 
         <CheckBox
+            android:id="@+id/aiShow"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/ai_show_highlights" />
+
+        <!-- the layers, under the master switch -->
+        <CheckBox
             android:id="@+id/aiBars"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginLeft="24dip"
             android:text="@string/ai_show_bars" />
 
         <CheckBox
             android:id="@+id/aiSentences"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginLeft="24dip"
             android:text="@string/ai_show_sentences" />
+
+        <!-- display options of assisted reading (AppState via assist.AssistSwitch, not AiSettings) -->
+        <CheckBox
+            android:id="@+id/aiXrayStyle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="24dip"
+            android:text="@string/wp_ailayout_xray_style" />
+
+        <CheckBox
+            android:id="@+id/aiUpdatedMarks"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/wp_ailayout_updated_marks" />
 
         <TextView
             android:id="@+id/aiColors"
@@ -135,6 +159,14 @@
             android:paddingTop="4dip"
             android:paddingBottom="4dip"
             android:text="@string/map_from_ideas" />
+
+        <CheckBox
+            android:id="@+id/aiUseBatch"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingTop="4dip"
+            android:paddingBottom="4dip"
+            android:text="@string/ai_batch_setting" />
 
         <TextView
             android:id="@+id/aiTestResult"

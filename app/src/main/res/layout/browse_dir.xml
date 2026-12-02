@@ -27,6 +27,7 @@
 
            <ImageView
                android:id="@+id/image1"
+               android:layout_centerHorizontal="true"
                android:layout_width="@dimen/wh_button"
                android:layout_height="@dimen/wh_button"
 
@@ -109,8 +110,9 @@
 
         <ImageView
             android:id="@+id/starIcon"
-            android:layout_width="@dimen/wh_button_small"
-            android:layout_height="@dimen/wh_button_small"
+            android:layout_width="@dimen/row_action_size"
+            android:layout_height="@dimen/row_action_size"
+                    android:padding="@dimen/row_action_pad"
             android:layout_marginRight="4dip"
             android:layout_weight="0"
             android:background="@drawable/bg_round_press"

@@ -445,12 +445,9 @@ public class AiStore {
             } catch (JSONException e) {
                 throw new IOException(e.getMessage());
             }
-            if (file.exists() && !file.delete()) {
-                throw new IOException("cannot replace " + file);
-            }
-            if (!temp.renameTo(file)) {
-                throw new IOException("cannot write " + file);
-            }
+            // one rename over the old copy: a sync listing the folder in between never sees the
+            // book's AI file missing (and so never takes it as deleted)
+            com.foobnix.webdav.FolderSync.replace(temp, file);
             // another device shows it as soon as it asks
             com.foobnix.webdav.SyncEvents.aiSaved();
             return book;

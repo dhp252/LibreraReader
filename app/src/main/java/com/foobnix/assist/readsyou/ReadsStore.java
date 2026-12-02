@@ -11,7 +11,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 
 /**
  * Where "The book reads you back" keeps its data: only the book's assist file, under
@@ -25,7 +24,7 @@ final class ReadsStore {
     static final String PREFIX = "reads:";
 
     /** One thread, so the writes of a session keep their order. */
-    static final ExecutorService IO = Executors.newSingleThreadExecutor();
+    static final ExecutorService IO = com.foobnix.ai.SafeRun.singleThread();
 
     private ReadsStore() {
     }

@@ -2,39 +2,79 @@ package com.foobnix.ai;
 
 import org.junit.Test;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashSet;
+import java.util.List;
 
-import static com.foobnix.ai.AiMenuRows.Row.GOAL;
-import static com.foobnix.ai.AiMenuRows.Row.HIGHLIGHT_BOOK;
-import static com.foobnix.ai.AiMenuRows.Row.HIGHLIGHT_CHAPTER;
-import static com.foobnix.ai.AiMenuRows.Row.IDEAS;
-import static com.foobnix.ai.AiMenuRows.Row.PROGRESS;
-import static com.foobnix.ai.AiMenuRows.Row.REMOVE_BOOK;
-import static com.foobnix.ai.AiMenuRows.Row.REMOVE_CHAPTER;
-import static com.foobnix.ai.AiMenuRows.Row.SAVE_INTO_PDF;
-import static com.foobnix.ai.AiMenuRows.Row.SHOW;
+import static com.foobnix.ai.AiMenuRows.Row;
+import static com.foobnix.ai.AiMenuRows.Tool.GOAL;
+import static com.foobnix.ai.AiMenuRows.Tool.REMOVE_BOOK;
+import static com.foobnix.ai.AiMenuRows.Tool.REMOVE_CHAPTER;
+import static com.foobnix.ai.AiMenuRows.Tool.SAVE_INTO_PDF;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 public class AiMenuRowsTest {
 
     @Test
-    public void aBookWithoutMarksOffersNothingToRemove() {
-        assertEquals(Arrays.asList(IDEAS, HIGHLIGHT_CHAPTER, HIGHLIGHT_BOOK, SHOW, GOAL),
-                AiMenuRows.keyPassages(false, false, true));
+    public void sectionsInOrder() {
+        final List<Row> heads = new ArrayList<>();
+        for (Row r : AiMenuRows.main()) {
+            if (r.isHead()) {
+                heads.add(r);
+            }
+        }
+        assertEquals(Arrays.asList(Row.HEAD_CHAPTER, Row.HEAD_BOOK, Row.HEAD_REMEMBER, Row.HEAD_EXPLORE, Row.HEAD_MORE), heads);
+        assertEquals("the menu starts with a head", Row.HEAD_CHAPTER, AiMenuRows.main().get(0));
+    }
+
+    @Test
+    public void rowsUnderTheirHeads() {
+        final List<Row> rows = AiMenuRows.main();
+        assertEquals(Arrays.asList(Row.HEAD_CHAPTER, Row.IN_SHORT, Row.MARK_CHAPTER, Row.XRAY, Row.LENS, Row.PICTURE,
+                Row.UPDATED, Row.ANOTHER_WAY), rows.subList(0, 8));
+        assertEquals(Arrays.asList(Row.HEAD_BOOK, Row.SKELETON, Row.BOOK_MAP, Row.STUDY, Row.WHOS_WHO, Row.MARK_BOOK),
+                rows.subList(8, 14));
+        assertEquals(Arrays.asList(Row.HEAD_REMEMBER, Row.RECALL, Row.REVIEW_CHAPTER, Row.REVIEW_TODAY, Row.USE_IT,
+                Row.EDITION), rows.subList(14, 20));
+        assertEquals(Arrays.asList(Row.HEAD_EXPLORE, Row.PATH, Row.TOPIC, Row.CONNECTIONS), rows.subList(20, 24));
+        assertEquals(Arrays.asList(Row.HEAD_MORE, Row.KEY_PASSAGE_TOOLS, Row.HOW_YOU_READ, Row.STORED),
+                rows.subList(24, rows.size()));
+    }
+
+    @Test
+    public void everyToolOnceAndNoDuplicateEntries() {
+        final List<Row> rows = AiMenuRows.main();
+        assertEquals(rows.size(), new HashSet<>(rows).size());
+        assertEquals(Row.values().length, rows.size());
+        // gone from the menu: second entry points (Teach-back via Recall, Debate via X-ray) and the old summaries
+        final HashSet<String> names = new HashSet<>();
+        for (Row r : rows) {
+            names.add(r.name());
+        }
+        assertFalse(names.contains("TEACH_BACK"));
+        assertFalse(names.contains("DEBATE"));
+        assertFalse(names.contains("SUMMARY_CHAPTER"));
+        assertTrue(names.contains("IN_SHORT"));
+    }
+
+    @Test
+    public void toolsOfABookWithoutMarks() {
+        assertEquals(Arrays.asList(GOAL), AiMenuRows.keyPassageTools(false, false, true));
     }
 
     @Test
     public void marksCanBeRemovedAndSavedIntoAPdf() {
-        assertEquals(Arrays.asList(IDEAS, HIGHLIGHT_CHAPTER, HIGHLIGHT_BOOK, SHOW, GOAL, REMOVE_CHAPTER, REMOVE_BOOK, SAVE_INTO_PDF),
-                AiMenuRows.keyPassages(false, true, true));
-        assertEquals("not a PDF the app may draw into",
-                Arrays.asList(IDEAS, HIGHLIGHT_CHAPTER, HIGHLIGHT_BOOK, SHOW, GOAL, REMOVE_CHAPTER, REMOVE_BOOK),
-                AiMenuRows.keyPassages(false, true, false));
+        assertEquals(Arrays.asList(GOAL, REMOVE_CHAPTER, REMOVE_BOOK, SAVE_INTO_PDF),
+                AiMenuRows.keyPassageTools(false, true, true));
+        assertEquals("not a PDF the app may draw into", Arrays.asList(GOAL, REMOVE_CHAPTER, REMOVE_BOOK),
+                AiMenuRows.keyPassageTools(false, true, false));
     }
 
     @Test
-    public void whileRunningOnlyTheProgressAndWhatDoesNotWriteTheFile() {
-        assertEquals(Arrays.asList(IDEAS, PROGRESS, SHOW, GOAL), AiMenuRows.keyPassages(true, true, true));
-        assertEquals(Arrays.asList(IDEAS, PROGRESS, SHOW, GOAL), AiMenuRows.keyPassages(true, false, false));
+    public void whileMarkingOnlyTheGoal() {
+        assertEquals(Arrays.asList(GOAL), AiMenuRows.keyPassageTools(true, true, true));
     }
 }

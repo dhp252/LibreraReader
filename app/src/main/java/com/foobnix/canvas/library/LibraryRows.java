@@ -164,8 +164,23 @@ public final class LibraryRows {
 
     public static void folder(FileMetaAdapter.DirectoryViewHolder h, boolean grid) {
         try {
-            plainRow(h.parent, grid);
-            CanvasParts.text(h.title, CanvasLook.TEXT_BODY, 600);
+            if (grid && h.tile instanceof CardView) {
+                folderTile(h);
+            } else {
+                plainRow(h.parent, grid);
+                if (!grid) {
+                    // the text starts where a book's text does: 12 dp off the cover column
+                    final View column = h.title == null ? null : (View) h.title.getParent();
+                    if (column != null && column.getLayoutParams() instanceof ViewGroup.MarginLayoutParams) {
+                        final ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) column.getLayoutParams();
+                        if (lp.leftMargin != CanvasLook.dp(12)) {
+                            lp.leftMargin = CanvasLook.dp(12);
+                            column.setLayoutParams(lp);
+                        }
+                    }
+                }
+            }
+            CanvasParts.text(h.title, grid ? CanvasLook.TEXT_TITLE : CanvasLook.TEXT_BODY, 600);
             meta(h.path, 400);
             if (h.image != null && h.image.getColorFilter() != null) {
                 // the folder or playlist glyph (a folder's own cover is left as it is)
@@ -180,6 +195,19 @@ public final class LibraryRows {
         } catch (Exception e) {
             LOG.e(e);
         }
+    }
+
+    /** A folder tile in a grid: the surface colour with a hairline, the page behind the name. */
+    private static void folderTile(FileMetaAdapter.DirectoryViewHolder h) {
+        if (h.parent instanceof CardView) {
+            final CardView card = (CardView) h.parent;
+            card.setCardBackgroundColor(Color.TRANSPARENT);
+            card.setCardElevation(0);
+        }
+        final CardView tile = (CardView) h.tile;
+        tile.setCardBackgroundColor(CanvasLook.surface2());
+        tile.setRadius(CanvasLook.dp(COVER_RADIUS_DP));
+        tile.setForeground(CanvasParts.round(Color.TRANSPARENT, CanvasLook.line(), CanvasLook.dp(COVER_RADIUS_DP)));
     }
 
     public static void tag(FileMetaAdapter.TagViewHolder h, boolean grid) {

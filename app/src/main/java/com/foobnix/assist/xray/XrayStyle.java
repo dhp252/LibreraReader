@@ -54,7 +54,7 @@ public final class XrayStyle {
 
     /** Key passages are drawn the X-ray way now. */
     public static boolean isOn() {
-        if (!Assist.XRAY.isOn()) {
+        if (!com.foobnix.assist.AssistSwitch.XRAY_STYLE.isOn()) {
             return false;
         }
         final Boolean on = marks;
@@ -71,11 +71,26 @@ public final class XrayStyle {
         return on == null || on;
     }
 
+    /** Marks are drawn the X-ray way: the X-ray style switch (AI settings) and the marks choice both on. */
+    public static boolean shown() {
+        return com.foobnix.assist.AssistSwitch.XRAY_STYLE.isOn() && marksShown();
+    }
+
+    /**
+     * The one choice behind AI settings › X-ray style and the X-ray screen's "Marks in text": both
+     * the switch and the stored marks choice follow it, and the settings are saved.
+     */
+    public static void setShown(android.content.Context c, boolean on) {
+        com.foobnix.assist.AssistSwitch.XRAY_STYLE.set(on);
+        com.foobnix.model.AppProfile.save(c);
+        setMarksShown(on);
+    }
+
     /** Turns the X-ray marks on the page on or off, for every book; the pages draw again. */
     public static void setMarksShown(final boolean on) {
         marks = on;
         EventBus.getDefault().post(new MessageAiHighlights());
-        new Thread(() -> {
+        com.foobnix.ai.SafeRun.thread(() -> {
             try {
                 AssistStore.get().put(AssistStore.LIBRARY, KEY, new JSONObject().put("marks", on));
             } catch (Exception e) {
@@ -88,7 +103,7 @@ public final class XrayStyle {
         if (!loading.compareAndSet(false, true)) {
             return;
         }
-        new Thread(() -> {
+        com.foobnix.ai.SafeRun.thread(() -> {
             boolean on = true;
             try {
                 final JSONObject o = AssistStore.get().item(AssistStore.LIBRARY, KEY);

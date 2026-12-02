@@ -829,6 +829,8 @@ public abstract class HorizontalModeController extends DocumentController {
         final float[] mupdfColor = Colors.toMupdfColor(color);
         changePage(page, codecPage -> {
             codecPage.addMarkupAnnotation(quads, AnnotationType.HIGHLIGHT, mupdfColor);
+            // the AI's highlights carry its name, so they can be told from the reader's own
+            codecPage.setAnnotationAuthor(codecPage.getAnnotationsImpl().size() - 1, com.foobnix.annotation.HighlightRemoval.AI_AUTHOR);
             return true;
         });
     }

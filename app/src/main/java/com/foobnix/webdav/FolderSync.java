@@ -45,6 +45,11 @@ public class FolderSync {
 
         void download(String path, File target) throws IOException;
 
+        /** As {@link #download(String, File)}, stoppable and reporting how far it is; a remote that cannot do so just downloads. */
+        default void download(String path, File target, WebDavClient.Cancel cancel, WebDavClient.Progress progress) throws IOException {
+            download(path, target);
+        }
+
         /** {@code ifMatch} of {@link #upload}: there must be no file at the path yet. */
         String NO_FILE = "";
 
@@ -457,12 +462,17 @@ public class FolderSync {
     }
 
     private void download(String path, WebDavClient.Entry remoteEntry, Map<String, Record> state, Result result) throws IOException {
+        download(path, remoteEntry, state, result, null, null);
+    }
+
+    private void download(String path, WebDavClient.Entry remoteEntry, Map<String, Record> state, Result result,
+                          WebDavClient.Cancel cancel, WebDavClient.Progress progress) throws IOException {
         final File target = new File(localRoot, path);
         if (merges(path)) {
             downloadMerged(path, target, remoteEntry, state, result);
             return;
         }
-        remote.download(remotePath(path), target);
+        remote.download(remotePath(path), target, cancel, progress);
         if (remoteEntry.lastModified > 0) {
             // not all Android storage keeps it; the record below uses whatever stuck
             target.setLastModified(remoteEntry.lastModified);
@@ -740,14 +750,25 @@ public class FolderSync {
 
     /** Downloads one server file on request (books in {@link Mode#ON_DEMAND}) and starts tracking it. */
     public File downloadOnDemand(WebDavClient.Entry remoteEntry) throws IOException {
+        return downloadOnDemand(remoteEntry, null, null);
+    }
+
+    /** As above, stoppable between chunks (an IOException, no file left) and reporting its progress. */
+    public File downloadOnDemand(WebDavClient.Entry remoteEntry, WebDavClient.Cancel cancel, WebDavClient.Progress progress) throws IOException {
         final String relative = relativeToRoot(remoteEntry.path);
         if (relative == null) {
             throw new IOException("not below " + remoteRoot + ": " + remoteEntry.path);
         }
-        final Map<String, Record> state = loadState();
+        // the record is added to the state as it stands after the transfer: another book fetched
+        // meanwhile (the download queue) has put its own record there
+        final Map<String, Record> mine = new HashMap<>();
         final Result ignored = new Result();
-        download(relative, remoteEntry, state, ignored);
-        saveState(state);
+        download(relative, remoteEntry, mine, ignored, cancel, progress);
+        synchronized (LOCAL_FILES) {
+            final Map<String, Record> state = loadState();
+            state.putAll(mine);
+            saveState(state);
+        }
         return new File(localRoot, relative);
     }
 

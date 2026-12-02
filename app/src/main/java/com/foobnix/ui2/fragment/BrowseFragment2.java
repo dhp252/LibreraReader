@@ -53,6 +53,7 @@ import com.foobnix.drive.GFile;
 import com.foobnix.model.AppData;
 import com.foobnix.model.AppProfile;
 import com.foobnix.model.AppSP;
+import com.foobnix.model.StoragePaths;
 import com.foobnix.model.AppState;
 import com.foobnix.model.SimpleMeta;
 import com.foobnix.pdf.info.Android6;
@@ -449,7 +450,7 @@ import java.util.Map;
 
                 if (new File(BookCSS.get().downlodsPath).isDirectory()) {
                     menu.getMenu()
-                        .add("Librera/" + getString(R.string.downloads))
+                        .add(StoragePaths.NEW_NAME + "/" + getString(R.string.downloads))
                         .setOnMenuItemClickListener(new OnMenuItemClickListener() {
 
                             @Override public boolean onMenuItemClick(MenuItem item) {
@@ -461,7 +462,7 @@ import java.util.Map;
                 }
                 if (AppSP.get().isEnableSync) {
                     menu.getMenu()
-                        .add("Librera" + "/" + "Sync")
+                        .add(StoragePaths.NEW_NAME + "/" + "Sync")
                         .setOnMenuItemClickListener(new OnMenuItemClickListener() {
 
                             @Override public boolean onMenuItemClick(MenuItem item) {

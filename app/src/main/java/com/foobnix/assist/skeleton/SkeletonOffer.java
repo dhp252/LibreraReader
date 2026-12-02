@@ -46,7 +46,7 @@ public final class SkeletonOffer {
      * @param lastRead when the book's position changed last before this page, on any device; 0 = never read
      */
     public static void pageShown(DocumentController dc, long lastRead) {
-        if (!Assist.SKELETON.isOn() || dc == null || dc.getCurrentBook() == null) {
+        if (!com.foobnix.assist.AssistSwitch.OFFERS.isOn() || dc == null || dc.getCurrentBook() == null) {
             return;
         }
         try {
@@ -72,7 +72,7 @@ public final class SkeletonOffer {
             offeredPage = dc.getCurentPageFirst1();
             owner.getWindow().getDecorView().postDelayed(() -> {
                 if (owner == seenOwner.get() && path.equals(seenPath) && !Apps.isDestroyedActivity(owner)
-                        && Assist.SKELETON.isOn() && dc.getCurentPageFirst1() == offeredPage) {
+                        && com.foobnix.assist.AssistSwitch.OFFERS.isOn() && dc.getCurentPageFirst1() == offeredPage) {
                     show(owner, dc);
                 }
             }, SETTLE_MS);

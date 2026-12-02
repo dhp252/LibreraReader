@@ -31,7 +31,7 @@ final class UseCheckinScreen {
 
     private static final String[] VERDICTS = {UseExperiment.HELD, UseExperiment.MOSTLY, UseExperiment.DIDNT};
     /** The grey of the "before" bars on the canvas. */
-    private static final int BEFORE = 0xFF8A909C;
+    private static final int BEFORE = com.foobnix.canvas.CanvasLook.FAINT;
 
     private final Activity a;
     private final String bookName;
@@ -304,7 +304,7 @@ final class UseCheckinScreen {
 
     /** After a write: says how it went, closes the screen, tells the caller. */
     private void done(String failure, int message) {
-        a.runOnUiThread(() -> {
+        com.foobnix.ai.SafeRun.ui(a, () -> {
             saving = false;
             if (Apps.isDestroyedActivity(a)) {
                 return;

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- WP aimenu (2026-12-01): the AI highlights switches live in AI settings only -->
+    <string name="wp_aimenu_xray_hidden">Key passages are hidden now: ⚙ › Advanced Settings › AI settings › Show AI highlights.</string>
+    <!-- AI settings in the canvas look: the name above the provider choice -->
+    <string name="wp_aimenu_provider">Provider</string>
+</resources>

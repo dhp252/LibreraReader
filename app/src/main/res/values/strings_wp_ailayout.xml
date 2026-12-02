@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- WP ailayout (2026-12-02): Layout A of the ✦ menu, merged AI tools, six assisted-reading switches -->
+
+    <!-- Preferences › Assisted reading -->
+    <string name="wp_ailayout_switch_header">Every AI tool is in the ✦ menu and asks nothing until you tap it. These switches are for what happens by itself; what a tool saved stays when it is off.</string>
+    <string name="wp_ailayout_switch_offers">Offers while reading</string>
+    <string name="wp_ailayout_switch_offers_info">Three guesses as a chapter starts, the skeleton when you open a new book, a refresher of your edition weeks after you finish.</string>
+    <string name="wp_ailayout_switch_recall">Recall at chapter end</string>
+    <string name="wp_ailayout_switch_recall_info">On a chapter\'s last page, offer to say what it said in your own words.</string>
+    <string name="wp_ailayout_switch_reminders">Reminders</string>
+    <string name="wp_ailayout_switch_reminders_info">Use it check-ins and today\'s review, as a card in the book and a banner on the main screen.</string>
+    <string name="wp_ailayout_switch_chips">Selection chips</string>
+    <string name="wp_ailayout_switch_chips_info">In your terms, As a picture and Who is …? in the box of selected text.</string>
+
+    <!-- AI settings › Highlights -->
+    <string name="wp_ailayout_xray_style">Draw them as an X-ray (claim, evidence, example, caveat)</string>
+    <string name="wp_ailayout_updated_marks">Margin marks of “The book, updated”</string>
+
+    <!-- The ✦ menu, Layout A -->
+    <string name="wp_ailayout_head_chapter">This chapter</string>
+    <string name="wp_ailayout_head_book">This book</string>
+    <string name="wp_ailayout_head_remember">Remember</string>
+    <string name="wp_ailayout_head_explore">Explore</string>
+    <string name="wp_ailayout_head_more">More</string>
+    <string name="wp_ailayout_in_short">Chapter in short</string>
+    <string name="wp_ailayout_mark_chapter">Mark key passages</string>
+    <string name="wp_ailayout_mark_book">Mark the whole book</string>
+    <string name="wp_ailayout_key_tools">Key passage tools  ›</string>
+
+    <!-- Chapter in short (was Semantic zoom; the chapter summary is its Summary level) -->
+    <string name="wp_ailayout_level_summary">Summary</string>
+    <string name="wp_ailayout_status_summary">Summary · a few paragraphs, kept with the book</string>
+    <string name="wp_ailayout_summary_none">This chapter has no summary yet.</string>
+    <string name="wp_ailayout_summary_make">Summarize this chapter</string>
+    <string name="wp_ailayout_summary_more">Copy, share or make it again</string>
+    <string name="wp_ailayout_in_short_intro">Read this chapter from further away or closer. 1 line gives each section in a sentence, Summary a few paragraphs, Claims only the argument, Lean the chapter with the repetition cut. Full is the book itself.</string>
+
+    <!-- Skeleton first: the book's overview in one place -->
+    <string name="wp_ailayout_sk_gist">Gist</string>
+    <string name="wp_ailayout_sk_map">Map</string>
+    <string name="wp_ailayout_sk_outline">Outline</string>
+    <string name="wp_ailayout_book_summary_none">No summary of the whole book yet.</string>
+    <string name="wp_ailayout_book_summary_make">Summarize the whole book</string>
+    <string name="wp_ailayout_outline_note">Study\'s outline: the book\'s chapters as a map you can open and go to.</string>
+    <string name="wp_ailayout_outline_none">The outline comes with studying the book: a preview of every chapter first, then a map of them.</string>
+    <string name="wp_ailayout_outline_open">Open the outline</string>
+
+    <!-- Blank-page recall opened from Study's after card -->
+    <string name="wp_ailayout_recall_prompts">Study\'s questions for this chapter</string>
+</resources>

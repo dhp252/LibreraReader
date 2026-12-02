@@ -59,4 +59,23 @@ public class CanvasTextTest {
         assertEquals("6×", CanvasText.speed(6f));
         assertEquals("0×", CanvasText.speed(0f));
     }
+
+    @Test
+    public void withoutGlyphDropsTheSymbolUsedAsAnIcon() {
+        assertEquals("Open with", CanvasText.withoutGlyph("\u2398 Open with"));
+        assertEquals("Book", CanvasText.withoutGlyph("\u2461 Book"));
+        assertEquals("LibreraX", CanvasText.withoutGlyph("\u24cd LibreraX"));
+        assertEquals("Speed read (RSVP)", CanvasText.withoutGlyph("\u25b6\u25b6 Speed read (RSVP)"));
+        assertEquals("Add to playlist", CanvasText.withoutGlyph("\ud834\udd1e Add to playlist"));
+        assertEquals("Add tags", CanvasText.withoutGlyph("# Add tags"));
+        assertEquals("Remove from library", CanvasText.withoutGlyph("- Remove from library"));
+    }
+
+    @Test
+    public void withoutGlyphKeepsPlainNames() {
+        assertEquals("Upload to cloud", CanvasText.withoutGlyph("Upload to cloud"));
+        assertEquals("Edit", CanvasText.withoutGlyph("Edit"));
+        assertEquals("2 pages", CanvasText.withoutGlyph("2 pages"));
+        assertNull(CanvasText.withoutGlyph(null));
+    }
 }

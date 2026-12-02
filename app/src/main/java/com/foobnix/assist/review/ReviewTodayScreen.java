@@ -283,7 +283,7 @@ final class ReviewTodayScreen {
     }
 
     private void ui(Runnable r) {
-        a.runOnUiThread(() -> {
+        com.foobnix.ai.SafeRun.ui(a, () -> {
             if (!Apps.isDestroyedActivity(a) && page.dialog.isShowing()) {
                 r.run();
             }

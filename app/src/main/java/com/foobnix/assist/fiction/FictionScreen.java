@@ -149,7 +149,7 @@ public final class FictionScreen implements FictionJob.Screen, AiProgress.TaskSc
     private void load() {
         final int page = FictionBook.readerPage(dc);
         final int pages = FictionBook.readerPages(dc);
-        new Thread(() -> {
+        com.foobnix.ai.SafeRun.thread(() -> {
             FictionCast c = new FictionCast();
             FictionTimeline t = new FictionTimeline();
             FictionChapters ch = null;
@@ -163,7 +163,7 @@ public final class FictionScreen implements FictionJob.Screen, AiProgress.TaskSc
             final FictionCast found = c;
             final FictionTimeline timeline = t;
             final FictionChapters book = ch;
-            a.runOnUiThread(() -> {
+            com.foobnix.ai.SafeRun.ui(a, () -> {
                 if (Apps.isDestroyedActivity(a) || dialog == null || !dialog.isShowing()) {
                     return;
                 }

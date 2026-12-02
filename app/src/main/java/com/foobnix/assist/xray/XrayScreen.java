@@ -46,8 +46,8 @@ import com.foobnix.pdf.info.wrapper.DocumentController;
 public final class XrayScreen implements XrayJob.Screen {
 
     /** The canvas's weak-spot orange (day) and its tint. */
-    static final int WEAK_LINE = 0xFFF27420;
-    static final int WEAK_TINT = 0xFFFFF1E6;
+    static final int WEAK_LINE = com.foobnix.canvas.CanvasLook.WARN;
+    static final int WEAK_TINT = com.foobnix.canvas.CanvasLook.WARN_TINT;
 
     private final Activity a;
     private final DocumentController dc;
@@ -85,7 +85,7 @@ public final class XrayScreen implements XrayJob.Screen {
             show(a, dc, known.key);
             return;
         }
-        new Thread(() -> {
+        com.foobnix.ai.SafeRun.thread(() -> {
             String key = null;
             try (BookText text = BookText.open(t.path, t.width, t.height, t.fontSize)) {
                 if (text != null) {
@@ -96,7 +96,7 @@ public final class XrayScreen implements XrayJob.Screen {
             }
             final String found = key;
             if (!Apps.isDestroyedActivity(a)) {
-                a.runOnUiThread(() -> show(a, dc, found));
+                com.foobnix.ai.SafeRun.ui(a, () -> show(a, dc, found));
             }
         }, "@T X-ray").start();
     }
@@ -141,10 +141,10 @@ public final class XrayScreen implements XrayJob.Screen {
         render();
 
         final String book = AiHighlights.bookName(dc.getCurrentBook().getPath());
-        new Thread(() -> {
+        com.foobnix.ai.SafeRun.thread(() -> {
             final XrayRatings stored = XrayChapter.load(book, chapter, tree);
             if (stored != null && !Apps.isDestroyedActivity(a)) {
-                a.runOnUiThread(() -> {
+                com.foobnix.ai.SafeRun.ui(a, () -> {
                     if (dialog.isShowing() && job == null) {
                         ratings = stored;
                         render();
@@ -346,7 +346,7 @@ public final class XrayScreen implements XrayJob.Screen {
             labelColor = weakText();
         } else if (node.role == XrayTree.Role.CAVEAT) {
             bg = CanvasParts.round(CanvasLook.bg(), 0, radius);
-            bg.setStroke(Math.max(1, CanvasLook.dp(1)), CanvasLook.isNight() ? CanvasLook.LINE_STRONG_N : 0xFFA5ABB6,
+            bg.setStroke(Math.max(1, CanvasLook.dp(1)), CanvasLook.isNight() ? CanvasLook.LINE_STRONG_N : CanvasLook.FAINT,
                     CanvasLook.dp(4), CanvasLook.dp(3));
         } else if (node.role == XrayTree.Role.EVIDENCE || node.role == XrayTree.Role.EXAMPLE) {
             bg = CanvasParts.round(CanvasLook.bg(), CanvasLook.line(), radius);
@@ -433,7 +433,7 @@ public final class XrayScreen implements XrayJob.Screen {
     // --- Marks in text ---
 
     private void renderMarks() {
-        final TextView about = text(a.getString(XrayStyle.marksShown() ? R.string.xray_marks_on : R.string.xray_marks_off),
+        final TextView about = text(a.getString(XrayStyle.shown() ? R.string.xray_marks_on : R.string.xray_marks_off),
                 CanvasLook.TEXT_SMALL, 400, CanvasLook.muted());
         about.setPadding(0, CanvasLook.dp(4), 0, CanvasLook.dp(4));
         body.addView(about);
@@ -442,9 +442,10 @@ public final class XrayScreen implements XrayJob.Screen {
         marks.setText(R.string.xray_marks_switch);
         CanvasParts.text(marks, CanvasLook.TEXT_BODY, 500);
         marks.setMinHeight(CanvasLook.target());
-        marks.setChecked(XrayStyle.marksShown());
+        marks.setChecked(XrayStyle.shown());
         marks.setOnCheckedChangeListener((CompoundButton b, boolean on) -> {
-            XrayStyle.setMarksShown(on);
+            // the same choice as AI settings › X-ray style
+            XrayStyle.setShown(a, on);
             render();
         });
         body.addView(marks);
@@ -455,7 +456,7 @@ public final class XrayScreen implements XrayJob.Screen {
         body.addView(legend);
 
         if (!AiHighlights.get().isVisible()) {
-            final TextView hidden = text(a.getString(R.string.xray_hidden), CanvasLook.TEXT_SMALL, 400, CanvasLook.muted());
+            final TextView hidden = text(a.getString(R.string.wp_aimenu_xray_hidden), CanvasLook.TEXT_SMALL, 400, CanvasLook.muted());
             hidden.setPadding(0, 0, 0, CanvasLook.dp(8));
             body.addView(hidden);
         }

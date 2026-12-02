@@ -107,6 +107,10 @@ public class DecodeServiceStub implements DecodeService {
 	}
 
 	@Override
+	public void underlineText(int page, PointF[] points, int color, AnnotationType type, String note, String author, ResultResponse<List<Annotation>> resultResponse) {
+	}
+
+	@Override
 	public void saveAnnotationsAfterChanges(String path, Runnable runnable) {
 	}
 

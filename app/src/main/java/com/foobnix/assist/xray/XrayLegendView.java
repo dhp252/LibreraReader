@@ -62,7 +62,7 @@ public class XrayLegendView extends View {
 
     /** Adds the legend to the AI colors list, while the X-ray is on. */
     public static void addTo(LinearLayout list) {
-        if (Assist.XRAY.isOn()) {
+        if (XrayStyle.isOn()) {
             final XrayLegendView legend = new XrayLegendView(list.getContext());
             legend.setPadding(0, legend.getPaddingTop(), 0, legend.getPaddingBottom());
             list.addView(legend, 0, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT,

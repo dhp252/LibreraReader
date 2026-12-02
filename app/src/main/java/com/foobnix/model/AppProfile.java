@@ -89,6 +89,8 @@ public class AppProfile {
     public static File FONT_LOCAL_ZIP;
 
     public static String profile = "";
+    /** The root {@link #init} set the folders up for. */
+    private static String rootInited = "";
     public static long bookCount;
 
 
@@ -107,12 +109,16 @@ public class AppProfile {
         AppSP.get()
              .init(c);
 
-        if (profile.equals(getCurrent())) {
+        final String root = AppSP.get().getRootPath(c);
+        // the same profile in another root (storage permission granted, old folder renamed) is
+        // set up again
+        if (profile.equals(getCurrent()) && root.equals(rootInited)) {
             LOG.d("AppProfile skip", profile);
             return;
         }
         profile = getCurrent();
-        String appDB = "db-" + AppSP.get().getRootPath(c).hashCode() + "-" + profile;
+        rootInited = root;
+        String appDB = "db-" + root.hashCode() + "-" + profile;
         AppDB.get()
              .open(c, appDB);
 
@@ -120,7 +126,7 @@ public class AppProfile {
                          .getCount();
         LOG.d("AppProfile init bookCount", profile, bookCount,appDB);
 
-        SYNC_FOLDER_ROOT = new File(AppSP.get().getRootPath(c));
+        SYNC_FOLDER_ROOT = new File(root);
         SYNC_FOLDER_BOOKS = new File(SYNC_FOLDER_ROOT, "Books");
         SYNC_FOLDER_DICT = new File(SYNC_FOLDER_ROOT, "dict");
         FONT_LOCAL_ZIP = new File(SYNC_FOLDER_ROOT, "fonts.zip.pack");
@@ -152,6 +158,10 @@ public class AppProfile {
         // this device's own: they hold its folders and brightness; the rest is shared via .shared
         syncState = new File(deviceOnly, APP_STATE_JSON);
         syncCSS = new File(deviceOnly, APP_CSS_JSON);
+
+        // the WebDAV account and AI keys: back from the profile folder after a reinstall, and
+        // kept there (.local/, never synced)
+        LocalSecrets.sync(c);
 
         final boolean isLoaded = AppState.get()
                                          .loadInit(c);

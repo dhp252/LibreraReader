@@ -2197,6 +2197,139 @@ Java_org_ebookdroid_droids_mupdf_codec_MuPdfPage_getAnnotationDetailsInternal(JN
     return arr;
 }
 
+/*
+ * Fork (remove highlights): the author (/T) of annotation annot_index (in pdf_first_annot order),
+ * UTF-8: the app marks the highlights it saves for the AI with it.
+ */
+JNIEXPORT jboolean JNICALL
+Java_org_ebookdroid_droids_mupdf_codec_MuPdfPage_setAnnotationAuthorInternal(JNIEnv* env,
+                                                                             jobject thiz,
+                                                                             jlong handle,
+                                                                             jlong pagehandle,
+                                                                             jint annot_index,
+                                                                             jbyteArray text)
+{
+    renderdocument_t* doc_t = (renderdocument_t*)(long)handle;
+    renderpage_t* page = (renderpage_t*)(long)pagehandle;
+    if (!doc_t || !doc_t->ctx || !doc_t->document || !page || !text) {
+        return JNI_FALSE;
+    }
+    fz_context* ctx = doc_t->ctx;
+
+    jsize len = (*env)->GetArrayLength(env, text);
+    char* utf8 = malloc(len + 1);
+    if (!utf8) {
+        return JNI_FALSE;
+    }
+    (*env)->GetByteArrayRegion(env, text, 0, len, (jbyte*)utf8);
+    utf8[len] = 0;
+
+    jboolean done = JNI_FALSE;
+    fz_var(done);
+    fz_try(ctx)
+    {
+        if (pdf_specifics(ctx, doc_t->document)) {
+            pdf_annot* annot = pdf_first_annot(ctx, (pdf_page*)page->page);
+            int i;
+            for (i = 0; i < annot_index && annot; i++) {
+                annot = pdf_next_annot(ctx, annot);
+            }
+            if (annot) {
+                pdf_set_annot_author(ctx, annot, utf8);
+                pdf_update_page(ctx, (pdf_page*)page->page);
+                done = JNI_TRUE;
+            }
+        }
+    }
+    fz_always(ctx)
+    {
+        free(utf8);
+    }
+    fz_catch(ctx)
+    {
+        done = JNI_FALSE;
+    }
+    return done;
+}
+
+/*
+ * Fork (remove highlights): the author of each annotation of the page, in pdf_first_annot order,
+ * UTF-8 bytes each; an annotation without an author is null.
+ */
+JNIEXPORT jobjectArray JNICALL
+Java_org_ebookdroid_droids_mupdf_codec_MuPdfPage_getAnnotationAuthorsInternal(JNIEnv* env,
+                                                                              jobject thiz,
+                                                                              jlong handle,
+                                                                              jlong pagehandle)
+{
+    renderdocument_t* doc_t = (renderdocument_t*)(long)handle;
+    renderpage_t* page = (renderpage_t*)(long)pagehandle;
+    if (!doc_t || !doc_t->ctx || !doc_t->document || !page) {
+        return NULL;
+    }
+    fz_context* ctx = doc_t->ctx;
+    pdf_document* idoc = NULL;
+    fz_try(ctx)
+    {
+        idoc = pdf_specifics(ctx, doc_t->document);
+    }
+    fz_catch(ctx)
+    {
+        return NULL;
+    }
+    if (!idoc) {
+        return NULL;
+    }
+
+    jclass byteArrayClass = (*env)->FindClass(env, "[B");
+    if (byteArrayClass == NULL) {
+        return NULL;
+    }
+
+    pdf_annot* annot;
+    int count = 0;
+    fz_try(ctx)
+    {
+        for (annot = pdf_first_annot(ctx, (pdf_page*)page->page); annot != NULL; annot = pdf_next_annot(ctx, annot))
+            count++;
+    }
+    fz_catch(ctx)
+    {
+        return NULL;
+    }
+
+    jobjectArray arr = (*env)->NewObjectArray(env, count, byteArrayClass, NULL);
+    if (arr == NULL) {
+        return NULL;
+    }
+
+    int i = 0;
+    fz_var(i);
+    fz_try(ctx)
+    {
+        for (annot = pdf_first_annot(ctx, (pdf_page*)page->page); annot != NULL && i < count;
+             annot = pdf_next_annot(ctx, annot), i++) {
+            const char* author = pdf_annot_author(ctx, annot);
+            size_t author_len = author ? strlen(author) : 0;
+            if (author_len == 0) {
+                continue;
+            }
+            jbyteArray values = (*env)->NewByteArray(env, (jsize)author_len);
+            if (values == NULL) {
+                fz_throw(ctx, FZ_ERROR_GENERIC, "NewByteArray");
+            }
+            (*env)->SetByteArrayRegion(env, values, 0, (jsize)author_len, (const jbyte*)author);
+            (*env)->SetObjectArrayElement(env, arr, i, values);
+            (*env)->DeleteLocalRef(env, values);
+        }
+    }
+    fz_catch(ctx)
+    {
+        // what was read before the error is still worth having; the rest stays null
+    }
+    return arr;
+}
+
 static void
 fz_print_stext_image_as_html_my(fz_context* ctx, fz_output* out, fz_stext_block* block)
 {

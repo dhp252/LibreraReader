@@ -194,6 +194,7 @@ public class DialogsPlaylist {
             }
         });
         create.show();
+        com.foobnix.canvas.dialogs.CanvasDialogs.style(create);
 
     }
 
@@ -226,6 +227,7 @@ public class DialogsPlaylist {
             }
         });
         create.show();
+        com.foobnix.canvas.dialogs.CanvasDialogs.style(create);
 
         create.getButton(AlertDialog.BUTTON_POSITIVE)
               .setOnClickListener(new OnClickListener() {
@@ -341,7 +343,7 @@ public class DialogsPlaylist {
                 }
             });
         }
-        builder.show();
+        com.foobnix.canvas.dialogs.CanvasDialogs.style(builder.show());
     }
 
     public static List<String> convert(List<FileMeta> list, int limit) {

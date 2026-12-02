@@ -206,6 +206,7 @@ public class EventDraw implements IEvent {
                 continue;
             }
             rect.offset(-viewState.viewBase.x, -viewState.viewBase.y);
+            AiHighlights.onPage(band, rect, fixedPageBounds.left);
             if (!com.foobnix.assist.xray.XrayStyle.draw(canvas, rect, band)) {
                 canvas.drawRect(rect, highlights.paint(band));
             }
@@ -225,7 +226,7 @@ public class EventDraw implements IEvent {
 
     /** Margin marks of the notes of "The book, updated" (Assist.UPDATED; none when off). */
     private void drawUpdated(final Page page) {
-        if (!com.foobnix.assist.Assist.UPDATED.isOn()) {
+        if (!com.foobnix.assist.AssistSwitch.UPDATED_MARKS.isOn()) {
             return;
         }
         final RectF unit = page.getPageRegion(pageBounds, new RectF(0, 0, 1, 1));

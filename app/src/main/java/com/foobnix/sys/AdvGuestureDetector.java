@@ -228,13 +228,6 @@ public class AdvGuestureDetector extends SimpleOnGestureListener implements IMul
             }
         }
 
-        // a tap on an AI mark shows its idea (the page stays)
-        final com.foobnix.ai.AiHighlights.Band marked = docCtrl.aiMarkAt(e.getX(), e.getY());
-        if (marked != null) {
-            com.foobnix.ai.AiMarkDialog.show(docCtrl.getActivity(), docCtrl, marked);
-            return true;
-        }
-
         if (clickUtils.isClickRight(e.getX(), e.getY())) {
             docCtrl.onRightPress();
 

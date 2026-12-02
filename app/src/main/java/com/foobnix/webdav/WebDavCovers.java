@@ -10,6 +10,7 @@ import com.foobnix.android.utils.LOG;
 import com.foobnix.dao2.FileMeta;
 import com.foobnix.model.AppProfile;
 import com.foobnix.sys.ImageExtractor;
+import com.foobnix.sys.Thumbnails;
 import com.foobnix.ui2.FileMetaCore;
 
 import org.ebookdroid.BookType;
@@ -378,10 +379,20 @@ public class WebDavCovers {
     }
 
     /**
-     * The shared cover of a server book (an item path), decoded at about {@code width}; null when
-     * the server has none or it cannot be fetched. Runs on Glide's loader thread.
+     * The cover of a server book (an item path), decoded at about {@code width}: the book's
+     * thumbnail on this device ({@link Thumbnails}, shared with its downloaded copy) when there is
+     * one, else the server's, fetched once into the thumbnails; null when there is none or it
+     * cannot be fetched. Runs on Glide's loader thread.
      */
     public static Bitmap load(Context c, String item, int width) {
+        if (!isItem(item) || isFolderItem(item)) {
+            return null;
+        }
+        final File thumb = Thumbnails.file(nameOf(item));
+        final Bitmap kept = Thumbnails.read(thumb, null, width);
+        if (kept != null) {
+            return kept;
+        }
         if (!hasCover(item)) {
             return null;
         }
@@ -389,8 +400,12 @@ public class WebDavCovers {
         if (cover == null) {
             return null;
         }
-        final File temp = new File(c.getCacheDir(), "webdav-cover-" + Integer.toHexString(item.hashCode()) + JPG);
+        final File temp = thumb != null ? new File(thumb.getPath() + ".part")
+                : new File(c.getCacheDir(), "webdav-cover-" + Integer.toHexString(item.hashCode()) + JPG);
         try {
+            if (thumb != null) {
+                Thumbnails.ensureDir(thumb);
+            }
             sharedClient(c).download(cover, temp);
             final BitmapFactory.Options bounds = new BitmapFactory.Options();
             bounds.inJustDecodeBounds = true;
@@ -400,7 +415,11 @@ public class WebDavCovers {
             while (width > 0 && bounds.outWidth / (options.inSampleSize * 2) >= width) {
                 options.inSampleSize *= 2;
             }
-            return BitmapFactory.decodeFile(temp.getPath(), options);
+            final Bitmap bitmap = BitmapFactory.decodeFile(temp.getPath(), options);
+            if (bitmap != null && thumb != null && !temp.renameTo(thumb)) {
+                LOG.d("WebDAV cover", "not kept", thumb);
+            }
+            return bitmap;
         } catch (Exception e) {
             LOG.d("WebDAV cover", cover, e.getMessage());
             return null;
