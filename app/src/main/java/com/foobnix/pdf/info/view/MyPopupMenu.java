@@ -25,6 +25,7 @@ import android.widget.CheckBox;
 import android.widget.CompoundButton;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.ListAdapter;
 import android.widget.ListPopupWindow;
 import android.widget.ListView;
@@ -202,6 +203,22 @@ public class MyPopupMenu {
                     imageView.setVisibility(View.GONE);
                 } else {
                     imageView.setVisibility(View.GONE);
+                }
+                // the status pill at the far end; the name takes the room between (rows are recycled)
+                TextView type1 = (TextView) layout.findViewById(R.id.type1);
+                final boolean withStatus = TxtUtils.isNotEmpty(item.status) && !item.isTitle;
+                if (textView.getLayoutParams() instanceof LinearLayout.LayoutParams) {
+                    LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) textView.getLayoutParams();
+                    lp.width = withStatus ? 0 : ViewGroup.LayoutParams.WRAP_CONTENT;
+                    lp.weight = withStatus ? 1 : 0;
+                    textView.setLayoutParams(lp);
+                }
+                if (type1 != null) {
+                    type1.setVisibility(withStatus ? View.VISIBLE : View.GONE);
+                    if (withStatus) {
+                        type1.setText(item.status);
+                        com.foobnix.canvas.dialogs.CanvasDialogs.statusPill(type1);
+                    }
                 }
                 // the canvas look (T9): 15sp rows in ink, heads as mono labels, icons in ink-2
                 if (com.foobnix.canvas.CanvasLook.isOn()) {
@@ -682,6 +699,7 @@ public class MyPopupMenu {
         Boolean active;
         /** A colour the row's icon is drawn in instead of the menu's (e.g. AI: result stored or not). */
         Integer iconColor;
+        String status;
         boolean smallIcon;
         String checkboxString;
         boolean checkboxState;
@@ -742,6 +760,15 @@ public class MyPopupMenu {
 
         public Menu active(Boolean active) {
             this.active = active;
+            return this;
+        }
+
+        /**
+         * A short word at the end of the row in a pill ("Ready" in the AI menu: its result is
+         * stored); null for none.
+         */
+        public Menu status(String status) {
+            this.status = status;
             return this;
         }
 

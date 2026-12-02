@@ -47,7 +47,7 @@ public final class AiMenu {
                     break;
                 case MARK_CHAPTER:
                     // while marking, a tap shows its progress (AiHighlightDialog.start)
-                    row(menu, a, R.drawable.ic_ai_sparkle, R.string.wp_ailayout_mark_chapter, marking,
+                    row(menu, a, R.drawable.ai_ic_mark_chapter, R.string.wp_ailayout_mark_chapter, marking,
                             AiStored.keyPassages(data, key), () -> AiHighlightDialog.start(a, dc, false));
                     break;
                 case XRAY:
@@ -78,12 +78,12 @@ public final class AiMenu {
                     head(menu, R.string.wp_ailayout_head_book);
                     break;
                 case SKELETON:
-                    row(menu, a, R.drawable.glyphicons_115_list, R.string.canvas_t13_skeleton_first, false,
+                    row(menu, a, R.drawable.ai_ic_skeleton, R.string.canvas_t13_skeleton_first, false,
                             assist.contains(com.foobnix.assist.skeleton.SkeletonData.KEY),
                             () -> com.foobnix.assist.skeleton.SkeletonScreen.show(a, dc));
                     break;
                 case BOOK_MAP:
-                    row(menu, a, R.drawable.ic_book_map, R.string.book_map, AiBusyButton.isBusy(dc, AiTask.MAP),
+                    row(menu, a, R.drawable.ai_ic_book_map, R.string.book_map, AiBusyButton.isBusy(dc, AiTask.MAP),
                             com.foobnix.bookmap.MapStore.get().has(target.name),
                             () -> com.foobnix.bookmap.BookMapView.show(a, dc));
                     break;
@@ -93,7 +93,7 @@ public final class AiMenu {
                     final boolean previewed = study != null && study.book().hasPreview();
                     final boolean studying = previewed && study.book().on;
                     final boolean previewBusy = AiBusyButton.isBusy(dc, AiTask.STUDY_PREVIEW);
-                    row(menu, a, R.drawable.ic_study, studying ? R.string.study_panel : R.string.study_this_book,
+                    row(menu, a, R.drawable.ai_ic_study, studying ? R.string.study_panel : R.string.study_this_book,
                             previewBusy, previewed, () -> {
                                 if (studying && !previewBusy) {
                                     com.foobnix.study.StudyPanel.show(a, dc);
@@ -110,7 +110,7 @@ public final class AiMenu {
                             () -> com.foobnix.assist.fiction.FictionScreen.show(a, dc));
                     break;
                 case MARK_BOOK:
-                    row(menu, a, R.drawable.glyphicons_589_book_open, R.string.wp_ailayout_mark_book, marking,
+                    row(menu, a, R.drawable.ai_ic_mark_book, R.string.wp_ailayout_mark_book, marking,
                             data.allMarked(), () -> AiHighlightDialog.start(a, dc, true));
                     break;
                 case HEAD_REMEMBER:
@@ -118,7 +118,7 @@ public final class AiMenu {
                     break;
                 case RECALL:
                     // Teach-back is a button of Recall (it follows a recall), not a row of its own
-                    row(menu, a, R.drawable.glyphicons_151_square_edit, R.string.canvas_t17_title, false, null,
+                    row(menu, a, R.drawable.ai_ic_recall, R.string.canvas_t17_title, false, null,
                             () -> com.foobnix.assist.recall.RecallScreen.showHere(a, dc));
                     break;
                 case REVIEW_CHAPTER:
@@ -141,11 +141,11 @@ public final class AiMenu {
                     head(menu, R.string.wp_ailayout_head_explore);
                     break;
                 case PATH:
-                    row(menu, a, R.drawable.glyphicons_476_sort_attributes, R.string.canvas_t20_shortest_path, false, null,
+                    row(menu, a, R.drawable.ai_ic_path, R.string.canvas_t20_shortest_path, false, null,
                             () -> com.foobnix.assist.path.PathScreen.show(a, dc));
                     break;
                 case TOPIC:
-                    row(menu, a, R.drawable.glyphicons_422_book_library, R.string.canvas_t21_menu, false, null,
+                    row(menu, a, R.drawable.ai_ic_topic, R.string.canvas_t21_menu, false, null,
                             () -> com.foobnix.assist.path.TopicScreen.show(a, dc));
                     break;
                 case CONNECTIONS:
@@ -156,7 +156,7 @@ public final class AiMenu {
                     head(menu, R.string.wp_ailayout_head_more);
                     break;
                 case KEY_PASSAGE_TOOLS:
-                    row(menu, a, R.drawable.glyphicons_66_tag, R.string.wp_ailayout_key_tools, false, null,
+                    row(menu, a, R.drawable.ai_ic_key_tools, R.string.wp_ailayout_key_tools, false, null,
                             () -> showTools(a, anchor, dc, target, data, marking));
                     break;
                 case HOW_YOU_READ:
@@ -176,32 +176,27 @@ public final class AiMenu {
         menu.getMenu().add(text).asTitle();
     }
 
-    /** A row: its name ("running…" while {@code busy}), its icon in the colour of {@code stored}. */
+    /**
+     * A row: its name ("running…" while {@code busy}) and its icon, every icon in the same ink.
+     * A row whose result is stored ({@code stored} true: opening it costs nothing) ends in a
+     * "Ready" pill; one that would ask the API, or has no result to keep, has none.
+     * <p>
+     * DHP 2026-12-02: three shades of icon (accent, ink, faded) did not read as done or not, and
+     * the icons came from three sets. One set now, and the state in words (not the ✓ dropped on
+     * 2026-12-01).
+     */
     private static void row(MyPopupMenu menu, Activity a, int icon, int text, boolean busy, Boolean stored,
                             Runnable open) {
         menu.getMenu().add(mark(a, text, busy))
                 .setIcon(icon)
-                .iconColor(stored(a, stored))
+                .status(Boolean.TRUE.equals(stored) && !busy ? a.getString(R.string.ai_menu_ready) : null)
                 .setOnMenuItemClickListener(item -> {
                     open.run();
                     return true;
                 });
     }
 
-    /** The icon colour of a row: accent when its result is stored, muted when opening it asks the API. */
-    private static Integer stored(Activity a, Boolean stored) {
-        if (!com.foobnix.canvas.CanvasLook.isOn()) {
-            return AiStored.color(stored, com.foobnix.canvas.CanvasLook.accent(), com.foobnix.canvas.CanvasLook.muted());
-        }
-        // the menu's own surface (its window's day or night)
-        final int[] colors = com.foobnix.canvas.dialogs.CanvasDialogs.storedColors(a);
-        return AiStored.color(stored, colors[0], colors[1]);
-    }
-
-    /**
-     * "running…" while its task is queued or runs (a tap shows its progress); done or not is the
-     * icon's colour ({@link AiStored}), no ✓ (DHP 2026-12-01).
-     */
+    /** "running…" while its task is queued or runs (a tap shows its progress). */
     private static String mark(Activity a, int text, boolean busy) {
         return busy ? a.getString(R.string.ai_task_running, a.getString(text)) : a.getString(text);
     }
@@ -227,7 +222,7 @@ public final class AiMenu {
             switch (row) {
                 case GOAL:
                     // the book's one reading goal (key passages, Study, Chapter in short)
-                    menu.getMenu(R.drawable.glyphicons_66_tag, R.string.ai_goal, () -> {
+                    menu.getMenu(R.drawable.ai_ic_key_tools, R.string.ai_goal, () -> {
                         final AiHighlights highlights = AiHighlights.get();
                         final String current = target.name.equals(highlights.getBook()) ? highlights.data().goal : null;
                         AiLegend.askGoal(a, target.name, current, () -> com.foobnix.study.StudyStart.goalChanged(a, dc));

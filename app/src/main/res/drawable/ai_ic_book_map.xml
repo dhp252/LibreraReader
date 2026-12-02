@@ -1,0 +1,13 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="32dp"
+    android:height="32dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- AI menu: Book map, three threads, two stations and the place where they meet. One set with the canvas_t* icons: outline, 1.8 stroke, round ends (DHP 2026-12-02) -->
+    <path
+        android:pathData="M6,3v2.3M6,9.7V21M12,3v18M18,3v11.3M18,19.7V21M6,12h12M6,7.5m-2.2,0a2.2,2.2 0,1 0,4.4 0a2.2,2.2 0,1 0,-4.4 0M18,17.5m-2.2,0a2.2,2.2 0,1 0,4.4 0a2.2,2.2 0,1 0,-4.4 0"
+        android:strokeWidth="1.8"
+        android:strokeColor="@color/black"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

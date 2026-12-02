@@ -1,0 +1,13 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="32dp"
+    android:height="32dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- AI menu: Shortest path, from one point to another. One set with the canvas_t* icons: outline, 1.8 stroke, round ends (DHP 2026-12-02) -->
+    <path
+        android:pathData="M6,18m-2,0a2,2 0,1 0,4 0a2,2 0,1 0,-4 0M18,6m-2,0a2,2 0,1 0,4 0a2,2 0,1 0,-4 0M8,18h4.5a3,3 0,0 0,0 -6h-1a3,3 0,0 1,0 -6H16"
+        android:strokeWidth="1.8"
+        android:strokeColor="@color/black"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>
