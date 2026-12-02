@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- a book's long-press menu: erase the reader's own marks (annotation.EraseMarks); English only -->
+    <string name="erase_marks_row">Erase my annotations</string>
+    <string name="erase_marks_title">Erase my annotations</string>
+    <plurals name="erase_marks_confirm">
+        <item quantity="one">Erase the %1$d highlight, underline, note or pen stroke you made in this book? AI highlights and annotations saved inside the file stay. This cannot be undone and reaches your other devices at the next sync.</item>
+        <item quantity="other">Erase the %1$d highlights, underlines, notes and pen strokes you made in this book? AI highlights and annotations saved inside the file stay. This cannot be undone and reaches your other devices at the next sync.</item>
+    </plurals>
+    <string name="erase_marks_do">Erase</string>
+    <string name="erase_marks_done">Your annotations were erased</string>
+    <string name="erase_marks_failed">Could not erase them. Nothing was changed.</string>
+</resources>

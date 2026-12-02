@@ -1541,19 +1541,23 @@ public class DocumentWrapperUI {
 
         //int textColor = MagicHelper.getTextOrIconColor();
         int textColor = TintUtil.getStatusBarTextColor();
+        // the canvas look: the top bar's buttons in the ink of every other reader button (the page
+        // lock showed in the status text's colour up here and in ink in the footer, DHP 2026-12-02);
+        // the status text and its small clock and battery keep the colour picked for them
+        final int buttonColor = ReaderChrome.inkMarks() ? ReaderChrome.ink() : textColor;
 
         TintUtil.setTintText(bookName, textColor);
-        TintUtil.setTintImageWithAlpha(textToSpeachTop, textColor);
-        TintUtil.setTintImageWithAlpha(lockUnlockTop, textColor);
-        TintUtil.setTintImageWithAlpha(nextScreenType, textColor);
+        TintUtil.setTintImageWithAlpha(textToSpeachTop, buttonColor);
+        TintUtil.setTintImageWithAlpha(lockUnlockTop, buttonColor);
+        TintUtil.setTintImageWithAlpha(nextScreenType, buttonColor);
         TintUtil.setTintText(pagesCountIndicator, textColor);
         TintUtil.setTintText(currentTime, textColor);
         TintUtil.setTintText(batteryLevel, textColor);
         TintUtil.setTintText(reverseKeysIndicator, ColorUtils.setAlphaComponent(textColor, 200));
 
-        TintUtil.setTintImageWithAlpha(goToPage1Top, textColor);
-        TintUtil.setTintImageWithAlpha((ImageView) closeTop, textColor);
-        TintUtil.setTintImageWithAlpha(toolBarButton, textColor);
+        TintUtil.setTintImageWithAlpha(goToPage1Top, buttonColor);
+        TintUtil.setTintImageWithAlpha((ImageView) closeTop, buttonColor);
+        TintUtil.setTintImageWithAlpha(toolBarButton, buttonColor);
         TintUtil.setTintImageWithAlpha(clockIcon, textColor).setImageAlpha(200);
         if (eyeState != null) {
             TintUtil.setTintImageWithAlpha(eyeState, textColor).setImageAlpha(200);

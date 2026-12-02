@@ -53,9 +53,13 @@ public final class ReaderChrome {
         return isOn() && !AppState.get().isUiTextColor;
     }
 
-    /** The bars follow the page under them: a dark page gets the dark sheet. */
+    /**
+     * The bars follow the app's theme (Dark, Dark OLED: the dark sheet), as every other screen
+     * does, not the page under them (DHP 2026-12-02: a light bar over a night page, or a dark
+     * menu over a day page, was the wrong choice).
+     */
     public static boolean isNight() {
-        return ColorUtils.calculateLuminance(MagicHelper.getBgColor()) < 0.4;
+        return com.foobnix.canvas.CanvasLook.isNight();
     }
 
     public static int bg() {

@@ -181,7 +181,7 @@ public final class AiMenu {
                             Runnable open) {
         menu.getMenu().add(mark(a, text, busy))
                 .setIcon(icon)
-                .iconColor(stored(stored))
+                .iconColor(stored(a, stored))
                 .setOnMenuItemClickListener(item -> {
                     open.run();
                     return true;
@@ -189,8 +189,13 @@ public final class AiMenu {
     }
 
     /** The icon colour of a row: accent when its result is stored, muted when opening it asks the API. */
-    private static Integer stored(Boolean stored) {
-        return AiStored.color(stored, com.foobnix.canvas.CanvasLook.accent(), com.foobnix.canvas.CanvasLook.muted());
+    private static Integer stored(Activity a, Boolean stored) {
+        if (!com.foobnix.canvas.CanvasLook.isOn()) {
+            return AiStored.color(stored, com.foobnix.canvas.CanvasLook.accent(), com.foobnix.canvas.CanvasLook.muted());
+        }
+        // the menu's own surface (its window's day or night)
+        final int[] colors = com.foobnix.canvas.dialogs.CanvasDialogs.storedColors(a);
+        return AiStored.color(stored, colors[0], colors[1]);
     }
 
     /**

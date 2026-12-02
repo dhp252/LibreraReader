@@ -198,6 +198,16 @@ public final class CanvasDialogs {
     // ------------------------------------------------------------------ MyPopupMenu
 
     /** The popup's sheet: page colour, hairline, the canvas's large round. */
+    /**
+     * The colours an AI menu row's icon takes in a popup over {@code c} (MyPopupMenu), in the
+     * app theme's day or night: {stored, asks the API}. Stored is the accent at full strength; the other is muted and faded toward
+     * the menu's background, so a result that is here stands out (DHP 2026-12-02).
+     */
+    public static int[] storedColors(Context c) {
+        final Tone t = Tone.of(c);
+        return new int[]{t.accent(), androidx.core.graphics.ColorUtils.blendARGB(t.muted(), t.bg(), 0.45f)};
+    }
+
     public static void popup(ListPopupWindow p, Context c) {
         if (p == null || !CanvasLook.isOn()) {
             return;
