@@ -267,7 +267,7 @@ public final class SkeletonScreen implements SkeletonJob.Screen, AiProgress.Task
 
     /** "First, three quick guesses…" when pre-questions are on (they come after the sheet closes). */
     private View preQuestions() {
-        if (!Assist.PRE_QUESTIONS.isOn()) {
+        if (!com.foobnix.assist.AssistSwitch.OFFERS.isOn()) {
             return null;
         }
         final LinearLayout box = new LinearLayout(a);

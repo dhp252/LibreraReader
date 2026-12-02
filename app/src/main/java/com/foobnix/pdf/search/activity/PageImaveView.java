@@ -439,7 +439,7 @@ public class PageImaveView extends View {
 
     /** Margin marks of the notes of "The book, updated" (Assist.UPDATED; none when off). */
     private void drawUpdated(Canvas canvas) {
-        if (!com.foobnix.assist.Assist.UPDATED.isOn()) {
+        if (!com.foobnix.assist.AssistSwitch.UPDATED_MARKS.isOn()) {
             return;
         }
         final RectF unit = new RectF(0, 0, 1, 1);

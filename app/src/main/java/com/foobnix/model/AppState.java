@@ -481,6 +481,13 @@ public class AppState {
     public boolean isAssistPictures = false;
     public boolean isAssistFiction = false;
     public boolean isAssistReadsYou = false;
+    // since 2026-12-02 every tool shows in the ✦ menu; the grouped switches (assist.AssistSwitch)
+    // are these three plus recap, recall, reads you, xray and updated above. Grouped: filled once
+    // from the old switches (AssistGroups). Older APKs ignore them.
+    public boolean isAssistOffers = false;
+    public boolean isAssistReminders = false;
+    public boolean isAssistChips = false;
+    public boolean isAssistGrouped = false;
     public String appLang = AppState.MY_SYSTEM_LANG;
     public boolean isPrefFormatMode = false;
     public String prefScrollMode = PREF_SCROLL_MODE;

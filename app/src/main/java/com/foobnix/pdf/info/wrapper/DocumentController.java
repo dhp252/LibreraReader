@@ -807,25 +807,25 @@ public abstract class DocumentController {
             // before Study: its welcome back asks the recap whether it takes its place
             if (com.foobnix.assist.Assist.RECAP.isOn()) com.foobnix.assist.recap.Recap.pageShown(this, lastRead);
             com.foobnix.study.StudySession.pageShown(this, lastRead);
-            if (com.foobnix.assist.Assist.PRE_QUESTIONS.isOn()) {
+            if (com.foobnix.assist.AssistSwitch.OFFERS.isOn()) {
                 com.foobnix.assist.prequestions.PreQSession.pageShown(this);
             }
             com.foobnix.eye.EyeMode.pageShown(this);
             com.foobnix.assist.path.PathSession.pageShown(this);
             com.foobnix.assist.skeleton.SkeletonOffer.pageShown(this, lastRead);
-            if (com.foobnix.assist.Assist.UPDATED.isOn()) {
+            if (com.foobnix.assist.AssistSwitch.UPDATED_MARKS.isOn()) {
                 com.foobnix.assist.updated.UpdatedSession.pageShown(this);
             }
-            if (com.foobnix.assist.Assist.USE_IT.isOn()) {
+            if (com.foobnix.assist.AssistSwitch.REMINDERS.isOn()) {
                 com.foobnix.assist.useit.UseIt.pageShown(this);
             }
-            if (com.foobnix.assist.Assist.RECALL.isOn()) {
+            if (com.foobnix.assist.AssistSwitch.RECALL_OFFER.isOn()) {
                 com.foobnix.assist.recall.RecallSession.pageShown(this);
             }
-            if (com.foobnix.assist.Assist.REVIEW.isOn()) {
+            if (com.foobnix.assist.AssistSwitch.REMINDERS.isOn()) {
                 com.foobnix.assist.review.Review.pageShown(this);
             }
-            if (com.foobnix.assist.Assist.EDITION.isOn()) {
+            if (com.foobnix.assist.AssistSwitch.OFFERS.isOn()) {
                 com.foobnix.assist.edition.Edition.pageShown(this);
             }
             if (com.foobnix.assist.Assist.READS_YOU.isOn()) {

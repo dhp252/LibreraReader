@@ -49,7 +49,7 @@ final class ReadsHelpJob extends AiJobs.Job {
 
     @Override
     protected void work() throws Exception {
-        if (!Assist.READS_YOU.isOn() || passage == null || passage.isEmpty()) {
+        if (passage == null || passage.isEmpty()) {
             return;
         }
         if (!settings.isReady()) {

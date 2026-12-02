@@ -42,7 +42,7 @@ public final class UpdatedSession {
     /** The reader shows a page (DocumentController.saveCurrentPage, only while the switch is on). */
     public static void pageShown(DocumentController dc) {
         try {
-            if (dc == null || dc.getCurrentBook() == null || !Assist.UPDATED.isOn()) {
+            if (dc == null || dc.getCurrentBook() == null || !com.foobnix.assist.AssistSwitch.UPDATED_MARKS.isOn()) {
                 return;
             }
             final Activity a = dc.getActivity();

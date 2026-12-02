@@ -64,8 +64,8 @@ final class ReadsMapScreen {
      * @param sessionPace the running session's pace in ms a word, used while the book has none stored
      */
     static void show(Activity a, DocumentController dc, int page, double sessionPace) {
-        if (a == null || Apps.isDestroyedActivity(a) || dc == null || dc.getCurrentBook() == null
-                || !Assist.READS_YOU.isOn()) {
+        // what was measured is shown with the switch off too (the ✦ menu always has the row)
+        if (a == null || Apps.isDestroyedActivity(a) || dc == null || dc.getCurrentBook() == null) {
             return;
         }
         new ReadsMapScreen(a, dc).load(AiJobs.Target.of(dc), page, sessionPace);
@@ -100,7 +100,7 @@ final class ReadsMapScreen {
             }
             final boolean found = ok;
             com.foobnix.ai.SafeRun.ui(a, () -> {
-                if (Apps.isDestroyedActivity(a) || !Assist.READS_YOU.isOn()) {
+                if (Apps.isDestroyedActivity(a)) {
                     return;
                 }
                 if (!found) {

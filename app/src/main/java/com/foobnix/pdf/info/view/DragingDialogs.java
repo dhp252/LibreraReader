@@ -2323,15 +2323,15 @@ public class DragingDialogs {
 
                 dictLayout.addView(fr);
                 // Lens (canvas, Assist.LENS): "In your terms" for the selected text
-                if (com.foobnix.assist.Assist.LENS.isOn()) {
+                if (com.foobnix.assist.AssistSwitch.CHIPS.isOn()) {
                     com.foobnix.assist.lens.LensSentence.addTo(dictLayout, controller, editText, () -> closeDialog());
                 }
                 // Prose to pictures (canvas, Assist.PICTURES): "As a picture" for a selected passage
-                if (com.foobnix.assist.Assist.PICTURES.isOn()) {
+                if (com.foobnix.assist.AssistSwitch.CHIPS.isOn()) {
                     com.foobnix.assist.pictures.PictureSelection.addTo(dictLayout, controller, editText, () -> closeDialog());
                 }
                 // Fiction companion (canvas, Assist.FICTION): "Who is …?" for a selected name of the stored cast
-                if (com.foobnix.assist.Assist.FICTION.isOn()) {
+                if (com.foobnix.assist.AssistSwitch.CHIPS.isOn()) {
                     com.foobnix.assist.fiction.FictionNameCard.addTo(dictLayout, controller, editText, () -> closeDialog());
                 }
 

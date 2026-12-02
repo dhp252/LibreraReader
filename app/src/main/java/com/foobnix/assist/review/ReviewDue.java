@@ -57,7 +57,7 @@ final class ReviewDue {
 
     /** The reader shows a page (DocumentController.saveCurrentPage, only while the switch is on). */
     static void pageShown(final DocumentController dc) {
-        if (!Assist.REVIEW.isOn() || dc == null || dc.getCurrentBook() == null || dc.getActivity() == null) {
+        if (!com.foobnix.assist.AssistSwitch.REMINDERS.isOn() || dc == null || dc.getCurrentBook() == null || dc.getActivity() == null) {
             return;
         }
         try {
@@ -88,7 +88,7 @@ final class ReviewDue {
                 }
                 owner.runOnUiThread(() -> owner.getWindow().getDecorView().postDelayed(() -> {
                     if (owner == seenOwner.get() && path.equals(seenPath) && !Apps.isDestroyedActivity(owner)
-                            && Assist.REVIEW.isOn() && !later && card.get() == null
+                            && com.foobnix.assist.AssistSwitch.REMINDERS.isOn() && !later && card.get() == null
                             // Study's card, a due experiment or another feature's offer has the foot of the page
                             && !RecallCard.otherCardShowing(owner, null)) {
                         showCard(owner, dc, due);
@@ -142,7 +142,7 @@ final class ReviewDue {
             if (a == null || Apps.isDestroyedActivity(a)) {
                 return;
             }
-            if (!Assist.REVIEW.isOn() || bannerDismissed) {
+            if (!com.foobnix.assist.AssistSwitch.REMINDERS.isOn() || bannerDismissed) {
                 removeBanner(a);
                 return;
             }
@@ -155,7 +155,7 @@ final class ReviewDue {
                         return;
                     }
                     removeBanner(a);
-                    if (due > 0 && Assist.REVIEW.isOn() && !bannerDismissed) {
+                    if (due > 0 && com.foobnix.assist.AssistSwitch.REMINDERS.isOn() && !bannerDismissed) {
                         showBanner(a, due);
                     }
                 });

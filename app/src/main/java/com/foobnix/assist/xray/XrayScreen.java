@@ -433,7 +433,7 @@ public final class XrayScreen implements XrayJob.Screen {
     // --- Marks in text ---
 
     private void renderMarks() {
-        final TextView about = text(a.getString(XrayStyle.marksShown() ? R.string.xray_marks_on : R.string.xray_marks_off),
+        final TextView about = text(a.getString(XrayStyle.shown() ? R.string.xray_marks_on : R.string.xray_marks_off),
                 CanvasLook.TEXT_SMALL, 400, CanvasLook.muted());
         about.setPadding(0, CanvasLook.dp(4), 0, CanvasLook.dp(4));
         body.addView(about);
@@ -442,9 +442,10 @@ public final class XrayScreen implements XrayJob.Screen {
         marks.setText(R.string.xray_marks_switch);
         CanvasParts.text(marks, CanvasLook.TEXT_BODY, 500);
         marks.setMinHeight(CanvasLook.target());
-        marks.setChecked(XrayStyle.marksShown());
+        marks.setChecked(XrayStyle.shown());
         marks.setOnCheckedChangeListener((CompoundButton b, boolean on) -> {
-            XrayStyle.setMarksShown(on);
+            // the same choice as AI settings › X-ray style
+            XrayStyle.setShown(a, on);
             render();
         });
         body.addView(marks);

@@ -68,7 +68,7 @@ public final class RecallSession {
     public static void pageShown(DocumentController dc) {
         try {
             if (dc == null || dc.getCurrentBook() == null || dc.getPageCount() <= 0 || dc.getActivity() == null
-                    || !Assist.RECALL.isOn()) {
+                    || !com.foobnix.assist.AssistSwitch.RECALL_OFFER.isOn()) {
                 return;
             }
             if (Looper.myLooper() != Looper.getMainLooper()) {
@@ -184,7 +184,7 @@ public final class RecallSession {
         pendingOffer = () -> {
             pendingOffer = null;
             final DocumentController now = dc();
-            if (current != this || owner() == null || now == null || lastFrom != page || !Assist.RECALL.isOn()
+            if (current != this || owner() == null || now == null || lastFrom != page || !com.foobnix.assist.AssistSwitch.RECALL_OFFER.isOn()
                     || seen.contains(r.key)) {
                 return;
             }

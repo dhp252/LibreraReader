@@ -61,10 +61,10 @@ public final class Edition {
         EditionScreen.show(a, dc);
     }
 
-    /** The reader shows a page (DocumentController.saveCurrentPage, only while the switch is on). */
+    /** The reader shows a page (DocumentController.saveCurrentPage, only while Offers is on: the refresher card). */
     public static void pageShown(DocumentController dc) {
         try {
-            if (!Assist.EDITION.isOn() || dc == null || dc.getCurrentBook() == null || dc.getActivity() == null) {
+            if (!com.foobnix.assist.AssistSwitch.OFFERS.isOn() || dc == null || dc.getCurrentBook() == null || dc.getActivity() == null) {
                 return;
             }
             if (Looper.myLooper() != Looper.getMainLooper()) {
@@ -111,7 +111,7 @@ public final class Edition {
             }
             final EditionData data = found;
             owner.runOnUiThread(() -> owner.getWindow().getDecorView().postDelayed(() -> {
-                if (!same(owner, path) || !Assist.EDITION.isOn()) {
+                if (!same(owner, path) || !com.foobnix.assist.AssistSwitch.OFFERS.isOn()) {
                     return;
                 }
                 // the settled page is the opening page, not a turn
@@ -155,7 +155,7 @@ public final class Edition {
                 finishedKnown = true;
                 owner.getWindow().getDecorView().postDelayed(() -> {
                     // still on the last page, and no other card (recall's offer, Study's) at its foot
-                    if (same(owner, path) && Assist.EDITION.isOn() && dc.getCurentPageFirst1() == page
+                    if (same(owner, path) && com.foobnix.assist.AssistSwitch.OFFERS.isOn() && dc.getCurentPageFirst1() == page
                             && !RecallCard.otherCardShowing(owner, card)) {
                         finishedCard(owner, dc, target.name);
                     }
