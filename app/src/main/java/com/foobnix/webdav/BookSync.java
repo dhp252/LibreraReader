@@ -110,23 +110,25 @@ public final class BookSync {
      * here before the book opened. Opening itself dates this device's record, so it is not the
      * one to compare with; the caller has checked the reader did not turn a page since.
      */
-    static void followAfterOpen(final DocumentController dc, final long knownBefore, final AppBook elsewhere) {
+    static boolean followAfterOpen(final DocumentController dc, final long knownBefore, final AppBook elsewhere) {
         try {
             final AppBook current = SettingsManager.getBookSettings();
             if (current == null || dc.getActivity() == null || dc.getActivity().isFinishing()) {
-                return;
+                return false;
             }
-            follow(dc, current, elsewhere, knownBefore);
+            return follow(dc, current, elsewhere, knownBefore);
         } catch (Exception e) {
             LOG.e(e);
+            return false;
         }
     }
 
-    private static void follow(final DocumentController dc, final AppBook current, final AppBook synced,
-                               final long localTime) {
+    /** True when the book went to the other device's page. */
+    private static boolean follow(final DocumentController dc, final AppBook current, final AppBook synced,
+                                  final long localTime) {
         final int pages = dc.getPageCount();
         if (pages <= 0 || synced.t <= 0) {
-            return;
+            return false;
         }
         final int page = dc.findBookmarkPage(synced.getCurrentPage(pages).viewIndex + 1, null, synced.pt);
         final int here = dc.getCurentPageFirst1();
@@ -145,7 +147,7 @@ public final class BookSync {
                             com.foobnix.study.StudySession.nextJumpIsSync();
                             dc.onGoToPage(here);
                         });
-                break;
+                return true;
             case JumpRule.OFFER:
                 note(dc.getActivity(), dc.getActivity().getString(R.string.sync_is_at, page, device),
                         dc.getActivity().getString(R.string.go), () -> {
@@ -154,9 +156,9 @@ public final class BookSync {
                             com.foobnix.study.StudySession.nextJumpIsSync();
                             dc.onGoToPage(page);
                         });
-                break;
+                return false;
             default:
-                break;
+                return false;
         }
     }
 
