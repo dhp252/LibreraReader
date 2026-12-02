@@ -75,6 +75,23 @@ import java.util.List;
 
 public class ShareDialog {
 
+    /** The library entry of a book, to star or unstar it; a new one when the library has none yet. */
+    private static FileMeta starMeta(File file) {
+        FileMeta meta = null;
+        try {
+            meta = AppDB.get().load(file.getPath());
+        } catch (Exception e) {
+            com.foobnix.android.utils.LOG.e(e);
+        }
+        if (meta == null) {
+            meta = new FileMeta(file.getPath());
+        }
+        if (meta.getIsStar() == null) {
+            meta.setIsStar(AppDB.get().isStarFolder(file.getPath()));
+        }
+        return meta;
+    }
+
     public static void showArchive(final Activity a, final File file, final Runnable onDeleteAction) {
         if (ExtUtils.isNotValidFile(file)) {
             Toast.makeText(a, R.string.file_not_found, Toast.LENGTH_LONG)
@@ -311,6 +328,15 @@ public class ShareDialog {
         items.add(iconText(a, "➥", R.string.send_file));
         icons.add(R.drawable.glyphicons_578_share);
 
+        // favourites: here, not as a heart on every book tile (DHP 2026-12-02)
+        final boolean canStar = isMainTabs && !ExtUtils.isExteralSD(file.getPath()) && !Clouds.isCloud(file.getPath());
+        final FileMeta starMeta = canStar ? starMeta(file) : null;
+        final boolean isStarred = starMeta != null && Boolean.TRUE.equals(starMeta.getIsStar());
+        if (canStar) {
+            items.add(iconText(a, isStarred ? "♥" : "♡", isStarred ? R.string.remove_from_favorites : R.string.add_to_favorites));
+            icons.add(isStarred ? R.drawable.glyphicons_13_heart : R.drawable.glyphicons_9_heart_empty);
+        }
+
         // the book's marks, notes, bookmarks and AI passages as Markdown (F-008)
         final boolean canExportNotes = com.foobnix.annotation.AnnotationSession.supports(file.getPath());
         if (canExportNotes) {
@@ -498,6 +524,9 @@ public class ShareDialog {
                     ExtUtils.openWith(a, file);
                 } else if (which == i++) {
                     ExtUtils.sendFileTo(a, file);
+                } else if (canStar && which == i++) {
+                    com.foobnix.ui2.adapter.DefaultListeners.getOnStarClick(a).onResultRecive(starMeta, null);
+                    EventBus.getDefault().post(new UpdateAllFragments());
                 } else if (canExportNotes && which == i++) {
                     com.foobnix.annotation.MarksExport.start(a, file.getPath(), dc);
                 } else if (canRemoveHighlights && which == i++) {

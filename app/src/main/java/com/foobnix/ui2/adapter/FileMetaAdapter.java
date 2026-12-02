@@ -834,7 +834,8 @@ public class FileMetaAdapter extends AppRecycleAdapter<FileMeta, RecyclerView.Vi
                 }
             });
         }
-        holder.star.setVisibility(ExtUtils.isExteralSD(fileMeta.getPath()) || WebDavCovers.isItem(fileMeta.getPath()) ? View.GONE : View.VISIBLE);
+        // no heart on a book's tile: Add to / Remove from Favorites is in its long-press menu (DHP 2026-12-02)
+        holder.star.setVisibility(View.GONE);
 
         if (holder.signIcon != null) {
             holder.signIcon.setOnClickListener(new OnClickListener() {

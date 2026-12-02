@@ -27,7 +27,6 @@ import com.foobnix.pdf.search.activity.msg.MessageSyncUpdateList;
 import com.foobnix.pdf.search.view.AsyncProgressTask;
 import com.foobnix.ui2.BooksService;
 import com.foobnix.ui2.FileMetaCore;
-import com.foobnix.ui2.MainTabs2;
 import com.foobnix.webdav.WebDavCovers;
 import com.foobnix.work.SyncDropboxWorker;
 
@@ -667,12 +666,10 @@ public class Clouds {
         }
 
         if (isLibreraSyncFile(path)) {
-            img.setVisibility(View.VISIBLE);
-            img.setImageResource(R.drawable.glyphicons_761_sync);
-            //TintUtil.setTintImageNoAlpha(img, TintUtil.cloudSyncColor);
-
-            TintUtil.setTintImageWithAlpha(img, img.getContext() instanceof MainTabs2 ? TintUtil.getColorInDayNighth() : TintUtil.getColorInDayNighthBook());
-
+            // a book in the synced Books folder: no sync mark on its tile, it only looked like a
+            // refresh button that does nothing (DHP 2026-12-02)
+            img.setVisibility(View.GONE);
+            img.setImageDrawable(null);
             return true;
         } else {
             img.setVisibility(View.GONE);
