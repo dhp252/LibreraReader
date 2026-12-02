@@ -1,5 +1,6 @@
 package com.foobnix.pdf.search.activity;
 
+import com.foobnix.pdf.info.TintUtil;
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
@@ -687,7 +688,7 @@ public class PageImaveView extends View {
                 drawUpdated(canvas);
                 drawReadAloud(canvas);
 
-                paintWrods.setColor(AppState.get().isDayNotInvert ? Color.BLUE : Color.YELLOW);
+                paintWrods.setColor(TintUtil.selectionMark());
                 paintWrods.setAlpha(60);
 
                 if (!BookCSS.get().isTextFormat()) {

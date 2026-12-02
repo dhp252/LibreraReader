@@ -2,4 +2,6 @@
 <resources>
     <!-- AI menu: the pill at the end of a row whose result is stored (AiMenu.row, DHP 2026-12-02); English only -->
     <string name="ai_menu_ready">Ready</string>
+    <!-- while the menu reads the book's contents to find the chapter at the page (AiMenu.show) -->
+    <string name="ai_menu_checking">Checking what\'s ready…</string>
 </resources>

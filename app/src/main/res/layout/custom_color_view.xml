@@ -49,7 +49,7 @@
                 android:layout_width="25dip"
                 android:layout_height="25dip"
                 android:layout_marginLeft="6dip"
-                android:background="#FF00FF" />
+                android:background="@color/canvas_muted" />
         </LinearLayout>
     </LinearLayout>
 

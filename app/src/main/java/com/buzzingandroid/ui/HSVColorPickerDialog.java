@@ -42,10 +42,8 @@ public class HSVColorPickerDialog extends AlertDialog {
 
     public HSVColorPickerDialog(final Context context, int initialColor, final OnColorSelectedListener listener) {
         super(context);
-        this.selectedColor = initialColor;
-        if (AppState.get().userColor == Color.TRANSPARENT) {
-            selectedColor = Color.RED;
-        }
+        // never the old magenta "nothing picked" default (DHP 2026-12-02): start on the theme colour
+        this.selectedColor = com.foobnix.pdf.info.TintUtil.pickerStart(initialColor);
         this.listener = listener;
 
         colorWheel = new HSVColorWheel(context);

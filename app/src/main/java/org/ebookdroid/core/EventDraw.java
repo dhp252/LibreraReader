@@ -1,5 +1,6 @@
 package org.ebookdroid.core;
 
+import com.foobnix.pdf.info.TintUtil;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
@@ -322,7 +323,7 @@ public class EventDraw implements IEvent {
             return;
         }
 
-        paintWrods.setColor(AppState.get().isDayNotInvert ? Color.BLUE : Color.YELLOW);
+        paintWrods.setColor(TintUtil.selectionMark());
         paintWrods.setAlpha(60);
 
         for (final PageLink link : page.links) {
@@ -347,7 +348,7 @@ public class EventDraw implements IEvent {
 
     private void drawSelectedText(final Page page) {
         final Paint p = new Paint();
-        p.setColor(AppState.get().isDayNotInvert ? Color.BLUE : Color.YELLOW);
+        p.setColor(TintUtil.selectionMark());
         p.setAlpha(60);
 
         if (page.selectionAnnotion != null) {

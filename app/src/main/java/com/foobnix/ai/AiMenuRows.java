@@ -6,15 +6,16 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * The rows of the ✦ menu, Layout A (DHP 2026-12-02): one level, under the heads This chapter,
- * This book, Remember, Explore and More; every tool always there. Only the destructive key
+ * The rows of the ✦ menu, Layout A (DHP 2026-12-02): one level, under the heads This book,
+ * This chapter, Remember, Explore and More; every tool always there. Only the destructive key
  * passage tools are one popup down ({@link #keyPassageTools}). No Android here.
  */
 public final class AiMenuRows {
 
     public enum Row {
-        HEAD_CHAPTER, IN_SHORT, MARK_CHAPTER, XRAY, LENS, PICTURE, UPDATED, ANOTHER_WAY,
+        // the whole book first, then the chapter (DHP 2026-12-02)
         HEAD_BOOK, SKELETON, BOOK_MAP, STUDY, WHOS_WHO, MARK_BOOK,
+        HEAD_CHAPTER, IN_SHORT, MARK_CHAPTER, XRAY, LENS, PICTURE, UPDATED, ANOTHER_WAY,
         HEAD_REMEMBER, RECALL, REVIEW_CHAPTER, REVIEW_TODAY, USE_IT, EDITION,
         HEAD_EXPLORE, PATH, TOPIC, CONNECTIONS,
         HEAD_MORE, KEY_PASSAGE_TOOLS, HOW_YOU_READ, STORED;
