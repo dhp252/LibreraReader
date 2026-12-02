@@ -4,4 +4,6 @@
     <item name="basePadding" type="id" />
     <item name="topStripFollows" type="id" />
     <item name="markColor" type="id" />
+    <item name="syncHoldText" type="id" />
+    <item name="syncHoldSpinner" type="id" />
 </resources>

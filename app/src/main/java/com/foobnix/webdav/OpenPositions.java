@@ -52,6 +52,9 @@ public final class OpenPositions {
     /** How long after the book shows a touch on it is held for the answer. */
     static final long HOLD_MS = 2_000;
 
+    /** How long the note says where the book jumped. */
+    static final long JUMPED_NOTE_MS = 3_000;
+
     /** After this long the positions are too late to move a book the reader is already reading. */
     static final long WINDOW_MS = 15_000;
 
@@ -157,15 +160,20 @@ public final class OpenPositions {
         if (pending == p) {
             pending = null;
         }
-        boolean jumped = false;
+        String jumped = null;
         if (p.elsewhere != null && !p.moved && SystemClock.uptimeMillis() - p.started <= WINDOW_MS) {
             jumped = BookSync.followAfterOpen(p.dc, p.knownBefore, p.elsewhere);
         }
-        // a held touch was meant for the page they opened on: after a jump it is dropped
-        endHold(p, !jumped);
+        // a held touch was meant for the page they opened on: after a jump it is dropped, and
+        // the "syncing" note says where the book went (DHP 2026-12-03)
+        endHold(p, jumped == null, jumped);
     }
 
     private static void endHold(Pending p, boolean replay) {
+        endHold(p, replay, null);
+    }
+
+    private static void endHold(Pending p, boolean replay, String jumped) {
         final Hold hold = p.hold;
         if (hold == null) {
             return;
@@ -174,7 +182,7 @@ public final class OpenPositions {
         if (hold.timeUp != null) {
             MAIN.removeCallbacks(hold.timeUp);
         }
-        hold.end(replay);
+        hold.end(replay, jumped);
     }
 
     /**
@@ -228,11 +236,13 @@ public final class OpenPositions {
             bar.setBackground(bubble);
 
             final ProgressBar spinner = new ProgressBar(c, null, android.R.attr.progressBarStyleSmall);
+            spinner.setId(R.id.syncHoldSpinner);
             spinner.setIndeterminate(true);
             final int size = Dips.dpToPx(16);
             bar.addView(spinner, new LinearLayout.LayoutParams(size, size));
 
             final TextView text = new TextView(c);
+            text.setId(R.id.syncHoldText);
             text.setTextColor(Color.WHITE);
             text.setTextSize(13);
             text.setText(R.string.sync_holding);
@@ -246,11 +256,25 @@ public final class OpenPositions {
             return bar;
         }
 
-        /** Takes the layer away; with {@code replay}, the touches it kept go to the book as they were made. */
-        void end(boolean replay) {
+        /**
+         * Takes the layer away; with {@code replay}, the touches it kept go to the book as they
+         * were made. With {@code jumped} (the book went to another device's page) the note, if it
+         * shows, says so for a moment instead of going at once.
+         */
+        void end(boolean replay, String jumped) {
             try {
                 if (note != null) {
-                    content.removeView(note);
+                    if (jumped != null) {
+                        final View bar = note;
+                        bar.findViewById(R.id.syncHoldSpinner).setVisibility(View.GONE);
+                        final TextView text = bar.findViewById(R.id.syncHoldText);
+                        text.setPadding(0, 0, 0, 0);
+                        text.setText(jumped);
+                        bar.postDelayed(() -> bar.animate().alpha(0).setDuration(200)
+                                .withEndAction(() -> content.removeView(bar)), JUMPED_NOTE_MS);
+                    } else {
+                        content.removeView(note);
+                    }
                 }
                 content.removeView(this);
                 if (replay) {
