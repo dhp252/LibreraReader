@@ -62,6 +62,28 @@ public final class ReaderChrome {
         return com.foobnix.canvas.CanvasLook.isNight();
     }
 
+    /**
+     * Opening a book after the app theme turned dark (or light) puts the page in night (or day)
+     * mode, so the dark bars never sit over a white page (DHP 2026-12-02). Only a change of the
+     * theme does it: a book switched back to day with the moon button stays in day until the
+     * theme changes again. Ink keeps its own page.
+     */
+    public static void pageFollowsTheme() {
+        try {
+            final AppState s = AppState.get();
+            if (s.appTheme == AppState.THEME_INK) {
+                return;
+            }
+            final int night = com.foobnix.canvas.CanvasLook.isNight() ? 1 : 0;
+            if (s.pageNightForTheme != night) {
+                s.pageNightForTheme = night;
+                s.isDayNotInvert = night == 0;
+            }
+        } catch (Exception e) {
+            com.foobnix.android.utils.LOG.e(e);
+        }
+    }
+
     public static int bg() {
         if (!isOn()) {
             return TintUtil.color;

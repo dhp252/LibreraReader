@@ -26,6 +26,15 @@ ext {
         versionNumber = FDroidVersionNumber
     }
 
+    // CI passes -PbuildNumber=<commits on master's first-parent line>, which grows by one with
+    // every merged pull request, so every build installs over the one before it. Room is left
+    // for the per-ABI offsets (+0..3) below. Local builds without it keep the plain numbers.
+    buildNumber = project.findProperty("buildNumber")
+    if (buildNumber) {
+        codeNumber = codeNumber + 10 * Integer.parseInt(buildNumber.toString())
+        versionNumber = versionNumber + "." + buildNumber
+    }
+
     // The MuPDF the native library was built from, when the build script says (-Pmupdf=1.28.5):
     // it goes into the names of the APKs, bundles and mappings, so builds of both can sit side by side
     mupdfVersion = project.findProperty("mupdf")

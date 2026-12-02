@@ -8,6 +8,7 @@ import android.content.pm.ActivityInfo;
 import android.content.pm.PackageManager;
 import android.graphics.PointF;
 import android.graphics.RectF;
+import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.graphics.Color;
@@ -27,6 +28,7 @@ import androidx.activity.ComponentActivity;
 import androidx.activity.EdgeToEdge;
 import androidx.activity.SystemBarStyle;
 import androidx.core.content.ContextCompat;
+import androidx.core.graphics.ColorUtils;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
@@ -275,6 +277,42 @@ public abstract class DocumentController {
         }
     }
 
+    /**
+     * The strip kept clear over the camera shows the paper, except while the reader's top panel
+     * is up: then it takes the panel's colour, so panel and strip read as one bar instead of a
+     * band of paper above a dark panel (DHP 2026-12-02).
+     */
+    private static void followTopPanel(final Activity a, final View strip) {
+        paintTopStrip(a, strip);
+        if (strip.getTag(R.id.topStripFollows) == null) {
+            strip.setTag(R.id.topStripFollows, Boolean.TRUE);
+            strip.getViewTreeObserver().addOnGlobalLayoutListener(() -> paintTopStrip(a, strip));
+        }
+    }
+
+    private static void paintTopStrip(final Activity a, final View strip) {
+        try {
+            View top = a.findViewById(R.id.actionBar);
+            if (top == null) {
+                top = a.findViewById(R.id.menuLayout);
+            }
+            if (top == null) {
+                top = a.findViewById(R.id.titleBar);
+            }
+            int color = Color.TRANSPARENT;
+            if (top != null && top.isShown() && strip.getHeight() > 0) {
+                color = ColorUtils.setAlphaComponent(ReaderChrome.bg(), AppState.get().transparencyUI);
+            }
+            Drawable now = strip.getBackground();
+            int was = now instanceof ColorDrawable ? ((ColorDrawable) now).getColor() : Color.TRANSPARENT;
+            if (was != color) {
+                strip.setBackgroundColor(color);
+            }
+        } catch (Exception e) {
+            LOG.e(e);
+        }
+    }
+
     public static void runNormalScreen(final Activity a) {
         try {
             a.getWindow().addFlags(WindowManager.LayoutParams.FLAG_FORCE_NOT_FULLSCREEN);
@@ -491,7 +529,7 @@ public abstract class DocumentController {
                     // With the status bar put away, all the strip still keeps clear of is the
                     // camera, and that is boxed off in black the way the system used to do it.
                     if (paper) {
-                        statusBarHack.setBackgroundColor(Color.TRANSPARENT);
+                        followTopPanel(a, statusBarHack);
                     } else {
                         statusBarHack.setBackgroundColor(barsShown(a, windowInsets).top > 0 ? barColor : Color.BLACK);
                     }

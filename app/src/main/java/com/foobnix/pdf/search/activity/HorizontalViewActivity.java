@@ -369,6 +369,7 @@ public class HorizontalViewActivity extends AdsFragmentActivity {
         requestWindowFeature(Window.FEATURE_NO_TITLE);
         BrightnessHelper.applyBrigtness(this);
 
+        ReaderChrome.pageFollowsTheme();
         if (AppState.get().isDayNotInvert) {
             setTheme(R.style.StyledIndicatorsWhite);
         } else {

@@ -328,6 +328,8 @@ public class AppState {
      * runs once more under a new name; WebDAV's SharedSettings.forestOldTint stops it coming back.
      */
     public boolean isTintForest2 = false;
+    /** The app theme (1 dark, 0 light) the page's day or night was last set from; -1 never (ReaderChrome.pageFollowsTheme). */
+    public int pageNightForTheme = -1;
     public boolean isUiTextColor = false;
     public int uiTextColor = Color.BLUE;
     public int uiTextColorUser = Color.MAGENTA;

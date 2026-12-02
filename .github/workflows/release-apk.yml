@@ -64,6 +64,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ needs.build.outputs.sha }}
+          fetch-depth: 0
+          filter: blob:none
 
       - uses: actions/download-artifact@v4
         with:
@@ -85,6 +87,10 @@ jobs:
           SHA=$(git rev-parse HEAD)
           FD_VERSION=$(sed -n 's/^ *FDroidVersionNumber = "\(.*\)"/\1/p' app/build.gradle | head -n 1)
           APP_VERSION="$(sed -n 's/^appVersionNumberBase=//p' app/gradle.properties).$(sed -n 's/^appVersionNumberIndex=//p' app/gradle.properties)"
+          # the build number the APKs carry (build-apk.yml)
+          BUILD_NUMBER=$(git rev-list --count --first-parent HEAD)
+          FD_VERSION="$FD_VERSION.$BUILD_NUMBER"
+          APP_VERSION="$APP_VERSION.$BUILD_NUMBER"
           TAG="${INPUT_TAG:-v$FD_VERSION-$(date -u +%Y%m%d)-${SHA:0:7}}"
           FLAGS=()
           if [ "$INPUT_PRERELEASE" = true ] || [ "$OWN_KEY" != true ] || [ "$BUILD_REF" != "$DEFAULT_BRANCH" ]; then

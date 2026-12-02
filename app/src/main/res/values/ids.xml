@@ -2,4 +2,5 @@
 <resources>
     <!-- The padding a panel was laid out with, before the system bars were added to it. -->
     <item name="basePadding" type="id" />
+    <item name="topStripFollows" type="id" />
 </resources>
