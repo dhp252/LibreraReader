@@ -30,8 +30,17 @@ public final class EraseMarks {
 
     /** Asks first, with the count, then erases them. */
     public static void ask(final Activity a, final String path) {
+        if (a == null) {
+            return;
+        }
         final int n = count(path);
-        if (a == null || n == 0) {
+        if (n == 0) {
+            // the row is always there, so say why nothing happens
+            new AlertDialog.Builder(a)
+                    .setTitle(R.string.erase_marks_title)
+                    .setMessage(R.string.erase_marks_none)
+                    .setPositiveButton(android.R.string.ok, null)
+                    .show();
             return;
         }
         final String book = MarksLayer.bookName(path);

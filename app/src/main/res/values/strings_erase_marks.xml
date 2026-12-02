@@ -8,6 +8,7 @@
         <item quantity="other">Erase the %1$d highlights, underlines, notes and pen strokes you made in this book? AI highlights and annotations saved inside the file stay. This cannot be undone and reaches your other devices at the next sync.</item>
     </plurals>
     <string name="erase_marks_do">Erase</string>
+    <string name="erase_marks_none">You have no highlights, underlines, notes or pen strokes of your own in this book. AI highlights are hidden in AI settings; highlights saved inside a PDF are removed with \"Remove highlights from this PDF…\" in the reader\'s menu.</string>
     <string name="erase_marks_done">Your annotations were erased</string>
     <string name="erase_marks_failed">Could not erase them. Nothing was changed.</string>
 </resources>

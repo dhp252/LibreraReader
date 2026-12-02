@@ -981,7 +981,7 @@ public class WebDavFragment2 extends UIFragment<FileMeta> {
             actions.add(a.getString(R.string.webdav_remove_local));
         }
         // the reader's own marks of the downloaded copy (not the AI's, not those inside a PDF)
-        if (onDevice && com.foobnix.annotation.EraseMarks.count(local.getPath()) > 0) {
+        if (onDevice) {
             actions.add(a.getString(R.string.erase_marks_row));
         }
         actions.add(a.getString(R.string.webdav_delete_server));

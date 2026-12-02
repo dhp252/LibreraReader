@@ -215,8 +215,20 @@ public class WebDav {
         }
     }
 
+    /** A full sync is running: it holds the lock, and brings the positions itself. */
+    private static volatile boolean fullSyncRunning;
+
     /** One run on the calling (background) thread: every profile folder, then the books. */
     public static synchronized Summary syncNow(Context c) throws IOException {
+        fullSyncRunning = true;
+        try {
+            return syncNowLocked(c);
+        } finally {
+            fullSyncRunning = false;
+        }
+    }
+
+    private static Summary syncNowLocked(Context c) throws IOException {
         AppProfile.init(c);
         AppProfile.save(c);
         final File root = AppProfile.SYNC_FOLDER_ROOT;
@@ -460,16 +472,21 @@ public class WebDav {
     }
 
     /** How long a book waits for its position from the server before it opens anyway. */
-    private static final long OPEN_WAIT_MS = 3000;
+    private static final long OPEN_WAIT_MS = 1500;
 
     /**
      * Before a book opens: the shared reading positions alone are synced, so the book opens where
      * another device left it. Waits {@link #OPEN_WAIT_MS} at most; offline, Wi-Fi only without
-     * Wi-Fi, or WebDAV off, it returns at once. Call from a background thread.
+     * Wi-Fi, WebDAV off, or while a full sync runs, it returns at once. Call from a background thread.
      */
     public static void refreshPositions(final Context c) {
         if (!isEnabled(c) || AppProfile.SYNC_FOLDER_ROOT == null
                 || (BookCSS.get().isSyncWifiOnly && !Apps.isWifiEnabled(c))) {
+            return;
+        }
+        if (fullSyncRunning) {
+            // it would only wait for the lock (books opened slowly, DHP 2026-12-02); the full
+            // sync brings the positions anyway
             return;
         }
         final String profile = currentProfile();

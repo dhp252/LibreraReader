@@ -759,12 +759,15 @@ public class Dialogs {
             pr.setSaveEnabled(false);
             pr.setSaveFromParentEnabled(false);
 
-            int textColor = MagicHelper.getTextOrIconColor();
+            final boolean ink = com.foobnix.pdf.info.wrapper.ReaderChrome.inkMarks();
+            // on the reader's sheet: its ink, the spinner in the accent (it stood out poorly)
+            int textColor = ink ? com.foobnix.pdf.info.wrapper.ReaderChrome.ink() : MagicHelper.getTextOrIconColor();
 
             ImageView image = (ImageView) view.findViewById(R.id.onCancel);
 
             TintUtil.setTintImageNoAlpha(image, textColor);
-            TintUtil.setDrawableTint(pr.getIndeterminateDrawable().getCurrent(), textColor);
+            TintUtil.setDrawableTint(pr.getIndeterminateDrawable().getCurrent(),
+                    ink ? com.foobnix.pdf.info.wrapper.ReaderChrome.accent() : textColor);
             TintUtil.setTintText(text, textColor);
 
             view.setBackgroundColor(com.foobnix.pdf.info.wrapper.ReaderChrome.bg());

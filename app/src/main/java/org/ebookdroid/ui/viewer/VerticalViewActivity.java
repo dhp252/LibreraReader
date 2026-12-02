@@ -19,6 +19,7 @@ import android.view.MotionEvent;
 import android.view.WindowManager;
 import android.widget.FrameLayout;
 
+import com.foobnix.pdf.info.wrapper.ReaderChrome;
 import com.foobnix.android.utils.Dips;
 import com.foobnix.android.utils.Intents;
 import com.foobnix.android.utils.Keyboards;
@@ -136,6 +137,7 @@ public class VerticalViewActivity extends AbstractActionActivity<VerticalViewAct
 
         BrightnessHelper.applyBrigtness(this);
 
+        ReaderChrome.pageFollowsTheme();
         if (AppState.get().isDayNotInvert) {
             setTheme(R.style.StyledIndicatorsWhite);
         } else {
