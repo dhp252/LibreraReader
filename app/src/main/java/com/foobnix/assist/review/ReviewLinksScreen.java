@@ -27,7 +27,7 @@ import java.util.List;
  * to 8 other books of the library, once ({@link ReviewLinkJob}). A tap on a connection opens its
  * card ({@link ReviewLinkScreen}).
  */
-final class ReviewLinksScreen implements ReviewLinkJob.Screen {
+public final class ReviewLinksScreen implements ReviewLinkJob.Screen {
 
     private final Activity a;
     private final DocumentController dc;
