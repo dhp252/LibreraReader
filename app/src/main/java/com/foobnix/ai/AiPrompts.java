@@ -144,35 +144,6 @@ public final class AiPrompts {
         return out.toString();
     }
 
-    /** A tapped mark explained: what it means and why it matters where it stands. */
-    public static String explainSystem(String answerLanguage) {
-        return "You help someone studying a book understand one marked passage of it. In 3 to 5 sentences, "
-                + "say what the passage means in plain words and why it matters for the idea it carries. "
-                + "Stay with the text you are given; no outside knowledge about the book. "
-                + "Write in " + language(answerLanguage) + ". Plain prose; no headings, lists or Markdown.";
-    }
-
-    /**
-     * @param idea    the idea the mark carries, or empty (key passages from before ideas)
-     * @param parent  the idea that one supports, or empty
-     * @param context the paragraph around the passage, or other passages of its idea, or empty
-     */
-    public static String explain(String bookTitle, String chapterTitle, String idea, String parent,
-                                 String passage, String context) {
-        final StringBuilder out = new StringBuilder(header(bookTitle, chapterTitle));
-        if (parent != null && !parent.trim().isEmpty()) {
-            out.append("It supports: ").append(parent.trim()).append('\n');
-        }
-        if (idea != null && !idea.trim().isEmpty()) {
-            out.append("The idea: ").append(idea.trim()).append("\n\n");
-        }
-        if (context != null && !context.trim().isEmpty() && !context.trim().equals(passage.trim())) {
-            out.append("<context>\n").append(context.trim()).append("\n</context>\n\n");
-        }
-        out.append("Explain this passage:\n<passage>\n").append(passage.trim()).append("\n</passage>");
-        return out.toString();
-    }
-
     private static void categories(StringBuilder out, boolean hasGoal) {
         for (AiCategory category : AiCategory.values()) {
             if (category == AiCategory.APPLY && !hasGoal) {

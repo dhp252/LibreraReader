@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Semantic zoom (canvas T15, Assist.ZOOM): the zoom view Full / Lean / Claims / 1 line. English only. -->
 <resources>
-    <string name="zoom_title">Semantic zoom</string>
     <string name="zoom_back">Back to the book</string>
     <string name="zoom_full">Full</string>
     <string name="zoom_lean">Lean</string>
@@ -13,7 +12,6 @@
     <string name="zoom_status_claims">Claims only · %1$s</string>
     <string name="zoom_status_line">1 line · one sentence per section · seconds, not minutes</string>
     <string name="zoom_finding">Finding the chapter…</string>
-    <string name="zoom_intro">Read this chapter from closer or from further away. Lean cuts the repetition, Claims keeps only the argument, 1 line gives each section in a sentence. Full is the book itself.</string>
     <string name="zoom_intro_send">Picking Lean, Claims or 1 line sends this chapter\'s text to your AI once. After that the chapter opens from this device.</string>
     <string name="zoom_working">Condensing this chapter…</string>
     <string name="zoom_working_note">A long chapter can take a minute or two.</string>

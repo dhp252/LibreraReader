@@ -57,6 +57,8 @@ public class AiSettingsDialog {
     private CheckBox show;
     private CheckBox bars;
     private CheckBox sentences;
+    private CheckBox xrayStyle;
+    private CheckBox updatedMarks;
     private TextView result;
 
     private AiSettingsDialog(Activity activity, Runnable onSaved) {
@@ -101,6 +103,11 @@ public class AiSettingsDialog {
         show = view.findViewById(R.id.aiShow);
         bars = view.findViewById(R.id.aiBars);
         sentences = view.findViewById(R.id.aiSentences);
+        xrayStyle = view.findViewById(R.id.aiXrayStyle);
+        updatedMarks = view.findViewById(R.id.aiUpdatedMarks);
+        // not per provider: set once here
+        xrayStyle.setChecked(com.foobnix.assist.xray.XrayStyle.shown());
+        updatedMarks.setChecked(com.foobnix.assist.AssistSwitch.UPDATED_MARKS.isOn());
         // the layers only mean something while the highlights are shown
         show.setOnCheckedChangeListener((b, checked) -> layersEnabled(checked));
         if (!CanvasLook.isOn()) {
@@ -153,6 +160,14 @@ public class AiSettingsDialog {
                 settings.save(activity);
                 AiHighlights.get().setLayers(settings.barsVisible, settings.sentencesVisible);
                 AiHighlights.get().setVisible(settings.highlightsVisible);
+                if (xrayStyle.isChecked() != com.foobnix.assist.xray.XrayStyle.shown()) {
+                    com.foobnix.assist.xray.XrayStyle.setShown(activity, xrayStyle.isChecked());
+                }
+                if (updatedMarks.isChecked() != com.foobnix.assist.AssistSwitch.UPDATED_MARKS.isOn()) {
+                    com.foobnix.assist.AssistSwitch.UPDATED_MARKS.set(updatedMarks.isChecked());
+                    com.foobnix.model.AppProfile.save(activity);
+                    org.greenrobot.eventbus.EventBus.getDefault().post(new MessageAiHighlights());
+                }
                 dialog.dismiss();
                 if (onSaved != null) {
                     onSaved.run();
@@ -289,6 +304,7 @@ public class AiSettingsDialog {
     private void layersEnabled(boolean on) {
         bars.setEnabled(on);
         sentences.setEnabled(on);
+        xrayStyle.setEnabled(on);
     }
 
     /** The fields into {@link #settings}. */

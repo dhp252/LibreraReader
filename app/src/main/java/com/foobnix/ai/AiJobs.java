@@ -897,47 +897,6 @@ public final class AiJobs {
         }
     }
 
-    // --- explaining a mark ---
-
-    /** What the explanation of a mark shows; called on the main thread. */
-    public interface ExplainScreen {
-        void onText(String delta);
-
-        void onDone();
-
-        void onError(String message);
-
-        void onNeedSettings();
-    }
-
-    /** One request about a tapped mark, streamed and not stored. */
-    public static class ExplainJob extends Job {
-        private final String user;
-        private final ExplainScreen screen;
-
-        public ExplainJob(Activity activity, Target target, String user, ExplainScreen screen) {
-            super(activity, target);
-            this.user = user;
-            this.screen = screen;
-        }
-
-        @Override
-        protected void failed(String message) {
-            ui(() -> screen.onError(message));
-        }
-
-        @Override
-        protected void work() throws Exception {
-            if (!settings.isReady()) {
-                ui(screen::onNeedSettings);
-                return;
-            }
-            ask(AiPrompts.withMaster(settings.masterPrompt, AiPrompts.explainSystem(settings.answerLanguage)), user,
-                    delta -> ui(() -> screen.onText(delta)));
-            ui(screen::onDone);
-        }
-    }
-
     // --- key passages ---
 
     /** What the key passages progress shows; called on the main thread. */

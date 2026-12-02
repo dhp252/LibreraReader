@@ -41,6 +41,20 @@
             android:layout_marginLeft="24dip"
             android:text="@string/ai_show_sentences" />
 
+        <!-- display options of assisted reading (AppState via assist.AssistSwitch, not AiSettings) -->
+        <CheckBox
+            android:id="@+id/aiXrayStyle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="24dip"
+            android:text="@string/wp_ailayout_xray_style" />
+
+        <CheckBox
+            android:id="@+id/aiUpdatedMarks"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/wp_ailayout_updated_marks" />
+
         <TextView
             android:id="@+id/aiColors"
             style="@style/textLink"

@@ -69,7 +69,6 @@
     <string name="canvas_t20_back_to_path">Back to my path</string>
 
     <string name="canvas_t20_block_title">Shortest path to one idea</string>
-    <string name="canvas_t20_block_hint">I want to understand…</string>
     <string name="canvas_t20_block_skips">Skips the %1$d you don\'t need for this.</string>
     <string name="canvas_t20_open_path">Open the path</string>
 </resources>

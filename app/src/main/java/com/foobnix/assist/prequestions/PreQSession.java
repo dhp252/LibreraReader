@@ -87,7 +87,7 @@ public final class PreQSession {
     public static void pageShown(DocumentController dc) {
         try {
             if (dc == null || dc.getCurrentBook() == null || dc.getPageCount() <= 0 || dc.getActivity() == null
-                    || !Assist.PRE_QUESTIONS.isOn()) {
+                    || !com.foobnix.assist.AssistSwitch.OFFERS.isOn()) {
                 return;
             }
             if (Looper.myLooper() != Looper.getMainLooper()) {
@@ -436,7 +436,7 @@ public final class PreQSession {
         pendingOffer = () -> {
             pendingOffer = null;
             if (current != this || owner() == null || job != null || !r.key.equals(lastChapter)
-                    || !Assist.PRE_QUESTIONS.isOn()) {
+                    || !com.foobnix.assist.AssistSwitch.OFFERS.isOn()) {
                 return;
             }
             // Study's before card has the chapter's own questions: the offer waits for another time

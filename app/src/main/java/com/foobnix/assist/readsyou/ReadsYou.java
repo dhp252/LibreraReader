@@ -34,7 +34,6 @@ import com.foobnix.model.AppSP;
 import com.foobnix.model.AppState;
 import com.foobnix.pdf.info.ExtUtils;
 import com.foobnix.pdf.info.R;
-import com.foobnix.pdf.info.view.MyPopupMenu;
 import com.foobnix.pdf.info.wrapper.DocumentController;
 import com.foobnix.stats.ReadingSpeed;
 import com.foobnix.stats.ReadingTracker;
@@ -160,25 +159,21 @@ public final class ReadsYou {
         }
     }
 
-    /** The ✦ menu's rows (AiMenu, only while the switch is on). */
-    public static void menu(final Activity a, final DocumentController dc, MyPopupMenu menu) {
-        if (!Assist.READS_YOU.isOn() || a == null || dc == null || menu == null || dc.getCurrentBook() == null) {
+    /** "Say this page another way" (✦ menu): the help sheet for the reader's page, asked by hand. */
+    public static void help(final Activity a, final DocumentController dc) {
+        if (a == null || dc == null || dc.getCurrentBook() == null) {
             return;
         }
-        menu.getMenu(R.drawable.canvas_t31_ic_another_way, R.string.canvas_t31_menu_help, () -> {
-            final ReadsYou s = of(dc);
-            if (s != null) {
-                s.openHelp(a, dc, ReadsHelpSheet.BY_HAND);
-            } else {
-                ReadsHelpSheet.show(a, dc, ReadsHelpSheet.BY_HAND, 0, null);
-            }
-        });
-        menu.getMenu(R.drawable.canvas_t32_ic_map, R.string.canvas_t32_menu, () -> showMap(a, dc));
-        menu.getMenu(R.drawable.canvas_t31_ic_stored, R.string.canvas_t31_stored_title, () -> showStored(a, dc));
+        final ReadsYou s = of(dc);
+        if (s != null) {
+            s.openHelp(a, dc, ReadsHelpSheet.BY_HAND);
+        } else {
+            ReadsHelpSheet.show(a, dc, ReadsHelpSheet.BY_HAND, 0, null);
+        }
     }
 
     /** "How you read it" for the chapter at the reader's page. */
-    static void showMap(Activity a, DocumentController dc) {
+    public static void showMap(Activity a, DocumentController dc) {
         try {
             final ReadsYou s = of(dc);
             if (s != null) {
@@ -193,7 +188,7 @@ public final class ReadsYou {
     }
 
     /** "What is stored" for the open book. */
-    static void showStored(Activity a, DocumentController dc) {
+    public static void showStored(Activity a, DocumentController dc) {
         final ReadsYou s = of(dc);
         ReadsStoredScreen.show(a, dc, s == null ? null : s.sessionLine(a), s == null ? null : s::forget);
     }

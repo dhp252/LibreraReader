@@ -3,22 +3,32 @@ package com.foobnix.assist;
 import com.foobnix.model.AppState;
 
 /**
- * The assisted-reading features of the "Book That Reads You Back" canvas, one switch each
- * (Preferences > Assisted reading). All are off until the reader turns them on; off hides a
- * feature's buttons and stops its hooks, and its saved data stays (see {@link AssistStore}).
+ * The assisted-reading features of the "Book That Reads You Back" canvas.
+ * <p>
+ * Since 2026-12-02 (DHP chose Layout A) every tool shows in the ✦ menu and sends nothing until it
+ * is tapped, so {@link #isOn()} is true for the tools; only the two that work by themselves, the
+ * recap and "The book reads you back", follow a switch. What else happens by itself (offers,
+ * reminders, chips, the recall offer, X-ray style, updated margin marks) asks {@link AssistSwitch}.
+ * The fifteen old {@code AppState.isAssist*} fields stay as they were for older APKs on other
+ * devices ({@link #get}, {@link #set}: the raw old switch).
  */
 public enum Assist {
     RECAP, PRE_QUESTIONS, XRAY, SKELETON, LENS, ZOOM, RECALL, PATH, UPDATED, USE_IT, REVIEW, EDITION,
     PICTURES, FICTION, READS_YOU;
 
+    /** The tool can be used: always, except the recap and "reads you" (their switches). */
     public boolean isOn() {
-        return get(AppState.get(), this);
+        switch (this) {
+            case RECAP:
+                return AssistSwitch.RECAP.isOn();
+            case READS_YOU:
+                return AssistSwitch.READS_YOU.isOn();
+            default:
+                return true;
+        }
     }
 
-    public void set(boolean on) {
-        set(AppState.get(), this, on);
-    }
-
+    /** The old per-feature switch as stored (read once to fill the grouped switches). */
     static boolean get(AppState s, Assist f) {
         switch (f) {
             case RECAP:
@@ -56,6 +66,7 @@ public enum Assist {
         }
     }
 
+    /** Sets the old per-feature switch as stored. */
     static void set(AppState s, Assist f, boolean on) {
         switch (f) {
             case RECAP:

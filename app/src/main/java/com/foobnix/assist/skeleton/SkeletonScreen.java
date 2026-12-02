@@ -30,7 +30,6 @@ import com.foobnix.ai.AiWork;
 import com.foobnix.ai.BookText;
 import com.foobnix.android.utils.Apps;
 import com.foobnix.android.utils.LOG;
-import com.foobnix.assist.Assist;
 import com.foobnix.assist.AssistStore;
 import com.foobnix.canvas.CanvasLook;
 import com.foobnix.canvas.CanvasParts;
@@ -54,14 +53,19 @@ import java.util.Set;
  * optional background dashed; a tap opens a part's chapters, a tap on a chapter goes there).
  * <p>
  * Its data is the AI skeleton ({@link SkeletonData#KEY}), else the book's study preview (read
- * only), else nothing yet: one tap makes it ({@link SkeletonJob}, a long AI task). Only shown while
- * {@link Assist#SKELETON} is on.
+ * only), else nothing yet: one tap makes it ({@link SkeletonJob}, a long AI task).
+ * <p>
+ * The book's overview in one place (Layout A, DHP 2026-12-02): the Summary tab is the whole book's
+ * F-004 summary (the AI file, made by {@link com.foobnix.ai.AiSummaryDialog}), the Outline tab
+ * opens Study's map of a studied book, and a stored shortest path shows read only under the map.
  */
 public final class SkeletonScreen implements SkeletonJob.Screen, AiProgress.TaskScreen {
 
     static final int LINE = 0;
     static final int PARAGRAPH = 1;
     static final int MAP = 2;
+    static final int SUMMARY = 3;
+    static final int OUTLINE = 4;
 
     private final Activity a;
     private final DocumentController dc;
@@ -79,6 +83,8 @@ public final class SkeletonScreen implements SkeletonJob.Screen, AiProgress.Task
     private boolean loaded;
     private SkeletonData data;
     private SkeletonModel model;
+    /** The whole book's F-004 summary, or null. */
+    private com.foobnix.ai.AiStore.Summary bookSummary;
     /** The table of contents could not be read: no chapter map. */
     private boolean noParts;
     private String status = "";
@@ -95,9 +101,9 @@ public final class SkeletonScreen implements SkeletonJob.Screen, AiProgress.Task
         this.dark = CanvasLook.isNight();
     }
 
-    /** Opens the skeleton of the book the reader shows (nothing while the feature is off). */
+    /** Opens the skeleton of the book the reader shows. */
     public static void show(Activity a, DocumentController dc) {
-        if (!Assist.SKELETON.isOn() || a == null || dc == null || dc.getCurrentBook() == null) {
+        if (a == null || dc == null || dc.getCurrentBook() == null) {
             return;
         }
         new SkeletonScreen(a, dc).open();
@@ -163,7 +169,7 @@ public final class SkeletonScreen implements SkeletonJob.Screen, AiProgress.Task
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         belowParams.setMargins(dp(16), dp(16), dp(16), 0);
         page.addView(below, belowParams);
-        // Shortest path to one idea (canvas T20): its own switch, its own package
+        // Shortest path to one idea (canvas T20): the stored one, read only
         final View path = com.foobnix.assist.path.PathBlock.view(a, dc, () -> dialog.dismiss());
         if (path != null) {
             page.addView(path);
@@ -237,20 +243,22 @@ public final class SkeletonScreen implements SkeletonJob.Screen, AiProgress.Task
         menu.show();
     }
 
-    /** 1 line / 1 paragraph / Chapter map. */
+    /** 1 line / Gist / Map / Summary / Outline. */
     private LinearLayout segments() {
         final LinearLayout track = new LinearLayout(a);
         track.setOrientation(LinearLayout.HORIZONTAL);
         track.setPadding(dp(3), dp(3), dp(3), dp(3));
         track.setBackground(CanvasParts.segmentTrack());
         track.setContentDescription(a.getString(R.string.canvas_t13_length));
-        final int[] names = {R.string.canvas_t13_one_line, R.string.canvas_t13_one_paragraph, R.string.canvas_t13_chapter_map};
+        final int[] names = {R.string.canvas_t13_one_line, R.string.wp_ailayout_sk_gist, R.string.wp_ailayout_sk_map,
+                R.string.wp_ailayout_level_summary, R.string.wp_ailayout_sk_outline};
         for (int i = 0; i < names.length; i++) {
             final int m = i;
             final TextView s = new TextView(a);
-            CanvasParts.text(s, 13, 600);
+            CanvasParts.text(s, 12, 600);
             s.setGravity(Gravity.CENTER);
             s.setSingleLine(true);
+            s.setEllipsize(TextUtils.TruncateAt.END);
             s.setText(names[i]);
             s.setOnClickListener(v -> {
                 mode = m;
@@ -267,7 +275,7 @@ public final class SkeletonScreen implements SkeletonJob.Screen, AiProgress.Task
 
     /** "First, three quick guesses…" when pre-questions are on (they come after the sheet closes). */
     private View preQuestions() {
-        if (!Assist.PRE_QUESTIONS.isOn()) {
+        if (!com.foobnix.assist.AssistSwitch.OFFERS.isOn()) {
             return null;
         }
         final LinearLayout box = new LinearLayout(a);
@@ -308,6 +316,13 @@ public final class SkeletonScreen implements SkeletonJob.Screen, AiProgress.Task
                 }
             }
             final String by = authorAndYear();
+            com.foobnix.ai.AiStore.Summary summary = null;
+            try {
+                summary = com.foobnix.ai.AiStore.get().load(target.name).summary(com.foobnix.ai.AiStore.BOOK);
+            } catch (Exception e) {
+                LOG.e(e);
+            }
+            final com.foobnix.ai.AiStore.Summary storedSummary = summary;
             final SkeletonData found = d;
             final SkeletonModel m = d.isEmpty() ? null : SkeletonModel.build(
                     parts == null ? Collections.<SkeletonParts.Part>emptyList() : parts, d, page, ReadingSpeed.wpm(target.name));
@@ -320,6 +335,7 @@ public final class SkeletonScreen implements SkeletonJob.Screen, AiProgress.Task
                 data = found;
                 model = m;
                 noParts = none;
+                bookSummary = storedSummary;
                 if (!TextUtils.isEmpty(by)) {
                     byline.setText(by);
                     byline.setVisibility(View.VISIBLE);
@@ -435,6 +451,14 @@ public final class SkeletonScreen implements SkeletonJob.Screen, AiProgress.Task
             panelBody.addView(muted(a.getString(R.string.canvas_t13_loading)));
             return;
         }
+        if (mode == SUMMARY) {
+            renderSummary();
+            return;
+        }
+        if (mode == OUTLINE) {
+            renderOutline();
+            return;
+        }
         if (model == null) {
             renderEmpty(busy);
             return;
@@ -460,6 +484,46 @@ public final class SkeletonScreen implements SkeletonJob.Screen, AiProgress.Task
         if (busy || error != null) {
             panelBody.addView(progressRow(busy));
         }
+    }
+
+    /** The whole book's summary, or one tap to have it written (a task of its own, going on with the sheet closed). */
+    private void renderSummary() {
+        final boolean writing = com.foobnix.ai.AiBusyButton.isBusy(dc, AiTask.BOOK_SUMMARY);
+        if (bookSummary != null && !TextUtils.isEmpty(bookSummary.text)) {
+            panelBody.addView(serif(bookSummary.text.trim(), 15, 22));
+        } else {
+            panelBody.addView(muted(a.getString(writing ? R.string.ai_task_running : R.string.wp_ailayout_book_summary_none,
+                    a.getString(R.string.wp_ailayout_level_summary))));
+        }
+        final TextView open = primary(a.getString(bookSummary != null ? R.string.wp_ailayout_summary_more
+                : writing ? R.string.ai_show_progress : R.string.wp_ailayout_book_summary_make));
+        open.setOnClickListener(v -> com.foobnix.ai.AiSummaryDialog.showBook(a, dc, () -> {
+            if (dialog.isShowing()) {
+                load();
+            }
+        }));
+        final LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(52));
+        p.topMargin = dp(14);
+        panelBody.addView(open, p);
+    }
+
+    /** Study's outline of the book (a mind map of its chapters), once the book is studied. */
+    private void renderOutline() {
+        final com.foobnix.study.StudySession study = com.foobnix.study.StudySession.of(dc);
+        final boolean studied = study != null && study.book().on && study.book().hasPreview();
+        panelBody.addView(muted(a.getString(studied ? R.string.wp_ailayout_outline_note : R.string.wp_ailayout_outline_none)));
+        final TextView open = primary(a.getString(studied ? R.string.wp_ailayout_outline_open : R.string.study_this_book));
+        open.setOnClickListener(v -> {
+            dialog.dismiss();
+            if (studied) {
+                com.foobnix.study.StudyMap.show(a, study, false);
+            } else {
+                com.foobnix.study.StudyStart.begin(a, dc, false);
+            }
+        });
+        final LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(52));
+        p.topMargin = dp(14);
+        panelBody.addView(open, p);
     }
 
     /** No skeleton yet: what it is, and one tap to make it (or its progress). */

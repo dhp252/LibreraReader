@@ -55,7 +55,7 @@ final class UseDue {
 
     /** The reader shows a page (DocumentController.saveCurrentPage, only while the switch is on). */
     static void pageShown(DocumentController dc) {
-        if (!Assist.USE_IT.isOn() || dc == null || dc.getCurrentBook() == null || dc.getActivity() == null) {
+        if (!com.foobnix.assist.AssistSwitch.REMINDERS.isOn() || dc == null || dc.getCurrentBook() == null || dc.getActivity() == null) {
             return;
         }
         try {
@@ -91,7 +91,7 @@ final class UseDue {
                 }
                 owner.runOnUiThread(() -> owner.getWindow().getDecorView().postDelayed(() -> {
                     if (owner == seenOwner.get() && path.equals(seenPath) && !Apps.isDestroyedActivity(owner)
-                            && Assist.USE_IT.isOn() && !later.contains(due.id) && card.get() == null) {
+                            && com.foobnix.assist.AssistSwitch.REMINDERS.isOn() && !later.contains(due.id) && card.get() == null) {
                         showCard(owner, dc, bookName, due);
                     }
                 }, SETTLE_MS));
@@ -211,7 +211,7 @@ final class UseDue {
             if (a == null || Apps.isDestroyedActivity(a)) {
                 return;
             }
-            if (!Assist.USE_IT.isOn() || bannerDismissed) {
+            if (!com.foobnix.assist.AssistSwitch.REMINDERS.isOn() || bannerDismissed) {
                 removeBanner(a);
                 return;
             }
@@ -222,7 +222,7 @@ final class UseDue {
                         return;
                     }
                     removeBanner(a);
-                    if (!due.isEmpty() && Assist.USE_IT.isOn() && !bannerDismissed) {
+                    if (!due.isEmpty() && com.foobnix.assist.AssistSwitch.REMINDERS.isOn() && !bannerDismissed) {
                         showBanner(a, due);
                     }
                 });
