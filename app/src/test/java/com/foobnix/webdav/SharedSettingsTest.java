@@ -120,4 +120,41 @@ public class SharedSettingsTest {
         assertEquals(5, s.savedAt);
         assertEquals("/storage/emulated/0/Download", s.displayPath);
     }
+
+    private static SettingsMerge.Result fromServer(String key, String value) {
+        final SettingsMerge.Result r = new SettingsMerge.Result();
+        r.merged.put(key, value);
+        r.fromRemote.add(key);
+        return r;
+    }
+
+    @Test
+    public void anOldIndigoFromTheServerBecomesTheForest() {
+        final String indigo = String.valueOf(0xFF3949AB);
+        final String forest = String.valueOf(0xFF2E6B4F);
+        final Map<String, String> oldServer = new HashMap<>();
+        oldServer.put("tintThemeColor", indigo);
+
+        // a reinstall: the server copy, written before "Forest and gold", wins
+        SettingsMerge.Result r = fromServer("tintThemeColor", indigo);
+        SharedSettings.forestOldTint(r, oldServer);
+        assertEquals(forest, r.merged.get("tintThemeColor"));
+
+        // an indigo picked on a device that already moved to the forest is kept
+        final Map<String, String> newServer = new HashMap<>(oldServer);
+        newServer.put("isTintForest2", "true");
+        r = fromServer("tintThemeColor", indigo);
+        SharedSettings.forestOldTint(r, newServer);
+        assertEquals(indigo, r.merged.get("tintThemeColor"));
+
+        // any other colour, or one this device keeps, is left alone
+        final String navy = String.valueOf(0xFF1B2A4A);
+        r = fromServer("tintThemeColor", navy);
+        SharedSettings.forestOldTint(r, oldServer);
+        assertEquals(navy, r.merged.get("tintThemeColor"));
+        r = new SettingsMerge.Result();
+        r.merged.put("tintThemeColor", indigo);
+        SharedSettings.forestOldTint(r, oldServer);
+        assertEquals(indigo, r.merged.get("tintThemeColor"));
+    }
 }

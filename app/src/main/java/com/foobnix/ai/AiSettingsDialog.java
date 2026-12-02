@@ -20,6 +20,7 @@ import com.foobnix.android.utils.LOG;
 import com.foobnix.android.utils.TxtUtils;
 import com.foobnix.canvas.CanvasLook;
 import com.foobnix.canvas.CanvasParts;
+import com.foobnix.canvas.HelpTip;
 import com.foobnix.pdf.info.R;
 import com.foobnix.pdf.info.TintUtil;
 
@@ -176,6 +177,21 @@ public class AiSettingsDialog {
         });
         dialog.show();
         canvas(dialog, view);
+        help();
+    }
+
+    /** A "?" beside each setting whose name alone does not say what it does (after canvas()). */
+    private void help() {
+        HelpTip.add(show, R.string.help_ai_show);
+        HelpTip.add(bars, R.string.help_ai_bars);
+        HelpTip.add(sentences, R.string.help_ai_sentences);
+        HelpTip.add(xrayStyle, R.string.help_ai_xray);
+        HelpTip.add(updatedMarks, R.string.help_ai_updated);
+        HelpTip.add(language, activity.getString(R.string.ai_language), R.string.help_ai_language);
+        HelpTip.add(masterPrompt, activity.getString(R.string.ai_master_prompt), R.string.help_ai_master_prompt);
+        HelpTip.add(maxChars, activity.getString(R.string.ai_max_chars), R.string.help_ai_max_chars);
+        HelpTip.add(mapFromIdeas, R.string.help_ai_map_from_ideas);
+        HelpTip.add(useBatch, R.string.ai_batch_setting_info);
     }
 
     /**

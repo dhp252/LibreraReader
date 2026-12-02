@@ -50,6 +50,12 @@ public class AppSP {
     public String rootPath1 = getRootDir();
     /** The old default folders (Librera) were looked at once: renamed, or kept (StorageSetup). */
     public boolean storageMigrated = false;
+    /**
+     * The current profile was picked by the app (a first run, a reinstall) and held no data then,
+     * not chosen by the user: when a profile with data shows up later (a WebDAV sync brought it,
+     * the storage became readable), the next start opens that one instead.
+     */
+    public boolean autoProfile = false;
 
     // Eye mode (F-010): on this device only (D-91)
     public boolean eyeExplained = false;
@@ -119,8 +125,9 @@ public class AppSP {
 
     /**
      * The root folder. With no saved profile (a first run, also after a reinstall) the profiles
-     * already on the device are used ({@link StorageSetup#findExisting}); only when there are none
-     * does an empty default profile start in {@code Yggdrasil/}. Nothing is downloaded. Without
+     * already on the device are used ({@link StorageSetup#findExisting}, one with data first); only
+     * when there are none does an empty default profile start in {@code Yggdrasil/}. While the
+     * profile is one the app picked without data ({@link #autoProfile}), each start looks again. Nothing is downloaded. Without
      * the storage permission the app's private folder stands in until the permission is granted:
      * then the choice is made again, on the next call.
      */
@@ -130,24 +137,44 @@ public class AppSP {
             LOG.d("rootPath2", "storage permission granted: choose the profile again");
             instance.currentProfile = "";
         }
+        if (!instance.currentProfile.isEmpty() && instance.autoProfile && !autoChecked
+                && Android6.canWrite(c) && !instance.isTempRoot(c)) {
+            // once per start, before the profile is set up: an empty profile the app made is
+            // left for one that holds data (never deleted)
+            autoChecked = true;
+            final StorageSetup.Choice found = find();
+            if (found != null && found.hasData && !found.same(instance.rootPath1, instance.currentProfile)) {
+                LOG.d("rootPath2", "auto profile left for one with data", found.root, found.profile);
+                instance.rootPath1 = found.root;
+                instance.currentProfile = found.profile;
+                instance.autoProfile = false;
+                if (sp != null) {
+                    save();
+                }
+            } else if (found != null && found.hasData) {
+                instance.autoProfile = false;
+                if (sp != null) {
+                    save();
+                }
+            }
+        }
         if(instance.currentProfile.isEmpty()) {
             if (!Android6.canWrite(c)) {
                 instance.rootPath1 = getTempDir(c);
                 instance.currentProfile = defaultProfile();
+                instance.autoProfile = true;
             } else {
-                StorageSetup.Choice found = null;
-                try {
-                    found = StorageSetup.findExisting();
-                } catch (Exception e) {
-                    LOG.e(e);
-                }
+                final StorageSetup.Choice found = find();
                 if (found != null) {
                     instance.rootPath1 = found.root;
                     instance.currentProfile = found.profile;
+                    instance.autoProfile = !found.hasData;
                 } else {
                     instance.rootPath1 = getRootDir();
                     instance.currentProfile = defaultProfile();
+                    instance.autoProfile = true;
                 }
+                autoChecked = true;
             }
             if (sp != null) {
                 save();
@@ -155,6 +182,18 @@ public class AppSP {
         }
         LOG.d("rootPath2","getRootPath-2",rootPath1, currentProfile);
         return instance.rootPath1;
+    }
+
+    /** {@link #getRootPath} looked for a better profile than the one the app picked, this start. */
+    private static boolean autoChecked = false;
+
+    private static StorageSetup.Choice find() {
+        try {
+            return StorageSetup.findExisting();
+        } catch (Exception e) {
+            LOG.e(e);
+            return null;
+        }
     }
 
     public void load(Context c) {

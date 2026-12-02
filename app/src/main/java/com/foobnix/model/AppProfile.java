@@ -248,6 +248,8 @@ public class AppProfile {
 
     public static void saveCurrent(Context c, String name) {
         AppSP.get().currentProfile = name;
+        // the user's own choice: never switched away from by the app
+        AppSP.get().autoProfile = false;
         save(c);
 
     }

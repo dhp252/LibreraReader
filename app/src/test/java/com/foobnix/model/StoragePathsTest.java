@@ -2,6 +2,10 @@ package com.foobnix.model;
 
 import org.junit.Test;
 
+import java.io.File;
+import java.io.FileOutputStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.util.Arrays;
 import java.util.Collections;
 
@@ -88,16 +92,63 @@ public class StoragePathsTest {
         assertNull(StoragePaths.rewriteText(null, OLD, NEW));
     }
 
-    @Test
-    public void pickProfileTakesTheOneUsedLast() {
-        assertEquals("Work", StoragePaths.pickProfile(Arrays.asList("Librera", "Work", "Kids"), Arrays.asList(10L, 30L, 20L)));
+    private static StoragePaths.Found found(String root, String name, long lastUsed, int data) {
+        return new StoragePaths.Found(root, name, lastUsed, data);
     }
 
     @Test
-    public void pickProfileOnATieTakesTheFirstByName() {
-        assertEquals("kids", StoragePaths.pickProfile(Arrays.asList("Librera", "kids"), Arrays.asList(0L, 0L)));
-        assertEquals("Only", StoragePaths.pickProfile(Collections.singletonList("Only"), null));
-        assertNull(StoragePaths.pickProfile(Collections.<String>emptyList(), null));
+    public void pickTakesTheOneUsedLast() {
+        assertEquals("Work", StoragePaths.pick(Arrays.asList(
+                found(NEW, "Librera", 10, 1), found(NEW, "Work", 30, 1), found(NEW, "Kids", 20, 1))).name);
+    }
+
+    @Test
+    public void pickPrefersAProfileWithDataOverAnEmptyNewerOne() {
+        // a reinstall made an empty "Yggdrasil" profile; the AI results sit in the old Librera one
+        final StoragePaths.Found pick = StoragePaths.pick(Arrays.asList(
+                found(NEW, "Yggdrasil", 500, 0), found(OLD, "Librera", 100, 12)));
+        assertEquals("Librera", pick.name);
+        assertEquals(OLD, pick.root);
+        // the same when the profile with data came from the server and this device never used it
+        assertEquals("Librera", StoragePaths.pick(Arrays.asList(
+                found(NEW, "Yggdrasil", 500, 0), found(NEW, "Librera", 0, 3))).name);
+    }
+
+    @Test
+    public void pickWithoutDataStillTakesTheOneUsedLast() {
+        assertEquals("B", StoragePaths.pick(Arrays.asList(found(NEW, "A", 1, 0), found(OLD, "B", 2, 0))).name);
+    }
+
+    @Test
+    public void pickOnATieTakesMoreDataThenTheFirstRootThenTheFirstByName() {
+        assertEquals("B", StoragePaths.pick(Arrays.asList(found(NEW, "A", 0, 1), found(NEW, "B", 0, 5))).name);
+        assertEquals(NEW, StoragePaths.pick(Arrays.asList(found(NEW, "A", 0, 1), found(OLD, "A", 0, 1))).root);
+        assertEquals("kids", StoragePaths.pick(Arrays.asList(found(NEW, "Librera", 0, 0), found(NEW, "kids", 0, 0))).name);
+        assertEquals("Only", StoragePaths.pick(Collections.singletonList(found(NEW, "Only", 0, 0))).name);
+        assertNull(StoragePaths.pick(Collections.<StoragePaths.Found>emptyList()));
+    }
+
+    @Test
+    public void userDataCountsResultsAndNonEmptyLists() throws Exception {
+        final File profile = Files.createTempDirectory("profile.").toFile();
+        assertEquals(0, StoragePaths.userData(profile));
+        write(new File(profile, "app-Progress.json"), "{}");
+        write(new File(profile, "app-Bookmarks.json"), "{\n}");
+        assertEquals(0, StoragePaths.userData(profile));
+        new File(profile, "ai").mkdirs();
+        new File(profile, "assist").mkdirs();
+        write(new File(profile, "ai/Book.json"), "{\"kinds\":{\"summary\":\"text\"}}");
+        write(new File(profile, "assist/Book.json"), "{\"recall\":[1,2,3]}");
+        write(new File(profile, "ai/Book.json.tmp"), "{\"partial\":true,\"x\":1}");
+        write(new File(profile, "app-Recent.json"), "[\"/storage/emulated/0/Books/a.epub\"]");
+        assertEquals(3, StoragePaths.userData(profile));
+        assertEquals(0, StoragePaths.userData(new File(profile, "missing")));
+    }
+
+    private static void write(File file, String text) throws Exception {
+        try (FileOutputStream out = new FileOutputStream(file)) {
+            out.write(text.getBytes(StandardCharsets.UTF_8));
+        }
     }
 
     @Test

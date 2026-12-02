@@ -321,8 +321,13 @@ public class AppState {
     // "0#1,1#1,2#1,3#1,4#1,5#1,6#0,7#1";BETA
     public String tabsOrder9 = DEFAULTS_TABS_ORDER;
     public int tintThemeColor = Color.parseColor(STYLE_COLORS.get(DEFAULT_STYLE_COLOR));
-    /** Set once the old default theme colour (indigo) has been moved to the forest (CanvasLook.forestThemeColor). */
-    public boolean isTintForestMigrated = false;
+    /**
+     * Set once the old default theme colour (indigo) has been moved to the forest
+     * (CanvasLook.forestThemeColor). "2": the first flag (isTintForestMigrated) was set on installs
+     * where the server copy of the settings then brought the indigo back (a reinstall), so the move
+     * runs once more under a new name; WebDAV's SharedSettings.forestOldTint stops it coming back.
+     */
+    public boolean isTintForest2 = false;
     public boolean isUiTextColor = false;
     public int uiTextColor = Color.BLUE;
     public int uiTextColorUser = Color.MAGENTA;
@@ -819,9 +824,9 @@ public class AppState {
         IO.readObj(AppProfile.syncState, instance);
         // "Forest and gold": an install still on the old default indigo moves to the forest, once
         // (a colour the reader picked is kept, and so is the indigo when picked again later)
-        if (!instance.isTintForestMigrated) {
+        if (!instance.isTintForest2) {
             instance.tintThemeColor = com.foobnix.canvas.CanvasLook.forestThemeColor(instance.tintThemeColor);
-            instance.isTintForestMigrated = true;
+            instance.isTintForest2 = true;
         }
     }
 

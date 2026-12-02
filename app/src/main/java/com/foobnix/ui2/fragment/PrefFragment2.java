@@ -1870,6 +1870,7 @@ public class PrefFragment2 extends UIFragment {
                                                                                                           Dialog dialog) {
                                                                                 if (new File(nPath).canWrite()) {
                                                                                     AppSP.get().rootPath1 = nPath;
+                                                                                    AppSP.get().autoProfile = false;
                                                                                     new File(nPath, "Fonts").mkdirs();
                                                                                     asButton(rootFolder,
                                                                                             TxtUtils.smallPathFormat(

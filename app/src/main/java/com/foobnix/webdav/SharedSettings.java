@@ -5,6 +5,7 @@ import android.content.Context;
 import com.foobnix.ai.AiSettings;
 import com.foobnix.android.utils.LOG;
 import com.foobnix.model.AppProfile;
+import com.foobnix.canvas.CanvasLook;
 import com.foobnix.model.AppState;
 import com.foobnix.pdf.info.model.BookCSS;
 
@@ -109,6 +110,9 @@ final class SharedSettings {
         final long localTime = localFile == null ? 0 : localFile.lastModified();
         final SettingsMerge.Result result = SettingsMerge.merge(read(baseFile), local, remote.values,
                 remote.time == 0 || localTime > remote.time);
+        if (settings instanceof AppState) {
+            forestOldTint(result, remote.values);
+        }
 
         if (!result.fromRemote.isEmpty()) {
             final Map<String, String> values = new HashMap<>();
@@ -184,6 +188,25 @@ final class SharedSettings {
     }
 
     /** The shared settings of a settings object, as text (same fields as its own JSON file). */
+    static final String TINT = "tintThemeColor";
+    static final String TINT_MIGRATED = "isTintForest2";
+
+    /**
+     * "Forest and gold" (AppState.load moves a local old indigo to the forest once): a server copy
+     * written before that, which still holds the old default indigo, would bring it back, above all
+     * on a reinstall, where the server copy wins. Its indigo becomes the forest; an indigo from a
+     * device that already moved (it shares {@code isTintForest2}) was picked and is kept.
+     */
+    static void forestOldTint(SettingsMerge.Result result, Map<String, String> remote) {
+        if (remote == null || !result.fromRemote.contains(TINT) || "true".equals(remote.get(TINT_MIGRATED))) {
+            return;
+        }
+        final String value = result.merged.get(TINT);
+        if (String.valueOf(CanvasLook.OLD_DEFAULT_THEME_COLOR).equals(value)) {
+            result.merged.put(TINT, String.valueOf(CanvasLook.ACCENT));
+        }
+    }
+
     static Map<String, String> fieldsOf(Object settings) throws IllegalAccessException {
         final Map<String, String> out = new LinkedHashMap<>();
         for (Field f : settings.getClass().getDeclaredFields()) {
