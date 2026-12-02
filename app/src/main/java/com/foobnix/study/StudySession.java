@@ -3,10 +3,8 @@ package com.foobnix.study;
 import android.app.Activity;
 import android.widget.Toast;
 
-import com.foobnix.ai.AiHighlightDialog;
 import com.foobnix.ai.AiHighlights;
 import com.foobnix.ai.AiJobs;
-import com.foobnix.ai.AiSummaryDialog;
 import com.foobnix.ai.BookChapters;
 import com.foobnix.ai.BookText;
 import com.foobnix.android.utils.Apps;
@@ -338,25 +336,6 @@ public final class StudySession {
             list.add(note);
         }
         return out;
-    }
-
-    public void summary(BookChapters.Range range) {
-        AiSummaryDialog.show(owner, dc, range);
-    }
-
-    /** Marks the chapter by its ideas: must-read paragraphs and key sentences (design-2026-10-21-layered-marks.md). */
-    public void prepare(BookChapters.Range range) {
-        AiHighlightDialog.start(owner, dc, range);
-    }
-
-    /** The chapter has its ideas marked. */
-    public boolean prepared(BookChapters.Range range) {
-        final com.foobnix.ai.AiStore.Chapter c = AiHighlights.get().data().chapter(range.key);
-        return c != null && !c.ideas.isEmpty();
-    }
-
-    public void ideas(BookChapters.Range range) {
-        com.foobnix.ai.AiIdeasDialog.showKey(owner, dc, range.key);
     }
 
     /** Minutes for a chapter at the reader's speed, by its label. */

@@ -303,7 +303,6 @@ public final class BookMapView {
         if (idle && !book.isEmpty()) {
             menu.getMenu(R.drawable.glyphicons_17_bin, R.string.map_delete, this::delete);
         }
-        menu.getMenu(R.drawable.glyphicons_137_cogwheel, R.string.ai_settings, () -> AiSettingsDialog.show(a, null));
         menu.show();
     }
 

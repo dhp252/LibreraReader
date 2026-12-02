@@ -5,7 +5,6 @@ import android.content.res.ColorStateList;
 import android.graphics.PorterDuff;
 import android.view.View;
 import android.widget.ImageView;
-import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 
@@ -14,8 +13,8 @@ import com.foobnix.canvas.CanvasLook;
 import com.foobnix.pdf.info.R;
 
 /**
- * The AI dialogs (F-004) in the canvas look: the summary, the key passages progress and the
- * ideas of a chapter. Their titles stay as written (a book's or a chapter's name); the rest
+ * The AI dialogs (F-004) in the canvas look: the summary and the key passages progress. Their
+ * titles stay as written (a book's or a chapter's name); the rest
  * follows {@link CanvasDialogs}. Nothing happens unless {@link CanvasLook#isOn()}.
  */
 public final class CanvasAi {
@@ -67,37 +66,6 @@ public final class CanvasAi {
             if (note != null) {
                 t.text(note, CanvasLook.TEXT_SMALL + 1, 400, t.muted());
                 note.setAlpha(1f);
-            }
-        } catch (Exception e) {
-            LOG.e(e);
-        }
-    }
-
-    /** AiIdeasDialog, shown: the counts as a mono label, each idea in ink, a tappable one with a ripple. */
-    public static void ideas(AlertDialog d, LinearLayout list) {
-        if (d == null || list == null || !CanvasLook.isOn()) {
-            return;
-        }
-        try {
-            CanvasDialogs.style(d);
-            final Tone t = Tone.of(d.getContext());
-            for (int i = 0; i < list.getChildCount(); i++) {
-                final View v = list.getChildAt(i);
-                if (!(v instanceof TextView)) {
-                    continue;
-                }
-                final TextView tv = (TextView) v;
-                if (i == 0) {
-                    t.label(tv, false);
-                    tv.setAlpha(1f);
-                    tv.setPadding(tv.getPaddingLeft(), tv.getPaddingTop(), tv.getPaddingRight(), CanvasLook.dp(6));
-                } else {
-                    t.text(tv, CanvasLook.TEXT_BODY, 400, t.ink());
-                    tv.setLineSpacing(0, 1.2f);
-                    if (tv.hasOnClickListeners()) {
-                        tv.setBackground(t.ripple());
-                    }
-                }
             }
         } catch (Exception e) {
             LOG.e(e);
