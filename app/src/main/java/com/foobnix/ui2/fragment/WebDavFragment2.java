@@ -32,6 +32,7 @@ import com.foobnix.canvas.CanvasLook;
 import com.foobnix.canvas.library.LibraryTabs;
 import com.foobnix.pdf.info.view.MyPopupMenu;
 import com.foobnix.pdf.info.view.MyProgressBar;
+import com.foobnix.pdf.info.wrapper.PopupHelper;
 import com.foobnix.pdf.info.wrapper.UITab;
 import com.foobnix.pdf.search.activity.msg.MessageSync;
 import com.foobnix.ui2.FileMetaCore;
@@ -47,6 +48,8 @@ import com.foobnix.webdav.WebDavCovers;
 import com.foobnix.webdav.WebDavDialog;
 import com.foobnix.webdav.WebDavDownloads;
 import com.foobnix.webdav.WebDavListings;
+import com.foobnix.webdav.WebDavSort;
+import com.foobnix.ui2.SortBar;
 
 import org.greenrobot.eventbus.Subscribe;
 import org.greenrobot.eventbus.ThreadMode;
@@ -111,10 +114,17 @@ public class WebDavFragment2 extends UIFragment<FileMeta> {
     private EditText filterLine;
     private TextView countBooks;
     private ImageView cleanFilter, sortBy, onGridList, menu2, downloadAll;
+    /** "Date ↓": the bar's short name of the sort; a tap opens the sort menu (DHP 2026-12-05). */
+    private TextView sortLabel;
     /** The queue of "Download all" has been shown in the status line: its summary is due when it ends. */
     private boolean queueShown;
     private boolean refreshPending;
-    private final WebDavDownloads.Listener downloadListener = path -> ui(this::onDownloads);
+    private final WebDavDownloads.Listener downloadListener = path -> ui(() -> {
+        if (path != null) {
+            openIfWaitedFor(path);
+        }
+        onDownloads();
+    });
     /** Server-only books, by server path: their cover entry (if any) and metadata JSON (if any). */
     private final Map<String, WebDavClient.Entry> coverOfBook = new ConcurrentHashMap<>();
     private final Map<String, String> metaOfBook = new ConcurrentHashMap<>();
@@ -125,7 +135,18 @@ public class WebDavFragment2 extends UIFragment<FileMeta> {
     private volatile String folder = WebDav.BOOKS;
     /** The server entry behind each item shown, by the item's path (item path or local path). */
     private final Map<String, WebDavClient.Entry> entries = new ConcurrentHashMap<>();
-    private volatile boolean downloading;
+    /**
+     * Books being fetched for a cover tap, by server path: a second tap on the same book does not
+     * start it twice, while a tap on another book still works (DHP 2026-12-05: one flag for the
+     * whole tab ignored every other tap while one book came down).
+     */
+    private final java.util.Set<String> opening = ConcurrentHashMap.newKeySet();
+    /**
+     * Books whose cover was tapped while they were waiting or coming down (from their badge, from
+     * "Download all"), by server path, with "open with another app": each opens when it arrives,
+     * if the tab is still on screen (DHP 2026-12-05).
+     */
+    private final Map<String, Pair<WebDavClient.Entry, Boolean>> openWhenHere = new ConcurrentHashMap<>();
     private int mode = -1;
     private final WebDavCoverMaker coverMaker = new WebDavCoverMaker();
     /** The tab is on screen (selected and resumed): covers are made only then. */
@@ -235,6 +256,7 @@ public class WebDavFragment2 extends UIFragment<FileMeta> {
             onLongClick(item);
             return true;
         });
+        adapter.setOnCloudBadgeClickListener(this::onBadge);
         // favorites are for books on this device; server-only items have no heart
         final com.foobnix.android.utils.ResultResponse2<FileMeta, FileMetaAdapter> star = DefaultListeners.getOnStarClick(getActivity());
         adapter.setOnStarClickListener((item, a) -> !WebDavCovers.isItem(item.getPath()) && star.onResultRecive(item, a));
@@ -244,6 +266,7 @@ public class WebDavFragment2 extends UIFragment<FileMeta> {
         countBooks = view.findViewById(R.id.countBooks);
         cleanFilter = view.findViewById(R.id.cleanFilter);
         sortBy = view.findViewById(R.id.sortBy);
+        sortLabel = view.findViewById(R.id.sortLabel);
         onGridList = view.findViewById(R.id.onGridList);
         menu2 = view.findViewById(R.id.menu2);
 
@@ -275,6 +298,10 @@ public class WebDavFragment2 extends UIFragment<FileMeta> {
             showItems();
             return true;
         });
+        if (sortLabel != null) {
+            sortLabel.setOnClickListener(this::sortPopup);
+            sortLabel.setOnLongClickListener(v -> sortBy.performLongClick());
+        }
         onGridList.setOnClickListener(v -> modePopup());
 
         onBack.setOnClickListener(v -> up());
@@ -341,18 +368,25 @@ public class WebDavFragment2 extends UIFragment<FileMeta> {
 
     private void modePopup() {
         final MyPopupMenu p = new MyPopupMenu(getActivity(), onGridList);
-        final int[] names = {R.string.list, R.string.compact, R.string.grid, R.string.cover};
+        final int[] names = {R.string.list, R.string.compact, R.string.grid};
         final int[] icons = {R.drawable.my_glyphicons_114_paragraph_justify, R.drawable.my_glyphicons_114_justify_compact,
-                R.drawable.glyphicons_157_thumbnails, R.drawable.glyphicons_158_thumbnails_small};
-        final int[] modes = {AppState.MODE_LIST, AppState.MODE_LIST_COMPACT, AppState.MODE_GRID, AppState.MODE_COVERS};
+                R.drawable.glyphicons_157_thumbnails};
+        final int[] modes = {AppState.MODE_LIST, AppState.MODE_LIST_COMPACT, AppState.MODE_GRID};
         for (int i = 0; i < names.length; i++) {
             final int chosen = modes[i];
             p.getMenu().add(names[i]).setIcon(icons[i]).setOnMenuItemClickListener((MenuItem item) -> {
-                AppState.get().webdavMode = chosen;
+                // Picking Grid while on Covers keeps the titles off (DHP 2026-12-05).
+                if (chosen != AppState.MODE_GRID || !PopupHelper.isGrid(AppState.get().webdavMode)) {
+                    AppState.get().webdavMode = chosen;
+                }
                 applyMode();
                 return false;
             });
         }
+        PopupHelper.addTitlesUnderCovers(p, getActivity(), AppState.get().webdavMode, m -> {
+            AppState.get().webdavMode = m;
+            applyMode();
+        });
         p.show();
     }
 
@@ -370,6 +404,16 @@ public class WebDavFragment2 extends UIFragment<FileMeta> {
                         return false;
                     });
         }
+        SortBar.addDirectionRows(p, getActivity(), AppState.get().webdavSortAsc, up -> {
+            AppState.get().webdavSortAsc = up;
+            showItems();
+        });
+        // downloaded books above cloud-only ones inside the chosen sort; folders stay first (DHP 2026-12-05)
+        p.getMenu().addCheckbox(getString(R.string.sort_on_this_device_first), AppState.get().webdavLocalFirst,
+                (buttonView, isChecked) -> {
+                    AppState.get().webdavLocalFirst = isChecked;
+                    showItems();
+                });
         p.show();
     }
 
@@ -401,9 +445,19 @@ public class WebDavFragment2 extends UIFragment<FileMeta> {
         if (cleanFilter != null) {
             cleanFilter.setVisibility(filter.isEmpty() ? View.GONE : View.VISIBLE);
         }
-        if (sortBy != null) {
+        if (sortBy != null && getActivity() != null) {
             sortBy.setImageResource(AppState.get().webdavSortAsc ? R.drawable.glyphicons_476_sort_attributes
                     : R.drawable.glyphicons_477_sort_attributes_alt);
+            final boolean asc = AppState.get().webdavSortAsc;
+            final int by = AppState.get().webdavSortBy;
+            final int keyRes = by == SORT_DATE ? R.string.by_date : by == SORT_SIZE ? R.string.by_size
+                    : R.string.by_file_name;
+            final int shortRes = by == SORT_DATE ? R.string.sort_short_date : by == SORT_SIZE
+                    ? R.string.sort_short_size : R.string.sort_short_name;
+            final String description = getString(R.string.cd_sort_results) + " " + getString(keyRes) + ", "
+                    + SortBar.orderName(getActivity(), asc);
+            sortBy.setContentDescription(description);
+            SortBar.showLabel(sortLabel, getActivity(), shortRes, asc, description);
         }
     }
 
@@ -420,27 +474,54 @@ public class WebDavFragment2 extends UIFragment<FileMeta> {
     }
 
     private Comparator<FileMeta> comparator() {
+        // the order itself lives in WebDavSort, which has a unit test: folders first, then (with
+        // "On this device first") downloaded before cloud-only, then the key, then the name
         final int by = AppState.get().webdavSortBy;
         final boolean asc = AppState.get().webdavSortAsc;
-        return (a, b) -> {
-            final boolean folderA = WebDavCovers.isFolderItem(a.getPath());
-            final boolean folderB = WebDavCovers.isFolderItem(b.getPath());
-            if (folderA != folderB) {
-                return folderA ? -1 : 1;
-            }
-            final WebDavClient.Entry ea = entries.get(a.getPath());
-            final WebDavClient.Entry eb = entries.get(b.getPath());
-            int result = 0;
-            if (by == SORT_DATE && ea != null && eb != null) {
-                result = Long.compare(ea.lastModified, eb.lastModified);
-            } else if (by == SORT_SIZE && ea != null && eb != null) {
-                result = Long.compare(ea.size, eb.size);
-            }
-            if (result == 0) {
-                result = nameOf(a).compareToIgnoreCase(nameOf(b));
-            }
-            return asc ? result : -result;
-        };
+        final boolean localFirst = AppState.get().webdavLocalFirst;
+        return (a, b) -> WebDavSort.compare(new SortRow(a), new SortRow(b), by, asc, localFirst);
+    }
+
+    /** A row of the list seen by {@link WebDavSort}: its listing entry, and whether it is on the device. */
+    private final class SortRow implements WebDavSort.Item {
+        private final FileMeta item;
+        private final WebDavClient.Entry entry;
+
+        SortRow(FileMeta item) {
+            this.item = item;
+            this.entry = entries.get(item.getPath());
+        }
+
+        @Override
+        public boolean isFolder() {
+            return WebDavCovers.isFolderItem(item.getPath());
+        }
+
+        @Override
+        public boolean isLocal() {
+            // a downloaded book is a file on the device; a cloud-only one has a webdav: path
+            return !WebDavCovers.isItem(item.getPath());
+        }
+
+        @Override
+        public String name() {
+            return nameOf(item);
+        }
+
+        @Override
+        public boolean hasInfo() {
+            return entry != null;
+        }
+
+        @Override
+        public long date() {
+            return entry == null ? 0 : entry.lastModified;
+        }
+
+        @Override
+        public long size() {
+            return entry == null ? 0 : entry.size;
+        }
     }
 
     @Override
@@ -694,7 +775,7 @@ public class WebDavFragment2 extends UIFragment<FileMeta> {
 
     private boolean busy() {
         synchronized (beingListed) {
-            return downloading || beingListed.containsKey(folder);
+            return !opening.isEmpty() || beingListed.containsKey(folder);
         }
     }
 
@@ -871,6 +952,12 @@ public class WebDavFragment2 extends UIFragment<FileMeta> {
         super.onResume();
         WebDavDownloads.get().removeListener(downloadListener);
         WebDavDownloads.get().addListener(downloadListener);
+        // a book tapped while it came down that arrived (or stopped) while the tab was away does not open now
+        for (String path : new ArrayList<>(openWhenHere.keySet())) {
+            if (WebDavDownloads.get().stateOf(path) == WebDavDownloads.NONE) {
+                openWhenHere.remove(path);
+            }
+        }
         onDownloads();
         setShown(getActivity() instanceof MainTabs2 && ((MainTabs2) getActivity()).isCurrentTab(this));
     }
@@ -999,6 +1086,8 @@ public class WebDavFragment2 extends UIFragment<FileMeta> {
                         if (!local.delete()) {
                             LOG.d("WebDAV cannot delete", local);
                         }
+                        // a book fetched a moment ago offers its download badge again at once
+                        WebDavDownloads.get().forget(entry.path);
                         populate();
                     } else if (action.equals(a.getString(R.string.erase_marks_row))) {
                         com.foobnix.annotation.EraseMarks.ask(a, local.getPath());
@@ -1058,7 +1147,7 @@ public class WebDavFragment2 extends UIFragment<FileMeta> {
      */
     private void openBook(final WebDavClient.Entry entry, final boolean otherApp) {
         final Activity a = getActivity();
-        if (a == null || downloading) {
+        if (a == null) {
             return;
         }
         final FolderSync books = WebDav.books(a, WebDavCovers.sharedClient(a));
@@ -1067,38 +1156,141 @@ public class WebDavFragment2 extends UIFragment<FileMeta> {
             show(a, local, otherApp);
             return;
         }
-        if (WebDavDownloads.get().stateOf(entry.path) == WebDavDownloads.ACTIVE) {
-            // already coming down (Download all): its cover shows how far; a tap does not start it twice
+        if (opening.contains(entry.path)) {
+            // this book's tap is being answered already; other books' taps are not held up
             return;
         }
-        downloading = true;
+        final WebDavDownloads downloads = WebDavDownloads.get();
+        if (downloads.stateOf(entry.path) != WebDavDownloads.NONE) {
+            // coming down already (its badge, Download all): it opens when it arrives instead of
+            // being fetched twice, and one still waiting goes first (DHP 2026-12-05)
+            openWhenHere.put(entry.path, new Pair<>(entry, otherApp));
+            downloads.hurry(entry.path);
+            setStatus(getString(R.string.webdav_badge_open_when_here, entry.getName()));
+            return;
+        }
+        opening.add(entry.path);
         setStatus(getString(R.string.download) + ": " + entry.getName() + " …");
         showProgress();
         final Context c = a.getApplicationContext();
         background(() -> {
             try {
                 // the same fetch and the same progress as the queue's, so the cover shows it
-                if (WebDavDownloads.get().fetchNow(entry, fetcher(c))) {
+                if (downloads.fetchNow(entry, fetcher(c))) {
                     final File downloaded = books.localFileOf(entry);
                     ui(() -> {
                         setStatus(null);
                         populate();
                         show(getActivity(), downloaded, otherApp);
                     });
+                } else if (downloads.stateOf(entry.path) != WebDavDownloads.NONE) {
+                    // the queue took it up just before: it opens when it arrives
+                    openWhenHere.put(entry.path, new Pair<>(entry, otherApp));
+                    ui(() -> openIfWaitedFor(entry.path));
+                } else {
+                    // cancelled from its badge: nothing opens, and there is nothing to report
+                    ui(() -> setStatus(null));
                 }
             } finally {
-                downloading = false;
+                opening.remove(entry.path);
                 ui(this::showProgress);
             }
         });
     }
 
+    /**
+     * A book tapped while it was coming down has arrived or stopped: it opens now if it arrived
+     * and the tab is still on screen; otherwise the wish is dropped (the book stays downloaded).
+     */
+    private void openIfWaitedFor(String serverPath) {
+        final WebDavDownloads downloads = WebDavDownloads.get();
+        if (!openWhenHere.containsKey(serverPath) || downloads.stateOf(serverPath) != WebDavDownloads.NONE) {
+            return;
+        }
+        final Pair<WebDavClient.Entry, Boolean> waiting = openWhenHere.remove(serverPath);
+        final Activity a = getActivity();
+        if (waiting == null || a == null) {
+            return;
+        }
+        setStatus(null);
+        if (downloads.arrivedAgo(serverPath) < 0) {
+            // cancelled, or failed (its badge's outcome or the run's summary says so)
+            return;
+        }
+        populate();
+        if (!shown) {
+            return;
+        }
+        final File local = WebDav.books(a, WebDavCovers.sharedClient(a)).localFileOf(waiting.first);
+        if (local != null && local.isFile()) {
+            show(a, local, Boolean.TRUE.equals(waiting.second));
+        }
+    }
+
+    /**
+     * The download badge on a cloud-only cover (DHP 2026-12-05): ↓ fetches the book without
+     * opening it, a tap on a book waiting or coming down cancels it (and a tap on its cover meant
+     * to open it is forgotten with it).
+     */
+    private void onBadge(String serverPath) {
+        final Activity a = getActivity();
+        if (a == null || serverPath == null) {
+            return;
+        }
+        final WebDavDownloads downloads = WebDavDownloads.get();
+        if (downloads.stateOf(serverPath) != WebDavDownloads.NONE) {
+            openWhenHere.remove(serverPath);
+            downloads.cancel(serverPath);
+            return;
+        }
+        final WebDavClient.Entry entry = entryOf(serverPath);
+        if (entry == null) {
+            LOG.d("WebDAV badge: not in the listing", serverPath);
+            return;
+        }
+        // not part of "Download all": the cover shows its progress, the status line only a failure
+        downloads.download(entry, fetcher(a.getApplicationContext()), (book, arrived, error) -> ui(() -> {
+            if (arrived) {
+                // the dimmed cover becomes the local book (its tick shows a moment first)
+                populate();
+            } else if (error != null) {
+                setStatus(getString(R.string.webdav_badge_failed, book.getName(), error));
+            }
+        }));
+    }
+
+    /** The listed book at a server path, null when the folder shown does not hold it. */
+    private WebDavClient.Entry entryOf(String serverPath) {
+        for (WebDavClient.Entry e : entries.values()) {
+            if (!e.directory && serverPath.equals(e.path)) {
+                return e;
+            }
+        }
+        return null;
+    }
+
     /** Fetches a server book into the books folder and makes its library entry; holds the application context only. */
     private static WebDavDownloads.Fetcher fetcher(final Context app) {
-        return (entry, progress, cancel) -> {
-            final FolderSync books = WebDav.books(app, WebDavCovers.sharedClient(app));
-            final File downloaded = books.downloadOnDemand(entry, cancel, progress);
-            FileMetaCore.createMetaIfNeed(downloaded.getPath(), true);
+        return new WebDavDownloads.Fetcher() {
+            @Override
+            public void fetch(WebDavClient.Entry entry, WebDavClient.Progress progress, WebDavClient.Cancel cancel) throws java.io.IOException {
+                final FolderSync books = WebDav.books(app, WebDavCovers.sharedClient(app));
+                // cancelled: an IOException and no file left (WebDavClient.download deletes its .part)
+                final File downloaded = books.downloadOnDemand(entry, cancel, progress);
+                FileMetaCore.createMetaIfNeed(downloaded.getPath(), true);
+            }
+
+            /** The path of the book's local item in the tab (build: createMetaIfNeed(local.getPath())), for its arrival tick. */
+            @Override
+            public String localPathOf(WebDavClient.Entry entry) {
+                try {
+                    final File local = WebDav.books(app, WebDavCovers.sharedClient(app)).localFileOf(entry);
+                    return local == null ? null : local.getPath();
+                } catch (RuntimeException e) {
+                    LOG.e(e, "WebDAV local path of", entry.path);
+                    return null;
+                }
+            }
         };
     }
 

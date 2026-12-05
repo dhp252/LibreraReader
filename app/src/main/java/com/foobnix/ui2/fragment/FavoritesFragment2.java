@@ -34,6 +34,7 @@ import com.foobnix.pdf.info.view.MyPopupMenu;
 import com.foobnix.pdf.info.wrapper.PopupHelper;
 import com.foobnix.pdf.search.activity.msg.NotifyAllFragments;
 import com.foobnix.ui2.AppDB;
+import com.foobnix.ui2.SortBar;
 import com.foobnix.ui2.adapter.FileMetaAdapter;
 
 import org.greenrobot.eventbus.EventBus;
@@ -172,6 +173,8 @@ public class FavoritesFragment2 extends UIFragment<FileMeta> {
                 onSort.setImageResource(
                         AppState.get().sortByFavoriteReverse ? R.drawable.glyphicons_477_sort_attributes_alt :
                                 R.drawable.glyphicons_476_sort_attributes);
+                onSort.setContentDescription(getString(R.string.cd_sort_results) + ", "
+                        + SortBar.orderName(getActivity(), !AppState.get().sortByFavoriteReverse));
                 populate();
                 return true;
             }
@@ -180,7 +183,8 @@ public class FavoritesFragment2 extends UIFragment<FileMeta> {
 
         onSort.setImageResource(AppState.get().sortByFavoriteReverse ? R.drawable.glyphicons_477_sort_attributes_alt :
                 R.drawable.glyphicons_476_sort_attributes);
-        onSort.setContentDescription(getString(R.string.cd_sort_results));
+        onSort.setContentDescription(getString(R.string.cd_sort_results) + ", "
+                + SortBar.orderName(getActivity(), !AppState.get().sortByFavoriteReverse));
 
         onSort.setOnClickListener(new OnClickListener() {
 
@@ -228,6 +232,17 @@ public class FavoritesFragment2 extends UIFragment<FileMeta> {
                             }
                         });
                 }
+                // Ascending / Descending rows, the same as the long press; sortByFavoriteReverse
+                // is the inverted flag, so ascending is "not reversed" (DHP 2026-12-05)
+                SortBar.addDirectionRows(menu, getActivity(), !AppState.get().sortByFavoriteReverse, up -> {
+                    AppState.get().sortByFavoriteReverse = !up;
+                    onSort.setImageResource(
+                            AppState.get().sortByFavoriteReverse ? R.drawable.glyphicons_477_sort_attributes_alt :
+                                    R.drawable.glyphicons_476_sort_attributes);
+                    onSort.setContentDescription(getString(R.string.cd_sort_results) + ", "
+                            + SortBar.orderName(getActivity(), up));
+                    populate();
+                });
                 menu.show();
             }
         });
@@ -304,17 +319,15 @@ public class FavoritesFragment2 extends UIFragment<FileMeta> {
 
         List<Integer> names = Arrays.asList(R.string.list, //
                 R.string.compact, //
-                R.string.grid, //
-                R.string.cover//
+                R.string.grid//
                                            );
 
         final List<Integer> icons = Arrays.asList(R.drawable.my_glyphicons_114_paragraph_justify, //
                 R.drawable.my_glyphicons_114_justify_compact, //
-                R.drawable.glyphicons_157_thumbnails, //
-                R.drawable.glyphicons_158_thumbnails_small //
+                R.drawable.glyphicons_157_thumbnails //
                                                  );
         final List<Integer> actions =
-                Arrays.asList(AppState.MODE_LIST, AppState.MODE_LIST_COMPACT, AppState.MODE_GRID, AppState.MODE_COVERS);
+                Arrays.asList(AppState.MODE_LIST, AppState.MODE_LIST_COMPACT, AppState.MODE_GRID);
 
         for (int i = 0; i < names.size(); i++) {
             final int index = i;
@@ -324,7 +337,10 @@ public class FavoritesFragment2 extends UIFragment<FileMeta> {
              .setOnMenuItemClickListener(new OnMenuItemClickListener() {
 
                  @Override public boolean onMenuItemClick(MenuItem item) {
-                     AppState.get().starsMode = actions.get(index);
+                     // Picking Grid while on Covers keeps the titles off (DHP 2026-12-05).
+                     if (actions.get(index) != AppState.MODE_GRID || !PopupHelper.isGrid(AppState.get().starsMode)) {
+                         AppState.get().starsMode = actions.get(index);
+                     }
                      image.setImageResource(icons.get(index));
 
                      onGridList();
@@ -333,6 +349,11 @@ public class FavoritesFragment2 extends UIFragment<FileMeta> {
                  }
              });
         }
+
+        PopupHelper.addTitlesUnderCovers(p, getActivity(), AppState.get().starsMode, m -> {
+            AppState.get().starsMode = m;
+            onGridList();
+        });
 
         // Emptying the shelf sits under the same mark as it does on the Recent tab, and asks
         // before it does anything.

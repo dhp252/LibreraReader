@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- the view-mode popups (List, Compact, Grid): a checkbox that puts the titles under the covers
+         in Grid. Grid with it off is the old Covers layout (DHP 2026-12-05); English only.
+         Escape every ' and " (aapt2 fails the build on a bare one). -->
+    <string name="titles_under_covers">Titles under covers</string>
+</resources>

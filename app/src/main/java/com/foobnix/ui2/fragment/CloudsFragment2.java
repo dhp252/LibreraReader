@@ -347,9 +347,9 @@ public class CloudsFragment2 extends UIFragment<FileMeta> {
         MyPopupMenu p = new MyPopupMenu(getActivity(), onGridList);
         PopupHelper.addPROIcon(p, getActivity());
 
-        List<Integer> names = Arrays.asList(R.string.list, R.string.compact, R.string.grid, R.string.cover);
-        final List<Integer> icons = Arrays.asList(R.drawable.my_glyphicons_114_paragraph_justify, R.drawable.my_glyphicons_114_justify_compact, R.drawable.glyphicons_157_thumbnails, R.drawable.glyphicons_158_thumbnails_small);
-        final List<Integer> actions = Arrays.asList(AppState.MODE_LIST, AppState.MODE_LIST_COMPACT, AppState.MODE_GRID, AppState.MODE_COVERS);
+        List<Integer> names = Arrays.asList(R.string.list, R.string.compact, R.string.grid);
+        final List<Integer> icons = Arrays.asList(R.drawable.my_glyphicons_114_paragraph_justify, R.drawable.my_glyphicons_114_justify_compact, R.drawable.glyphicons_157_thumbnails);
+        final List<Integer> actions = Arrays.asList(AppState.MODE_LIST, AppState.MODE_LIST_COMPACT, AppState.MODE_GRID);
 
         for (int i = 0; i < names.size(); i++) {
             final int index = i;
@@ -357,13 +357,21 @@ public class CloudsFragment2 extends UIFragment<FileMeta> {
 
                 @Override
                 public boolean onMenuItemClick(MenuItem item) {
-                    AppState.get().cloudMode = actions.get(index);
+                    // Picking Grid while on Covers keeps the titles off (DHP 2026-12-05).
+                    if (actions.get(index) != AppState.MODE_GRID || !PopupHelper.isGrid(AppState.get().cloudMode)) {
+                        AppState.get().cloudMode = actions.get(index);
+                    }
                     onGridList.setImageResource(icons.get(index));
                     onGridList();
                     return false;
                 }
             });
         }
+
+        PopupHelper.addTitlesUnderCovers(p, getActivity(), AppState.get().cloudMode, m -> {
+            AppState.get().cloudMode = m;
+            onGridList();
+        });
 
         p.show();
     }

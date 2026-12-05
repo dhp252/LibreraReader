@@ -32,6 +32,9 @@ import com.foobnix.android.utils.ResultResponse2;
 import com.foobnix.android.utils.StringDB;
 import com.foobnix.android.utils.TxtUtils;
 import com.foobnix.canvas.library.CloudCoverBadge;
+import com.foobnix.canvas.library.CoverMarks;
+import com.foobnix.canvas.library.CoverOverlays;
+import com.foobnix.canvas.library.CoverState;
 import com.foobnix.canvas.library.LibraryRows;
 import com.foobnix.dao2.FileMeta;
 import com.foobnix.model.AppData;
@@ -260,12 +263,15 @@ public class FileMetaAdapter extends AppRecycleAdapter<FileMeta, RecyclerView.Vi
 
             }).into(holder.image);
 
-            holder.imageParent.setVisibility(AppState.get().isShowImages ? View.VISIBLE : View.GONE);
+            // a grid tile keeps its cover frame without images, as a short strip: the type and the
+            // book menu live on it now (bindFileMetaView)
+            holder.imageParent.setVisibility(AppState.get().isShowImages || holder.coverMarks != null ? View.VISIBLE : View.GONE);
 
             String path = fileMeta.getPath();
             Clouds.showHideCloudImage(holder.cloudImage, path);
             if (holder.cloudBadge != null) {
                 holder.cloudBadge.bind(WebDavCovers.isItem(path) && !WebDavCovers.isFolderItem(path) ? WebDavCovers.serverPathOf(path) : null);
+                holder.cloudBadge.wire(onCloudBadgeClickListener, onCloudBadgeClickListener == null ? null : path);
             }
 
         } else if (holderAll instanceof TagViewHolder) {
@@ -789,53 +795,46 @@ public class FileMetaAdapter extends AppRecycleAdapter<FileMeta, RecyclerView.Vi
             holder.idPercentText.setVisibility(View.INVISIBLE);
         }
 
-        if (adapterType == ADAPTER_GRID && recentProgress > 0f) {
-            holder.idPercentText.setText("" + (int) (100 * recentProgress) + "%");
-            if (AppState.get().coverBigSize < IMG.TWO_LINE_COVER_SIZE) {
-                holder.browserExt.setVisibility(View.GONE);
+        // A grid tile has no "20%" under its cover any more: the progress is a line on the cover
+        // and the type a pill on it (DHP 2026-12-05), bound with the cover's size further down.
+
+        // a grid tile has no heart view at all; the list rows keep theirs, hidden below
+        if (holder.star != null) {
+            if (fileMeta.getIsStar() == null || fileMeta.getIsStar() == false) {
+                holder.star.setImageResource(R.drawable.glyphicons_9_heart_empty);
             } else {
-                holder.browserExt.setVisibility(View.VISIBLE);
+                holder.star.setImageResource(R.drawable.glyphicons_13_heart);
             }
-        } else if (adapterType == ADAPTER_GRID) {
-            holder.idPercentText.setText("");
-            holder.browserExt.setVisibility(View.VISIBLE);
+            TintUtil.setTintImageWithAlpha(holder.star, holder.parent.getContext() instanceof MainTabs2 ? TintUtil.getColorInDayNighth() : TintUtil.getColorInDayNighthBook());
+
+            if (onStarClickListener != null) {
+                holder.star.setContentDescription(holder.c.getString(fileMeta.getIsStar() != null && fileMeta.getIsStar() ? R.string.remove_from_favorites : R.string.add_to_favorites));
+                holder.star.setOnClickListener(new OnClickListener() {
+
+                    @Override
+                    public void onClick(View v) {
+                        onStarClickListener.onResultRecive(fileMeta, FileMetaAdapter.this);
+                    }
+                });
+
+                holder.star.setOnLongClickListener(new OnLongClickListener() {
+
+                    @Override
+                    public boolean onLongClick(View v) {
+                        Dialogs.showTagsDialog((FragmentActivity) v.getContext(), new File(fileMeta.getPath()), false, new Runnable() {
+
+                            @Override
+                            public void run() {
+                                notifyDataSetChanged();
+                            }
+                        });
+                        return true;
+                    }
+                });
+            }
+            // no heart on a book's tile: Add to / Remove from Favorites is in its long-press menu (DHP 2026-12-02)
+            holder.star.setVisibility(View.GONE);
         }
-
-
-        if (fileMeta.getIsStar() == null || fileMeta.getIsStar() == false) {
-            holder.star.setImageResource(R.drawable.glyphicons_9_heart_empty);
-        } else {
-            holder.star.setImageResource(R.drawable.glyphicons_13_heart);
-        }
-        TintUtil.setTintImageWithAlpha(holder.star, holder.parent.getContext() instanceof MainTabs2 ? TintUtil.getColorInDayNighth() : TintUtil.getColorInDayNighthBook());
-
-        if (onStarClickListener != null) {
-            holder.star.setContentDescription(holder.c.getString(fileMeta.getIsStar() != null && fileMeta.getIsStar() ? R.string.remove_from_favorites : R.string.add_to_favorites));
-            holder.star.setOnClickListener(new OnClickListener() {
-
-                @Override
-                public void onClick(View v) {
-                    onStarClickListener.onResultRecive(fileMeta, FileMetaAdapter.this);
-                }
-            });
-
-            holder.star.setOnLongClickListener(new OnLongClickListener() {
-
-                @Override
-                public boolean onLongClick(View v) {
-                    Dialogs.showTagsDialog((FragmentActivity) v.getContext(), new File(fileMeta.getPath()), false, new Runnable() {
-
-                        @Override
-                        public void run() {
-                            notifyDataSetChanged();
-                        }
-                    });
-                    return true;
-                }
-            });
-        }
-        // no heart on a book's tile: Add to / Remove from Favorites is in its long-press menu (DHP 2026-12-02)
-        holder.star.setVisibility(View.GONE);
 
         if (holder.signIcon != null) {
             holder.signIcon.setOnClickListener(new OnClickListener() {
@@ -887,6 +886,34 @@ public class FileMetaAdapter extends AppRecycleAdapter<FileMeta, RecyclerView.Vi
             } else {
                 lp.width = LayoutParams.WRAP_CONTENT;
                 lp.height = LayoutParams.WRAP_CONTENT;
+            }
+
+            // The marks on the cover (DHP 2026-12-05): type pill top left, ⋮ top right, the
+            // reading state along the foot and in the lower corner. Placed on the cover's frame,
+            // so with covers not cropped (FIT_CENTER) they keep to the frame, not the picture.
+            if (holder.coverMarks != null) {
+                final String coverPath = fileMeta.getPath();
+                // a WebDAV or cloud item is not on the device: its own badge has the corner
+                final boolean remote = WebDavCovers.isItem(coverPath) || (coverPath != null && coverPath.startsWith(Clouds.PREFIX_CLOUD));
+                final int coverState = CoverState.of(fileMeta.getIsRecentProgress(), fileMeta.getIsRecentTime(), remote);
+                holder.coverMarks.bind(coverState, CoverState.fraction(fileMeta.getIsRecentProgress()));
+
+                // Without images the frame stays as a short strip above the title, tall enough
+                // for ⋮ and the corner mark (or the WebDAV badge) one above the other, so the
+                // pill and ⋮ stay in reach.
+                final boolean images = AppState.get().isShowImages;
+                holder.image.setVisibility(images ? View.VISIBLE : View.GONE);
+                if (!images && holder.imageParent.getLayoutParams() != null) {
+                    holder.imageParent.getLayoutParams().height = Dips.dpToPx(72);
+                }
+
+                CoverOverlays.fit(holder.browserExt, holder.menu, sizeDP, TxtUtils.isNotEmpty(bookExt));
+                CoverOverlays.paint(holder.browserExt, holder.menu, holder.cloudImage, holder.coverMarks, false);
+
+                // the "42% read" that was text under the cover is now said, not shown
+                final String said = CoverOverlays.say(holder.c, coverState, fileMeta.getIsRecentProgress());
+                holder.parent.setContentDescription(holder.getString(R.string.book) + " " + fileMeta.getAuthor() + " " + fileMeta.getTitle() + " " + fileMeta.getExt()
+                                                    + (said.isEmpty() ? "" : ", " + said));
             }
 
         } else {
@@ -956,7 +983,9 @@ public class FileMetaAdapter extends AppRecycleAdapter<FileMeta, RecyclerView.Vi
         if (holder.layoutBootom != null) {
             boolean coversOnly = adapterType == ADAPTER_COVERS;
             holder.layoutBootom.setVisibility(coversOnly ? View.GONE : View.VISIBLE);
-            holder.infoLayout.setVisibility(coversOnly ? View.GONE : View.VISIBLE);
+            if (holder.infoLayout != null) {
+                holder.infoLayout.setVisibility(coversOnly ? View.GONE : View.VISIBLE);
+            }
             // In covers the tile is the cover and nothing else. The card that carries the
             // title in the grid would only draw a pale edge around it, and the sheet the
             // image is backed by would show wherever the cover does not fill it.
@@ -986,7 +1015,10 @@ public class FileMetaAdapter extends AppRecycleAdapter<FileMeta, RecyclerView.Vi
             }
         }
 
-        TintUtil.setTintImageWithAlpha(holder.menu, holder.parent.getContext() instanceof MainTabs2 ? TintUtil.getColorInDayNighth() : TintUtil.getColorInDayNighthBook());
+        if (holder.coverMarks == null) {
+            // on a cover ⋮ is ink on the surface round CoverOverlays.paint gave it
+            TintUtil.setTintImageWithAlpha(holder.menu, holder.parent.getContext() instanceof MainTabs2 ? TintUtil.getColorInDayNighth() : TintUtil.getColorInDayNighthBook());
+        }
 
         if (holder.remove != null) {
             // The cross that drops a book takes the same day/night colour as the heart beside it,
@@ -1045,7 +1077,9 @@ public class FileMetaAdapter extends AppRecycleAdapter<FileMeta, RecyclerView.Vi
 
         if (tempValue == TEMP_VALUE_SERIES) {
             holder.menu.setVisibility(View.GONE);
-            holder.star.setVisibility(View.GONE);
+            if (holder.star != null) {
+                holder.star.setVisibility(View.GONE);
+            }
             if (holder.tags != null) {
                 holder.tags.setVisibility(View.GONE);
             }
@@ -1064,7 +1098,8 @@ public class FileMetaAdapter extends AppRecycleAdapter<FileMeta, RecyclerView.Vi
 
         TxtUtils.setInkTextView(holder.title, holder.author, holder.path, holder.browserExt, holder.size, holder.date, holder.series, holder.idPercentText);
 
-        Apps.accessibilityButtonSize(holder.star, holder.menu);
+        // ⋮ on a cover already has its 48 dp area (CoverOverlays.fit); 45 dp would shrink it
+        Apps.accessibilityButtonSize(holder.star, holder.coverMarks != null ? null : holder.menu);
 
         if (LibraryRows.isOn(holder.parent)) {
             LibraryRows.book(holder, adapterType == ADAPTER_GRID || adapterType == ADAPTER_COVERS,
@@ -1094,6 +1129,13 @@ public class FileMetaAdapter extends AppRecycleAdapter<FileMeta, RecyclerView.Vi
 
     public void setOnMenuClickListener(ResultResponse<FileMeta> onMenuClickListener) {
         this.onMenuClickListener = onMenuClickListener;
+    }
+
+    /** The WebDAV tab's: a tap on a cloud-only cover's download badge (null elsewhere: no badge button, no arrival tick). */
+    private CloudCoverBadge.OnBadgeClick onCloudBadgeClickListener;
+
+    public void setOnCloudBadgeClickListener(CloudCoverBadge.OnBadgeClick onCloudBadgeClickListener) {
+        this.onCloudBadgeClickListener = onCloudBadgeClickListener;
     }
 
     public void setOnDeleteClickListener(ResultResponse<FileMeta> onDeleteClickListener) {
@@ -1154,6 +1196,8 @@ public class FileMetaAdapter extends AppRecycleAdapter<FileMeta, RecyclerView.Vi
         public ImageView image, star, signIcon, menu, cloudImage;
         /** Dims the cover of a book only on the WebDAV server and shows its download (null in layouts without it). */
         public CloudCoverBadge cloudBadge;
+        /** The reading state on a grid tile's cover (null in list rows: browse_item_list has none). */
+        public CoverMarks coverMarks;
         public View authorParent, progresLayout, parent, remove, layoutBootom, infoLayout, idProgressBg, imageParent;
         /** What the card looks like when it carries a title, kept so covers can drop it. */
         private int cardColor;
@@ -1175,6 +1219,7 @@ public class FileMetaAdapter extends AppRecycleAdapter<FileMeta, RecyclerView.Vi
             image = (ImageView) view.findViewById(R.id.browserItemIcon);
             cloudImage = (ImageView) view.findViewById(R.id.cloudImage);
             cloudBadge = (CloudCoverBadge) view.findViewById(R.id.cloudBadge);
+            coverMarks = (CoverMarks) view.findViewById(R.id.coverMarks);
             star = (ImageView) view.findViewById(R.id.starIcon);
             //signIcon = (ImageView) view.findViewById(R.id.signIcon);
             idProgressBg = view.findViewById(R.id.idProgressBg);
