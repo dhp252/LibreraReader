@@ -742,9 +742,13 @@ public class WebDavFragment2 extends UIFragment<FileMeta> {
                 showFailure(error);
                 return;
             }
-            showOffline(false);
-            if (states != null) {
-                states.hide();
+            // the kept listing shown ahead of the server's answer does not say the server is back:
+            // the Offline chip and the greyed covers stay until the answer itself comes
+            if (last || !offline) {
+                showOffline(false);
+                if (states != null) {
+                    states.hide();
+                }
             }
             if (last) {
                 fetchMissingMeta(shown.metaToFetch);
@@ -1214,15 +1218,7 @@ public class WebDavFragment2 extends UIFragment<FileMeta> {
             return;
         }
         // copies left hidden by an app closed during an earlier bar
-        final File[] left = folder == null ? null : folder.listFiles();
-        if (left != null) {
-            final long now = System.currentTimeMillis();
-            for (File f : left) {
-                if (com.foobnix.canvas.library.UndoName.isStale(f.getName(), now) && !f.delete()) {
-                    LOG.d("WebDAV cannot delete", f);
-                }
-            }
-        }
+        com.foobnix.canvas.library.UndoName.sweep(folder, System.currentTimeMillis());
         // a book fetched a moment ago offers its download badge again at once
         WebDavDownloads.get().forget(entry.path);
         populate();

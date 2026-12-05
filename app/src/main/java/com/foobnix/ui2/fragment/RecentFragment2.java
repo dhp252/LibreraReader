@@ -118,6 +118,8 @@ public class RecentFragment2 extends UIFragment<FileMeta> {
         bindAuthorsSeriesAdapter(recentAdapter);
 
         recentAdapter.setOnDeleteClickListener(onDeleteRecentClick);
+        // the card's book is not a row any more: a long press on the card opens its options
+        continueCard.setOnLongPress(book -> DefaultListeners.getOnMenuClick(getActivity(), recentAdapter).onResultRecive(book));
 
         onGridList();
         populate();

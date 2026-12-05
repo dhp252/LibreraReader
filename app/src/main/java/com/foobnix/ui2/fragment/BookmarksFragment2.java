@@ -401,11 +401,11 @@ public class BookmarksFragment2 extends UIFragment<AppBookmark> {
     @Override
     public void populateDataInUI(List<AppBookmark> items) {
         if (AppState.get().bookmarksMode == AppState.BOOKMARK_MODE_BY_DATE) {
-            onListGrid.setImageResource(R.drawable.my_glyphicons_114_paragraph_justify);
+            onListGrid.setImageResource(com.foobnix.canvas.library.LibIcons.of(R.drawable.my_glyphicons_114_paragraph_justify));
             bookmarksAdapter.withPageNumber = true;
         } else if (AppState.get().bookmarksMode == AppState.BOOKMARK_MODE_BY_BOOK) {
             bookmarksAdapter.withPageNumber = false;
-            onListGrid.setImageResource(R.drawable.glyphicons_159_thumbnails_list);
+            onListGrid.setImageResource(com.foobnix.canvas.library.LibIcons.of(R.drawable.glyphicons_159_thumbnails_list));
         }
         if (TxtUtils.isNotEmpty(bookmarksEditSearch.getText().toString().toLowerCase(Locale.US).trim())) {
             bookmarksAdapter.withPageNumber = true;

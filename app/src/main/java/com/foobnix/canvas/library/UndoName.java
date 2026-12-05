@@ -63,4 +63,23 @@ public final class UndoName {
         final long stamp = stamp(name);
         return stamp > 0 && now - stamp > STALE_MS;
     }
+
+    /**
+     * Deletes the hidden copies in {@code folder} that an app closed during an earlier bar left
+     * behind (not the ones a bar may still be waiting on).
+     *
+     * @return how many were deleted
+     */
+    public static int sweep(java.io.File folder, long now) {
+        final java.io.File[] files = folder == null ? null : folder.listFiles();
+        int gone = 0;
+        if (files != null) {
+            for (java.io.File f : files) {
+                if (f.isFile() && isStale(f.getName(), now) && f.delete()) {
+                    gone++;
+                }
+            }
+        }
+        return gone;
+    }
 }

@@ -44,4 +44,20 @@ public class UndoNameTest {
         assertTrue(UndoName.isStale(hidden, 1000L + UndoName.STALE_MS + 1));
         assertFalse(UndoName.isStale("a.epub", Long.MAX_VALUE));
     }
+
+    @Test
+    public void sweepDeletesOnlyTheStaleHiddenCopies() throws Exception {
+        final java.io.File folder = java.nio.file.Files.createTempDirectory("undo-name").toFile();
+        final long now = 1733400000000L;
+        final java.io.File book = new java.io.File(folder, "a.epub");
+        final java.io.File fresh = new java.io.File(folder, UndoName.hide("b.epub", now - 5000L));
+        final java.io.File stale = new java.io.File(folder, UndoName.hide("c.epub", now - UndoName.STALE_MS - 1));
+        assertTrue(book.createNewFile() && fresh.createNewFile() && stale.createNewFile());
+        assertEquals(1, UndoName.sweep(folder, now));
+        assertTrue(book.exists());
+        assertTrue(fresh.exists());
+        assertFalse(stale.exists());
+        assertEquals(0, UndoName.sweep(null, now));
+        assertTrue(book.delete() && fresh.delete() && folder.delete());
+    }
 }

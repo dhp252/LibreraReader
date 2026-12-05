@@ -106,7 +106,11 @@ public final class BookSheet {
         if (Clouds.isCloud(path) && Clouds.isCacheFileExist(path)) {
             file = Clouds.getCacheFile(path);
         }
-        final Runnable deleteAction = onDelete != null ? onDelete : ownDelete(a, meta, onChanged);
+        // the sheet's own delete takes a file off this device; a Dropbox/Drive/OneDrive book is
+        // deleted in its cloud by the list's delete only, so without one Delete is not offered
+        // (a null action hides it in the book's Info too)
+        final boolean deletable = onDelete != null || !Clouds.isCloud(path);
+        final Runnable deleteAction = onDelete != null ? onDelete : deletable ? ownDelete(a, meta, onChanged) : null;
 
         if (!(a instanceof MainTabs2) || !CanvasLook.isOn()) {
             legacy(a, file, path, deleteAction);
@@ -126,7 +130,7 @@ public final class BookSheet {
             return;
         }
         try {
-            build(a, meta, file, local, onChanged, deleteAction, extras);
+            build(a, meta, file, local, onChanged, deleteAction, deletable, extras);
         } catch (Exception e) {
             LOG.e(e);
             legacy(a, file, path, deleteAction);
@@ -174,7 +178,7 @@ public final class BookSheet {
         };
     }
 
-    private static BookSheetPlan.Flags flags(Activity a, File file, boolean local, @Nullable Extras extras) {
+    private static BookSheetPlan.Flags flags(Activity a, File file, boolean local, boolean deletable, @Nullable Extras extras) {
         final String fp = file.getPath();
         final boolean sd = ExtUtils.isExteralSD(fp);
         final boolean cloud = Clouds.isCloud(fp);
@@ -201,7 +205,7 @@ public final class BookSheet {
         f.cloudsEnabled = AppsConfig.isCloudsEnable;
         f.canExportNotes = com.foobnix.annotation.AnnotationSession.supports(fp);
         f.isPdf = BookType.PDF.is(fp);
-        f.canDelete = (sd || cloud || file.canWrite()) && !fp.contains(AppProfile.PROFILE_PREFIX);
+        f.canDelete = deletable && (sd || cloud || file.canWrite()) && !fp.contains(AppProfile.PROFILE_PREFIX);
         return f;
     }
 
@@ -209,8 +213,8 @@ public final class BookSheet {
 
     private static void build(final Activity a, final FileMeta meta, final File file, final boolean local,
                               @Nullable final Runnable onChanged, final Runnable deleteAction,
-                              @Nullable final Extras extras) {
-        final BookSheetPlan plan = BookSheetPlan.of(flags(a, file, local, extras));
+                              final boolean deletable, @Nullable final Extras extras) {
+        final BookSheetPlan plan = BookSheetPlan.of(flags(a, file, local, deletable, extras));
         final Dialog[] dialog = new Dialog[1];
 
         final LinearLayout body = new LinearLayout(a);
@@ -481,9 +485,9 @@ public final class BookSheet {
         return r;
     }
 
-    /** Destructive rows: a red that reads on the page colour by day and by night (no red token yet). */
+    /** Destructive rows: the look's red (the selection bar's Delete has the same). */
     static int danger() {
-        return CanvasLook.isNight() ? 0xFFF2B8B5 : 0xFFB3261E;
+        return CanvasLook.danger();
     }
 
     private static int rowLabel(int action) {

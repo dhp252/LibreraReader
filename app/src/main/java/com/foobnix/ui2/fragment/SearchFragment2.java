@@ -362,6 +362,15 @@ public class SearchFragment2 extends UIFragment<FileMeta> {
 
     public void onGridList() {
         onGridList(AppState.get().libraryMode, onGridlList, searchAdapter, authorsAdapter);
+        // canvas look: under a Group by list the view button keeps the Layout's outline icon
+        // (the group has no outline twin; the button's description still names the group)
+        if (onGridlList != null && com.foobnix.canvas.CanvasLook.isOn() && LibraryView.isGroup(AppState.get().libraryMode)) {
+            final int layout = LibraryView.layoutOrDefault(AppState.get().libraryLayout);
+            onGridlList.setImageResource(com.foobnix.canvas.library.LibIcons.of(
+                    layout == AppState.MODE_LIST ? R.drawable.my_glyphicons_114_paragraph_justify
+                            : layout == AppState.MODE_LIST_COMPACT ? R.drawable.my_glyphicons_114_justify_compact
+                            : R.drawable.glyphicons_157_thumbnails));
+        }
     }
 
     public void initAutocomplition() {
@@ -1063,6 +1072,8 @@ public class SearchFragment2 extends UIFragment<FileMeta> {
         // tab runs on: the group when there is one, else the layout (LibraryView.effective).
         final AppState st = AppState.get();
         LibraryView.migrate(st);
+        // Back, a tap on an author or another device's settings move libraryMode: the ticks follow it
+        LibraryView.reconcile(st);
 
         final List<Integer> layoutNames = Arrays.asList(R.string.list, R.string.compact, R.string.grid);
         final List<Integer> layoutModes = Arrays.asList(AppState.MODE_LIST, AppState.MODE_LIST_COMPACT,
@@ -1175,6 +1186,8 @@ public class SearchFragment2 extends UIFragment<FileMeta> {
             return true;
 
         } else {
+            // Back from a Group by list: the grouping is left (the view menu shows None again)
+            AppState.get().libraryGroup = LibraryView.NO_GROUP;
             AppState.get().libraryMode = AppState.get().previousLibraryMode;
             onGridList();
             searchAndOrderAsync();

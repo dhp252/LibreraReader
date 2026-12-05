@@ -1157,12 +1157,42 @@ public class FileMetaAdapter extends AppRecycleAdapter<FileMeta, RecyclerView.Vi
                 paintSelection((FileMetaViewHolder) holder, getItem(position));
                 return;
             }
-            if (!(holder instanceof StarsLayoutViewHolder)) {
+            if (holder instanceof StarsLayoutViewHolder) {
+                // the row of starred books: its own adapter repaints, the row is not built again
+                // (built again it would scroll back to its start under the finger)
+                final RecyclerView.Adapter<?> inner = ((StarsLayoutViewHolder) holder).recyclerView.getAdapter();
+                if (inner instanceof FileMetaAdapter) {
+                    ((FileMetaAdapter) inner).setSelection(selection);
+                    ((FileMetaAdapter) inner).repaintSelection();
+                    return;
+                }
+            } else {
                 // folders, tags, heads: nothing of theirs changes
                 return;
             }
         }
         super.onBindViewHolder(holder, position, payloads);
+    }
+
+    /** The list this adapter fills (the selection bar keeps its last rows clear of the bar); null when none. */
+    private RecyclerView attachedList;
+
+    public RecyclerView getAttachedList() {
+        return attachedList;
+    }
+
+    @Override
+    public void onAttachedToRecyclerView(RecyclerView recyclerView) {
+        super.onAttachedToRecyclerView(recyclerView);
+        attachedList = recyclerView;
+    }
+
+    @Override
+    public void onDetachedFromRecyclerView(RecyclerView recyclerView) {
+        super.onDetachedFromRecyclerView(recyclerView);
+        if (attachedList == recyclerView) {
+            attachedList = null;
+        }
     }
 
     private static boolean onlySelection(List<Object> payloads) {

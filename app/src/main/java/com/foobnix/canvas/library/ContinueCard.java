@@ -110,6 +110,17 @@ public final class ContinueCard {
         button.setOnClickListener(click);
     }
 
+    /** What a long press on the card does with its book (the book's options: it is no longer a row of the list). */
+    public void setOnLongPress(final java.util.function.Consumer<FileMeta> onLongPress) {
+        root.setOnLongClickListener(v -> {
+            if (meta == null || onLongPress == null) {
+                return false;
+            }
+            onLongPress.accept(meta);
+            return true;
+        });
+    }
+
     private static LinearLayout.LayoutParams topMargin(int dp) {
         final LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT);

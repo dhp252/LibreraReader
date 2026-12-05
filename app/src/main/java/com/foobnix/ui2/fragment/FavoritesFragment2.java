@@ -341,7 +341,7 @@ public class FavoritesFragment2 extends UIFragment<FileMeta> {
                      if (actions.get(index) != AppState.MODE_GRID || !PopupHelper.isGrid(AppState.get().starsMode)) {
                          AppState.get().starsMode = actions.get(index);
                      }
-                     image.setImageResource(icons.get(index));
+                     image.setImageResource(com.foobnix.canvas.library.LibIcons.of(icons.get(index)));
 
                      onGridList();
 

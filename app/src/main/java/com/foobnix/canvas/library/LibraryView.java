@@ -64,6 +64,18 @@ public final class LibraryView {
         s.libraryViewMigrated = true;
     }
 
+    /**
+     * Keeps the two choices true to the mode the tab is on: Back, a tap on an author, or settings
+     * that came from another device change {@code libraryMode} alone.
+     */
+    public static void reconcile(AppState s) {
+        if (isGroup(s.libraryMode)) {
+            s.libraryGroup = s.libraryMode;
+        } else if (isLayout(s.libraryMode)) {
+            s.libraryLayout = s.libraryMode;
+        }
+    }
+
     /** Layout picked: Grid picked on Grid-without-titles keeps the titles off. */
     public static int pickLayout(int current, int picked) {
         if (picked == AppState.MODE_GRID && current == AppState.MODE_COVERS) {

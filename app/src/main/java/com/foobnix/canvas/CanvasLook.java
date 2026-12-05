@@ -73,6 +73,10 @@ public final class CanvasLook {
     public static final int WARN_LINE_N = 0xFF7A4A24;
     public static final int WARN_CARD_N = 0xFF2B2018;
 
+    // destructive actions (Delete, Remove from library): a red that reads on the page by day and by night
+    public static final int DANGER = 0xFFB3261E;
+    public static final int DANGER_N = 0xFFF2B8B5;
+
     // shapes and sizes, dp
     public static final int RADIUS_DP = 12;
     public static final int RADIUS_LARGE_DP = 14;
@@ -187,6 +191,11 @@ public final class CanvasLook {
 
     public static int sensorTint() {
         return isNight() ? SENSOR_TINT_N : SENSOR_TINT;
+    }
+
+    /** The words and icon of a destructive action. */
+    public static int danger() {
+        return isNight() ? DANGER_N : DANGER;
     }
 
     /** Text on an accent fill. */

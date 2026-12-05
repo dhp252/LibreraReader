@@ -361,7 +361,7 @@ public class CloudsFragment2 extends UIFragment<FileMeta> {
                     if (actions.get(index) != AppState.MODE_GRID || !PopupHelper.isGrid(AppState.get().cloudMode)) {
                         AppState.get().cloudMode = actions.get(index);
                     }
-                    onGridList.setImageResource(icons.get(index));
+                    onGridList.setImageResource(com.foobnix.canvas.library.LibIcons.of(icons.get(index)));
                     onGridList();
                     return false;
                 }

@@ -230,10 +230,55 @@ public final class SelectionBar {
         }
         if (!shown) {
             show();
-            // every book on screen gets its empty round
-            adapter.repaintSelection();
         }
+        // every book on screen gets its round, and a book shown twice (in the row of starred books
+        // and in the list) its tick in both places
+        adapter.repaintSelection();
         update();
+    }
+
+    // ---- the list's last rows stay clear of the bar ----------------------------------------------
+
+    private androidx.recyclerview.widget.RecyclerView padded;
+    private int paddedBottom;
+    private boolean paddedClip;
+
+    /** While selecting the list gets room at its foot for the bar, so its last books can be reached. */
+    private void padList() {
+        final androidx.recyclerview.widget.RecyclerView list = adapter.getAttachedList();
+        if (list == null || bar == null) {
+            return;
+        }
+        if (padded != list) {
+            unpadList();
+            padded = list;
+            paddedBottom = list.getPaddingBottom();
+            paddedClip = list.getClipToPadding();
+        }
+        final View content = a.findViewById(android.R.id.content);
+        if (content == null || bar.getHeight() == 0) {
+            return;
+        }
+        final int[] at = new int[2];
+        final int[] root = new int[2];
+        list.getLocationInWindow(at);
+        content.getLocationInWindow(root);
+        // how far the bar (where it rests, not where it slides in from) reaches up over the list
+        final int over = (at[1] - root[1] + list.getHeight()) - bar.getTop();
+        final int bottom = paddedBottom + (over > 0 ? over + CanvasLook.dp(8) : 0);
+        if (list.getPaddingBottom() != bottom) {
+            list.setClipToPadding(false);
+            list.setPadding(list.getPaddingLeft(), list.getPaddingTop(), list.getPaddingRight(), bottom);
+        }
+    }
+
+    private void unpadList() {
+        final androidx.recyclerview.widget.RecyclerView list = padded;
+        padded = null;
+        if (list != null) {
+            list.setPadding(list.getPaddingLeft(), list.getPaddingTop(), list.getPaddingRight(), paddedBottom);
+            list.setClipToPadding(paddedClip);
+        }
     }
 
     private void update() {
@@ -377,8 +422,9 @@ public final class SelectionBar {
 
     /**
      * Takes the downloaded copies off this device at once; Undo puts them back. Until the Undo
-     * bar goes each copy is only renamed to a hidden name beside it (hidden files are neither
-     * listed nor synced), and deleted when the bar goes without Undo.
+     * bar goes each copy is only renamed to a hidden name beside it ({@link UndoName}, the same
+     * as the book sheet's Remove download: neither listed nor synced, swept when left behind),
+     * and deleted when the bar goes without Undo.
      */
     private void onRemoveDownload() {
         final List<FileMeta> copies = downloadedCopies(ticked());
@@ -386,12 +432,14 @@ public final class SelectionBar {
             return;
         }
         final List<File[]> moved = new ArrayList<>();
+        final long now = System.currentTimeMillis();
+        final Set<File> swept = new LinkedHashSet<>();
         for (FileMeta m : copies) {
             final File file = new File(m.getPath());
-            final File hidden = new File(file.getParentFile(), "." + file.getName() + ".removed");
-            if (hidden.exists() && !hidden.delete()) {
-                LOG.d("Selection cannot clear", hidden);
-                continue;
+            final File hidden = new File(file.getParentFile(), UndoName.hide(file.getName(), now));
+            if (file.getParentFile() != null && swept.add(file.getParentFile())) {
+                // copies left hidden by an app closed during an earlier bar
+                UndoName.sweep(file.getParentFile(), now);
             }
             if (file.renameTo(hidden)) {
                 moved.add(new File[]{file, hidden});
@@ -416,8 +464,11 @@ public final class SelectionBar {
                 () -> {
                     if (settled.compareAndSet(false, true)) {
                         for (File[] pair : moved) {
-                            if (!pair[1].renameTo(pair[0])) {
-                                LOG.d("Selection cannot restore", pair[0]);
+                            // downloaded again meanwhile: that copy stays, the hidden one goes
+                            if (pair[0].exists() || !pair[1].renameTo(pair[0])) {
+                                if (!pair[1].delete()) {
+                                    LOG.d("Selection cannot restore", pair[0]);
+                                }
                             }
                         }
                         h.refresh();
@@ -426,7 +477,7 @@ public final class SelectionBar {
                 () -> {
                     if (settled.compareAndSet(false, true)) {
                         for (File[] pair : moved) {
-                            if (!pair[1].delete()) {
+                            if (pair[1].exists() && !pair[1].delete()) {
                                 LOG.d("Selection cannot delete", pair[1]);
                             }
                         }
@@ -579,6 +630,12 @@ public final class SelectionBar {
         }
         if (bar == null) {
             bar = build(a);
+            // once the bar has its place, and again when the insets move it: after the layout pass
+            bar.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> v.post(() -> {
+                if (shown) {
+                    padList();
+                }
+            }));
         }
         if (bar.getParent() == null) {
             final FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
@@ -614,6 +671,7 @@ public final class SelectionBar {
 
     private void hide() {
         shown = false;
+        unpadList();
         if (bar == null) {
             return;
         }
@@ -676,7 +734,7 @@ public final class SelectionBar {
         return card;
     }
 
-    /** A pill button: ink on the soft surface (Delete in the warning colour), a press in ink. */
+    /** A pill button: ink on the soft surface (Delete in the look's red, as in the book sheet), a press in ink. */
     private static TextView action(LinearLayout row, int label, boolean warn, View.OnClickListener click) {
         final Context c = row.getContext();
         final TextView b = new TextView(c);
@@ -685,7 +743,7 @@ public final class SelectionBar {
         b.setGravity(Gravity.CENTER);
         CanvasParts.text(b, CanvasLook.TEXT_TITLE, 600);
         if (warn) {
-            b.setTextColor(CanvasLook.WARN);
+            b.setTextColor(CanvasLook.danger());
         }
         final int h = CanvasLook.dp(14);
         b.setPadding(h, 0, h, 0);

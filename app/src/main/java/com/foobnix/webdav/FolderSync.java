@@ -817,6 +817,7 @@ public class FolderSync {
             return files;
         }
         final String rootPath = localRoot.getAbsolutePath();
+        final long now = System.currentTimeMillis();
         final Deque<File> pending = new ArrayDeque<>();
         pending.add(localRoot);
         while (!pending.isEmpty()) {
@@ -832,6 +833,10 @@ public class FolderSync {
                 final String relative = child.getAbsolutePath().substring(rootPath.length() + 1).replace(File.separatorChar, '/');
                 if (accept(relative)) {
                     files.put(relative, child);
+                } else if (com.foobnix.canvas.library.UndoName.isStale(child.getName(), now)) {
+                    // a removed download whose Undo bar is long gone (the app was closed during it);
+                    // one that cannot be deleted now is tried again at the next sync
+                    child.delete();
                 }
             }
         }
