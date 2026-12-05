@@ -86,6 +86,7 @@ import com.foobnix.sys.TempHolder;
 import com.foobnix.ui2.AppDB;
 import com.foobnix.ui2.FileMetaCore;
 import com.foobnix.ui2.MainTabs2;
+import com.foobnix.ui2.SortBar;
 import com.foobnix.ui2.adapter.DefaultListeners;
 import com.foobnix.ui2.adapter.FileMetaAdapter;
 import com.foobnix.ui2.fast.FastScrollRecyclerView;
@@ -303,6 +304,8 @@ import java.util.Map;
                 AppState.get().sortByReverse = !AppState.get().sortByReverse;
                 onSort.setImageResource(AppState.get().sortByReverse ? R.drawable.glyphicons_477_sort_attributes_alt :
                         R.drawable.glyphicons_476_sort_attributes);
+                onSort.setContentDescription(getString(R.string.cd_sort_results) + ", "
+                        + SortBar.orderName(getActivity(), !AppState.get().sortByReverse));
                 populate();
                 return true;
             }
@@ -327,7 +330,8 @@ import java.util.Map;
         onSort.setImageResource(AppState.get().sortByReverse ? R.drawable.glyphicons_477_sort_attributes_alt :
                 R.drawable.glyphicons_476_sort_attributes);
 
-        onSort.setContentDescription(getString(R.string.cd_sort_results));
+        onSort.setContentDescription(getString(R.string.cd_sort_results) + ", "
+                + SortBar.orderName(getActivity(), !AppState.get().sortByReverse));
 
         onAction = view.findViewById(R.id.onAction);
         editPath = (EditText) view.findViewById(R.id.editPath);
@@ -750,6 +754,16 @@ import java.util.Map;
                             }
                         });
                 }
+                // Ascending / Descending rows, the same as the long press; sortByReverse is the
+                // inverted flag, so ascending is "not reversed" (DHP 2026-12-05)
+                SortBar.addDirectionRows(menu, getActivity(), !AppState.get().sortByReverse, up -> {
+                    AppState.get().sortByReverse = !up;
+                    onSort.setImageResource(AppState.get().sortByReverse ? R.drawable.glyphicons_477_sort_attributes_alt :
+                            R.drawable.glyphicons_476_sort_attributes);
+                    onSort.setContentDescription(getString(R.string.cd_sort_results) + ", "
+                            + SortBar.orderName(getActivity(), up));
+                    populate();
+                });
                 menu.show();
             }
         });
@@ -1467,12 +1481,11 @@ import java.util.Map;
         MyPopupMenu p = new MyPopupMenu(getActivity(), onGridList);
         PopupHelper.addPROIcon(p, getActivity());
 
-        List<Integer> names = Arrays.asList(R.string.list, R.string.compact, R.string.grid, R.string.cover);
+        List<Integer> names = Arrays.asList(R.string.list, R.string.compact, R.string.grid);
         final List<Integer> icons = Arrays.asList(R.drawable.my_glyphicons_114_paragraph_justify,
-                R.drawable.my_glyphicons_114_justify_compact, R.drawable.glyphicons_157_thumbnails,
-                R.drawable.glyphicons_158_thumbnails_small);
+                R.drawable.my_glyphicons_114_justify_compact, R.drawable.glyphicons_157_thumbnails);
         final List<Integer> actions =
-                Arrays.asList(AppState.MODE_LIST, AppState.MODE_LIST_COMPACT, AppState.MODE_GRID, AppState.MODE_COVERS);
+                Arrays.asList(AppState.MODE_LIST, AppState.MODE_LIST_COMPACT, AppState.MODE_GRID);
 
         p.getMenu()
          .addCheckbox(getString(R.string.folder_preview), AppState.get().isFolderPreview,
@@ -1512,13 +1525,21 @@ import java.util.Map;
              .setOnMenuItemClickListener(new OnMenuItemClickListener() {
 
                  @Override public boolean onMenuItemClick(MenuItem item) {
-                     AppState.get().broseMode = actions.get(index);
+                     // Picking Grid while on Covers keeps the titles off (DHP 2026-12-05).
+                     if (actions.get(index) != AppState.MODE_GRID || !PopupHelper.isGrid(AppState.get().broseMode)) {
+                         AppState.get().broseMode = actions.get(index);
+                     }
                      onGridList.setImageResource(icons.get(index));
                      onGridList();
                      return false;
                  }
              });
         }
+
+        PopupHelper.addTitlesUnderCovers(p, getActivity(), AppState.get().broseMode, m -> {
+            AppState.get().broseMode = m;
+            onGridList();
+        });
 
         p.show();
 

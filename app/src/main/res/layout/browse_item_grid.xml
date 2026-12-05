@@ -15,6 +15,9 @@
         android:background="?android:attr/selectableItemBackground"
         android:orientation="vertical" >
 
+        <!-- The cover carries the book's marks (DHP 2026-12-05): the file type top left, the book
+             menu top right, the reading state along the foot and in the lower corner, the cloud
+             mark bottom left. Coloured in code (FileMetaAdapter, canvas.library.CoverOverlays). -->
         <androidx.cardview.widget.CardView
             android:id="@+id/imageParent"
             android:layout_width="wrap_content"
@@ -37,11 +40,52 @@
                 android:cropToPadding="true"
                 android:padding="0dip" />
 
+            <!-- progress line along the foot, finished tick or never-opened dot in the lower corner -->
+            <com.foobnix.canvas.library.CoverMarks
+                android:id="@+id/coverMarks"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
+
             <!-- dims the cover of a book only on the WebDAV server, with the arrow to fetch it -->
             <com.foobnix.canvas.library.CloudCoverBadge
                 android:id="@+id/cloudBadge"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent" />
+
+            <TextView
+                android:id="@+id/browserExt"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="top|start"
+                android:layout_margin="6dip"
+                android:ellipsize="end"
+                android:importantForAccessibility="no"
+                android:singleLine="true"
+                android:text="PDF"
+                android:textAllCaps="true"
+                android:textSize="10sp"
+                android:textStyle="bold" />
+
+            <ImageView
+                android:id="@+id/cloudImage"
+                android:layout_width="22dip"
+                android:layout_height="22dip"
+                android:layout_gravity="bottom|start"
+                android:layout_marginLeft="5dip"
+                android:layout_marginBottom="8dip"
+                android:importantForAccessibility="no"
+                android:padding="3dip"
+                android:src="@drawable/dropbox"
+                android:visibility="gone" />
+
+            <ImageView
+                android:id="@+id/itemMenu"
+                android:layout_width="48dip"
+                android:layout_height="48dip"
+                android:layout_gravity="top|end"
+                android:contentDescription="@string/book_menu"
+                android:padding="14dip"
+                android:src="@drawable/glyphicons_498_more_vertical" />
         </androidx.cardview.widget.CardView>
 
         <FrameLayout
@@ -49,6 +93,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content" />
 
+        <!-- title and author under the cover (Grid); hidden in Covers -->
         <LinearLayout
             android:id="@+id/layoutBootom"
             android:layout_width="match_parent"
@@ -73,81 +118,13 @@
                 style="@style/textLink"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginBottom="2dip"
                 android:ellipsize="end"
                 android:gravity="center_vertical"
                 android:padding="0dip"
                 android:singleLine="true"
                 android:text="Bom Marley"
                 android:textSize="12sp" />
-
-            <LinearLayout
-                android:id="@+id/infoLayout"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_gravity="bottom"
-                android:gravity="bottom"
-                android:weightSum="2"
-                android:orientation="horizontal" >
-
-                <TextView
-                    android:id="@+id/browserExt"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="2dip"
-                    android:layout_marginLeft="1dip"
-                    android:layout_marginRight="2dip"
-                    android:layout_weight="1"
-                    android:singleLine="true"
-                    android:text="PDF"
-                    android:textAllCaps="true"
-                    android:textSize="@dimen/text_subtitle"
-                    android:textStyle="normal" />
-
-                <TextView
-                    android:id="@+id/idPercentText"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="2dip"
-                    android:layout_marginLeft="2dip"
-                    android:layout_weight="1"
-                    android:ellipsize="end"
-                    android:singleLine="true"
-                    android:text="20%"
-                    android:textSize="@dimen/text_subtitle"
-                    android:textStyle="italic" />
-
-                <ImageView
-                    android:id="@+id/cloudImage"
-                    android:layout_width="@dimen/wh_button_small"
-                    android:layout_height="@dimen/wh_button_small"
-                    android:padding="3dip"
-                    android:layout_weight="0"
-                    android:src="@drawable/dropbox" />
-
-                <ImageView
-                    android:id="@+id/starIcon"
-                    style="@style/buttonWhite"
-                    android:layout_width="@dimen/row_action_size"
-                    android:layout_height="@dimen/row_action_size"
-                    android:padding="@dimen/row_action_pad"
-                    android:layout_weight="0"
-                    android:background="@drawable/bg_round_press"
-                    android:contentDescription="@string/add_to_favorites"
-                    android:src="@drawable/glyphicons_9_heart_empty"
-                    android:tint="@color/tint_gray" />
-
-
-                <ImageView
-                    android:id="@+id/itemMenu"
-                    android:layout_width="@dimen/row_action_size"
-                    android:layout_height="@dimen/row_action_size"
-                    android:padding="@dimen/row_action_pad"
-                    android:layout_weight="0"
-                    android:background="@drawable/bg_round_press"
-                    android:contentDescription="@string/book_menu"
-                    android:src="@drawable/glyphicons_498_more_vertical"
-                    android:tint="@color/tint_gray" />
-            </LinearLayout>
         </LinearLayout>
     </LinearLayout>
 

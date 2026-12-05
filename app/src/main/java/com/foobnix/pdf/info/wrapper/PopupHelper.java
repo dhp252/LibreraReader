@@ -19,6 +19,25 @@ import java.lang.reflect.Method;
 
 public class PopupHelper {
 
+    /**
+     * Grid and Covers are one layout now (DHP 2026-12-05): Covers is Grid with the titles switched off.
+     */
+    public static boolean isGrid(int mode) {
+        return mode == AppState.MODE_GRID || mode == AppState.MODE_COVERS;
+    }
+
+    /**
+     * The "Titles under covers" switch, shown only while the tab is on Grid or Covers (DHP 2026-12-05).
+     * Grid with the switch on is MODE_GRID; with it off it is MODE_COVERS.
+     */
+    public static void addTitlesUnderCovers(MyPopupMenu p, Context c, int mode, java.util.function.IntConsumer apply) {
+        if (!isGrid(mode)) {
+            return;
+        }
+        p.getMenu().addCheckbox(c.getString(R.string.titles_under_covers), mode == AppState.MODE_GRID,
+                (button, checked) -> apply.accept(checked ? AppState.MODE_GRID : AppState.MODE_COVERS));
+    }
+
     public static void updateGridOrListIcon(ImageView gridList, int libraryMode) {
         if (gridList == null) {
             return;
@@ -30,12 +49,10 @@ public class PopupHelper {
         } else if (libraryMode == AppState.MODE_LIST_COMPACT) {
             gridList.setImageResource(R.drawable.my_glyphicons_114_justify_compact);
             stringId = R.string.compact;
-        } else if (libraryMode == AppState.MODE_GRID) {
+        } else if (isGrid(libraryMode)) {
+            // Covers is Grid without titles (DHP 2026-12-05), so it shows the Grid icon and name too.
             gridList.setImageResource(R.drawable.glyphicons_157_thumbnails);
             stringId = R.string.grid;
-        } else if (libraryMode == AppState.MODE_COVERS) {
-            gridList.setImageResource(R.drawable.glyphicons_158_thumbnails_small);
-            stringId = R.string.cover;
         } else if (libraryMode == AppState.MODE_AUTHORS) {
             gridList.setImageResource(R.drawable.glyphicons_4_user);
             stringId = R.string.author;

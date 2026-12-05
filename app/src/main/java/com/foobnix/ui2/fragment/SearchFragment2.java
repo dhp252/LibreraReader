@@ -80,6 +80,7 @@ import com.foobnix.ui2.AdsFragmentActivity;
 import com.foobnix.ui2.AppDB;
 import com.foobnix.ui2.AppDB.SEARCH_IN;
 import com.foobnix.ui2.AppDB.SORT_BY;
+import com.foobnix.ui2.SortBar;
 import com.foobnix.ui2.BooksService;
 import com.foobnix.ui2.adapter.AuthorsAdapter2;
 import com.foobnix.ui2.adapter.FileMetaAdapter;
@@ -118,6 +119,8 @@ public class SearchFragment2 extends UIFragment<FileMeta> {
     FileMetaAdapter searchAdapter;
     AuthorsAdapter2 authorsAdapter;
     TextView countBooks, layoutErrorOnRestart;
+    /** "Date ↓": the bar's short name of the sort; a tap opens the sort menu (DHP 2026-12-05). */
+    TextView sortLabel;
     Handler handler;
     ImageView sortBy, sortOrder, myAutoCompleteImage, cleanFilter, menu2;
     View secondTopPanel, layoutError;
@@ -416,6 +419,7 @@ public class SearchFragment2 extends UIFragment<FileMeta> {
         isLibraryReady = true;
         cleanFilter = (ImageView) view.findViewById(R.id.cleanFilter);
         sortBy = (ImageView) view.findViewById(R.id.sortBy);
+        sortLabel = (TextView) view.findViewById(R.id.sortLabel);
         sortOrder = (ImageView) view.findViewById(R.id.sortOrder);
         menu2 = (ImageView) view.findViewById(R.id.menu2);
         myAutoCompleteImage = (ImageView) view.findViewById(R.id.myAutoCompleteImage);
@@ -491,6 +495,8 @@ public class SearchFragment2 extends UIFragment<FileMeta> {
             }
         });
         sortOrder.setVisibility(View.GONE);
+        sortLabel.setOnClickListener(v -> sortByPopup(v));
+        sortLabel.setOnLongClickListener(v -> sortBy.performLongClick());
 
         bindAdapter(searchAdapter);
 
@@ -712,6 +718,10 @@ public class SearchFragment2 extends UIFragment<FileMeta> {
         // The mark alone says what it opens, so the field being sorted on is left to it.
         sortBy.setContentDescription(getString(R.string.cd_sort_results) + " " + getString(
                 AppDB.SORT_BY.getByID(AppState.get().sortBy).getResName()) + ", " + order);
+        // the bar says it in words too, "Date ↓" (DHP 2026-12-05)
+        SortBar.showLabel(sortLabel, getActivity(),
+                SortBar.shortRes(AppDB.SORT_BY.getByID(AppState.get().sortBy)), AppState.get().isSortAsc,
+                sortBy.getContentDescription().toString());
 
         populate();
 
@@ -910,6 +920,7 @@ public class SearchFragment2 extends UIFragment<FileMeta> {
             searchEditText.setEnabled(true);
             sortBy.setEnabled(true);
             sortBy.setVisibility(View.VISIBLE);
+            sortLabel.setVisibility(View.VISIBLE);
 
             searchAdapter.clearItems();
             searchAdapter.getItemsList()
@@ -930,6 +941,7 @@ public class SearchFragment2 extends UIFragment<FileMeta> {
             searchEditText.setEnabled(false);
             sortBy.setEnabled(false);
             sortBy.setVisibility(View.INVISIBLE);
+            sortLabel.setVisibility(View.GONE);
 
             String empty = "";
             if (AppState.get().libraryMode == AppState.MODE_AUTHORS) {
@@ -1015,6 +1027,12 @@ public class SearchFragment2 extends UIFragment<FileMeta> {
                      }
                  });
         }
+        // Ascending / Descending rows, the same as the long press (DHP 2026-12-05)
+        SortBar.addDirectionRows(popup, getActivity(), AppState.get().isSortAsc, up -> {
+            AppState.get().isSortAsc = up;
+            recyclerView.scrollToPosition(0);
+            searchAndOrderAsync();
+        });
         popup.show();
     }
 
@@ -1028,7 +1046,6 @@ public class SearchFragment2 extends UIFragment<FileMeta> {
         List<Integer> names = Arrays.asList(R.string.list, //
                 R.string.compact, //
                 R.string.grid, //
-                R.string.cover, //
                 R.string.author, //
                 R.string.genre, //
                 R.string.serie, //
@@ -1040,7 +1057,6 @@ public class SearchFragment2 extends UIFragment<FileMeta> {
         final List<Integer> icons = Arrays.asList(R.drawable.my_glyphicons_114_paragraph_justify, //
                 R.drawable.my_glyphicons_114_justify_compact, //
                 R.drawable.glyphicons_157_thumbnails, //
-                R.drawable.glyphicons_158_thumbnails_small, //
                 R.drawable.glyphicons_4_user, //
                 R.drawable.glyphicons_66_tag, //
                 R.drawable.glyphicons_115_list, //
@@ -1050,7 +1066,6 @@ public class SearchFragment2 extends UIFragment<FileMeta> {
                 R.drawable.glyphicons_589_book_open);
         final List<Integer> actions = Arrays.asList(AppState.MODE_LIST, AppState.MODE_LIST_COMPACT, //
                 AppState.MODE_GRID, //
-                AppState.MODE_COVERS, //
                 AppState.MODE_AUTHORS, //
                 AppState.MODE_GENRE, //
                 AppState.MODE_SERIES, //
@@ -1066,7 +1081,10 @@ public class SearchFragment2 extends UIFragment<FileMeta> {
              .setOnMenuItemClickListener(new OnMenuItemClickListener() {
 
                  @Override public boolean onMenuItemClick(MenuItem item) {
-                     AppState.get().libraryMode = actions.get(index);
+                     // Picking Grid while on Covers keeps the titles off (DHP 2026-12-05).
+                     if (actions.get(index) != AppState.MODE_GRID || !PopupHelper.isGrid(AppState.get().libraryMode)) {
+                         AppState.get().libraryMode = actions.get(index);
+                     }
                      onGridList.setImageResource(icons.get(index));
                      onGridList.setContentDescription(
                              getString(R.string.cd_view_menu) + " " + getString(names.get(index)));
@@ -1083,6 +1101,14 @@ public class SearchFragment2 extends UIFragment<FileMeta> {
                      return false;
                  }
              });
+            if (i == 2) {
+                // The "Titles under covers" switch sits right under the Grid row, where the Covers row was.
+                PopupHelper.addTitlesUnderCovers(p, getActivity(), AppState.get().libraryMode, m -> {
+                    AppState.get().libraryMode = m;
+                    onGridList();
+                    searchAndOrderAsync();
+                });
+            }
         }
 
         p.show();

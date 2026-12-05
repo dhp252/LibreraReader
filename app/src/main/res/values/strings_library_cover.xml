@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- a book's grid tile: its reading state, drawn on the cover (canvas.library.CoverMarks) and
+         said in words in the tile's description; English only.
+         Escape every ' and " (aapt2 fails the build on a bare one). -->
+    <string name="cover_read_percent">%1$d%% read</string>
+    <string name="cover_finished">Finished</string>
+    <string name="cover_not_opened">Not opened yet</string>
+</resources>

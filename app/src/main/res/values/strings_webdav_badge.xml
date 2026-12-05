@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- the download badge on a cloud-only cover in the WebDAV tab (canvas.library.CloudCoverBadge,
+         WebDavFragment2); English only. Escape every ' and " (aapt2 fails the build on a bare one). -->
+    <string name="webdav_badge_download">Download</string>
+    <string name="webdav_badge_cancel">Cancel download</string>
+    <string name="webdav_badge_waiting">Waiting, tap to cancel</string>
+    <string name="webdav_badge_open_when_here">%1$s opens when it is downloaded</string>
+    <string name="webdav_badge_failed">Could not download %1$s: %2$s</string>
+</resources>

@@ -33,7 +33,8 @@ import com.foobnix.ui2.adapter.FileMetaAdapter;
  * Book rows and covers of the library (Recent, Library/Folders, Favorites, Search) in the canvas
  * look: flat rows on the page with 16 dp gutters and a faint rule between them, covers cut to
  * 8 dp, the title in ink (15 sp, 600), author and details small and muted, a thin accent progress
- * line on a hairline track, marks (heart, menu, remove) in ink2. Section heads (Starred, Books,
+ * line on a hairline track, marks (heart, menu, remove) in ink2; on a grid tile the type pill,
+ * ⋮ and the reading marks lie on the cover ({@link CoverOverlays}). Section heads (Starred, Books,
  * Folders) become JetBrains Mono labels instead of bands filled with the theme colour.
  * <p>
  * Called from the end of each bind, after the old styling, only when {@link #isOn(View)}; with
@@ -81,7 +82,10 @@ public final class LibraryRows {
             meta(h.size, 400);
             meta(h.date, 400);
             meta(h.idPercentText, 500);
-            if (h.browserExt != null) {
+            if (grid && h.coverMarks != null) {
+                // the type pill, ⋮ and the reading marks on the cover (DHP 2026-12-05)
+                CoverOverlays.paint(h.browserExt, h.menu, h.cloudImage, h.coverMarks, true);
+            } else if (h.browserExt != null) {
                 CanvasParts.label(h.browserExt, false);
             }
             if (h.tags != null) {
@@ -98,7 +102,9 @@ public final class LibraryRows {
             progress(h.idProgressBg, h.progresLayout, progress);
 
             mark(h.star);
-            mark(h.menu);
+            if (!grid || h.coverMarks == null) {
+                mark(h.menu);
+            }
             if (h.remove instanceof ImageView) {
                 mark((ImageView) h.remove);
             }

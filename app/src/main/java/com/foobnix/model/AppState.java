@@ -610,6 +610,8 @@ public class AppState {
     public int webdavMode = MODE_GRID;
     public int webdavSortBy = 0;
     public boolean webdavSortAsc = true;
+    // WebDAV sort menu: "On this device first", downloaded books above cloud-only ones (DHP 2026-12-05)
+    public boolean webdavLocalFirst = false;
     @IgnoreHashCode public boolean isEnableVerticalSwipe = true;
     @IgnoreHashCode public boolean isEnableHorizontalSwipe = true;
     @IgnoreHashCode public boolean isSwipeGestureReverse = false;
