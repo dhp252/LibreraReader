@@ -289,6 +289,7 @@ dependencies {
 /** AndroidX **/
     implementation(libs.cardview)
     implementation(libs.recyclerview)
+    implementation(libs.customview)
     implementation(libs.work.runtime)
     implementation(libs.legacy.support.v4)
     implementation(libs.appcompat)

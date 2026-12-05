@@ -407,7 +407,10 @@ public final class WebDavDownloads {
                     it.remove();
                 }
             }
-            totalInRun = doneInRun + failedInRun + runActiveLocked();
+            // A run stopped short keeps a total above what came, which is how the status line
+            // tells "stopped" from "finished": also when no book of the run was being fetched
+            // (the worker was on a book from its badge) and the waiting ones were only dropped.
+            totalInRun = doneInRun + failedInRun + Math.max(runActiveLocked(), paths.isEmpty() ? 0 : 1);
         }
         for (String p : paths) {
             fire(p);

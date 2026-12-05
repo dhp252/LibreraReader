@@ -301,6 +301,27 @@ public class WebDavDownloadsTest {
     }
 
     @Test
+    public void aRunStoppedWhileASingleBookIsFetchedStillCountsAsStopped() throws Exception {
+        final WebDavDownloads downloads = new WebDavDownloads();
+        final CountDownLatch release = new CountDownLatch(1);
+        final List<String> started = list(), arrived = list();
+        final WebDavDownloads.Fetcher fetcher = untilCancelledOr(release, started, arrived);
+        // the worker is on a book from its badge; the run only waits behind it
+        downloads.download(book("x.pdf"), fetcher, null);
+        waitFor(() -> downloads.stateOf("Books/x.pdf") == WebDavDownloads.ACTIVE);
+        downloads.enqueue(Arrays.asList(book("a.pdf"), book("b.pdf")), fetcher);
+
+        downloads.cancelAll();
+        assertEquals(0, downloads.queuePending());
+        // the status line says "stopped" when the total is above what came
+        assertTrue(downloads.totalInRun() > downloads.doneInRun());
+        release.countDown();
+        waitFor(() -> downloads.pending() == 0);
+        assertEquals(Collections.singletonList("Books/x.pdf"), arrived);
+        assertEquals(0, downloads.doneInRun());
+    }
+
+    @Test
     public void aTappedBookWaitingInTheRunGoesFirst() throws Exception {
         final WebDavDownloads downloads = new WebDavDownloads();
         final CountDownLatch release = new CountDownLatch(1);

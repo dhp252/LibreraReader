@@ -1189,7 +1189,14 @@ public class WebDavFragment2 extends UIFragment<FileMeta> {
                     ui(() -> openIfWaitedFor(entry.path));
                 } else {
                     // cancelled from its badge: nothing opens, and there is nothing to report
-                    ui(() -> setStatus(null));
+                    ui(() -> {
+                        setStatus(null);
+                        if (downloads.arrivedAgo(entry.path) >= 0) {
+                            // cancelled on its last chunk: the file is here all the same, so the
+                            // list must show the local book, not a cloud item without a badge
+                            populate();
+                        }
+                    });
                 }
             } finally {
                 opening.remove(entry.path);
@@ -1239,7 +1246,10 @@ public class WebDavFragment2 extends UIFragment<FileMeta> {
         }
         final WebDavDownloads downloads = WebDavDownloads.get();
         if (downloads.stateOf(serverPath) != WebDavDownloads.NONE) {
-            openWhenHere.remove(serverPath);
+            if (openWhenHere.remove(serverPath) != null) {
+                // its "opens when it is downloaded" line would stay for a book that no longer comes
+                setStatus(null);
+            }
             downloads.cancel(serverPath);
             return;
         }

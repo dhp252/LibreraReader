@@ -89,6 +89,9 @@ commons-logging-api = { module = "commons-logging:commons-logging-api", version.
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "androidx-activity" }
 
 core-ktx = { module = "androidx.core:core-ktx", version.ref = "coreKtx" }
+# ExploreByTouchHelper for the download badge on a cover (CloudCoverBadge). recyclerview and appcompat
+# already bring it; named here so the app does not lean on what they happen to depend on.
+customview = { module = "androidx.customview:customview", version = "1.1.0" }
 eventbus = { module = "org.greenrobot:eventbus", version.ref = "eventbus" }
 firebase-analytics = { module = "com.google.firebase:firebase-analytics" }
 firebase-bom = { module = "com.google.firebase:firebase-bom", version.ref = "firebaseBom" }
