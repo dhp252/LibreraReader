@@ -13,6 +13,7 @@ import androidx.localbroadcastmanager.content.LocalBroadcastManager;
 import com.foobnix.android.utils.LOG;
 import com.foobnix.android.utils.ResultResponse;
 import com.foobnix.android.utils.ResultResponse2;
+import com.foobnix.canvas.library.SelectionBar;
 import com.foobnix.dao2.FileMeta;
 import com.foobnix.model.AppData;
 import com.foobnix.model.AppSP;
@@ -62,13 +63,23 @@ public class DefaultListeners {
 
     public static void bindAdapter(final Activity a, final FileMetaAdapter searchAdapter) {
         searchAdapter.setOnItemClickListener(getOnItemClickListener(a));
-        searchAdapter.setOnItemLongClickListener(onLongClickChooser(a, searchAdapter));
+        searchAdapter.setOnItemLongClickListener(onLongClickLibrary(a, searchAdapter));
         searchAdapter.setOnMenuClickListener(getOnMenuClick(a, searchAdapter));
         searchAdapter.setOnStarClickListener(getOnStarClick(a));
         searchAdapter.setOnTagClickListner(result -> {
             showBooksByTag(a, result);
             return false;
         });
+    }
+
+    /**
+     * A long press in the library's tabs (DHP 2026-12-05, library idea 8): on a book it starts
+     * selecting several books (SelectionBar); on anything else, in the Ink theme and outside the
+     * main screen it does what it did ({@link #onLongClickChooser}).
+     */
+    public static ResultResponse<FileMeta> onLongClickLibrary(final Activity a, final FileMetaAdapter searchAdapter) {
+        final ResultResponse<FileMeta> old = onLongClickChooser(a, searchAdapter);
+        return fileMeta -> SelectionBar.start(a, searchAdapter, fileMeta, null) || old.onResultRecive(fileMeta);
     }
 
     public static ResultResponse<FileMeta> onLongClickChooser(final Activity a,FileMetaAdapter searchAdapter) {
@@ -426,6 +437,16 @@ public class DefaultListeners {
                 }
 
             };
+
+            // library idea 7: one book sheet in every library tab (the reader's dialogs and Ink keep the old menu)
+            if (a instanceof MainTabs2 && com.foobnix.canvas.CanvasLook.isOn()) {
+                com.foobnix.canvas.library.BookSheet.show(a, result, () -> {
+                    if (searchAdapter != null) {
+                        searchAdapter.notifyDataSetChanged();
+                    }
+                }, onDeleteAction, null);
+                return false;
+            }
 
             if (ExtUtils.isExteralSD(result.getPath())) {
                 ShareDialog.show(a, file, onDeleteAction, -1, null, null);

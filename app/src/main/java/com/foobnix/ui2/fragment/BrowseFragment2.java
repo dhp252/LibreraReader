@@ -302,8 +302,8 @@ import java.util.Map;
 
             @Override public boolean onLongClick(View v) {
                 AppState.get().sortByReverse = !AppState.get().sortByReverse;
-                onSort.setImageResource(AppState.get().sortByReverse ? R.drawable.glyphicons_477_sort_attributes_alt :
-                        R.drawable.glyphicons_476_sort_attributes);
+                onSort.setImageResource(com.foobnix.canvas.library.LibIcons.of(AppState.get().sortByReverse ? R.drawable.glyphicons_477_sort_attributes_alt :
+                        R.drawable.glyphicons_476_sort_attributes));
                 onSort.setContentDescription(getString(R.string.cd_sort_results) + ", "
                         + SortBar.orderName(getActivity(), !AppState.get().sortByReverse));
                 populate();
@@ -327,8 +327,8 @@ import java.util.Map;
         });
         openAsBook.setVisibility(View.GONE);
 
-        onSort.setImageResource(AppState.get().sortByReverse ? R.drawable.glyphicons_477_sort_attributes_alt :
-                R.drawable.glyphicons_476_sort_attributes);
+        onSort.setImageResource(com.foobnix.canvas.library.LibIcons.of(AppState.get().sortByReverse ? R.drawable.glyphicons_477_sort_attributes_alt :
+                R.drawable.glyphicons_476_sort_attributes));
 
         onSort.setContentDescription(getString(R.string.cd_sort_results) + ", "
                 + SortBar.orderName(getActivity(), !AppState.get().sortByReverse));
@@ -381,6 +381,11 @@ import java.util.Map;
         scroller = (HorizontalScrollView) view.findViewById(R.id.scroller);
         final View onHome = view.findViewById(R.id.onHome);
         onListGrid = (ImageView) view.findViewById(R.id.onListGrid);
+        // the bar's buttons in the canvas look's outline icons (the Ink theme keeps the glyphicons)
+        com.foobnix.canvas.library.LibIcons.set((ImageView) onBack, R.drawable.glyphicons_223_chevron_left);
+        com.foobnix.canvas.library.LibIcons.set(pasteFrom, R.drawable.glyphicons_basic_613_paste);
+        com.foobnix.canvas.library.LibIcons.set(createFolder, R.drawable.glyphicons_371_plus);
+        com.foobnix.canvas.library.LibIcons.set((ImageView) onHome, R.drawable.glyphicons_336_folder);
         onListGrid.setOnClickListener(new OnClickListener() {
 
             @Override public void onClick(View v) {
@@ -702,6 +707,9 @@ import java.util.Map;
                     } else {
                         deleteFolderPopup(getActivity(), result.getPath());
                     }
+                } else if (fragmentType == TYPE_DEFAULT) {
+                    // the Folders tab: a book's long press starts selecting several (library idea 8)
+                    DefaultListeners.onLongClickLibrary(getActivity(), searchAdapter).onResultRecive(result);
                 } else {
                     DefaultListeners.onLongClickChooser(getActivity(),searchAdapter).onResultRecive(result);
 
@@ -758,8 +766,8 @@ import java.util.Map;
                 // inverted flag, so ascending is "not reversed" (DHP 2026-12-05)
                 SortBar.addDirectionRows(menu, getActivity(), !AppState.get().sortByReverse, up -> {
                     AppState.get().sortByReverse = !up;
-                    onSort.setImageResource(AppState.get().sortByReverse ? R.drawable.glyphicons_477_sort_attributes_alt :
-                            R.drawable.glyphicons_476_sort_attributes);
+                    onSort.setImageResource(com.foobnix.canvas.library.LibIcons.of(AppState.get().sortByReverse ? R.drawable.glyphicons_477_sort_attributes_alt :
+                            R.drawable.glyphicons_476_sort_attributes));
                     onSort.setContentDescription(getString(R.string.cd_sort_results) + ", "
                             + SortBar.orderName(getActivity(), up));
                     populate();

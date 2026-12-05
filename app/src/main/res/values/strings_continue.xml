@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Continue reading card at the top of Recent (library idea 13); English only.
+         Escape every ' and " (aapt2 fails the build on a bare one). -->
+    <string name="continue_reading_label">Continue reading</string>
+    <string name="continue_reading_button">Continue</string>
+    <string name="continue_reading_open">Open</string>
+    <string name="continue_reading_percent_page">%1$d%% · page %2$d of %3$d</string>
+    <string name="continue_reading_percent">%1$d%%</string>
+    <string name="continue_reading_cd">Continue reading %1$s</string>
+</resources>

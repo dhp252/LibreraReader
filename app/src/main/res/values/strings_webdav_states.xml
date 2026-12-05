@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- WebDAV tab: not set up, offline (library UX idea 14) -->
+    <string name="webdav_state_off_title">WebDAV is not set up</string>
+    <string name="webdav_state_off_body">Keep your books on your own server and read them on every device. Add the address and your login to start.</string>
+    <string name="webdav_state_off_button">Set up WebDAV</string>
+    <string name="webdav_state_offline_chip">Offline</string>
+    <string name="webdav_state_offline_note">Showing the last listing. Books not on this device cannot be opened.</string>
+    <string name="webdav_state_retry">Retry</string>
+    <string name="webdav_state_unreachable_title">Cannot reach the server</string>
+    <string name="webdav_state_unreachable_body">Check the connection, then try again. Your settings are kept.</string>
+    <string name="webdav_state_error_title">The server did not answer well</string>
+    <string name="webdav_state_error_body">%1$s</string>
+    <string name="webdav_state_settings">WebDAV settings</string>
+</resources>

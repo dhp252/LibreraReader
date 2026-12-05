@@ -690,6 +690,11 @@ public class AppState {
     public long textReplacementHash = 0;
     public boolean isShowSeriesNumberInTitle = true;
     public boolean enableImageScale = true;
+    // Library view (WP-C, idea 6): Layout and Group by are two choices; libraryMode stays the one
+    // mode the tab runs on (LibraryView.effective). libraryViewMigrated: split from libraryMode once.
+    public int libraryLayout = MODE_GRID;
+    public int libraryGroup = 0;
+    public boolean libraryViewMigrated = false;
 
     public static synchronized AppState get() {
         return instance;
@@ -832,6 +837,8 @@ public class AppState {
         }
 
         IO.readObj(AppProfile.syncState, instance);
+        // Library view: the old single libraryMode becomes Layout + Group by, once
+        com.foobnix.canvas.library.LibraryView.migrate(instance);
         // "Forest and gold": an install still on the old default indigo moves to the forest, once
         // (a colour the reader picked is kept, and so is the indigo when picked again later)
         if (!instance.isTintForest2) {

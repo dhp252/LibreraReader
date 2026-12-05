@@ -130,6 +130,8 @@ public class MainTabs2 extends AdsFragmentActivity {
 
         @Override
         public void onPageSelected(int pos) {
+            // leaving the tab ends a selection of books (library idea 8)
+            com.foobnix.canvas.library.SelectionBar.end(MainTabs2.this);
             uiFragment = tabFragments.get(pos);
             uiFragment.onSelectFragment();
             for (UIFragment fragment : tabFragments) {
@@ -1035,6 +1037,10 @@ public class MainTabs2 extends AdsFragmentActivity {
     /** The tab's own back (up a folder) runs at once, as the arrow on the folder row does. */
     @Override
     protected boolean onBackNow() {
+        // Back first ends a selection of books (library idea 8)
+        if (com.foobnix.canvas.library.SelectionBar.end(this)) {
+            return true;
+        }
         return tabFragments != null && !tabFragments.isEmpty() && pager != null
                 && tabFragments.get(pager.getCurrentItem()).isBackPressed();
     }

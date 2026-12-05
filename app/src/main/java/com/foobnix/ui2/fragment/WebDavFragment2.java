@@ -29,7 +29,10 @@ import com.foobnix.pdf.info.ExtUtils;
 import com.foobnix.pdf.info.R;
 import com.foobnix.pdf.info.TintUtil;
 import com.foobnix.canvas.CanvasLook;
+import com.foobnix.canvas.library.LibIcons;
 import com.foobnix.canvas.library.LibraryTabs;
+import com.foobnix.canvas.library.WebDavStateView;
+import com.foobnix.canvas.library.WebDavStates;
 import com.foobnix.pdf.info.view.MyPopupMenu;
 import com.foobnix.pdf.info.view.MyProgressBar;
 import com.foobnix.pdf.info.wrapper.PopupHelper;
@@ -132,6 +135,10 @@ public class WebDavFragment2 extends UIFragment<FileMeta> {
     private final List<FileMeta> allItems = new ArrayList<>();
     private TextView pathView;
     private TextView status;
+    /** The empty and offline states (idea 14), and the failure of the last listing (null when it went well). */
+    private WebDavStateView states;
+    private volatile Throwable lastFailure;
+    private boolean offline;
     private volatile String folder = WebDav.BOOKS;
     /** The server entry behind each item shown, by the item's path (item path or local path). */
     private final Map<String, WebDavClient.Entry> entries = new ConcurrentHashMap<>();
@@ -249,7 +256,13 @@ public class WebDavFragment2 extends UIFragment<FileMeta> {
             return false;
         });
         adapter.setOnItemLongClickListener(item -> {
-            onLongClick(item);
+            // a book starts selecting several (library idea 8); a folder keeps its menu
+            if (WebDavCovers.isFolderItem(item.getPath()) || getActivity() == null
+                    || !com.foobnix.canvas.library.SelectionBar.start(getActivity(), adapter, item,
+                    new com.foobnix.canvas.library.SelectionBar.WebDavHost(entries,
+                            fetcher(getActivity().getApplicationContext()), this::populate))) {
+                onLongClick(item);
+            }
             return true;
         });
         adapter.setOnMenuClickListener(item -> {
@@ -269,6 +282,27 @@ public class WebDavFragment2 extends UIFragment<FileMeta> {
         sortLabel = view.findViewById(R.id.sortLabel);
         onGridList = view.findViewById(R.id.onGridList);
         menu2 = view.findViewById(R.id.menu2);
+        // the bar's buttons in the canvas look's outline icons (the Ink theme keeps the glyphicons)
+        LibIcons.set(menu2, R.drawable.glyphicons_600_menu);
+        LibIcons.set(cleanFilter, R.drawable.glyphicons_599_menu_close);
+        LibIcons.set(onBack, R.drawable.glyphicons_223_chevron_left);
+        LibIcons.set(downloadAll, R.drawable.glyphicons_302_square_download);
+        states = new WebDavStateView(view, () -> WebDavDialog.show(getActivity(), null), () -> {
+            setStatus(null);
+            request(true);
+        });
+        // a cover of a book that is only on the server is greyed while the server is out of reach
+        recyclerView.addOnChildAttachStateChangeListener(new RecyclerView.OnChildAttachStateChangeListener() {
+            @Override
+            public void onChildViewAttachedToWindow(View child) {
+                greyIfCloudOnly(child);
+            }
+
+            @Override
+            public void onChildViewDetachedFromWindow(View child) {
+                child.setAlpha(1f);
+            }
+        });
 
         menu2.setOnClickListener(v -> {
             final View drawerButton = v.getRootView().findViewById(R.id.imageMenu1);
@@ -308,6 +342,10 @@ public class WebDavFragment2 extends UIFragment<FileMeta> {
         status.setOnClickListener(v -> {
             if (!WebDav.isEnabled(getActivity())) {
                 WebDavDialog.show(getActivity(), null);
+            } else if (lastFailure != null) {
+                // a failed listing: the line is the way to try again
+                setStatus(null);
+                request(true);
             }
         });
 
@@ -446,8 +484,8 @@ public class WebDavFragment2 extends UIFragment<FileMeta> {
             cleanFilter.setVisibility(filter.isEmpty() ? View.GONE : View.VISIBLE);
         }
         if (sortBy != null && getActivity() != null) {
-            sortBy.setImageResource(AppState.get().webdavSortAsc ? R.drawable.glyphicons_476_sort_attributes
-                    : R.drawable.glyphicons_477_sort_attributes_alt);
+            sortBy.setImageResource(LibIcons.of(AppState.get().webdavSortAsc ? R.drawable.glyphicons_476_sort_attributes
+                    : R.drawable.glyphicons_477_sort_attributes_alt));
             final boolean asc = AppState.get().webdavSortAsc;
             final int by = AppState.get().webdavSortBy;
             final int keyRes = by == SORT_DATE ? R.string.by_date : by == SORT_SIZE ? R.string.by_size
@@ -584,9 +622,11 @@ public class WebDavFragment2 extends UIFragment<FileMeta> {
                     throw e.getCause() instanceof Exception ? (Exception) e.getCause() : e;
                 }
             }
+            lastFailure = null;
             answer(path, id, build(c, listed, covers), null, true);
         } catch (Exception e) {
             LOG.e(e);
+            lastFailure = e;
             // what the listing kept showed stays
             answer(path, id, known ? null : new Shown(), c.getString(R.string.fail) + ": " + e.getMessage(), true);
         } finally {
@@ -699,8 +739,12 @@ public class WebDavFragment2 extends UIFragment<FileMeta> {
                 display(shown.items);
             }
             if (error != null) {
-                setStatus(error);
+                showFailure(error);
                 return;
+            }
+            showOffline(false);
+            if (states != null) {
+                states.hide();
             }
             if (last) {
                 fetchMissingMeta(shown.metaToFetch);
@@ -710,6 +754,47 @@ public class WebDavFragment2 extends UIFragment<FileMeta> {
                     ? getString(WebDav.BOOKS.equals(path) ? R.string.webdav_empty : R.string.webdav_folder_empty)
                     : null);
         });
+    }
+
+    /**
+     * A listing failed or sync is off (idea 14): never a blank list. Not set up shows the centred
+     * explanation with "Set up WebDAV"; offline keeps the last listing with an Offline chip and a
+     * Retry (the cloud-only covers greyed); with nothing kept the empty state offers Retry.
+     */
+    private void showFailure(String error) {
+        final Activity a = getActivity();
+        final Throwable failure = lastFailure != null ? lastFailure : new java.io.IOException(error);
+        final WebDavStates.State state = WebDavStates.of(a != null && WebDav.isEnabled(a), failure);
+        final int items = allItems.size();
+        showOffline(state == WebDavStates.State.OFFLINE);
+        if (states == null || a == null) {
+            setStatus(error);
+            return;
+        }
+        states.show(a, state, items, error);
+        // the status line keeps the words only for a failure with a listing on screen
+        setStatus(state == WebDavStates.State.SERVER_ERROR && items > 0 ? error : null);
+    }
+
+    /** Greys the covers of books that are only on the server while it cannot be reached. */
+    private void showOffline(boolean on) {
+        offline = on;
+        if (recyclerView != null) {
+            for (int i = 0; i < recyclerView.getChildCount(); i++) {
+                greyIfCloudOnly(recyclerView.getChildAt(i));
+            }
+        }
+    }
+
+    private void greyIfCloudOnly(View child) {
+        final int position = recyclerView == null || adapter == null ? RecyclerView.NO_POSITION
+                : recyclerView.getChildAdapterPosition(child);
+        boolean cloudOnly = false;
+        if (offline && position >= 0 && position < adapter.getItemsList().size()) {
+            final String path = adapter.getItemsList().get(position).getPath();
+            cloudOnly = WebDavCovers.isItem(path) && !WebDavCovers.isFolderItem(path);
+        }
+        child.setAlpha(cloudOnly ? 0.45f : 1f);
     }
 
     /**
@@ -1005,6 +1090,10 @@ public class WebDavFragment2 extends UIFragment<FileMeta> {
             recyclerView.removeCallbacks(blank);
         }
         final List<FileMeta> known = listedItems.get(path);
+        if (states != null) {
+            // another folder: the last one's empty or offline state does not stay over it
+            states.hide();
+        }
         if (known != null) {
             display(known);
             setStatus(null);
@@ -1061,6 +1150,21 @@ public class WebDavFragment2 extends UIFragment<FileMeta> {
         }
         final File local = WebDav.books(a, WebDavCovers.sharedClient(a)).localFileOf(entry);
         final boolean onDevice = local != null && local.isFile();
+        if (CanvasLook.isOn()) {
+            // library idea 7: the same book sheet as the other tabs, with the WebDAV actions added
+            final com.foobnix.canvas.library.BookSheet.Extras extras = new com.foobnix.canvas.library.BookSheet.Extras();
+            extras.name = entry.getName();
+            extras.open = () -> openBook(entry, false);
+            extras.openWith = () -> openBook(entry, true);
+            extras.removeDownload = onDevice ? () -> removeDownload(entry, local) : null;
+            extras.deleteFromServer = () -> confirmDelete(entry);
+            com.foobnix.canvas.library.BookSheet.show(a, item, () -> {
+                if (adapter != null) {
+                    adapter.notifyDataSetChanged();
+                }
+            }, null, extras);
+            return;
+        }
         final List<String> actions = new ArrayList<>();
         actions.add(a.getString(R.string.webdav_open));
         actions.add(a.getString(R.string.open_with));
@@ -1082,13 +1186,7 @@ public class WebDavFragment2 extends UIFragment<FileMeta> {
                     } else if (action.equals(a.getString(R.string.open_with))) {
                         openBook(entry, true);
                     } else if (action.equals(a.getString(R.string.webdav_remove_local))) {
-                        // only the downloaded copy: the next sync keeps the server file (on demand)
-                        if (!local.delete()) {
-                            LOG.d("WebDAV cannot delete", local);
-                        }
-                        // a book fetched a moment ago offers its download badge again at once
-                        WebDavDownloads.get().forget(entry.path);
-                        populate();
+                        removeDownload(entry, local);
                     } else if (action.equals(a.getString(R.string.erase_marks_row))) {
                         com.foobnix.annotation.EraseMarks.ask(a, local.getPath());
                     } else {
@@ -1096,6 +1194,51 @@ public class WebDavFragment2 extends UIFragment<FileMeta> {
                     }
                 })
                 .show();
+    }
+
+    /**
+     * Remove download (library idea 11): only the downloaded copy, the next sync keeps the server
+     * file (on demand). It goes from the list at once but is only hidden (UndoName) until the Undo
+     * bar is gone; Undo gives it its name back, the end of the bar deletes it.
+     */
+    private void removeDownload(final WebDavClient.Entry entry, final File local) {
+        final Activity a = getActivity();
+        if (a == null || local == null || !local.isFile()) {
+            return;
+        }
+        final File folder = local.getParentFile();
+        final File hidden = new File(folder, com.foobnix.canvas.library.UndoName.hide(local.getName(), System.currentTimeMillis()));
+        if (!local.renameTo(hidden)) {
+            LOG.d("WebDAV cannot hide", local);
+            android.widget.Toast.makeText(a, R.string.can_t_delete_file, android.widget.Toast.LENGTH_LONG).show();
+            return;
+        }
+        // copies left hidden by an app closed during an earlier bar
+        final File[] left = folder == null ? null : folder.listFiles();
+        if (left != null) {
+            final long now = System.currentTimeMillis();
+            for (File f : left) {
+                if (com.foobnix.canvas.library.UndoName.isStale(f.getName(), now) && !f.delete()) {
+                    LOG.d("WebDAV cannot delete", f);
+                }
+            }
+        }
+        // a book fetched a moment ago offers its download badge again at once
+        WebDavDownloads.get().forget(entry.path);
+        populate();
+        com.foobnix.canvas.library.UndoBar.show(a, getString(R.string.undo_download_removed), () -> {
+            // downloaded again meanwhile: that copy stays, the hidden one goes
+            if (local.exists() || !hidden.renameTo(local)) {
+                if (!hidden.delete()) {
+                    LOG.d("WebDAV cannot delete", hidden);
+                }
+            }
+            ui(this::populate);
+        }, () -> {
+            if (hidden.exists() && !hidden.delete()) {
+                LOG.d("WebDAV cannot delete", hidden);
+            }
+        });
     }
 
     /** A folder's long press (DHP 2026-12-02): open it, or download every book in it that is not here yet. */
@@ -1315,7 +1458,7 @@ public class WebDavFragment2 extends UIFragment<FileMeta> {
         final int left = queue.queuePending();
         // "Download all" is on a folder's long press; the button only stops a running download
         downloadAll.setVisibility(left > 0 ? View.VISIBLE : View.GONE);
-        downloadAll.setImageResource(left > 0 ? R.drawable.glyphicons_599_menu_close : R.drawable.glyphicons_302_square_download);
+        downloadAll.setImageResource(LibIcons.of(left > 0 ? R.drawable.glyphicons_599_menu_close : R.drawable.glyphicons_302_square_download));
         downloadAll.setContentDescription(getString(left > 0 ? R.string.webdav_download_stop : R.string.webdav_download_all));
         if (left > 0) {
             queueShown = true;
@@ -1501,6 +1644,9 @@ public class WebDavFragment2 extends UIFragment<FileMeta> {
             menu2.setBackgroundResource(R.drawable.bg_search_edit);
         }
         TintUtil.setStrokeColor(filterLine, TintUtil.color);
+        if (states != null) {
+            states.paint();
+        }
         if (LibraryTabs.isOn(getActivity())) {
             LibraryTabs.webdav(filterLine, countBooks, cleanFilter, pathContainer, onBack, pathView, MyProgressBar, status);
             downloadAll.setColorFilter(null);

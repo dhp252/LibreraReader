@@ -149,7 +149,7 @@ public class BookmarksFragment2 extends UIFragment<AppBookmark> {
                 @Override
                 public boolean onMenuItemClick(MenuItem item) {
                     AppState.get().bookmarksMode = actions.get(index);
-                    onGridList.setImageResource(icons.get(index));
+                    onGridList.setImageResource(com.foobnix.canvas.library.LibIcons.of(icons.get(index)));
                     bookmarksEditSearch.setText("");
                     bookmarksSearchContainer.setVisibility(View.GONE);
                     populate();

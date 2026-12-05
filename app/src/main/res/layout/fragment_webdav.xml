@@ -139,6 +139,59 @@
             android:layout_height="match_parent"
             android:clipToPadding="false" />
 
+        <!-- Nothing to list: WebDAV not set up, or the server not reachable and no listing kept.
+             Centred, with the one thing to do (idea 14). -->
+        <LinearLayout
+            android:id="@+id/webdavEmpty"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:paddingLeft="32dp"
+            android:paddingRight="32dp"
+            android:visibility="gone">
+
+            <ImageView
+                android:id="@+id/webdavEmptyIcon"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/lib_ic_cloud" />
+
+            <TextView
+                android:id="@+id/webdavEmptyTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:gravity="center"
+                android:textSize="18sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/webdavEmptyBody"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:gravity="center"
+                android:textSize="14sp" />
+
+            <TextView
+                android:id="@+id/webdavEmptyButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:background="?android:attr/selectableItemBackground"
+                android:clickable="true"
+                android:gravity="center"
+                android:minHeight="48dp"
+                android:minWidth="160dp"
+                android:paddingLeft="20dp"
+                android:paddingRight="20dp"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
         <LinearLayout
             android:id="@+id/webdavHeader"
             android:layout_width="match_parent"
@@ -203,6 +256,54 @@
                 android:layout_height="wrap_content"
                 android:padding="8dip"
                 android:visibility="gone" />
+
+            <!-- the server is unreachable and the last listing is shown: a chip and a Retry -->
+            <LinearLayout
+                android:id="@+id/webdavOffline"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:minHeight="40dp"
+                android:orientation="horizontal"
+                android:paddingLeft="@dimen/panel_padding"
+                android:paddingRight="@dimen/panel_padding"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/webdavOfflineChip"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:paddingLeft="10dp"
+                    android:paddingRight="10dp"
+                    android:paddingTop="3dp"
+                    android:paddingBottom="3dp"
+                    android:text="@string/webdav_state_offline_chip"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/webdavOfflineNote"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="8dp"
+                    android:layout_weight="1"
+                    android:maxLines="2"
+                    android:text="@string/webdav_state_offline_note"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/webdavRetry"
+                    android:layout_width="wrap_content"
+                    android:layout_height="40dp"
+                    android:background="?android:attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:gravity="center"
+                    android:paddingLeft="12dp"
+                    android:paddingRight="12dp"
+                    android:text="@string/webdav_state_retry"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
         </LinearLayout>
     </FrameLayout>
 

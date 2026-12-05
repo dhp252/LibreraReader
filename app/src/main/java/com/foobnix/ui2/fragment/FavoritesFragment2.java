@@ -170,9 +170,9 @@ public class FavoritesFragment2 extends UIFragment<FileMeta> {
 
             @Override public boolean onLongClick(View v) {
                 AppState.get().sortByFavoriteReverse = !AppState.get().sortByFavoriteReverse;
-                onSort.setImageResource(
+                onSort.setImageResource(com.foobnix.canvas.library.LibIcons.of(
                         AppState.get().sortByFavoriteReverse ? R.drawable.glyphicons_477_sort_attributes_alt :
-                                R.drawable.glyphicons_476_sort_attributes);
+                                R.drawable.glyphicons_476_sort_attributes));
                 onSort.setContentDescription(getString(R.string.cd_sort_results) + ", "
                         + SortBar.orderName(getActivity(), !AppState.get().sortByFavoriteReverse));
                 populate();
@@ -181,8 +181,8 @@ public class FavoritesFragment2 extends UIFragment<FileMeta> {
         });
         sortOrder.setVisibility(View.GONE);
 
-        onSort.setImageResource(AppState.get().sortByFavoriteReverse ? R.drawable.glyphicons_477_sort_attributes_alt :
-                R.drawable.glyphicons_476_sort_attributes);
+        onSort.setImageResource(com.foobnix.canvas.library.LibIcons.of(AppState.get().sortByFavoriteReverse ? R.drawable.glyphicons_477_sort_attributes_alt :
+                R.drawable.glyphicons_476_sort_attributes));
         onSort.setContentDescription(getString(R.string.cd_sort_results) + ", "
                 + SortBar.orderName(getActivity(), !AppState.get().sortByFavoriteReverse));
 
@@ -236,9 +236,9 @@ public class FavoritesFragment2 extends UIFragment<FileMeta> {
                 // is the inverted flag, so ascending is "not reversed" (DHP 2026-12-05)
                 SortBar.addDirectionRows(menu, getActivity(), !AppState.get().sortByFavoriteReverse, up -> {
                     AppState.get().sortByFavoriteReverse = !up;
-                    onSort.setImageResource(
+                    onSort.setImageResource(com.foobnix.canvas.library.LibIcons.of(
                             AppState.get().sortByFavoriteReverse ? R.drawable.glyphicons_477_sort_attributes_alt :
-                                    R.drawable.glyphicons_476_sort_attributes);
+                                    R.drawable.glyphicons_476_sort_attributes));
                     onSort.setContentDescription(getString(R.string.cd_sort_results) + ", "
                             + SortBar.orderName(getActivity(), up));
                     populate();
