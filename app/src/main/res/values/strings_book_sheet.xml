@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The book sheet (library idea 7) and the Undo bar (library idea 11); English only.
+         Escape every ' and " (aapt2 fails the build on a bare one). -->
+    <string name="book_sheet_favourite">Favourite</string>
+    <string name="book_sheet_favourited">Favourited</string>
+    <string name="book_sheet_share">Share</string>
+    <string name="book_sheet_open_with">Open with</string>
+    <string name="book_sheet_info">Info</string>
+    <string name="book_sheet_open">Open</string>
+    <string name="book_sheet_group_organise">Organise</string>
+    <string name="book_sheet_group_notes">Notes and text</string>
+    <string name="book_sheet_tags">Tags</string>
+    <string name="book_sheet_add_back">Add back to library</string>
+    <string name="book_sheet_reset_progress">Reset reading progress</string>
+    <string name="book_sheet_remove_download">Remove download</string>
+    <string name="book_sheet_remove_from_library">Remove from library</string>
+    <string name="book_sheet_delete_file">Delete file</string>
+    <string name="book_sheet_delete_server">Delete from server</string>
+    <string name="book_sheet_percent_page">%1$d%% · page %2$d of %3$d</string>
+    <string name="book_sheet_percent">%1$d%%</string>
+    <string name="book_sheet_finished">Finished</string>
+    <string name="book_sheet_not_started">Not started</string>
+    <string name="book_sheet_on_server">On the server</string>
+    <string name="book_sheet_cd">Options for %1$s</string>
+
+    <string name="undo_bar_undo">Undo</string>
+    <string name="undo_bar_undo_cd">Undo: %1$s</string>
+    <string name="undo_progress_reset">Reading progress reset</string>
+    <string name="undo_removed_from_library">Removed from library</string>
+    <string name="undo_download_removed">Download removed</string>
+</resources>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Library view menu (library idea 6): two heads, Layout and Group by; English only.
+         Escape every ' and " (aapt2 fails the build on a bare one). -->
+    <string name="library_layout_head">Layout</string>
+    <string name="library_group_head">Group by</string>
+    <string name="library_group_none">None</string>
+</resources>

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Selecting several books in the library (library idea 8): canvas.library.SelectionBar -->
+<resources>
+    <plurals name="selection_count">
+        <item quantity="one">%d book selected</item>
+        <item quantity="other">%d books selected</item>
+    </plurals>
+    <string name="selection_end">End selection</string>
+    <string name="selection_selected">Selected</string>
+    <string name="selection_download">Download</string>
+    <string name="selection_remove_download">Remove download</string>
+    <string name="selection_tag">Tag</string>
+    <string name="selection_favorite">Favorite</string>
+    <string name="selection_unfavorite">Unfavorite</string>
+    <string name="selection_delete">Delete</string>
+    <string name="selection_more">More</string>
+    <string name="selection_create_tag">New tag</string>
+    <string name="selection_no_tags">There are no tags yet.</string>
+    <plurals name="selection_tag_title">
+        <item quantity="one">Tags of %d book</item>
+        <item quantity="other">Tags of %d books</item>
+    </plurals>
+    <plurals name="selection_delete_confirm">
+        <item quantity="one">Delete %d book from this device? This can\'t be undone.</item>
+        <item quantity="other">Delete %d books from this device? This can\'t be undone.</item>
+    </plurals>
+    <plurals name="selection_deleted_failed">
+        <item quantity="one">%d book could not be deleted</item>
+        <item quantity="other">%d books could not be deleted</item>
+    </plurals>
+    <plurals name="selection_downloads_removed">
+        <item quantity="one">Removed %d download</item>
+        <item quantity="other">Removed %d downloads</item>
+    </plurals>
+    <plurals name="selection_downloading">
+        <item quantity="one">Downloading %d book</item>
+        <item quantity="other">Downloading %d books</item>
+    </plurals>
+</resources>

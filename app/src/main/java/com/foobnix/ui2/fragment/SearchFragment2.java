@@ -53,6 +53,7 @@ import com.foobnix.android.utils.ResultResponse;
 import com.foobnix.android.utils.StringDB;
 import com.foobnix.android.utils.TxtUtils;
 import com.foobnix.canvas.library.LibraryRows;
+import com.foobnix.canvas.library.LibraryView;
 import com.foobnix.android.utils.Views;
 import com.foobnix.dao2.FileMeta;
 import com.foobnix.model.AppProfile;
@@ -361,6 +362,15 @@ public class SearchFragment2 extends UIFragment<FileMeta> {
 
     public void onGridList() {
         onGridList(AppState.get().libraryMode, onGridlList, searchAdapter, authorsAdapter);
+        // canvas look: under a Group by list the view button keeps the Layout's outline icon
+        // (the group has no outline twin; the button's description still names the group)
+        if (onGridlList != null && com.foobnix.canvas.CanvasLook.isOn() && LibraryView.isGroup(AppState.get().libraryMode)) {
+            final int layout = LibraryView.layoutOrDefault(AppState.get().libraryLayout);
+            onGridlList.setImageResource(com.foobnix.canvas.library.LibIcons.of(
+                    layout == AppState.MODE_LIST ? R.drawable.my_glyphicons_114_paragraph_justify
+                            : layout == AppState.MODE_LIST_COMPACT ? R.drawable.my_glyphicons_114_justify_compact
+                            : R.drawable.glyphicons_157_thumbnails));
+        }
     }
 
     public void initAutocomplition() {
@@ -422,7 +432,10 @@ public class SearchFragment2 extends UIFragment<FileMeta> {
         sortLabel = (TextView) view.findViewById(R.id.sortLabel);
         sortOrder = (ImageView) view.findViewById(R.id.sortOrder);
         menu2 = (ImageView) view.findViewById(R.id.menu2);
-        myAutoCompleteImage = (ImageView) view.findViewById(R.id.myAutoCompleteImage);
+        // the bar's buttons in the canvas look's outline icons (the Ink theme keeps the glyphicons)
+        com.foobnix.canvas.library.LibIcons.set(menu2, R.drawable.glyphicons_600_menu);
+        com.foobnix.canvas.library.LibIcons.set(cleanFilter, R.drawable.glyphicons_599_menu_close);
+        myAutoCompleteImage =(ImageView) view.findViewById(R.id.myAutoCompleteImage);
         searchEditText = (AutoCompleteTextView) view.findViewById(R.id.filterLine);
         recyclerView = (RecyclerView) view.findViewById(R.id.recyclerView);
 
@@ -711,8 +724,8 @@ public class SearchFragment2 extends UIFragment<FileMeta> {
             return;
         }
         setSearchHint(R.string.msg_loading);
-        sortBy.setImageResource(AppState.get().isSortAsc ? R.drawable.glyphicons_476_sort_attributes :
-                R.drawable.glyphicons_477_sort_attributes_alt);
+        sortBy.setImageResource(com.foobnix.canvas.library.LibIcons.of(AppState.get().isSortAsc ? R.drawable.glyphicons_476_sort_attributes :
+                R.drawable.glyphicons_477_sort_attributes_alt));
 
         String order = getString(AppState.get().isSortAsc ? R.string.ascending : R.string.descending);
         // The mark alone says what it opens, so the field being sorted on is left to it.
@@ -1040,75 +1053,78 @@ public class SearchFragment2 extends UIFragment<FileMeta> {
         popupMenu(onGridlList);
     }
 
+    /** A Layout picked in the view menu: remembered, and shown now unless a Group by list is on. */
+    private void applyLayout(int layout) {
+        AppState st = AppState.get();
+        st.libraryLayout = layout;
+        st.previousLibraryMode = layout;
+        if (!LibraryView.isGroup(st.libraryMode)) {
+            st.libraryMode = layout;
+        }
+        onGridList();
+        searchAndOrderAsync();
+    }
+
     private void popupMenu(final ImageView onGridList) {
         MyPopupMenu p = new MyPopupMenu(getActivity(), onGridList);
         PopupHelper.addPROIcon(p, getActivity());
-        List<Integer> names = Arrays.asList(R.string.list, //
-                R.string.compact, //
-                R.string.grid, //
-                R.string.author, //
-                R.string.genre, //
-                R.string.serie, //
-                R.string.keywords, //
-                R.string.language, //
-                R.string.my_tags, R.string.publisher, R.string.publication_date//
-                                           );
+        // Two choices (library idea 6): Layout, then Group by. libraryMode stays the one mode the
+        // tab runs on: the group when there is one, else the layout (LibraryView.effective).
+        final AppState st = AppState.get();
+        LibraryView.migrate(st);
+        // Back, a tap on an author or another device's settings move libraryMode: the ticks follow it
+        LibraryView.reconcile(st);
 
-        final List<Integer> icons = Arrays.asList(R.drawable.my_glyphicons_114_paragraph_justify, //
-                R.drawable.my_glyphicons_114_justify_compact, //
-                R.drawable.glyphicons_157_thumbnails, //
-                R.drawable.glyphicons_4_user, //
-                R.drawable.glyphicons_66_tag, //
-                R.drawable.glyphicons_115_list, //
-                R.drawable.glyphicons_67_tags, //
-                R.drawable.glyphicons_417_globe, //
-                R.drawable.glyphicons_67_tags, R.drawable.glyphicons_451_hand_like,
-                R.drawable.glyphicons_589_book_open);
-        final List<Integer> actions = Arrays.asList(AppState.MODE_LIST, AppState.MODE_LIST_COMPACT, //
-                AppState.MODE_GRID, //
-                AppState.MODE_AUTHORS, //
-                AppState.MODE_GENRE, //
-                AppState.MODE_SERIES, //
-                AppState.MODE_KEYWORDS, //
-                AppState.MODE_LANGUAGES, //
-                AppState.MODE_USER_TAGS, AppState.MODE_PUBLISHER, AppState.MODE_PUBLICATION_DATE); //
-
-        for (int i = 0; i < names.size(); i++) {
-            final int index = i;
+        final List<Integer> layoutNames = Arrays.asList(R.string.list, R.string.compact, R.string.grid);
+        final List<Integer> layoutModes = Arrays.asList(AppState.MODE_LIST, AppState.MODE_LIST_COMPACT,
+                AppState.MODE_GRID);
+        p.getMenu().add(R.string.library_layout_head).asTitle();
+        for (int i = 0; i < layoutNames.size(); i++) {
+            final int mode = layoutModes.get(i);
+            final boolean current = mode == AppState.MODE_GRID ? PopupHelper.isGrid(st.libraryLayout) :
+                    st.libraryLayout == mode;
             p.getMenu()
-             .add(names.get(i))
-             .setIcon(icons.get(i))
+             .add(layoutNames.get(i))
+             .setIconSmall(current ? TintUtil.SORT_CURRENT_ICON : 0)
              .setOnMenuItemClickListener(new OnMenuItemClickListener() {
 
                  @Override public boolean onMenuItemClick(MenuItem item) {
                      // Picking Grid while on Covers keeps the titles off (DHP 2026-12-05).
-                     if (actions.get(index) != AppState.MODE_GRID || !PopupHelper.isGrid(AppState.get().libraryMode)) {
-                         AppState.get().libraryMode = actions.get(index);
-                     }
-                     onGridList.setImageResource(icons.get(index));
-                     onGridList.setContentDescription(
-                             getString(R.string.cd_view_menu) + " " + getString(names.get(index)));
+                     applyLayout(LibraryView.pickLayout(st.libraryLayout, mode));
+                     return false;
+                 }
+             });
+            if (mode == AppState.MODE_GRID) {
+                // The "Titles under covers" switch sits right under the Grid row, where the Covers row was.
+                PopupHelper.addTitlesUnderCovers(p, getActivity(), st.libraryLayout, this::applyLayout);
+            }
+        }
 
-                     if (Arrays.asList(AppState.MODE_PUBLICATION_DATE, AppState.MODE_PUBLISHER, AppState.MODE_AUTHORS,
-                                       AppState.MODE_SERIES, AppState.MODE_GENRE, AppState.MODE_USER_TAGS, AppState.MODE_KEYWORDS,
-                                       AppState.MODE_LANGUAGES)
-                               .contains(AppState.get().libraryMode)) {
+        final List<Integer> groupNames = Arrays.asList(R.string.library_group_none, R.string.author, R.string.serie,
+                R.string.genre, R.string.my_tags, R.string.keywords, R.string.language, R.string.publisher,
+                R.string.publication_date);
+        final List<Integer> groupModes = Arrays.asList(LibraryView.NO_GROUP, AppState.MODE_AUTHORS,
+                AppState.MODE_SERIES, AppState.MODE_GENRE, AppState.MODE_USER_TAGS, AppState.MODE_KEYWORDS,
+                AppState.MODE_LANGUAGES, AppState.MODE_PUBLISHER, AppState.MODE_PUBLICATION_DATE);
+        p.getMenu().add(R.string.library_group_head).asTitle();
+        for (int i = 0; i < groupNames.size(); i++) {
+            final int group = groupModes.get(i);
+            p.getMenu()
+             .add(groupNames.get(i))
+             .setIconSmall(st.libraryGroup == group ? TintUtil.SORT_CURRENT_ICON : 0)
+             .setOnMenuItemClickListener(new OnMenuItemClickListener() {
+
+                 @Override public boolean onMenuItemClick(MenuItem item) {
+                     st.libraryGroup = group;
+                     st.libraryMode = LibraryView.effective(st.libraryLayout, group);
+                     if (group != LibraryView.NO_GROUP) {
                          searchEditText.setText("");
                      }
-
                      onGridList();
                      searchAndOrderAsync();
                      return false;
                  }
              });
-            if (i == 2) {
-                // The "Titles under covers" switch sits right under the Grid row, where the Covers row was.
-                PopupHelper.addTitlesUnderCovers(p, getActivity(), AppState.get().libraryMode, m -> {
-                    AppState.get().libraryMode = m;
-                    onGridList();
-                    searchAndOrderAsync();
-                });
-            }
         }
 
         p.show();
@@ -1170,6 +1186,8 @@ public class SearchFragment2 extends UIFragment<FileMeta> {
             return true;
 
         } else {
+            // Back from a Group by list: the grouping is left (the view menu shows None again)
+            AppState.get().libraryGroup = LibraryView.NO_GROUP;
             AppState.get().libraryMode = AppState.get().previousLibraryMode;
             onGridList();
             searchAndOrderAsync();

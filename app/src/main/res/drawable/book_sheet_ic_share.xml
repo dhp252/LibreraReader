@@ -1,0 +1,13 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Book sheet quick action: share or send. Outline, 1.8 stroke, round ends, as the ai_ic_* and canvas_t* icons; tinted in code (DHP 2026-12-05) -->
+    <path
+        android:pathData="M12,15V4M8,8l4,-4l4,4M5,12v6.5A1.5,1.5 0,0 0,6.5 20h11a1.5,1.5 0,0 0,1.5 -1.5V12"
+        android:strokeWidth="1.8"
+        android:strokeColor="@color/black"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

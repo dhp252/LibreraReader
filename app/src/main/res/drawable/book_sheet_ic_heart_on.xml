@@ -1,0 +1,14 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Book sheet quick action: favourited (filled). Outline, 1.8 stroke, round ends, as the ai_ic_* and canvas_t* icons; tinted in code (DHP 2026-12-05) -->
+    <path
+        android:pathData="M12,19.5l-1.2,-1.1C6.5,14.5 4,12.3 4,9.5A4,4 0,0 1,8 5.5c1.5,0 3,0.8 4,2c1,-1.2 2.5,-2 4,-2a4,4 0,0 1,4 4c0,2.8 -2.5,5 -6.8,8.9z"
+        android:fillColor="@color/black"
+        android:strokeWidth="1.8"
+        android:strokeColor="@color/black"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

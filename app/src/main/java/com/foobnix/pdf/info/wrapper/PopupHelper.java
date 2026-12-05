@@ -44,14 +44,14 @@ public class PopupHelper {
         }
         int stringId = R.string.list;
         if (libraryMode == AppState.MODE_LIST) {
-            gridList.setImageResource(R.drawable.my_glyphicons_114_paragraph_justify);
+            gridList.setImageResource(com.foobnix.canvas.library.LibIcons.of(R.drawable.my_glyphicons_114_paragraph_justify));
             stringId = R.string.list;
         } else if (libraryMode == AppState.MODE_LIST_COMPACT) {
-            gridList.setImageResource(R.drawable.my_glyphicons_114_justify_compact);
+            gridList.setImageResource(com.foobnix.canvas.library.LibIcons.of(R.drawable.my_glyphicons_114_justify_compact));
             stringId = R.string.compact;
         } else if (isGrid(libraryMode)) {
             // Covers is Grid without titles (DHP 2026-12-05), so it shows the Grid icon and name too.
-            gridList.setImageResource(R.drawable.glyphicons_157_thumbnails);
+            gridList.setImageResource(com.foobnix.canvas.library.LibIcons.of(R.drawable.glyphicons_157_thumbnails));
             stringId = R.string.grid;
         } else if (libraryMode == AppState.MODE_AUTHORS) {
             gridList.setImageResource(R.drawable.glyphicons_4_user);

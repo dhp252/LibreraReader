@@ -1,0 +1,13 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Library bar: paste. Outline, 1.8 stroke, round ends, as the ai_ic_* and canvas_t* icons (DHP 2026-12-05) -->
+    <path
+        android:pathData="M9,5H7.500A1.500,1.500 0,0 0,6 6.500v13A1.500,1.500 0,0 0,7.500 21h9a1.500,1.500 0,0 0,1.500 -1.500v-13A1.500,1.500 0,0 0,16.500 5H15M9,3.500h6v3H9z"
+        android:strokeWidth="1.8"
+        android:strokeColor="@color/black"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

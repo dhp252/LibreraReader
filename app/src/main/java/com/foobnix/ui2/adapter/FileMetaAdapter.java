@@ -36,6 +36,10 @@ import com.foobnix.canvas.library.CoverMarks;
 import com.foobnix.canvas.library.CoverOverlays;
 import com.foobnix.canvas.library.CoverState;
 import com.foobnix.canvas.library.LibraryRows;
+import com.foobnix.canvas.library.Selection;
+import com.foobnix.canvas.library.SelectionBar;
+import com.foobnix.canvas.library.SelectionTick;
+import androidx.core.view.ViewCompat;
 import com.foobnix.dao2.FileMeta;
 import com.foobnix.model.AppData;
 import com.foobnix.model.AppState;
@@ -479,6 +483,8 @@ public class FileMetaAdapter extends AppRecycleAdapter<FileMeta, RecyclerView.Vi
             final FileMetaAdapter adapter = new FileMetaAdapter();
             adapter.setOnItemClickListener(onItemClickListener);
             adapter.setOnItemLongClickListener(onItemLongClickListener);
+            // the row of starred books ticks with the list it sits in (library idea 8)
+            adapter.setSelection(selection);
 
             adapter.setOnMenuClickListener(onMenuClickListener);
             adapter.setOnStarClickListener(onStarClickListener);
@@ -1055,6 +1061,10 @@ public class FileMetaAdapter extends AppRecycleAdapter<FileMeta, RecyclerView.Vi
 
             @Override
             public void onClick(View v) {
+                // while books are being selected a tap ticks instead of opening (library idea 8)
+                if (toggleSelection(holder, fileMeta)) {
+                    return;
+                }
                 onItemClickListener.onResultRecive(fileMeta);
             }
         });
@@ -1062,6 +1072,9 @@ public class FileMetaAdapter extends AppRecycleAdapter<FileMeta, RecyclerView.Vi
 
             @Override
             public boolean onLongClick(View v) {
+                if (toggleSelection(holder, fileMeta)) {
+                    return true;
+                }
                 if(onItemLongClickListener!=null) {
                     onItemLongClickListener.onResultRecive(fileMeta);
                 }
@@ -1106,7 +1119,109 @@ public class FileMetaAdapter extends AppRecycleAdapter<FileMeta, RecyclerView.Vi
                              adapterType == ADAPTER_COVERS, recentProgress);
         }
 
+        // last: the tick lies over the foreground LibraryRows gave the row
+        paintSelection(holder, fileMeta);
+
         return fileMeta;
+    }
+
+    // ---- selecting several books (DHP 2026-12-05, library idea 8: canvas.library.Selection) ----
+
+    /** A bind with only this payload repaints the ticks and leaves the cover and the texts as they are. */
+    public static final Object PAYLOAD_SELECTION = new Object();
+
+    /** The books ticked in this list; null where nothing was ever selected. */
+    private Selection selection;
+
+    public Selection getSelection() {
+        return selection;
+    }
+
+    public void setSelection(Selection selection) {
+        this.selection = selection;
+    }
+
+    public ResultResponse<FileMeta> getOnMenuClickListener() {
+        return onMenuClickListener;
+    }
+
+    /** Every book on screen shows its tick (or empty round) again: a selection started or ended. */
+    public void repaintSelection() {
+        notifyItemRangeChanged(0, getItemCount(), PAYLOAD_SELECTION);
+    }
+
+    @Override
+    public void onBindViewHolder(RecyclerView.ViewHolder holder, int position, List<Object> payloads) {
+        if (!payloads.isEmpty() && onlySelection(payloads)) {
+            if (holder instanceof FileMetaViewHolder) {
+                paintSelection((FileMetaViewHolder) holder, getItem(position));
+                return;
+            }
+            if (holder instanceof StarsLayoutViewHolder) {
+                // the row of starred books: its own adapter repaints, the row is not built again
+                // (built again it would scroll back to its start under the finger)
+                final RecyclerView.Adapter<?> inner = ((StarsLayoutViewHolder) holder).recyclerView.getAdapter();
+                if (inner instanceof FileMetaAdapter) {
+                    ((FileMetaAdapter) inner).setSelection(selection);
+                    ((FileMetaAdapter) inner).repaintSelection();
+                    return;
+                }
+            } else {
+                // folders, tags, heads: nothing of theirs changes
+                return;
+            }
+        }
+        super.onBindViewHolder(holder, position, payloads);
+    }
+
+    /** The list this adapter fills (the selection bar keeps its last rows clear of the bar); null when none. */
+    private RecyclerView attachedList;
+
+    public RecyclerView getAttachedList() {
+        return attachedList;
+    }
+
+    @Override
+    public void onAttachedToRecyclerView(RecyclerView recyclerView) {
+        super.onAttachedToRecyclerView(recyclerView);
+        attachedList = recyclerView;
+    }
+
+    @Override
+    public void onDetachedFromRecyclerView(RecyclerView recyclerView) {
+        super.onDetachedFromRecyclerView(recyclerView);
+        if (attachedList == recyclerView) {
+            attachedList = null;
+        }
+    }
+
+    private static boolean onlySelection(List<Object> payloads) {
+        for (Object p : payloads) {
+            if (p != PAYLOAD_SELECTION) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** While selecting: ticks or unticks the book and says so (true: the tap was used). */
+    private boolean toggleSelection(FileMetaViewHolder holder, FileMeta fileMeta) {
+        if (selection == null || !selection.isActive() || fileMeta == null) {
+            return false;
+        }
+        if (SelectionBar.isBook(fileMeta)) {
+            selection.toggle(fileMeta.getPath());
+            paintSelection(holder, fileMeta);
+        }
+        // a book that cannot be ticked (a cloud one) does not open in the middle of a selection
+        return true;
+    }
+
+    private void paintSelection(FileMetaViewHolder holder, FileMeta fileMeta) {
+        final boolean selecting = selection != null && selection.isActive() && SelectionBar.isBook(fileMeta);
+        final boolean ticked = selecting && selection.isSelected(fileMeta.getPath());
+        SelectionTick.paint(holder.imageParent, holder.parent, holder.coverMarks != null, selecting, ticked);
+        ViewCompat.setStateDescription(holder.parent, ticked ? holder.getString(R.string.selection_selected) : null);
     }
 
     @Override

@@ -15,6 +15,9 @@ import androidx.core.util.Pair;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.foobnix.android.utils.LOG;
+import com.foobnix.canvas.CanvasLook;
+import com.foobnix.canvas.library.ContinueCard;
+import com.foobnix.ui2.adapter.DefaultListeners;
 import com.foobnix.android.utils.ResultResponse;
 import com.foobnix.android.utils.TxtUtils;
 import com.foobnix.dao2.FileMeta;
@@ -22,6 +25,7 @@ import com.foobnix.ext.CacheZipUtils;
 import com.foobnix.model.AppData;
 import com.foobnix.model.AppState;
 import com.foobnix.pdf.info.ExtUtils;
+import com.foobnix.pdf.info.Playlists;
 import com.foobnix.pdf.info.R;
 import com.foobnix.pdf.info.TintUtil;
 import com.foobnix.pdf.info.view.AlertDialogs;
@@ -41,6 +45,7 @@ public class RecentFragment2 extends UIFragment<FileMeta> {
     ImageView onListGrid;
     View panelRecent;
     TextView recentName;
+    ContinueCard continueCard;
     ResultResponse<FileMeta> onDeleteRecentClick = new ResultResponse<FileMeta>() {
 
         @Override
@@ -100,12 +105,21 @@ public class RecentFragment2 extends UIFragment<FileMeta> {
             }
         });
 
+        // Continue reading: the book read last, as a card above the list (library idea 13)
+        continueCard = new ContinueCard(getActivity(), book ->
+                DefaultListeners.getOnItemClickListener(getActivity()).onResultRecive(book));
+        if (view instanceof ViewGroup) {
+            ((ViewGroup) view).addView(continueCard.getView(), 1);
+        }
+
         recentAdapter = new FileMetaAdapter();
         recentAdapter.tempValue = FileMetaAdapter.TEMP_VALUE_FOLDER_PATH;
         bindAdapter(recentAdapter);
         bindAuthorsSeriesAdapter(recentAdapter);
 
         recentAdapter.setOnDeleteClickListener(onDeleteRecentClick);
+        // the card's book is not a row any more: a long press on the card opens its options
+        continueCard.setOnLongPress(book -> DefaultListeners.getOnMenuClick(getActivity(), recentAdapter).onResultRecive(book));
 
         onGridList();
         populate();
@@ -136,9 +150,17 @@ public class RecentFragment2 extends UIFragment<FileMeta> {
 
     @Override
     public void populateDataInUI(List<FileMeta> items) {
+        // the last book moves up into the Continue card; the rest of the list stays as it was
+        FileMeta last = null;
+        if (continueCard != null && CanvasLook.isOn() && !items.isEmpty() && isContinuable(items.get(0))) {
+            last = items.get(0);
+        }
+        if (continueCard != null) {
+            continueCard.bind(last);
+        }
         if (recentAdapter != null) {
             recentAdapter.getItemsList().clear();
-            recentAdapter.getItemsList().addAll(items);
+            recentAdapter.getItemsList().addAll(last == null ? items : items.subList(1, items.size()));
             recentAdapter.notifyDataSetChanged();
         }
         if (AppState.get().isHideReadBook) {
@@ -146,6 +168,12 @@ public class RecentFragment2 extends UIFragment<FileMeta> {
         } else {
             recentName.setText(getString(R.string.recent) + "  " + items.size());
         }
+    }
+
+    /** A book that can be continued: a file with a path, not a folder or a playlist. */
+    private static boolean isContinuable(FileMeta m) {
+        return m != null && TxtUtils.isNotEmpty(m.getPath()) && !m.getPath().endsWith(Playlists.L_PLAYLIST)
+                && !AppDB.get().isFolder(m);
     }
 
     public void onGridList() {
@@ -182,7 +210,7 @@ public class RecentFragment2 extends UIFragment<FileMeta> {
                     if (actions.get(index) != AppState.MODE_GRID || !PopupHelper.isGrid(AppState.get().recentMode)) {
                         AppState.get().recentMode = actions.get(index);
                     }
-                    onGridList.setImageResource(icons.get(index));
+                    onGridList.setImageResource(com.foobnix.canvas.library.LibIcons.of(icons.get(index)));
                     onGridList();
                     return false;
                 }

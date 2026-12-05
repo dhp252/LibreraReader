@@ -76,7 +76,7 @@ import java.util.List;
 public class ShareDialog {
 
     /** The library entry of a book, to star or unstar it; a new one when the library has none yet. */
-    private static FileMeta starMeta(File file) {
+    public static FileMeta starMeta(File file) {
         FileMeta meta = null;
         try {
             meta = AppDB.get().load(file.getPath());
@@ -586,51 +586,7 @@ public class ShareDialog {
                 } else if (!isPlaylist && which == i++) {
                     DialogsPlaylist.showPlaylistsDialog(a, null, file);
                 } else if (!isSyncronized && which == i++) {
-                    final File to = new File(AppProfile.SYNC_FOLDER_BOOKS, file.getName());
-                    boolean result = IO.copyFile(file, to);
-                    if (result && (AppSP.get().isEnableSync || WebDav.isEnabled(a))) {
-
-                        AppDB.get()
-                             .setIsSearchBook(file.getPath(), false);
-                        FileMetaCore.createMetaIfNeed(to.getPath(), true);
-
-                        //String tags = TagData.getTags(file.getPath());
-                        //TagData.saveTags(to.getPath(), tags);
-
-                        boolean isRecent = AppData.contains(AppData.get()
-                                                                   .getAllRecent(false), file.getPath());
-                        LOG.d("isRecent", isRecent, file.getPath());
-
-                        if (isRecent) {
-                            AppData.get()
-                                   .removeRecent(new FileMeta(file.getPath()));
-
-                            final FileMeta load = AppDB.get()
-                                                       .load(file.getPath());
-                            if (load != null && load.getIsRecentTime() != null) {
-                                AppData.get()
-                                       .addRecent(new SimpleMeta(to.getPath(), load.getIsRecentTime()));
-                            } else {
-                                AppData.get()
-                                       .addRecent(new SimpleMeta(to.getPath()));
-                            }
-                        }
-
-                        final List<AppBookmark> bookmarks = BookmarksData.get()
-                                                                         .getBookmarksByBook(file.getPath());
-                        for (AppBookmark appBookmark : bookmarks) {
-                            appBookmark.path = MyPath.toRelative(to.getPath());
-                            BookmarksData.get()
-                                         .add(appBookmark);
-                        }
-
-                        GFile.runSyncService(a);
-                    }
-
-                    TempHolder.listHash++;
-                    EventBus.getDefault()
-                            .post(new UpdateAllFragments());
-
+                    syncBook(a, file);
                 } else if (isMainTabs && which == i++) {
                     SharedBooks.deleteProgress(file.getPath());
                     EventBus.getDefault()
@@ -672,6 +628,60 @@ public class ShareDialog {
 //        menu.getMenu(R.drawable.glyphicons_2_book_open, R.string.open_with, () -> ExtUtils.openPDFInTextReflow(a, file, page + 1, dc));
 //
 //        menu.show();
+    }
+
+    /** "Sync": a copy of the book into Librera/Books, which the sync (Google Drive or WebDAV) uploads. */
+    public static void syncBook(final Activity a, final File file) {
+        final File to = new File(AppProfile.SYNC_FOLDER_BOOKS, file.getName());
+        boolean result = IO.copyFile(file, to);
+        if (result && (AppSP.get().isEnableSync || WebDav.isEnabled(a))) {
+
+            AppDB.get()
+                 .setIsSearchBook(file.getPath(), false);
+            FileMetaCore.createMetaIfNeed(to.getPath(), true);
+
+            //String tags = TagData.getTags(file.getPath());
+            //TagData.saveTags(to.getPath(), tags);
+
+            boolean isRecent = AppData.contains(AppData.get()
+                                                       .getAllRecent(false), file.getPath());
+            LOG.d("isRecent", isRecent, file.getPath());
+
+            if (isRecent) {
+                AppData.get()
+                       .removeRecent(new FileMeta(file.getPath()));
+
+                final FileMeta load = AppDB.get()
+                                           .load(file.getPath());
+                if (load != null && load.getIsRecentTime() != null) {
+                    AppData.get()
+                           .addRecent(new SimpleMeta(to.getPath(), load.getIsRecentTime()));
+                } else {
+                    AppData.get()
+                           .addRecent(new SimpleMeta(to.getPath()));
+                }
+            }
+
+            final List<AppBookmark> bookmarks = BookmarksData.get()
+                                                             .getBookmarksByBook(file.getPath());
+            for (AppBookmark appBookmark : bookmarks) {
+                appBookmark.path = MyPath.toRelative(to.getPath());
+                BookmarksData.get()
+                             .add(appBookmark);
+            }
+
+            GFile.runSyncService(a);
+        }
+
+        TempHolder.listHash++;
+        EventBus.getDefault()
+                .post(new UpdateAllFragments());
+    }
+
+    /** Whether the "Sync" row is offered: not when there is no sync, nor for a book in the synced folder already. */
+    public static boolean isSyncOffered(final Activity a, final File file) {
+        // F-Droid has no Google Drive sync, but WebDAV sync uploads Librera/Books too
+        return !((AppsConfig.IS_FDROID && !WebDav.isEnabled(a)) || Clouds.isLibreraSyncFile(file));
     }
 
     public static void showAddToCloudDialog(final Activity a, final File file) {
