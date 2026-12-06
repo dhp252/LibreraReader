@@ -16,6 +16,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.foobnix.android.utils.LOG;
 import com.foobnix.canvas.CanvasLook;
+import com.foobnix.canvas.library.BookSheet;
 import com.foobnix.canvas.library.ContinueCard;
 import com.foobnix.ui2.adapter.DefaultListeners;
 import com.foobnix.android.utils.ResultResponse;
@@ -119,7 +120,9 @@ public class RecentFragment2 extends UIFragment<FileMeta> {
 
         recentAdapter.setOnDeleteClickListener(onDeleteRecentClick);
         // the card's book is not a row any more: a long press on the card opens its options
-        continueCard.setOnLongPress(book -> DefaultListeners.getOnMenuClick(getActivity(), recentAdapter).onResultRecive(book));
+        continueCard.setOnLongPress(book -> recentMenu().onResultRecive(book));
+        // the book sheet opened in this tab can take the book out of Recent (the card has no ✕ of a row)
+        recentAdapter.setOnMenuClickListener(book -> recentMenu().onResultRecive(book));
 
         onGridList();
         populate();
@@ -168,6 +171,15 @@ public class RecentFragment2 extends UIFragment<FileMeta> {
         } else {
             recentName.setText(getString(R.string.recent) + "  " + items.size());
         }
+    }
+
+    /** The book menu of this tab: the library's, with Remove from Recent in the book sheet. */
+    private ResultResponse<FileMeta> recentMenu() {
+        return DefaultListeners.getOnMenuClick(getActivity(), recentAdapter, book -> {
+            final BookSheet.Extras extras = new BookSheet.Extras();
+            extras.removeFromRecent = () -> onDeleteRecentClick.onResultRecive(book);
+            return extras;
+        });
     }
 
     /** A book that can be continued: a file with a path, not a folder or a playlist. */

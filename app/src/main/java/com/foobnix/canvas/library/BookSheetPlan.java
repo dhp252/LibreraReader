@@ -28,6 +28,7 @@ public final class BookSheetPlan {
     public static final int COPY = 14;
     public static final int SYNC = 15;
     public static final int UPLOAD = 16;
+    public static final int REMOVE_FROM_RECENT = 17;
     // notes and text
     public static final int EXPORT_NOTES = 20;
     public static final int REFLOW = 21;
@@ -49,6 +50,8 @@ public final class BookSheetPlan {
         public boolean webdavRemoveDownload;
         /** A WebDAV book: it can be deleted on the server. */
         public boolean webdavDeleteServer;
+        /** Opened from the Recent tab: the book can be taken out of that list (the file stays). */
+        public boolean removeFromRecent;
 
         public boolean canStar;
         public boolean canSend;
@@ -89,6 +92,8 @@ public final class BookSheetPlan {
         add(p.organise, COPY, f.local && f.canCopy);
         add(p.organise, SYNC, f.local && f.syncOffered);
         add(p.organise, UPLOAD, f.local && f.cloudsEnabled);
+        // only the list entry goes, so it is not with the destructive rows; offered for a file that has gone too
+        add(p.organise, REMOVE_FROM_RECENT, f.removeFromRecent);
 
         add(p.notes, EXPORT_NOTES, f.local && f.canExportNotes);
         add(p.notes, REFLOW, f.local && f.isPdf);

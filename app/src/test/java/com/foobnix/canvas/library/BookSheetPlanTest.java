@@ -65,6 +65,23 @@ public class BookSheetPlanTest {
     }
 
     @Test
+    public void recentAddsRemoveFromRecentOutsideTheDestructiveRows() {
+        final BookSheetPlan.Flags f = full();
+        assertFalse(BookSheetPlan.of(f).all().contains(BookSheetPlan.REMOVE_FROM_RECENT));
+        f.removeFromRecent = true;
+        final BookSheetPlan p = BookSheetPlan.of(f);
+        assertEquals(BookSheetPlan.REMOVE_FROM_RECENT, (int) p.organise.get(p.organise.size() - 1));
+        assertFalse(p.danger.contains(BookSheetPlan.REMOVE_FROM_RECENT));
+    }
+
+    @Test
+    public void bookOfRecentWhoseFileHasGoneCanStillBeRemovedFromRecent() {
+        final BookSheetPlan.Flags f = new BookSheetPlan.Flags();
+        f.removeFromRecent = true;
+        assertEquals(Arrays.asList(BookSheetPlan.REMOVE_FROM_RECENT), BookSheetPlan.of(f).all());
+    }
+
+    @Test
     public void playlistHasNoAddToPlaylist() {
         final BookSheetPlan.Flags f = full();
         f.isPlaylist = true;
