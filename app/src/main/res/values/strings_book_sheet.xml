@@ -15,6 +15,7 @@
     <string name="book_sheet_reset_progress">Reset reading progress</string>
     <string name="book_sheet_remove_download">Remove download</string>
     <string name="book_sheet_remove_from_library">Remove from library</string>
+    <string name="book_sheet_remove_from_recent">Remove from Recent</string>
     <string name="book_sheet_delete_file">Delete file</string>
     <string name="book_sheet_delete_server">Delete from server</string>
     <string name="book_sheet_percent_page">%1$d%% · page %2$d of %3$d</string>

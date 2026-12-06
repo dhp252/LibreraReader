@@ -56,7 +56,7 @@ import java.util.Locale;
  * title, author, type, size, progress), four quick actions (Favourite, Share, Open with, Info),
  * the rows grouped (Organise; Notes and text), and the destructive ones last in red (Reset reading
  * progress, Erase my annotations, Remove from library, Delete file). The WebDAV tab adds Open,
- * Remove download and Delete from server through {@link Extras}.
+ * Remove download and Delete from server through {@link Extras}; the Recent tab adds Remove from Recent.
  * <p>
  * It keeps every action the old book menu (ShareDialog) offered for a library book. Reset reading
  * progress, Remove from library and Remove download act at once with an {@link UndoBar} (idea 11);
@@ -65,7 +65,7 @@ import java.util.Locale;
  */
 public final class BookSheet {
 
-    /** What the WebDAV tab adds to the sheet; each null when it does not apply. */
+    /** What a tab adds to the sheet (WebDAV, Recent); each null when it does not apply. */
     public static final class Extras {
         /** Opens the book, downloading it first when this device has none yet. */
         public Runnable open;
@@ -77,6 +77,13 @@ public final class BookSheet {
         public Runnable deleteFromServer;
         /** The book's name when the item has no title (a server-only book). */
         public String name;
+        /** The Recent tab: takes the book out of the Recent list (the file stays), as the row's ✕ does. */
+        public Runnable removeFromRecent;
+
+        /** The WebDAV tab's own actions are among these. */
+        boolean webdav() {
+            return open != null || openWith != null || removeDownload != null || deleteFromServer != null;
+        }
     }
 
     private BookSheet() {
@@ -119,12 +126,13 @@ public final class BookSheet {
         final boolean serverOnly = WebDavCovers.isItem(path);
         final boolean sd = ExtUtils.isExteralSD(path);
         final boolean local = !serverOnly && (sd || file.isFile());
-        if (!local && extras == null) {
+        final boolean webdav = extras != null && extras.webdav();
+        if (!local && !webdav && (extras == null || extras.removeFromRecent == null)) {
             // the file has gone: the old menu said so too
             ExtUtils.doifFileExists(a, path);
             return;
         }
-        if (local && extras == null && !sd && ExtUtils.isNotSupportedFile(file)) {
+        if (local && !webdav && !sd && ExtUtils.isNotSupportedFile(file)) {
             // an archive: its own short menu (convert, open with, send, delete, info)
             ShareDialog.showArchive(a, file, deleteAction);
             return;
@@ -189,6 +197,7 @@ public final class BookSheet {
             f.webdavOpen = extras.open != null;
             f.webdavRemoveDownload = local && extras.removeDownload != null;
             f.webdavDeleteServer = extras.deleteFromServer != null;
+            f.removeFromRecent = extras.removeFromRecent != null;
         }
         if (!local) {
             return f;
@@ -309,7 +318,9 @@ public final class BookSheet {
         details.setText(detailsOf(meta, file, local));
         words.addView(details, topMargin(4));
 
-        final String progress = local ? progressOf(a, meta) : a.getString(R.string.book_sheet_on_server);
+        // not on this device: a server-only WebDAV book, or (from Recent) a file that has gone
+        final String progress = local ? progressOf(a, meta)
+                : a.getString(extras != null && extras.webdav() ? R.string.book_sheet_on_server : R.string.file_not_found);
         if (progress != null) {
             final TextView line = new TextView(a);
             CanvasParts.secondary(line);
@@ -506,6 +517,8 @@ public final class BookSheet {
                 return R.string.sync_book;
             case BookSheetPlan.UPLOAD:
                 return R.string.upload_to_cloud;
+            case BookSheetPlan.REMOVE_FROM_RECENT:
+                return R.string.book_sheet_remove_from_recent;
             case BookSheetPlan.EXPORT_NOTES:
                 return R.string.marks_export;
             case BookSheetPlan.REFLOW:
@@ -541,6 +554,8 @@ public final class BookSheet {
                 return R.drawable.glyphicons_761_sync;
             case BookSheetPlan.UPLOAD:
                 return R.drawable.glyphicons_545_cloud_upload;
+            case BookSheetPlan.REMOVE_FROM_RECENT:
+                return R.drawable.lib_ic_close;
             case BookSheetPlan.EXPORT_NOTES:
                 return R.drawable.glyphicons_301_square_upload;
             case BookSheetPlan.REFLOW:
@@ -630,6 +645,11 @@ public final class BookSheet {
             case BookSheetPlan.REFLOW:
                 // as the old menu: page -1 + 1, the reflow opens at its start
                 ExtUtils.openPDFInTextReflow(a, file, 0, null);
+                break;
+            case BookSheetPlan.REMOVE_FROM_RECENT:
+                if (extras != null && extras.removeFromRecent != null) {
+                    extras.removeFromRecent.run();
+                }
                 break;
             case BookSheetPlan.RESET_PROGRESS:
                 BookActions.resetProgress(a, file.getPath(), onChanged);

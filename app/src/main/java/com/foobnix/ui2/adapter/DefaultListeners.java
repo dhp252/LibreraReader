@@ -414,6 +414,14 @@ public class DefaultListeners {
     }
 
     public static ResultResponse<FileMeta> getOnMenuClick(final Activity a, final FileMetaAdapter searchAdapter) {
+        return getOnMenuClick(a, searchAdapter, null);
+    }
+
+    /**
+     * @param extrasOf what the tab adds to the book sheet for a book (Recent: Remove from Recent); null: nothing
+     */
+    public static ResultResponse<FileMeta> getOnMenuClick(final Activity a, final FileMetaAdapter searchAdapter,
+                                                         final java.util.function.Function<FileMeta, com.foobnix.canvas.library.BookSheet.Extras> extrasOf) {
         return result -> {
 
             if (result.getPath() != null && result.getPath()
@@ -444,7 +452,7 @@ public class DefaultListeners {
                     if (searchAdapter != null) {
                         searchAdapter.notifyDataSetChanged();
                     }
-                }, onDeleteAction, null);
+                }, onDeleteAction, extrasOf == null ? null : extrasOf.apply(result));
                 return false;
             }
 
