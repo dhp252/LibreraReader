@@ -772,6 +772,82 @@ public class FolderSync {
         return new File(localRoot, relative);
     }
 
+    /** {@link #uploadOnDemand} without Replace: the name is taken, here or on the server; nothing was changed. */
+    public static final class NameTaken extends IOException {
+        NameTaken(String path) {
+            super(path + " is already there");
+        }
+    }
+
+    /**
+     * Takes a file from outside into the synced folder and sends it to the server now (the WebDAV
+     * tab's Upload button): {@link #downloadOnDemand} the other way round.
+     * <p>
+     * The server is asked first: out of reach, or the name taken without {@code replace}, and
+     * nothing is touched. Then the content is written beside its place and moved in whole, so
+     * neither the library nor a sync ever sees half a file. Once the copy is in, a failed upload
+     * leaves it there: the next {@link #sync()} sends it.
+     *
+     * @param relative where it goes, relative to the synced folder ("Books/Papers/Dune.epub")
+     * @param replace  true: it takes the place of a file of that name, here and on the server;
+     *                 false: there must be none ({@link NameTaken})
+     * @param cancel   stops the copy between chunks (an IOException, nothing left); null for none
+     * @return the copy on this device
+     */
+    public File uploadOnDemand(String relative, InputStream content, boolean replace, WebDavClient.Cancel cancel) throws IOException {
+        if (!accept(relative)) {
+            throw new IOException("never synced, not uploaded: " + relative);
+        }
+        final File target = new File(localRoot, relative);
+        final WebDavClient.Entry known = remote.stat(remotePath(relative));
+        if (!replace && (known != null || target.exists())) {
+            throw new NameTaken(relative);
+        }
+        final File parent = target.getAbsoluteFile().getParentFile();
+        if (!parent.exists() && !parent.mkdirs() && !parent.exists()) {
+            throw new IOException("Cannot create " + parent);
+        }
+        // the name of a download in progress: every listing skips it
+        final File temp = new File(parent, "." + target.getName() + ".part");
+        try {
+            try (OutputStream out = new FileOutputStream(temp)) {
+                final byte[] buffer = new byte[64 * 1024];
+                int read;
+                while ((read = content.read(buffer)) != -1) {
+                    if (cancel != null && cancel.isCancelled()) {
+                        throw new IOException("upload of " + relative + ": cancelled");
+                    }
+                    out.write(buffer, 0, read);
+                }
+            }
+            replace(temp, target);
+        } catch (IOException e) {
+            temp.delete();
+            throw e;
+        }
+        wroteLocal();
+        // sent over the copy the server had a moment ago (or over none), never by the rule of a
+        // first sync (equal size is the same file, else the newer wins): the reader chose
+        final Map<String, Record> mine = new HashMap<>();
+        try {
+            upload(relative, target, known, mine, new Result());
+        } catch (ChangedMeanwhile e) {
+            if (!replace) {
+                // another device put a file there in between: ours would replace it at the next sync
+                target.delete();
+                throw new NameTaken(relative);
+            }
+            throw e;
+        }
+        // as in downloadOnDemand: added to the state as it stands now
+        synchronized (LOCAL_FILES) {
+            final Map<String, Record> state = loadState();
+            state.putAll(mine);
+            saveState(state);
+        }
+        return target;
+    }
+
     /**
      * The server files as the last {@link #sync()} listed them, relative to the synced folder;
      * null before a sync or when the folder was missing on the server.
