@@ -56,13 +56,18 @@ import com.foobnix.webdav.WebDavDownloads;
 import com.foobnix.webdav.WebDavListings;
 import com.foobnix.webdav.WebDavPicked;
 import com.foobnix.webdav.WebDavSort;
+import com.foobnix.webdav.WebDavUploadPlan;
+import com.foobnix.webdav.WebDavUploadRun;
 import com.foobnix.ui2.SortBar;
 
 import org.greenrobot.eventbus.Subscribe;
 import org.greenrobot.eventbus.ThreadMode;
 
 import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -129,6 +134,10 @@ public class WebDavFragment2 extends UIFragment<FileMeta> {
      * tab is when the picker answers. Kept over a restart of the app behind the picker.
      */
     private String uploadInto;
+    /** The upload going on, null when none: the button stops it. */
+    private volatile WebDavUploadRun uploadRun;
+    /** How many clashing names the Replace / Keep both / Skip dialog lists before "and N more". */
+    private static final int CLASHES_SHOWN = 5;
     /** "Date ↓": the bar's short name of the sort; a tap opens the sort menu (DHP 2026-12-05). */
     private TextView sortLabel;
     /** The queue of "Download all" has been shown in the status line: its summary is due when it ends. */
@@ -315,7 +324,7 @@ public class WebDavFragment2 extends UIFragment<FileMeta> {
         LibIcons.set(cleanFilter, R.drawable.glyphicons_599_menu_close);
         LibIcons.set(onBack, R.drawable.glyphicons_223_chevron_left);
         LibIcons.set(downloadAll, R.drawable.glyphicons_302_square_download);
-        LibIcons.set(uploadHere, R.drawable.glyphicons_301_square_upload);
+        showUploadButton();
         states = new WebDavStateView(view, () -> WebDavDialog.show(getActivity(), null), () -> {
             setStatus(null);
             request(true);
@@ -1610,8 +1619,16 @@ public class WebDavFragment2 extends UIFragment<FileMeta> {
 
     // ---- Upload ---------------------------------------------------------------------------------
 
-    /** The Upload button: the system's file picker, for files to put into the folder shown. */
+    /**
+     * The Upload button: the system's file picker, for files to put into the folder shown.
+     * While an upload goes it is a cross that stops it.
+     */
     private void pickFilesToUpload() {
+        final WebDavUploadRun running = uploadRun;
+        if (running != null) {
+            running.cancel();
+            return;
+        }
         uploadInto = folder;
         try {
             startActivityForResult(WebDavPicked.picker(), REQUEST_UPLOAD);
@@ -1645,9 +1662,157 @@ public class WebDavFragment2 extends UIFragment<FileMeta> {
         });
     }
 
-    /** The files picked for the server folder {@code into}, with their names. */
-    private void onFilesPicked(String into, List<WebDavPicked> picked) {
-        LOG.d("WebDAV upload picked", into, WebDavPicked.names(picked));
+    /** The button as the upload arrow, or as the cross that stops the upload going on. */
+    private void showUploadButton() {
+        if (uploadHere == null) {
+            return;
+        }
+        final boolean running = uploadRun != null;
+        uploadHere.setImageResource(LibIcons.of(running ? R.drawable.glyphicons_599_menu_close : R.drawable.glyphicons_301_square_upload));
+        uploadHere.setContentDescription(getString(running ? R.string.webdav_upload_stop : R.string.webdav_upload));
+    }
+
+    /**
+     * The files picked for the server folder {@code into}. The folder is looked at afresh, on
+     * the server and on this device, so the plan knows every name it holds now.
+     */
+    private void onFilesPicked(final String into, final List<WebDavPicked> picked) {
+        final Activity a = getActivity();
+        if (a == null || uploadRun != null) {
+            return;
+        }
+        final Context c = a.getApplicationContext();
+        setStatus(getString(R.string.webdav_upload_checking));
+        // a server out of reach ends here, with its error on the status line: nothing is copied
+        background(() -> {
+            final WebDavClient client = WebDavCovers.sharedClient(c);
+            final List<String> existing = new ArrayList<>();
+            for (WebDavClient.Entry entry : listOrEmpty(client, into)) {
+                existing.add(entry.getName());
+            }
+            final File here = WebDav.books(c, client).localFileOf(into);
+            final String[] onDevice = here == null ? null : here.list();
+            if (onDevice != null) {
+                existing.addAll(Arrays.asList(onDevice));
+            }
+            final List<WebDavUploadPlan.Item> items = WebDavUploadPlan.plan(WebDavPicked.names(picked), existing);
+            ui(() -> askAboutClashes(into, picked, items, existing));
+        });
+    }
+
+    /** Uploads at once when no picked name is in the folder; else asks Replace, Keep both or Skip, once for all. */
+    private void askAboutClashes(final String into, final List<WebDavPicked> picked,
+                                 final List<WebDavUploadPlan.Item> items, final List<String> existing) {
+        final Activity a = getActivity();
+        if (a == null) {
+            return;
+        }
+        if (!WebDavUploadPlan.hasClash(items)) {
+            upload(into, picked, items, WebDavUploadPlan.SKIP, existing);
+            return;
+        }
+        final StringBuilder names = new StringBuilder();
+        int clashes = 0;
+        for (WebDavUploadPlan.Item item : items) {
+            if (item.clash && clashes++ < CLASHES_SHOWN) {
+                names.append(names.length() == 0 ? "" : "\n").append(item.name);
+            }
+        }
+        if (clashes > CLASHES_SHOWN) {
+            names.append('\n').append(getString(R.string.webdav_upload_clash_more, clashes - CLASHES_SHOWN));
+        }
+        // Replace cannot be undone: it stands apart, and Keep both is where the thumb lands
+        new AlertDialog.Builder(a)
+                .setTitle(R.string.webdav_upload_clash_title)
+                .setMessage(getString(R.string.webdav_upload_clash, names.toString()))
+                .setPositiveButton(R.string.webdav_upload_keep_both, (d, w) -> upload(into, picked, items, WebDavUploadPlan.KEEP_BOTH, existing))
+                .setNegativeButton(R.string.webdav_upload_skip, (d, w) -> upload(into, picked, items, WebDavUploadPlan.SKIP, existing))
+                .setNeutralButton(R.string.webdav_upload_replace, (d, w) -> upload(into, picked, items, WebDavUploadPlan.REPLACE, existing))
+                .setOnCancelListener(d -> setStatus(null))
+                .show();
+    }
+
+    /** Sends the planned files one after the other, the status line saying which, then shows the folder as it is now. */
+    private void upload(final String into, final List<WebDavPicked> picked, List<WebDavUploadPlan.Item> items,
+                        int choice, List<String> existing) {
+        final Activity a = getActivity();
+        if (a == null || uploadRun != null) {
+            return;
+        }
+        final List<WebDavUploadPlan.Target> targets = WebDavUploadPlan.targets(items, choice, existing);
+        int refusedNames = 0;
+        for (WebDavUploadPlan.Item item : items) {
+            if (item.refused) {
+                refusedNames++;
+            }
+        }
+        final int refused = refusedNames;
+        if (targets.isEmpty()) {
+            setStatus(uploadSummary(null, refused));
+            return;
+        }
+        final Context c = a.getApplicationContext();
+        final ContentResolver resolver = a.getContentResolver();
+        final WebDavUploadRun run = new WebDavUploadRun();
+        uploadRun = run;
+        showUploadButton();
+        new Thread(() -> {
+            WebDavUploadRun.Summary summary = null;
+            String error = null;
+            try {
+                final WebDavClient client = WebDavCovers.sharedClient(c);
+                final FolderSync books = WebDav.books(c, client);
+                summary = run.run(targets, (target, cancel) -> {
+                    try (InputStream in = resolver.openInputStream(picked.get(target.index).uri)) {
+                        if (in == null) {
+                            throw new IOException("cannot read " + target.name);
+                        }
+                        final File copy = books.uploadOnDemand(books.relativeToRoot(into + "/" + target.name), in, target.replaces, cancel);
+                        // a book of the library from now on, as a downloaded one is
+                        FileMetaCore.createMetaIfNeed(copy.getPath(), true);
+                    }
+                }, (number, total, name) -> ui(() -> setStatus(getString(R.string.webdav_upload_progress, number, total, name))));
+                // the folder as it is now: the tab shows what went up without waiting for its next listing
+                kept(c).put(into, listOrEmpty(client, into), System.currentTimeMillis());
+            } catch (Exception e) {
+                // the run itself counts its files' failures: this is the run not starting, or the last listing
+                LOG.e(e);
+                error = e.getMessage();
+            } finally {
+                uploadRun = null;
+                final WebDavUploadRun.Summary ended = summary;
+                final String notStarted = error;
+                // getString needs the tab on screen: only inside ui()
+                ui(() -> {
+                    showUploadButton();
+                    setStatus(ended == null ? getString(R.string.fail) + ": " + notStarted : uploadSummary(ended, refused));
+                    if (into.equals(folder)) {
+                        populate();
+                    }
+                });
+            }
+        }, "@T WebDAV upload").start();
+    }
+
+    /** The status line after an upload: what went up, then what was left out and why. */
+    private String uploadSummary(WebDavUploadRun.Summary run, int refused) {
+        final StringBuilder text = new StringBuilder();
+        if (run == null || (run.done + run.failed == 0 && !run.stopped)) {
+            text.append(getString(R.string.webdav_upload_nothing));
+        } else if (run.stopped) {
+            text.append(getString(R.string.webdav_upload_stopped, run.done, run.total));
+        } else if (run.failed > 0) {
+            text.append(getString(R.string.webdav_upload_finished_failed, run.done, run.failed, run.lastError));
+        } else {
+            text.append(getResources().getQuantityString(R.plurals.webdav_upload_finished, run.done, run.done));
+        }
+        if (run != null && run.taken > 0) {
+            text.append(' ').append(getString(R.string.webdav_upload_taken, run.taken));
+        }
+        if (refused > 0) {
+            text.append(' ').append(getString(R.string.webdav_upload_refused, refused));
+        }
+        return text.toString();
     }
 
     private static void show(Activity a, File book, boolean otherApp) {

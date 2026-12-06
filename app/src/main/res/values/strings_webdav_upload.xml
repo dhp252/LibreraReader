@@ -3,4 +3,24 @@
     <!-- WebDAV tab: the Upload button of the folder row (DHP 2026-12-06) -->
     <string name="webdav_upload">Upload files to this folder</string>
     <string name="webdav_upload_no_picker">No app on this device can pick files</string>
+    <string name="webdav_upload_stop">Stop uploading</string>
+    <string name="webdav_upload_checking">Looking at the folder…</string>
+    <string name="webdav_upload_progress">Uploading %1$d of %2$d: %3$s</string>
+    <plurals name="webdav_upload_finished">
+        <item quantity="one">Uploaded %1$d file.</item>
+        <item quantity="other">Uploaded %1$d files.</item>
+    </plurals>
+    <string name="webdav_upload_finished_failed">Uploaded %1$d, %2$d failed: %3$s</string>
+    <string name="webdav_upload_stopped">Uploading stopped after %1$d of %2$d files.</string>
+    <string name="webdav_upload_nothing">Nothing was uploaded.</string>
+    <!-- added to the line above when files were left out -->
+    <string name="webdav_upload_taken">%1$d already there, left alone.</string>
+    <string name="webdav_upload_refused">%1$d left out: hidden and temporary files are never synced.</string>
+    <!-- a picked file has the name of a file in the folder -->
+    <string name="webdav_upload_clash_title">Already in this folder</string>
+    <string name="webdav_upload_clash">%1$s\n\nReplace puts the new file in place of the old one, on the server and on every device. Keep both adds a number to the new name.</string>
+    <string name="webdav_upload_clash_more">… and %1$d more</string>
+    <string name="webdav_upload_replace">Replace</string>
+    <string name="webdav_upload_keep_both">Keep both</string>
+    <string name="webdav_upload_skip">Skip</string>
 </resources>

@@ -236,6 +236,16 @@ public class FolderSyncUploadTest {
     }
 
     @Test
+    public void aServerPathIsFoundOnTheDevice() {
+        // the WebDAV tab knows folders by their server path
+        assertEquals("Books/Papers/new.pdf", books().relativeToRoot("Librera/Books/Papers/new.pdf"));
+        assertEquals("", books().relativeToRoot("/Librera/"));
+        assertEquals(null, books().relativeToRoot("Elsewhere/new.pdf"));
+        assertEquals(new File(local, "Books/Papers"), books().localFileOf("Librera/Books/Papers"));
+        assertEquals(local, books().localFileOf("Librera"));
+    }
+
+    @Test
     public void aNameTheSyncNeverCarriesIsRefused() throws IOException {
         for (String path : new String[]{"Books/.hidden.pdf", "Books/half.part", "Books/.covers/a.jpg"}) {
             try {

@@ -788,7 +788,8 @@ public class FolderSync {
      * neither the library nor a sync ever sees half a file. Once the copy is in, a failed upload
      * leaves it there: the next {@link #sync()} sends it.
      *
-     * @param relative where it goes, relative to the synced folder ("Books/Papers/Dune.epub")
+     * @param relative where it goes, relative to the synced folder ("Papers/Dune.epub" for the
+     *                 server's Books/Papers/Dune.epub, see {@link #relativeToRoot})
      * @param replace  true: it takes the place of a file of that name, here and on the server;
      *                 false: there must be none ({@link NameTaken})
      * @param cancel   stops the copy between chunks (an IOException, nothing left); null for none
@@ -858,7 +859,12 @@ public class FolderSync {
 
     /** Where a server file lives (or would live) on the device. */
     public File localFileOf(WebDavClient.Entry remoteEntry) {
-        final String relative = relativeToRoot(remoteEntry.path);
+        return localFileOf(remoteEntry.path);
+    }
+
+    /** As above, for the server path of a file or of a folder below the synced one. */
+    public File localFileOf(String serverPath) {
+        final String relative = relativeToRoot(serverPath);
         return relative == null ? null : new File(localRoot, relative);
     }
 
@@ -880,10 +886,14 @@ public class FolderSync {
         return !(name.endsWith(".part") || name.endsWith(".tmp") || name.startsWith("."));
     }
 
-    private String relativeToRoot(String serverPath) {
+    /** A server path as a path relative to the synced folder ("" for that folder itself); null when it is not in it. */
+    public String relativeToRoot(String serverPath) {
         final String path = WebDavClient.trimSlashes(serverPath);
         if (remoteRoot.isEmpty()) {
             return path;
+        }
+        if (path.equals(remoteRoot)) {
+            return "";
         }
         if (path.startsWith(remoteRoot + "/")) {
             return path.substring(remoteRoot.length() + 1);
