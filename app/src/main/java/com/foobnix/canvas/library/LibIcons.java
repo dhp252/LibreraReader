@@ -58,6 +58,8 @@ public final class LibIcons {
             return R.drawable.lib_ic_chevron_down;
         } else if (glyph == R.drawable.glyphicons_302_square_download) {
             return R.drawable.lib_ic_download;
+        } else if (glyph == R.drawable.glyphicons_301_square_upload) {
+            return R.drawable.lib_ic_upload;
         } else if (glyph == R.drawable.glyphicons_9_heart_empty) {
             return R.drawable.lib_ic_heart;
         } else if (glyph == R.drawable.glyphicons_371_plus) {

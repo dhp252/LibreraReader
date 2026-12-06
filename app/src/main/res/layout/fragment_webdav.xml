@@ -231,6 +231,17 @@
                     android:textSize="14sp"
                     android:textStyle="bold" />
 
+                <!-- picks files on this device and puts them into the folder shown -->
+                <ImageView
+                    android:id="@+id/uploadHere"
+                    android:layout_width="@dimen/row_action_size"
+                    android:layout_height="@dimen/row_action_size"
+                    android:layout_weight="0"
+                    android:background="@drawable/bg_round_press"
+                    android:contentDescription="@string/webdav_upload"
+                    android:padding="@dimen/row_action_pad"
+                    android:src="@drawable/glyphicons_301_square_upload" />
+
                 <!-- fetches every book of this folder that is not on the device; a cross while it runs -->
                 <ImageView
                     android:id="@+id/downloadAll"
