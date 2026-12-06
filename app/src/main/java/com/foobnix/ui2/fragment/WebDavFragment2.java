@@ -2,7 +2,10 @@ package com.foobnix.ui2.fragment;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.ActivityNotFoundException;
+import android.content.ContentResolver;
 import android.content.Context;
+import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.os.Bundle;
@@ -51,6 +54,7 @@ import com.foobnix.webdav.WebDavCovers;
 import com.foobnix.webdav.WebDavDialog;
 import com.foobnix.webdav.WebDavDownloads;
 import com.foobnix.webdav.WebDavListings;
+import com.foobnix.webdav.WebDavPicked;
 import com.foobnix.webdav.WebDavSort;
 import com.foobnix.ui2.SortBar;
 
@@ -116,7 +120,15 @@ public class WebDavFragment2 extends UIFragment<FileMeta> {
     private View secondTopPanel;
     private EditText filterLine;
     private TextView countBooks;
-    private ImageView cleanFilter, sortBy, onGridList, menu2, downloadAll;
+    private ImageView cleanFilter, sortBy, onGridList, menu2, downloadAll, uploadHere;
+    /** The request code of the Upload button's file picker. */
+    private static final int REQUEST_UPLOAD = 4107;
+    private static final String STATE_UPLOAD_INTO = "webdavUploadInto";
+    /**
+     * The server folder shown when Upload was tapped: the picked files go there, wherever the
+     * tab is when the picker answers. Kept over a restart of the app behind the picker.
+     */
+    private String uploadInto;
     /** "Date ↓": the bar's short name of the sort; a tap opens the sort menu (DHP 2026-12-05). */
     private TextView sortLabel;
     /** The queue of "Download all" has been shown in the status line: its summary is due when it ends. */
@@ -232,6 +244,20 @@ public class WebDavFragment2 extends UIFragment<FileMeta> {
     }
 
     @Override
+    public void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        if (savedInstanceState != null) {
+            uploadInto = savedInstanceState.getString(STATE_UPLOAD_INTO);
+        }
+    }
+
+    @Override
+    public void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putString(STATE_UPLOAD_INTO, uploadInto);
+    }
+
+    @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         final View view = inflater.inflate(R.layout.fragment_webdav, container, false);
 
@@ -240,6 +266,8 @@ public class WebDavFragment2 extends UIFragment<FileMeta> {
         onBack = view.findViewById(R.id.onBack);
         downloadAll = view.findViewById(R.id.downloadAll);
         downloadAll.setOnClickListener(v -> downloadAllClicked());
+        uploadHere = view.findViewById(R.id.uploadHere);
+        uploadHere.setOnClickListener(v -> pickFilesToUpload());
         pathView = view.findViewById(R.id.webdavPath);
         status = view.findViewById(R.id.webdavStatus);
         recyclerView = view.findViewById(R.id.recyclerView);
@@ -287,6 +315,7 @@ public class WebDavFragment2 extends UIFragment<FileMeta> {
         LibIcons.set(cleanFilter, R.drawable.glyphicons_599_menu_close);
         LibIcons.set(onBack, R.drawable.glyphicons_223_chevron_left);
         LibIcons.set(downloadAll, R.drawable.glyphicons_302_square_download);
+        LibIcons.set(uploadHere, R.drawable.glyphicons_301_square_upload);
         states = new WebDavStateView(view, () -> WebDavDialog.show(getActivity(), null), () -> {
             setStatus(null);
             request(true);
@@ -1579,6 +1608,48 @@ public class WebDavFragment2 extends UIFragment<FileMeta> {
         dialog.setNegativeButton(R.string.cancel, null).show();
     }
 
+    // ---- Upload ---------------------------------------------------------------------------------
+
+    /** The Upload button: the system's file picker, for files to put into the folder shown. */
+    private void pickFilesToUpload() {
+        uploadInto = folder;
+        try {
+            startActivityForResult(WebDavPicked.picker(), REQUEST_UPLOAD);
+        } catch (ActivityNotFoundException e) {
+            LOG.e(e);
+            uploadInto = null;
+            setStatus(getString(R.string.webdav_upload_no_picker));
+        }
+    }
+
+    /** The picker's answer: nothing on Back, else the picked files for {@link #uploadInto}. */
+    @Override
+    public void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode != REQUEST_UPLOAD) {
+            return;
+        }
+        final String into = uploadInto;
+        uploadInto = null;
+        final Activity a = getActivity();
+        if (resultCode != Activity.RESULT_OK || data == null || into == null || a == null) {
+            return;
+        }
+        final ContentResolver resolver = a.getContentResolver();
+        // each file's name is asked of its provider: off the UI thread
+        background(() -> {
+            final List<WebDavPicked> picked = WebDavPicked.read(resolver, data);
+            if (!picked.isEmpty()) {
+                ui(() -> onFilesPicked(into, picked));
+            }
+        });
+    }
+
+    /** The files picked for the server folder {@code into}, with their names. */
+    private void onFilesPicked(String into, List<WebDavPicked> picked) {
+        LOG.d("WebDAV upload picked", into, WebDavPicked.names(picked));
+    }
+
     private static void show(Activity a, File book, boolean otherApp) {
         if (otherApp) {
             ExtUtils.openWith(a, book);
@@ -1631,6 +1702,7 @@ public class WebDavFragment2 extends UIFragment<FileMeta> {
         TintUtil.setTintImageNoAlpha(cleanFilter, colorTheme);
         TintUtil.setTintImageNoAlpha(onBack, colorTheme);
         TintUtil.setTintImageNoAlpha(downloadAll, colorTheme);
+        TintUtil.setTintImageNoAlpha(uploadHere, colorTheme);
         TintUtil.setUITextColor(pathView, colorTheme);
         if (AppState.get().appTheme == AppState.THEME_DARK_OLED || (AppState.get().appTheme == AppState.THEME_DARK && TintUtil.color == Color.BLACK)) {
             filterLine.setBackgroundResource(R.drawable.bg_search_edit_night);
@@ -1647,6 +1719,8 @@ public class WebDavFragment2 extends UIFragment<FileMeta> {
             LibraryTabs.webdav(filterLine, countBooks, cleanFilter, pathContainer, onBack, pathView, MyProgressBar, status);
             downloadAll.setColorFilter(null);
             downloadAll.setImageTintList(ColorStateList.valueOf(CanvasLook.ink2()));
+            uploadHere.setColorFilter(null);
+            uploadHere.setImageTintList(ColorStateList.valueOf(CanvasLook.ink2()));
         }
     }
 

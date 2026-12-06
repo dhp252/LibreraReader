@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- WebDAV tab: the Upload button of the folder row (DHP 2026-12-06) -->
+    <string name="webdav_upload">Upload files to this folder</string>
+    <string name="webdav_upload_no_picker">No app on this device can pick files</string>
+</resources>
