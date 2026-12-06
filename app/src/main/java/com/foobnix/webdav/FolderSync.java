@@ -790,10 +790,18 @@ public class FolderSync {
         final String name = relativePath.substring(relativePath.lastIndexOf('/') + 1);
         // temporary and hidden files (downloads in progress are ".name.part"), and anything in a
         // hidden folder (the shared book covers in Books/.covers)
-        if (name.endsWith(".part") || name.endsWith(".tmp") || relativePath.startsWith(".") || relativePath.contains("/.")) {
+        if (!acceptsName(name) || relativePath.startsWith(".") || relativePath.contains("/.")) {
             return false;
         }
         return filter == null || filter.accept(relativePath);
+    }
+
+    /**
+     * Whether a file of this name is ever synced: not a temporary one (".part", ".tmp") nor a
+     * hidden one. The upload plan asks before it copies a file in ({@link WebDavUploadPlan}).
+     */
+    static boolean acceptsName(String name) {
+        return !(name.endsWith(".part") || name.endsWith(".tmp") || name.startsWith("."));
     }
 
     private String relativeToRoot(String serverPath) {
