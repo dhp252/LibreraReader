@@ -640,6 +640,41 @@ public class WebDavFragment2 extends UIFragment<FileMeta> {
         lister.execute(() -> list(c, path, id, again));
     }
 
+    /**
+     * The tab came into view. Every tab is built when the app starts, so the folder was listed
+     * then, perhaps long ago and perhaps empty: it is asked again when what is kept is empty or
+     * older than {@link #FRESH_MS}, as {@link #list} decides for a screen built anew. A listing
+     * still fresh is left as shown, and so is a folder being listed now (scan 2026-12-07: "No
+     * books on the server yet" stayed over a folder that had books until a pull to refresh).
+     */
+    private void requestWhenOld() {
+        final Activity a = getActivity();
+        if (a == null || adapter == null) {
+            return;
+        }
+        final Context c = a.getApplicationContext();
+        final String path = folder;
+        lister.execute(() -> {
+            try {
+                if (!WebDav.isEnabled(c) || !path.equals(folder)) {
+                    return;
+                }
+                synchronized (beingListed) {
+                    if (beingListed.containsKey(path)) {
+                        return;
+                    }
+                }
+                final WebDavListings.Listing listed = kept(c).get(path);
+                if (listed != null && !listed.askAgain(FRESH_MS, System.currentTimeMillis())) {
+                    return;
+                }
+                list(c, path, requests.incrementAndGet(), false);
+            } catch (Exception e) {
+                LOG.e(e);
+            }
+        });
+    }
+
     private void list(Context c, String path, int id, boolean again) {
         if (!WebDav.isEnabled(c)) {
             answer(path, id, new Shown(), c.getString(R.string.webdav_tab_off), true);
@@ -1120,6 +1155,7 @@ public class WebDavFragment2 extends UIFragment<FileMeta> {
         final boolean was = shown;
         shown = now;
         if (now && !was) {
+            requestWhenOld();
             makeMissingCovers();
             prefetch();
         } else if (!now) {
