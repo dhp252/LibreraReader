@@ -263,8 +263,16 @@ public class WebDav {
         summary.uploaded += AiSkill.sendIfMissing(c, client);
 
         for (String profile : profiles) {
-            deleteMigratedFolders(client, new File(root, profile), profile, summary);
-            summary.add(profileSync(c, client, profile, null).sync(), profile);
+            final File folder = new File(root, profile);
+            deleteMigratedFolders(client, folder, profile, summary);
+            // every AI result under ai/ (AiFolders): before, so the old copies leave the server in
+            // this run; after, for what the server still had in the old folders from a device on
+            // an older version (sent from its new place by the next run)
+            com.foobnix.ai.AiFolders.migrate(folder);
+            final FolderSync sync = profileSync(c, client, profile, null);
+            summary.add(sync.sync(), profile);
+            com.foobnix.ai.AiFolders.migrate(folder);
+            deleteEmptyAiFolders(client, sync, profile);
         }
         final FolderSync books = books(c, client);
         summary.add(books.sync(), BOOKS);
@@ -490,7 +498,23 @@ public class WebDav {
     private static FolderSync profileSync(Context c, WebDavClient client, String profile, FolderSync.Filter filter) {
         final File local = new File(AppProfile.SYNC_FOLDER_ROOT, profile);
         return new FolderSync(client, local, profile, stateFile(c, profile, local), FolderSync.Mode.MIRROR, filter)
-                .withMerger(ProfileMerge.MERGER);
+                .withMerger(ProfileMerge.MERGER).withRetired(com.foobnix.ai.AiFolders.retired());
+    }
+
+    /**
+     * The folders the AI results left ({@code assist/}, {@code study/}, {@code map/}) are removed
+     * from the server once nothing is in them: asked only while the server still has one.
+     */
+    private static void deleteEmptyAiFolders(WebDavClient client, FolderSync sync, String profile) {
+        for (String old : com.foobnix.ai.AiFolders.oldFolders()) {
+            try {
+                if (sync.getLastRemoteFolders().contains(old) && client.list(profile + "/" + old).isEmpty()) {
+                    client.deleteFolder(profile + "/" + old);
+                }
+            } catch (IOException e) {
+                LOG.d("WebDav", "old AI folder", old, e.getMessage());
+            }
+        }
     }
 
     /**

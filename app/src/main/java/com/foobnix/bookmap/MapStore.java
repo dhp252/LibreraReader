@@ -19,13 +19,14 @@ import java.util.Map;
 
 /**
  * The book map of each book, one file per book in the synced profile folder
- * ({@code profile.<name>/map/<book file name>.json}), merged part by part by WebDAV sync
+ * ({@code profile.<name>/ai/map/<book file name>.json}; {@code map/} before 2026-12-07, moved by
+ * {@code AiFolders}), merged part by part by WebDAV sync
  * ({@code ProfileMerge}). A change gives every part it touched a new {@code t}, so the merge
  * keeps the newer one.
  */
 public class MapStore {
 
-    public static final String FOLDER = "map";
+    public static final String FOLDER = "ai/map";
 
     /** The sync's lock for merged files: a sync merging this file waits, and is waited for. */
     private static final Object LOCK = com.foobnix.webdav.FolderSync.LOCAL_FILES;

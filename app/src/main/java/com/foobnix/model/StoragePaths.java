@@ -190,8 +190,11 @@ public final class StoragePaths {
         return best != null && best.data > own ? best : null;
     }
 
-    /** The folders of a profile that hold the AI and assisted-reading results (F-004, F-015). */
-    static final String[] DATA_FOLDERS = {"ai", "assist"};
+    /**
+     * The folders of a profile that hold the AI and assisted-reading results (F-004, F-015);
+     * "assist" is where a profile not opened since 2026-12-07 still keeps the second kind.
+     */
+    static final String[] DATA_FOLDERS = {"ai", "ai/assist", "assist"};
     /** The files of a profile that hold the reading state. */
     static final String[] DATA_FILES = {"app-Progress.json", "app-Bookmarks.json", "app-Recent.json"};
     /** A JSON file this small holds nothing ("{}", "[ ]", "{\n}"); one real entry is longer. */

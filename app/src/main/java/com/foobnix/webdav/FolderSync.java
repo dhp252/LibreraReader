@@ -181,6 +181,8 @@ public class FolderSync {
     private final Filter filter;
     /** The server files (relative paths) as listed by the last {@link #sync()}, null before one. */
     private Set<String> lastRemote;
+    private Set<String> lastRemoteFolders = new TreeSet<>();
+    private String[] retired = new String[0];
     private Merger merger;
 
     /**
@@ -202,6 +204,27 @@ public class FolderSync {
         return this;
     }
 
+    /**
+     * Folders this side no longer keeps anything in ({@code "assist/"}: their files moved
+     * elsewhere, see {@code AiFolders}). A file under one that was synced before and is gone here
+     * is deleted on the server by the full sync like any other, but never counts as part of a mass
+     * deletion: all of them leave together on purpose, and copying them back would undo the move
+     * at every sync. A copy the server changed meanwhile still comes down first.
+     */
+    public FolderSync withRetired(String... prefixes) {
+        this.retired = prefixes == null ? new String[0] : prefixes;
+        return this;
+    }
+
+    private boolean retired(String path) {
+        for (String prefix : retired) {
+            if (path.startsWith(prefix)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public Result sync() throws IOException {
         final Map<String, Record> state = loadState();
         final Map<String, WebDavClient.Entry> remoteFiles = new HashMap<>();
@@ -217,8 +240,13 @@ public class FolderSync {
             listed = new ArrayList<>();
             remoteMissing = true;
         }
+        final Set<String> folders = new TreeSet<>();
         for (WebDavClient.Entry entry : listed) {
             if (entry.directory) {
+                final String folder = relativeToRoot(entry.path);
+                if (folder != null) {
+                    folders.add(folder);
+                }
                 continue;
             }
             final String relative = relativeToRoot(entry.path);
@@ -227,6 +255,7 @@ public class FolderSync {
             }
         }
         lastRemote = remoteMissing ? null : new TreeSet<>(remoteFiles.keySet());
+        lastRemoteFolders = folders;
         final Map<String, File> localFiles = listLocal();
 
         final TreeSet<String> paths = new TreeSet<>();
@@ -412,7 +441,9 @@ public class FolderSync {
             final File local = localFiles.get(path);
             final WebDavClient.Entry remoteEntry = remoteFiles.get(path);
             if (local == null && remoteEntry != null && tag(remoteEntry).equals(e.getValue().remoteTag)) {
-                goneHere.add(path);
+                if (!retired(path)) {
+                    goneHere.add(path);
+                }
             } else if (remoteEntry == null && local != null
                     && local.lastModified() == e.getValue().localModified && local.length() == e.getValue().localSize) {
                 goneThere.add(path);
@@ -920,6 +951,11 @@ public class FolderSync {
         return lastRemote;
     }
 
+    /** The folders the server had below the synced one when the last {@link #sync()} listed it. */
+    public Set<String> getLastRemoteFolders() {
+        return lastRemoteFolders;
+    }
+
     /** Where a server file lives (or would live) on the device. */
     public File localFileOf(WebDavClient.Entry remoteEntry) {
         return localFileOf(remoteEntry.path);
@@ -945,7 +981,7 @@ public class FolderSync {
      * Whether a file of this name is ever synced: not a temporary one (".part", ".tmp") nor a
      * hidden one. The upload plan asks before it copies a file in ({@link WebDavUploadPlan}).
      */
-    static boolean acceptsName(String name) {
+    public static boolean acceptsName(String name) {
         return !(name.endsWith(".part") || name.endsWith(".tmp") || name.startsWith("."));
     }
 

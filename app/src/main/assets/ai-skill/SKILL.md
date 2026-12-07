@@ -22,12 +22,17 @@ edit it.
     .changed                            "something changed": overwrite after you write (step 7)
     .shared/app-AI.json                 the app's AI settings; "answerLanguage" = language of results
     ai/<book>.json                      summaries and key passages of a book    → reference/ai-file.md
-    assist/<book>.json                  the other features' results of a book   → reference/assist-file.md
+    ai/assist/<book>.json               the other features' results of a book   → reference/assist-file.md
 ```
+
+Every AI result is under `ai/`. Before December 2026 the second file was in
+`assist/<book>.json`: a phone that has not been updated may still keep it there. If
+`ai/assist/` has no file for a book and `assist/` does, read that one, and write your result to
+`ai/assist/` all the same (the app merges the two item by item). Never write into `assist/`.
 
 `<book>` is the book's file name with its extension (`Wealth of Nations.epub` →
 `ai/Wealth of Nations.epub.json`), with `\ / : * ? " < > |` and control characters replaced by
-`_`. The folder may hold other files (marks, study, map...): never touch them.
+`_`. The folder may hold other files (`marks/`, `ai/study/`, `ai/map/`...): never touch them.
 
 ## What the user can ask for
 
@@ -41,10 +46,10 @@ edit it.
 | Chapter summary | `ai/`, `summaries[]` key = chapter key | |
 | Book summary | `ai/`, `summaries[]` key = `@book` | |
 | Key passages | `ai/`, `highlights[]` key = chapter key | |
-| Skeleton | `assist/`, `skeleton:book` | |
-| Pre-questions | `assist/`, `preq:<chapter key>` | |
-| X-ray ratings | `assist/`, `xray:<chapter key>` | key passages of that chapter |
-| The book, updated | `assist/`, `updated:<chapter key>` | |
+| Skeleton | `ai/assist/`, `skeleton:book` | |
+| Pre-questions | `ai/assist/`, `preq:<chapter key>` | |
+| X-ray ratings | `ai/assist/`, `xray:<chapter key>` | key passages of that chapter |
+| The book, updated | `ai/assist/`, `updated:<chapter key>` | |
 
 Other features of the app (lens, semantic zoom, pictures, fiction companion, book map, recap,
 recall, teach-back, debate, review, Use it, paths, edition) are made in the app only: do not
@@ -54,11 +59,11 @@ write their items.
 
 1. Read `reference/chapters.md`, then the reference file of each feature asked for.
 2. Ask the user to sync their phones first and to keep the app closed while you work: the app
-   replaces a whole `ai/` file with the newer copy, so a phone's unsent change could be lost.
+   replaces a whole `ai/<book>.json` file with the newer copy, so a phone's unsent change could be lost.
 3. For each book: get its text from `Books/` (EPUB: the XHTML files in spine order; PDF: its text
    layer, page by page). Work out its chapters and their keys (`reference/chapters.md`). If the
-   book's `ai/` file has `chapterKeys`, those are the app's own keys for it: use them.
-4. Read the book's current `ai/` and `assist/` files (they may not exist yet). Decide what is
+   book's `ai/<book>.json` file has `chapterKeys`, those are the app's own keys for it: use them.
+4. Read the book's current `ai/<book>.json` and `ai/assist/<book>.json` files (they may not exist yet). Decide what is
    missing, or what you were asked to replace.
 5. Write each result from the chapter's own text, in `answerLanguage` (empty: the book's
    language). Quotes are copied from the book character for character.

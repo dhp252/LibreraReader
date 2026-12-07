@@ -166,6 +166,10 @@ public class StoragePathsTest {
         write(new File(profile, "ai/Book.json.tmp"), "{\"partial\":true,\"x\":1}");
         write(new File(profile, "app-Recent.json"), "[\"/storage/emulated/0/Books/a.epub\"]");
         assertEquals(3, StoragePaths.userData(profile));
+        // since 2026-12-07 the second kind is under ai/; a folder there is not a result
+        new File(profile, "ai/assist").mkdirs();
+        write(new File(profile, "ai/assist/Other.json"), "{\"recall\":[1,2,3]}");
+        assertEquals(4, StoragePaths.userData(profile));
         assertEquals(0, StoragePaths.userData(new File(profile, "missing")));
     }
 

@@ -19,12 +19,13 @@ import java.util.Map;
 
 /**
  * Study data of each book, one file per book in the synced profile folder
- * ({@code profile.<name>/study/<book file name>.json}), merged chapter by chapter by WebDAV sync.
+ * ({@code profile.<name>/ai/study/<book file name>.json}; {@code study/} before 2026-12-07, moved by
+ * {@code AiFolders}), merged chapter by chapter by WebDAV sync.
  * A change gives every object it touched a new {@code t}, so the merge keeps the newer one.
  */
 public class StudyStore {
 
-    public static final String FOLDER = "study";
+    public static final String FOLDER = "ai/study";
 
     /** The sync's lock for merged files: a sync merging this file waits, and is waited for. */
     private static final Object LOCK = com.foobnix.webdav.FolderSync.LOCAL_FILES;

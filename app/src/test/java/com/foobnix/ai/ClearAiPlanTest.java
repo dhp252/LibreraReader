@@ -12,7 +12,7 @@ public class ClearAiPlanTest {
 
     @Test
     public void theFourResultFilesOfABookAndNeverItsMarks() {
-        assertEquals(Arrays.asList("ai/Dune.epub.json", "study/Dune.epub.json", "map/Dune.epub.json", "assist/Dune.epub.json"),
+        assertEquals(Arrays.asList("ai/Dune.epub.json", "ai/study/Dune.epub.json", "ai/map/Dune.epub.json", "ai/assist/Dune.epub.json"),
                 ClearAiPlan.files("Dune.epub"));
         for (String path : ClearAiPlan.files("Dune.epub")) {
             assertFalse(path, path.startsWith("marks/"));

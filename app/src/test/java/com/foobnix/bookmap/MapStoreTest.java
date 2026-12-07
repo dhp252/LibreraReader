@@ -92,14 +92,14 @@ public class MapStoreTest {
         assertEquals(one, b.chapter("one#0").t);
         assertTrue(b.viewT > 0);
         final JSONObject saved = new JSONObject(new String(java.nio.file.Files.readAllBytes(
-                new File(tmp.getRoot(), "map/Book.epub.json").toPath()), StandardCharsets.UTF_8));
+                new File(tmp.getRoot(), "ai/map/Book.epub.json").toPath()), StandardCharsets.UTF_8));
         assertFalse(saved.has(MapBook.BOOK));
         assertFalse(saved.getJSONObject(MapBook.VIEW).getBoolean("whole"));
     }
 
     @Test
     public void anUnreadableFileIsNotOverwritten() throws Exception {
-        final File folder = new File(tmp.getRoot(), "map");
+        final File folder = new File(tmp.getRoot(), MapStore.FOLDER);
         assertTrue(folder.mkdirs());
         try (FileOutputStream out = new FileOutputStream(new File(folder, "Book.epub.json"))) {
             out.write("{\"one#0\": {\"n\":".getBytes(StandardCharsets.UTF_8));
@@ -130,10 +130,10 @@ public class MapStoreTest {
 
     @Test
     public void namesItsFiles() {
-        assertEquals("map/Book.epub.json", MapStore.profilePath("Book.epub"));
-        assertTrue(MapStore.isMapFile("map/Book.epub.json"));
-        assertTrue(MapStore.isMapFile("map\\Book.epub.json"));
-        assertFalse(MapStore.isMapFile("study/Book.epub.json"));
-        assertFalse(MapStore.isMapFile("map/Book.epub.json.tmp"));
+        assertEquals("ai/map/Book.epub.json", MapStore.profilePath("Book.epub"));
+        assertTrue(MapStore.isMapFile("ai/map/Book.epub.json"));
+        assertTrue(MapStore.isMapFile("ai\\map\\Book.epub.json"));
+        assertFalse(MapStore.isMapFile("ai/study/Book.epub.json"));
+        assertFalse(MapStore.isMapFile("ai/map/Book.epub.json.tmp"));
     }
 }

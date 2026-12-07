@@ -6,7 +6,7 @@ for that book is never shown, so get the keys right.
 ## Keys the app already wrote
 
 If `ai/<book>.json` has `chapterKeys`, it is the app's own list of the book's chapter keys, in
-order: use it. Keys already used in `summaries[].key`, `highlights[].key` or in `assist/` item
+order: use it. Keys already used in `summaries[].key`, `highlights[].key` or in `ai/assist/` item
 names (`preq:<key>`, `xray:<key>`...) are right too. Make keys yourself only for the chapters
 none of these name.
 

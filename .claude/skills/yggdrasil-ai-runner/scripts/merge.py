@@ -10,7 +10,7 @@ import sys, json, glob, subprocess, time, copy, os
 TOOLS, W, MODE = sys.argv[1], sys.argv[2], sys.argv[3]
 sys.path.insert(0, TOOLS)
 from norm import load, norm_q
-from cfg import ROOT, PROF, MODEL, FEATURES as ALL_FEATURES
+from cfg import ROOT, PROF, MODEL, FEATURES as ALL_FEATURES, DIR, places
 idx, T = load(W); FN = idx['file']; PDF = idx['type'] == 'pdf'
 CH = {c['key']: c for c in idx['chapters']}
 CATS = {'main', 'evidence', 'concept', 'caveat', 'apply', 'example'}
@@ -191,11 +191,13 @@ def build(ai, asst, now, report):
     return added
 
 def get(kind):
-    r = subprocess.run(['rclone', 'cat', f'{ROOT}/{PROF}/{kind}/{FN}'], capture_output=True)
-    if r.returncode != 0:
-        if b'not found' in r.stderr.lower(): return None
-        raise SystemExit(f'GET {kind} failed: {r.stderr[-200:]!r}')
-    return r.stdout
+    # the new place first; the old one (assist/) only while a phone has not moved the file yet
+    for place in places(kind):
+        r = subprocess.run(['rclone', 'cat', f'{ROOT}/{PROF}/{place}/{FN}'], capture_output=True)
+        if r.returncode == 0: return r.stdout
+        if b'not found' not in r.stderr.lower():
+            raise SystemExit(f'GET {kind} failed: {r.stderr[-200:]!r}')
+    return None
 def put(rel, data):
     # upload, then read back and compare: a cut-off upload must never be left as the file
     for i in range(4):
@@ -245,6 +247,6 @@ if MODE == 'write' and (ai_changed or as_changed):
             if ex.returncode == 0 and ex.stdout.strip(): pass  # keep the day's first backup (the original)
             elif ex.returncode == 0 or 'not found' in ex.stderr.lower(): put(bk, raw)
             else: raise SystemExit(f'cannot check backup {bk}: {ex.stderr[-200:]}')
-        put(f'{PROF}/{kind}/{FN}', out)
+        put(f'{PROF}/{DIR[kind]}/{FN}', out)
     put(f'{PROF}/.changed', f'ai-data {time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}'.encode())
     print('WRITTEN')

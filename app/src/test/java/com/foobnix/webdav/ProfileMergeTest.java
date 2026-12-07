@@ -200,34 +200,34 @@ public class ProfileMergeTest {
 
     @Test
     public void studyAnswersOfTwoDevicesBothStay() throws Exception {
-        assertTrue(ProfileMerge.handles("study/Book.epub.json"));
+        assertTrue(ProfileMerge.handles("ai/study/Book.epub.json"));
         String base = "{\"@book\":{\"t\":1,\"on\":true},\"c2\":{\"t\":1},\"c5\":{\"t\":1}}";
         // the phone answered chapter 2, the tablet chapter 5 and turned studying off
         String local = "{\"@book\":{\"t\":1,\"on\":true},\"c2\":{\"t\":4,\"a\":[\"phone\"]},\"c5\":{\"t\":1}}";
         String remote = "{\"@book\":{\"t\":3,\"on\":false},\"c2\":{\"t\":1},\"c5\":{\"t\":6,\"a\":[\"tablet\"]}}";
-        JSONObject merged = obj(ProfileMerge.merge("study/Book.epub.json", base, local, remote));
+        JSONObject merged = obj(ProfileMerge.merge("ai/study/Book.epub.json", base, local, remote));
         assertEquals("phone", merged.getJSONObject("c2").getJSONArray("a").getString(0));
         assertEquals("tablet", merged.getJSONObject("c5").getJSONArray("a").getString(0));
         assertFalse(merged.getJSONObject("@book").getBoolean("on"));
         // the same chapter on both: the newer
-        merged = obj(ProfileMerge.merge("study/Book.epub.json", base, "{\"c2\":{\"t\":9,\"a\":[\"later\"]}}",
+        merged = obj(ProfileMerge.merge("ai/study/Book.epub.json", base, "{\"c2\":{\"t\":9,\"a\":[\"later\"]}}",
                 "{\"c2\":{\"t\":4,\"a\":[\"earlier\"]}}"));
         assertEquals("later", merged.getJSONObject("c2").getJSONArray("a").getString(0));
     }
 
     @Test
     public void bookMapChaptersOfTwoDevicesBothStay() throws Exception {
-        assertTrue(ProfileMerge.handles("map/Book.epub.json"));
+        assertTrue(ProfileMerge.handles("ai/map/Book.epub.json"));
         String base = "{\"c1\":{\"t\":1,\"n\":1}}";
         // the phone built chapter 2, the tablet chapter 5 and switched the view to the whole book
         String local = "{\"c1\":{\"t\":1,\"n\":1},\"c2\":{\"t\":4,\"n\":2}}";
         String remote = "{\"c1\":{\"t\":1,\"n\":1},\"c5\":{\"t\":6,\"n\":5},\"@view\":{\"t\":7,\"whole\":true}}";
-        JSONObject merged = obj(ProfileMerge.merge("map/Book.epub.json", base, local, remote));
+        JSONObject merged = obj(ProfileMerge.merge("ai/map/Book.epub.json", base, local, remote));
         assertEquals(2, merged.getJSONObject("c2").getInt("n"));
         assertEquals(5, merged.getJSONObject("c5").getInt("n"));
         assertTrue(merged.getJSONObject("@view").getBoolean("whole"));
         // the whole-book part on both: the newer; the view is merged on its own
-        merged = obj(ProfileMerge.merge("map/Book.epub.json", base,
+        merged = obj(ProfileMerge.merge("ai/map/Book.epub.json", base,
                 "{\"@book\":{\"t\":9,\"premise\":\"later\"},\"@view\":{\"t\":2,\"whole\":false}}",
                 "{\"@book\":{\"t\":5,\"premise\":\"earlier\"},\"@view\":{\"t\":8,\"whole\":true}}"));
         assertEquals("later", merged.getJSONObject("@book").getString("premise"));
@@ -236,18 +236,18 @@ public class ProfileMergeTest {
 
     @Test
     public void assistItemsOfTwoDevicesBothStay() throws Exception {
-        assertTrue(ProfileMerge.handles("assist/x.json"));
+        assertTrue(ProfileMerge.handles("ai/assist/x.json"));
         String base = "{\"recap:last\":{\"t\":1,\"text\":\"old\"},\"preq:c1\":{\"t\":1,\"q\":\"?\"}}";
         // the phone wrote a new recap, the tablet removed one pre-question and added another
         String local = "{\"recap:last\":{\"t\":4,\"text\":\"phone\"},\"preq:c1\":{\"t\":1,\"q\":\"?\"}}";
         String remote = "{\"recap:last\":{\"t\":1,\"text\":\"old\"},\"preq:c1\":{\"t\":6,\"del\":true},"
                 + "\"preq:c2\":{\"t\":5,\"guess\":2}}";
-        JSONObject merged = obj(ProfileMerge.merge("assist/x.json", base, local, remote));
+        JSONObject merged = obj(ProfileMerge.merge("ai/assist/x.json", base, local, remote));
         assertEquals("phone", merged.getJSONObject("recap:last").getString("text"));
         assertTrue(merged.getJSONObject("preq:c1").getBoolean("del"));
         assertEquals(2, merged.getJSONObject("preq:c2").getInt("guess"));
         // the same item on both: the newer
-        merged = obj(ProfileMerge.merge("assist/x.json", base, "{\"recap:last\":{\"t\":9,\"text\":\"later\"}}",
+        merged = obj(ProfileMerge.merge("ai/assist/x.json", base, "{\"recap:last\":{\"t\":9,\"text\":\"later\"}}",
                 "{\"recap:last\":{\"t\":7,\"text\":\"earlier\"}}"));
         assertEquals("later", merged.getJSONObject("recap:last").getString("text"));
     }

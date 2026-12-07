@@ -132,9 +132,9 @@ public class StudyStoreTest {
 
     @Test
     public void studyFilesAreKnownByTheirFolder() {
-        assertTrue(StudyStore.isStudyFile("study/Book.epub.json"));
-        assertTrue(StudyStore.isStudyFile("study\\Book.epub.json"));
+        assertTrue(StudyStore.isStudyFile("ai/study/Book.epub.json"));
+        assertTrue(StudyStore.isStudyFile("ai\\study\\Book.epub.json"));
         assertFalse(StudyStore.isStudyFile("marks/Book.epub.json"));
-        assertEquals("study/Book.epub.json", StudyStore.profilePath("Book.epub"));
+        assertEquals("ai/study/Book.epub.json", StudyStore.profilePath("Book.epub"));
     }
 }
