@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Deleting a profile with WebDAV sync on (ProfileTombstones): added under the question. -->
+    <string name="profile_delete_everywhere">WebDAV sync is on: the profile is also deleted on the server and on your other devices, with its reading positions, bookmarks and AI results.</string>
+</resources>

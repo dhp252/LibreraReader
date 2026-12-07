@@ -27,6 +27,16 @@ public class WebDavSyncWorker extends MessageWorker {
         super(context, workerParams);
     }
 
+    /**
+     * A WebDAV sync does not rebuild the book list, and one runs each time the app comes to the
+     * front and every 15 minutes: it must not lock the settings meanwhile (DHP 2026-12-07: the
+     * profile gear "just says updating library and nothing else appears").
+     */
+    @Override
+    boolean busiesLibrary() {
+        return false;
+    }
+
     @Override
     boolean doWorkInner() {
         final Context c = getApplicationContext();

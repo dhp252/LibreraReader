@@ -244,10 +244,15 @@ public class WebDav {
                 }
             }
         }
+        final Set<String> onServer = new TreeSet<>();
+        WebDavClient.Entry deletedList = null;
         try {
             for (WebDavClient.Entry entry : client.list("")) {
                 if (entry.directory && entry.getName().startsWith(AppProfile.PROFILE_PREFIX)) {
                     profiles.add(entry.getName());
+                    onServer.add(entry.getName());
+                } else if (!entry.directory && ProfileTombstones.FILE.equals(entry.getName())) {
+                    deletedList = entry;
                 }
             }
         } catch (WebDavClient.WebDavException e) {
@@ -256,6 +261,12 @@ public class WebDav {
             }
             client.mkdirs("");
         }
+        // profiles the reader deleted, on any device: gone here and on the server, and not synced
+        // (without this a deleted profile came back from whichever side still had it)
+        final ProfileTombstones.Result gone = settleProfiles(c, client, deletedList, onServer);
+        profiles.removeAll(gone.deleted);
+        summary.deletedLocal += gone.deletedLocal;
+        summary.deletedRemote += gone.deletedRemote;
 
         // settings shared by every device (they live in a hidden folder the mirror below skips)
         SharedSettings.sync(c, client, summary);
@@ -303,6 +314,163 @@ public class WebDav {
 
     private static String currentProfile() {
         return AppProfile.PROFILE_PREFIX + AppProfile.getCurrent();
+    }
+
+    // ---- deleted profiles ----------------------------------------------------------------------
+
+    private static final String KEY_PROFILES_DELETED = "profilesDeleted";
+    private static final String KEY_PROFILES_REVIVED = "profilesRevived";
+    private static final Object PROFILE_NEWS = new Object();
+
+    /**
+     * The reader deleted this profile in the app. Noted here until the server's list of deleted
+     * profiles has it ({@link ProfileTombstones}); from then on its folder is deleted on the
+     * server and on every other device, and stays away. Call before the folder is deleted.
+     *
+     * @param name the profile's name, without the folder prefix
+     */
+    public static void profileDeleted(Context c, String name) {
+        profileNews(c, AppProfile.PROFILE_PREFIX + name, KEY_PROFILES_DELETED, KEY_PROFILES_REVIVED);
+    }
+
+    /** The reader made a profile of this name: it is no longer a deleted one, whatever the list says. */
+    public static void profileCreated(Context c, String name) {
+        profileNews(c, AppProfile.PROFILE_PREFIX + name, KEY_PROFILES_REVIVED, KEY_PROFILES_DELETED);
+    }
+
+    private static void profileNews(Context c, String folder, String addTo, String takeFrom) {
+        try {
+            if (c == null || !hasSavedAccount(c)) {
+                // no server ever: nothing to tell
+                return;
+            }
+            synchronized (PROFILE_NEWS) {
+                final Set<String> add = new TreeSet<>(prefs(c).getStringSet(addTo, Collections.<String>emptySet()));
+                final Set<String> take = new TreeSet<>(prefs(c).getStringSet(takeFrom, Collections.<String>emptySet()));
+                add.add(folder);
+                take.remove(folder);
+                prefs(c).edit().putStringSet(addTo, add).putStringSet(takeFrom, take).apply();
+            }
+        } catch (Exception e) {
+            LOG.e(e);
+        }
+    }
+
+    /**
+     * After the reader deleted a profile: the server is told now, in the background, "Wi-Fi only"
+     * or not (a few small requests the reader asked for). It waits for a sync that is running.
+     * Out of reach, the next full sync tells it.
+     */
+    public static void settleProfilesSoon(Context context) {
+        if (context == null) {
+            return;
+        }
+        final Context c = context.getApplicationContext();
+        if (!isEnabled(c)) {
+            return;
+        }
+        new Thread(() -> {
+            try {
+                settleProfilesNow(c);
+            } catch (Exception e) {
+                LOG.d("WebDav profiles", e.getMessage());
+            }
+        }, "@T webdav profiles").start();
+    }
+
+    private static synchronized void settleProfilesNow(Context c) throws IOException {
+        AppProfile.init(c);
+        final WebDavClient client = client(c);
+        final Set<String> onServer = new TreeSet<>();
+        WebDavClient.Entry deletedList = null;
+        try {
+            for (WebDavClient.Entry entry : client.list("")) {
+                if (entry.directory && entry.getName().startsWith(AppProfile.PROFILE_PREFIX)) {
+                    onServer.add(entry.getName());
+                } else if (!entry.directory && ProfileTombstones.FILE.equals(entry.getName())) {
+                    deletedList = entry;
+                }
+            }
+        } catch (WebDavClient.WebDavException e) {
+            if (e.code != 404) {
+                throw e;
+            }
+            // nothing on the server yet: the first full sync makes its folder and tells it
+            return;
+        }
+        final ProfileTombstones.Result result = settleProfiles(c, client, deletedList, onServer);
+        if (result.deletedLocal + result.deletedRemote > 0) {
+            LOG.d("WebDav profiles", "deleted here", result.deletedLocal, "on the server", result.deletedRemote, result.deleted);
+        }
+    }
+
+    /**
+     * Tells the server's list what this device deleted or made since, then deletes every profile
+     * on the list here and on the server ({@link ProfileTombstones#settle}). Never the profile
+     * in use.
+     *
+     * @param known    the list file as the root listing showed it, null for none
+     * @param onServer the profile folders the root listing showed
+     */
+    private static ProfileTombstones.Result settleProfiles(final Context c, final WebDavClient client,
+                                                           WebDavClient.Entry known, final Set<String> onServer) throws IOException {
+        final Set<String> deleted;
+        final Set<String> revived;
+        synchronized (PROFILE_NEWS) {
+            deleted = new TreeSet<>(prefs(c).getStringSet(KEY_PROFILES_DELETED, Collections.<String>emptySet()));
+            revived = new TreeSet<>(prefs(c).getStringSet(KEY_PROFILES_REVIVED, Collections.<String>emptySet()));
+        }
+        final File root = AppProfile.SYNC_FOLDER_ROOT;
+        final ProfileTombstones.Result result = ProfileTombstones.settle(client, known,
+                new File(c.getCacheDir(), "webdav-deleted-profiles.json"), deleted, revived, currentProfile(),
+                System.currentTimeMillis(), new ProfileTombstones.Folders() {
+                    @Override
+                    public boolean onServer(String folder) {
+                        return onServer.contains(folder);
+                    }
+
+                    @Override
+                    public void deleteOnServer(String folder) throws IOException {
+                        client.deleteFolder(folder);
+                    }
+
+                    @Override
+                    public boolean deleteHere(String folder) {
+                        final File local = new File(root, folder);
+                        // its sync state too: a profile made again under the name starts afresh
+                        final File state = stateFile(c, folder, local);
+                        state.delete();
+                        deleteTree(new File(state.getPath() + ".base"));
+                        if (!local.isDirectory()) {
+                            return false;
+                        }
+                        synchronized (FolderSync.LOCAL_FILES) {
+                            deleteTree(local);
+                        }
+                        return !local.exists();
+                    }
+                });
+        // told: what is left waiting is only what the reader did meanwhile
+        synchronized (PROFILE_NEWS) {
+            final Set<String> stillDeleted = new TreeSet<>(prefs(c).getStringSet(KEY_PROFILES_DELETED, Collections.<String>emptySet()));
+            final Set<String> stillRevived = new TreeSet<>(prefs(c).getStringSet(KEY_PROFILES_REVIVED, Collections.<String>emptySet()));
+            stillDeleted.removeAll(deleted);
+            stillRevived.removeAll(revived);
+            prefs(c).edit().putStringSet(KEY_PROFILES_DELETED, stillDeleted).putStringSet(KEY_PROFILES_REVIVED, stillRevived).apply();
+        }
+        return result;
+    }
+
+    private static void deleteTree(File file) {
+        final File[] children = file.listFiles();
+        if (children != null) {
+            for (File child : children) {
+                deleteTree(child);
+            }
+        }
+        if (file.exists() && !file.delete()) {
+            LOG.d("WebDav", "not deleted", file);
+        }
     }
 
     /**
