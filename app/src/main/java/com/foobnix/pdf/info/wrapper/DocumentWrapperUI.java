@@ -987,8 +987,14 @@ public class DocumentWrapperUI {
     }
 
     public void showChapter() {
+        if (bookName == null || pagesCountIndicator == null) {
+            return;
+        }
+        // With the menu up the canvas head right under this line carries the book's name
+        // (ReaderLook.header): the status line does not say it a second time.
+        final boolean nameInHead = AppState.get().isEditMode && ReaderChrome.isOn();
 
-        if (AppState.get().isShowPanelBookNameScrollMode) {
+        if (AppState.get().isShowPanelBookNameScrollMode && !nameInHead) {
 //            if (TxtUtils.isNotEmpty(dc.getCurrentChapter())) {
 //                bookName.setText(bookTitle + " " + TxtUtils.LONG_DASH1 + " " + dc.getCurrentChapter().trim());
 //                LOG.d("bookName.setText(1)", bookTitle);
@@ -1002,7 +1008,8 @@ public class DocumentWrapperUI {
             //bookName.setVisibility(View.VISIBLE);
             ((LinearLayout.LayoutParams) pagesCountIndicator.getLayoutParams()).weight = 0;
         } else {
-            pagesCountIndicator.setGravity(Gravity.LEFT);
+            // the chapter and the page stay at the right while the name is only away for the menu
+            pagesCountIndicator.setGravity(AppState.get().isShowPanelBookNameScrollMode ? Gravity.RIGHT : Gravity.LEFT);
             ((LinearLayout.LayoutParams) pagesCountIndicator.getLayoutParams()).weight = 1;
             //bookName.setVisibility(View.GONE);
             bookName.setText("");
@@ -1901,6 +1908,9 @@ public class DocumentWrapperUI {
         if (AppState.get().isEnableAccessibility) {
             //AppState.get().isEditMode = true;
         }
+
+        // the status line's book name goes while the menu's head shows it
+        showChapter();
 
         if (AppState.get().isEditMode) {
             DocumentController.turnOnButtons(a);

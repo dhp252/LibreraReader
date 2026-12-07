@@ -580,8 +580,10 @@ public class SearchFragment2 extends UIFragment<FileMeta> {
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN) public void showResult(MessageSyncFinish event) {
+        // Without the permission no folder could be read: the line above asks for it, and this
+        // one would blame a search that never ran (first start, scan 2026-12-07).
         layoutError.setVisibility(AppDB.get()
-                                       .getCount() == 0 ? View.VISIBLE : View.GONE);
+                                       .getCount() == 0 && Android6.canWrite(getContext()) ? View.VISIBLE : View.GONE);
 
     }
 

@@ -67,7 +67,10 @@ public abstract class BaseExtractor {
 
         int margin = Dips.dpToPx(10);
         StaticLayout mTextLayout = new StaticLayout(title, pBold, c.getWidth() - margin * 2, Alignment.ALIGN_CENTER, 1.0f, 0.0f, false);
-        c.translate(margin, Dips.dpToPx(20));
+        // The first line (the author) starts under the marks a grid lays on the cover's top
+        // corners: the type pill and the round of the book menu end 36 dp down (CoverRound).
+        // At 20 dp the author's name ran under that round (scan 2026-12-07).
+        c.translate(margin, Dips.dpToPx(40));
         mTextLayout.draw(c);
 
         StaticLayout text2 = new StaticLayout(author, pNormal, c.getWidth() - margin * 2, Alignment.ALIGN_CENTER, 1.0f, 0.0f, false);

@@ -307,10 +307,32 @@ public abstract class DocumentController {
             int was = now instanceof ColorDrawable ? ((ColorDrawable) now).getColor() : Color.TRANSPARENT;
             if (was != color) {
                 strip.setBackgroundColor(color);
+                // the menu came or went without the bars moving: no insets pass follows
+                statusIcons(a, color != Color.TRANSPARENT);
             }
         } catch (Exception e) {
             LOG.e(e);
         }
+    }
+
+    /** The strip kept for the status bar has the top panel's colour (the menu is up). */
+    private static boolean hasPanelColor(final View strip) {
+        final Drawable d = strip == null ? null : strip.getBackground();
+        return d instanceof ColorDrawable && ((ColorDrawable) d).getColor() != Color.TRANSPARENT;
+    }
+
+    /**
+     * The clock and the battery stand on the paper, or on the reader's top panel while it is
+     * under them: dark on a light ground, light on a dark one. The panel follows the app's theme
+     * and the paper follows the page, so a night page under a day menu has light marks on the
+     * paper and dark ones on the menu (scan 2026-12-07: white on the light bar, unreadable).
+     */
+    private static void statusIcons(final Activity a, final boolean onPanel) {
+        final boolean lightGround = onPanel
+                ? ReaderChrome.isOn() && ReadingSurface.isLightUnder(ReaderChrome.bg(), AppState.get().transparencyUI)
+                : ReadingSurface.isLight();
+        WindowCompat.getInsetsController(a.getWindow(), a.getWindow().getDecorView())
+                    .setAppearanceLightStatusBars(lightGround);
     }
 
     public static void runNormalScreen(final Activity a) {
@@ -552,9 +574,8 @@ public abstract class DocumentController {
 
                     if (paper) {
                         // The clock and the battery stand on the paper, unless a panel is under
-                        // them: dark on light paper, light otherwise.
-                        WindowCompat.getInsetsController(a.getWindow(), a.getWindow().getDecorView())
-                                    .setAppearanceLightStatusBars(over.top == 0 && ReadingSurface.isLight());
+                        // them (run up behind them, or the strip above it in its colour).
+                        statusIcons(a, over.top > 0 || hasPanelColor(statusBarHack));
                     }
 
                     // No scrim over the buttons at the foot while the panel is under them, so

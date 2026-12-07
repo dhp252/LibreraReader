@@ -11,6 +11,7 @@ import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.RippleDrawable;
 import android.graphics.drawable.ScaleDrawable;
+import android.text.TextPaint;
 import android.text.TextUtils;
 import android.util.AttributeSet;
 import android.util.TypedValue;
@@ -90,6 +91,10 @@ public class SlidingTabLayout extends HorizontalScrollView {
     /** The icon in a tab, and the smaller one it draws where it stands without a name. */
     private static final int TAB_ICON_DIPS = 28;
     private static final int TAB_ICON_ALONE_DIPS = 24;
+    /** The bar at the foot, when its names are close: the smallest size they shrink to, and the room each side of one. */
+    private static final float TAB_NAME_MIN_SP = 10f;
+    private static final float TAB_NAME_STEP_SP = 0.5f;
+    private static final int TAB_NAME_TIGHT_PADDING_DIPS = 1;
 
     private final SlidingTabStrip mTabStrip;
     /** The pill itself, kept so its corners can follow the height it ends up with. */
@@ -100,6 +105,9 @@ public class SlidingTabLayout extends HorizontalScrollView {
 
     private int mTabViewLayoutId;
     private int mTabViewTextViewId;
+    /** The size the tabs' names were made with, before {@link #fitTabNames} had its say. */
+    private float tabNameSize;
+    private final TextPaint tabNameProbe = new TextPaint();
 
     private ViewPager mViewPager;
     private ViewPager.OnPageChangeListener mViewPagerPageChangeListener;
@@ -190,6 +198,63 @@ public class SlidingTabLayout extends HorizontalScrollView {
     protected void onSizeChanged(int w, int h, int oldw, int oldh) {
         super.onSizeChanged(w, h, oldw, oldh);
         applyFloatingRadius(h);
+    }
+
+    @Override
+    protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+        if (MeasureSpec.getMode(widthMeasureSpec) != MeasureSpec.UNSPECIFIED) {
+            fitTabNames(MeasureSpec.getSize(widthMeasureSpec) - getPaddingLeft() - getPaddingRight());
+        }
+        super.onMeasure(widthMeasureSpec, heightMeasureSpec);
+    }
+
+    /**
+     * The bar at the foot, with names: no name is cut while the tabs can share the bar's width
+     * ({@link TabNameFit}). Asked on every measure, so it follows the bar's width, the number of
+     * tabs and the face the names are drawn in; a tab is only touched when its answer changes.
+     */
+    private void fitTabNames(int room) {
+        final int count = mTabStrip.getChildCount();
+        if (!isFloating() || isIconsAlone() || count == 0 || tabNameSize <= 0) {
+            return;
+        }
+        try {
+            final TabNameFit.Names names = size -> {
+                float widest = 0;
+                for (int i = 0; i < count; i++) {
+                    final TextView tab = (TextView) mTabStrip.getChildAt(i);
+                    tabNameProbe.set(tab.getPaint());
+                    tabNameProbe.setTextSize(size);
+                    widest = Math.max(widest, tabNameProbe.measureText(tab.getText().toString()));
+                }
+                return widest;
+            };
+            final android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
+            final TabNameFit fit = TabNameFit.of(room, count, names, tabNameSize,
+                    TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, TAB_NAME_MIN_SP, dm),
+                    TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, TAB_NAME_STEP_SP, dm),
+                    (int) (TAB_VIEW_PADDING_DIPS * dm.density), Dips.dpToPx(TAB_NAME_TIGHT_PADDING_DIPS),
+                    Dips.DP_2);
+            for (int i = 0; i < count; i++) {
+                final TextView tab = (TextView) mTabStrip.getChildAt(i);
+                if (Math.abs(tab.getTextSize() - fit.textSize) > 0.01f) {
+                    tab.setTextSize(TypedValue.COMPLEX_UNIT_PX, fit.textSize);
+                }
+                if (tab.getPaddingLeft() != fit.padding || tab.getPaddingRight() != fit.padding) {
+                    tab.setPadding(fit.padding, tab.getPaddingTop(), fit.padding, tab.getPaddingBottom());
+                }
+                if (tab.getMinWidth() != fit.minWidth) {
+                    tab.setMinWidth(fit.minWidth);
+                }
+                final ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) tab.getLayoutParams();
+                if (lp.leftMargin != fit.margin || lp.rightMargin != fit.margin) {
+                    lp.leftMargin = lp.rightMargin = fit.margin;
+                    tab.setLayoutParams(lp);
+                }
+            }
+        } catch (Exception e) {
+            LOG.e(e);
+        }
     }
 
     /**
@@ -560,6 +625,7 @@ public class SlidingTabLayout extends HorizontalScrollView {
             }
 
             if (tabTitleView != null) {
+                tabNameSize = tabTitleView.getTextSize();
                 CharSequence pageTitle = adapter.getPageTitle(i);
                 if (AppState.get().tabWithNames) {
                     tabTitleView.setText(pageTitle);

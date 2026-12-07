@@ -8,7 +8,7 @@
 
     <!-- the ✦ menu and "Quiz me later" on a note of The book, updated -->
     <string name="canvas_t24_add_chapter">Review this chapter\'s ideas</string>
-    <string name="canvas_t24_no_passages">This chapter has no key passages yet. Mark its key passages first (✦ → Key passages), then add its ideas here.</string>
+    <string name="canvas_t24_no_passages">No key passages in this chapter yet: run ✦ → Key passages.</string>
     <string name="canvas_t24_added">%1$s added to your review</string>
     <string name="canvas_t24_already_in">This chapter\'s ideas are already in your review</string>
     <string name="canvas_t24_quiz_later">Quiz me later</string>

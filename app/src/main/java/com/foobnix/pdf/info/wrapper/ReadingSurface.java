@@ -76,12 +76,26 @@ public final class ReadingSurface {
 
     /** Whether the paper reads as light, so what stands on it (the clock, the battery) goes dark. */
     public static boolean isLight() {
+        return ColorUtils.calculateLuminance(color()) > 0.5;
+    }
+
+    /**
+     * Whether a bar of {@code barColor} drawn over the paper at {@code alpha} (0..255) reads as
+     * light: the reader's panels let the paper through by the interface transparency.
+     */
+    public static boolean isLightUnder(int barColor, int alpha) {
+        final float share = Math.max(0, Math.min(255, alpha)) / 255f;
+        return ColorUtils.calculateLuminance(ColorUtils.blendARGB(color(), barColor | 0xFF000000, share)) > 0.5;
+    }
+
+    /** The paper as one colour: the background, with the texture's main colour over it. */
+    private static int color() {
         int color = MagicHelper.getBgColor();
         if (MagicHelper.isNeedBookBackgroundImage()) {
             MagicHelper.getBackgroundImage();
             color = ColorUtils.blendARGB(color, MagicHelper.mainColor, 1f - MagicHelper.getTransparencyInt() / 255f);
         }
-        return ColorUtils.calculateLuminance(color) > 0.5;
+        return color;
     }
 
     /**
