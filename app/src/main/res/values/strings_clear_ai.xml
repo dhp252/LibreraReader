@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- "Clear all AI results" of one book: the reader's AI menu (More) and the library's book sheet (ai/ClearAi) -->
+    <string name="clear_ai_title">Clear all AI results</string>
+    <string name="clear_ai_confirm">Every AI result saved for this book is removed: summaries, key passages, the skeleton, X-ray, book map, study preview and the other AI tools\' results, with what you answered in them. Getting them back costs new AI requests.</string>
+    <string name="clear_ai_confirm_server">They are removed from this device and from the WebDAV server, so they go from your other devices too at their next sync.</string>
+    <string name="clear_ai_confirm_local">WebDAV sync is off: they are removed from this device only.</string>
+    <string name="clear_ai_keep">Your own highlights and pen marks, bookmarks and reading position stay.</string>
+    <string name="clear_ai_do">Clear</string>
+    <string name="clear_ai_none">No AI results are stored for this book.</string>
+    <string name="clear_ai_working">Clearing AI results…</string>
+    <string name="clear_ai_done">AI results cleared</string>
+    <string name="clear_ai_done_server">AI results cleared here and on the server</string>
+    <string name="clear_ai_done_later">Cleared on this device. The server could not be reached: its copies are removed at the next sync.</string>
+    <string name="clear_ai_failed">The AI results could not be cleared: %1$s</string>
+</resources>

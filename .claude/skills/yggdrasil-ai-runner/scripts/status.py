@@ -8,7 +8,7 @@
 import sys, os, json, re, subprocess
 TOOLS, W = sys.argv[1], sys.argv[2]
 sys.path.insert(0, TOOLS)
-from cfg import ROOT, PROF
+from cfg import ROOT, PROF, places
 from side import is_side_title
 idx = json.load(open(os.path.join(W, 'ch', 'index.json')))
 FN = idx['file']
@@ -17,7 +17,9 @@ skip = ''
 if '--no-fetch' not in sys.argv:
     for kind in ('ai', 'assist'):
         p = os.path.join(W, 'cur', f'{kind}.json')
-        r = subprocess.run(['rclone', 'cat', f'{ROOT}/{PROF}/{kind}/{FN}'], capture_output=True)
+        for place in places(kind):
+            r = subprocess.run(['rclone', 'cat', f'{ROOT}/{PROF}/{place}/{FN}'], capture_output=True)
+            if r.returncode == 0 or b'not found' not in r.stderr.lower(): break
         if r.returncode == 0: open(p, 'wb').write(r.stdout)
         elif b'not found' in r.stderr.lower():
             if os.path.exists(p): os.remove(p)

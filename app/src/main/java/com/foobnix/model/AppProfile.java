@@ -140,6 +140,12 @@ public class AppProfile {
         } catch (Exception e) {
             LOG.e(e);
         }
+        // every AI result under ai/ (assist/, study/ and map/ were beside it before 2026-12-07)
+        try {
+            com.foobnix.ai.AiFolders.migrate(SYNC_FOLDER_PROFILE);
+        } catch (Exception e) {
+            LOG.e(e);
+        }
         SYNC_FOLDER_DEVICE_PROFILE = SYNC_FOLDER_PROFILE;
         SYNC_FOLDER_DEVICE_PROFILE.mkdirs();
         final File deviceOnly = new File(SYNC_FOLDER_PROFILE, ProfileMigration.DEVICE_FOLDER);

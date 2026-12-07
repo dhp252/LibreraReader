@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- the library asks once when another profile on the device holds more data than the one in
+         use (model/ProfileOffer): a new device starts in an empty profile while the WebDAV sync
+         brings the other devices' profile. %1$s the fuller profile, %2$s the one in use. -->
+    <string name="profile_offer_title">Your reading data is in another profile</string>
+    <string name="profile_offer_message">The profile \"%1$s\" holds more of your AI results, reading positions and bookmarks than the profile in use, \"%2$s\". It came with the WebDAV sync from your other devices.\n\nSwitch to \"%1$s\"? Nothing is deleted: \"%2$s\" stays, and Preferences &gt; Profile switches back.</string>
+    <string name="profile_offer_switch">Switch</string>
+    <string name="profile_offer_keep">Keep \"%1$s\"</string>
+</resources>

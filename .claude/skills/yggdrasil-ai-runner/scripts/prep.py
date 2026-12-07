@@ -8,7 +8,7 @@ TOOLS, REL, W = sys.argv[1], sys.argv[2], sys.argv[3]
 sys.path.insert(0, TOOLS)
 from fname import app_file
 from side import is_side_title
-from cfg import ROOT, PROF
+from cfg import ROOT, PROF, places
 os.makedirs(W + '/ch', exist_ok=True); os.makedirs(W + '/out', exist_ok=True); os.makedirs(W + '/cur', exist_ok=True)
 base = posixpath.basename(REL); ext = base.rsplit('.', 1)[-1].lower()
 FN = app_file(base)
@@ -16,9 +16,11 @@ src = f'{W}/book.{ext}'
 if not os.path.exists(src):
     subprocess.run(['rclone', 'copyto', f'{ROOT}/Books/{REL}', src], check=True)
 for kind in ('ai', 'assist'):
-    r = subprocess.run(['rclone', 'cat', f'{ROOT}/{PROF}/{kind}/{FN}'], capture_output=True)
-    if r.returncode == 0:
-        open(f'{W}/cur/{kind}.json', 'wb').write(r.stdout)
+    for place in places(kind):
+        r = subprocess.run(['rclone', 'cat', f'{ROOT}/{PROF}/{place}/{FN}'], capture_output=True)
+        if r.returncode == 0:
+            open(f'{W}/cur/{kind}.json', 'wb').write(r.stdout)
+            break
 
 def keys_for(starts):
     seen = {}; out = []

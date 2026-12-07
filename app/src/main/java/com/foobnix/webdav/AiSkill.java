@@ -18,7 +18,7 @@ import java.util.List;
 
 /**
  * Puts a skill on the server that tells an AI agent how the app stores its AI results (the
- * {@code ai/} and {@code assist/} files of each book), so one run outside the app can write them
+ * {@code ai/} and {@code ai/assist/} files of each book), so one run outside the app can write them
  * like another device would (F-016). The skill comes from the APK's {@code assets/ai-skill/}; it is
  * uploaded when the server has none, or one of an older version, and otherwise left as it is.
  */

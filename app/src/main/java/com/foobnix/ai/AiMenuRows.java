@@ -18,7 +18,7 @@ public final class AiMenuRows {
         HEAD_CHAPTER, IN_SHORT, MARK_CHAPTER, XRAY, LENS, PICTURE, UPDATED, ANOTHER_WAY,
         HEAD_REMEMBER, RECALL, REVIEW_CHAPTER, REVIEW_TODAY, USE_IT, EDITION,
         HEAD_EXPLORE, PATH, TOPIC, CONNECTIONS,
-        HEAD_MORE, KEY_PASSAGE_TOOLS, HOW_YOU_READ, STORED;
+        HEAD_MORE, KEY_PASSAGE_TOOLS, HOW_YOU_READ, STORED, CLEAR_ALL;
 
         /** A section head: named, not tapped. */
         public boolean isHead() {

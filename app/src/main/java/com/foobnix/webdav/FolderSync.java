@@ -181,6 +181,8 @@ public class FolderSync {
     private final Filter filter;
     /** The server files (relative paths) as listed by the last {@link #sync()}, null before one. */
     private Set<String> lastRemote;
+    private Set<String> lastRemoteFolders = new TreeSet<>();
+    private String[] retired = new String[0];
     private Merger merger;
 
     /**
@@ -202,6 +204,27 @@ public class FolderSync {
         return this;
     }
 
+    /**
+     * Folders this side no longer keeps anything in ({@code "assist/"}: their files moved
+     * elsewhere, see {@code AiFolders}). A file under one that was synced before and is gone here
+     * is deleted on the server by the full sync like any other, but never counts as part of a mass
+     * deletion: all of them leave together on purpose, and copying them back would undo the move
+     * at every sync. A copy the server changed meanwhile still comes down first.
+     */
+    public FolderSync withRetired(String... prefixes) {
+        this.retired = prefixes == null ? new String[0] : prefixes;
+        return this;
+    }
+
+    private boolean retired(String path) {
+        for (String prefix : retired) {
+            if (path.startsWith(prefix)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public Result sync() throws IOException {
         final Map<String, Record> state = loadState();
         final Map<String, WebDavClient.Entry> remoteFiles = new HashMap<>();
@@ -217,8 +240,13 @@ public class FolderSync {
             listed = new ArrayList<>();
             remoteMissing = true;
         }
+        final Set<String> folders = new TreeSet<>();
         for (WebDavClient.Entry entry : listed) {
             if (entry.directory) {
+                final String folder = relativeToRoot(entry.path);
+                if (folder != null) {
+                    folders.add(folder);
+                }
                 continue;
             }
             final String relative = relativeToRoot(entry.path);
@@ -227,6 +255,7 @@ public class FolderSync {
             }
         }
         lastRemote = remoteMissing ? null : new TreeSet<>(remoteFiles.keySet());
+        lastRemoteFolders = folders;
         final Map<String, File> localFiles = listLocal();
 
         final TreeSet<String> paths = new TreeSet<>();
@@ -309,6 +338,57 @@ public class FolderSync {
         return result;
     }
 
+    /**
+     * In the state, in place of a file's server tag: the reader deleted the file here and on the
+     * server ({@link #deletePaths}) while the server was out of reach. The next sync that looks at
+     * the file deletes the server's copy, whatever it holds by then, before anything else.
+     */
+    static final String PENDING_DELETE = "!delete";
+
+    /**
+     * Deletes these files (paths relative to the synced folder) here and on the server, now: the
+     * reader asked for it (a book's AI results cleared), so no state is compared and the guard
+     * against mass deletion has no say. A server out of reach is no error to stop on: the file is
+     * deleted here and marked {@link #PENDING_DELETE}, and each such path is in
+     * {@link Result#errors}.
+     */
+    public Result deletePaths(Collection<String> paths) throws IOException {
+        final Map<String, Record> state = loadState();
+        final Result result = new Result();
+        try {
+            for (String path : new TreeSet<>(paths)) {
+                if (!accept(path)) {
+                    continue;
+                }
+                final File local = new File(localRoot, path);
+                synchronized (LOCAL_FILES) {
+                    if (local.isFile()) {
+                        if (!local.delete() && local.exists()) {
+                            result.errors.add(path + ": cannot delete " + local);
+                            continue;
+                        }
+                        wroteLocal();
+                        result.deletedLocal++;
+                    }
+                }
+                dropBase(path);
+                try {
+                    if (remote.stat(remotePath(path)) != null) {
+                        remote.delete(remotePath(path));
+                        result.deletedRemote++;
+                    }
+                    state.remove(path);
+                } catch (IOException e) {
+                    state.put(path, new Record(-1, -1, PENDING_DELETE, -1));
+                    result.errors.add(path + ": " + e.getMessage());
+                }
+            }
+        } finally {
+            saveState(state);
+        }
+        return result;
+    }
+
     /** Both copies of a merged file are empty or damaged: left as they are, reported. */
     private static final class DamagedBothSides extends IOException {
         DamagedBothSides(String path) {
@@ -361,7 +441,9 @@ public class FolderSync {
             final File local = localFiles.get(path);
             final WebDavClient.Entry remoteEntry = remoteFiles.get(path);
             if (local == null && remoteEntry != null && tag(remoteEntry).equals(e.getValue().remoteTag)) {
-                goneHere.add(path);
+                if (!retired(path)) {
+                    goneHere.add(path);
+                }
             } else if (remoteEntry == null && local != null
                     && local.lastModified() == e.getValue().localModified && local.length() == e.getValue().localSize) {
                 goneThere.add(path);
@@ -389,7 +471,19 @@ public class FolderSync {
     /** @param deletes false: a file missing on one side is never taken for a deletion (targeted runs) */
     private void syncOne(String path, File local, WebDavClient.Entry remoteEntry, Map<String, Record> state,
                          Result result, boolean deletes) throws IOException {
-        final Record last = state.get(path);
+        Record last = state.get(path);
+        if (last != null && PENDING_DELETE.equals(last.remoteTag)) {
+            // deleted here and there by the reader while the server was out of reach (deletePaths):
+            // the server's copy goes first, in any kind of run; a file made here since is new
+            if (remoteEntry != null) {
+                remote.delete(remotePath(path));
+                result.deletedRemote++;
+                remoteEntry = null;
+            }
+            state.remove(path);
+            dropBase(path);
+            last = null;
+        }
         final boolean localChanged = local != null
                 && (last == null || local.lastModified() != last.localModified || local.length() != last.localSize);
         final boolean remoteChanged = remoteEntry != null
@@ -857,6 +951,11 @@ public class FolderSync {
         return lastRemote;
     }
 
+    /** The folders the server had below the synced one when the last {@link #sync()} listed it. */
+    public Set<String> getLastRemoteFolders() {
+        return lastRemoteFolders;
+    }
+
     /** Where a server file lives (or would live) on the device. */
     public File localFileOf(WebDavClient.Entry remoteEntry) {
         return localFileOf(remoteEntry.path);
@@ -882,7 +981,7 @@ public class FolderSync {
      * Whether a file of this name is ever synced: not a temporary one (".part", ".tmp") nor a
      * hidden one. The upload plan asks before it copies a file in ({@link WebDavUploadPlan}).
      */
-    static boolean acceptsName(String name) {
+    public static boolean acceptsName(String name) {
         return !(name.endsWith(".part") || name.endsWith(".tmp") || name.startsWith("."));
     }
 

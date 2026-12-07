@@ -20,7 +20,8 @@ import java.util.Map;
 
 /**
  * The data of the assisted-reading features, one file per book in the synced profile folder
- * ({@code profile.<name>/assist/<book file name>.json}), and one for the whole library
+ * ({@code profile.<name>/ai/assist/<book file name>.json}; {@code assist/} before 2026-12-07,
+ * moved by {@code AiFolders}), and one for the whole library
  * ({@link #LIBRARY}: the lens, the review queue). Nothing else in the profile changes, so deleting
  * the folder, or an older APK, leaves the app as it was.
  * <p>
@@ -31,7 +32,7 @@ import java.util.Map;
  */
 public class AssistStore {
 
-    public static final String FOLDER = "assist";
+    public static final String FOLDER = "ai/assist";
     /** The "book" name of the library-wide file. */
     public static final String LIBRARY = "@library";
     public static final String T = "t";

@@ -48,21 +48,23 @@ public final class StudyStart {
         if (dc == null || dc.getCurrentBook() == null) {
             return;
         }
-        if (!AiSettings.load(a).isReady()) {
-            AiSettingsDialog.show(a, null);
-            return;
-        }
         if (busy(key(dc))) {
             new Progress(a, dc, key(dc)).open();
             return;
         }
         final AiJobs.Target target = AiJobs.Target.of(dc);
+        // read before the UI goes on: whether the AI is set up (asked only when a preview must be made)
+        final boolean ready = AiSettings.load(a).isReady();
         new Thread(() -> {
             final String goal = AiStore.get().load(target.name).goal;
             final StudyBook book = StudyStore.get().load(target.name);
             a.runOnUiThread(() -> {
                 if (!redo && book.hasPreview()) {
+                    // a stored preview (made here or synced from another device) needs no AI:
+                    // a new device has no API key yet (keys never sync) and still opens it
                     turnOn(a, dc, target.name);
+                } else if (!ready) {
+                    AiSettingsDialog.show(a, null);
                 } else if (goal == null) {
                     AiLegend.askGoal(a, target.name, null, () -> run(a, dc));
                 } else {

@@ -215,6 +215,7 @@ public final class BookSheet {
         f.canExportNotes = com.foobnix.annotation.AnnotationSession.supports(fp);
         f.isPdf = BookType.PDF.is(fp);
         f.canDelete = deletable && (sd || cloud || file.canWrite()) && !fp.contains(AppProfile.PROFILE_PREFIX);
+        f.hasAiResults = com.foobnix.ai.ClearAi.hasResults(fp);
         return f;
     }
 
@@ -527,6 +528,8 @@ public final class BookSheet {
                 return R.string.book_sheet_reset_progress;
             case BookSheetPlan.ERASE_MARKS:
                 return R.string.erase_marks_row;
+            case BookSheetPlan.CLEAR_AI:
+                return R.string.clear_ai_title;
             case BookSheetPlan.REMOVE_DOWNLOAD:
                 return R.string.book_sheet_remove_download;
             case BookSheetPlan.REMOVE_FROM_LIBRARY:
@@ -564,6 +567,8 @@ public final class BookSheet {
                 return R.drawable.glyphicons_885_step_back;
             case BookSheetPlan.ERASE_MARKS:
                 return R.drawable.ic_annot_eraser;
+            case BookSheetPlan.CLEAR_AI:
+                return R.drawable.ic_ai_sparkle;
             case BookSheetPlan.REMOVE_DOWNLOAD:
                 return R.drawable.glyphicons_302_square_download;
             case BookSheetPlan.REMOVE_FROM_LIBRARY:
@@ -656,6 +661,9 @@ public final class BookSheet {
                 break;
             case BookSheetPlan.ERASE_MARKS:
                 com.foobnix.annotation.EraseMarks.ask(a, file.getPath());
+                break;
+            case BookSheetPlan.CLEAR_AI:
+                com.foobnix.ai.ClearAi.ask(a, file.getPath(), onChanged);
                 break;
             case BookSheetPlan.REMOVE_DOWNLOAD:
                 if (extras != null && extras.removeDownload != null) {

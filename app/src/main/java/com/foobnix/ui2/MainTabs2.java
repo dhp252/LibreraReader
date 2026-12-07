@@ -828,6 +828,10 @@ public class MainTabs2 extends AdsFragmentActivity {
         } catch (Exception e) {
             LOG.e(e);
         }
+        if (msg != null && msg.state != MessageSync.STATE_VISIBLE) {
+            // a sync ended: it may have brought the profile the other devices use
+            com.foobnix.model.ProfileOffer.check(this);
+        }
     }
 
     @Subscribe
@@ -901,6 +905,8 @@ public class MainTabs2 extends AdsFragmentActivity {
 
         LocalBroadcastManager.getInstance(this)
                              .registerReceiver(broadcastReceiver, new IntentFilter(UIFragment.INTENT_TINT_CHANGE));
+        // a new device whose data arrived in another profile (WebDAV sync) is offered that profile
+        com.foobnix.model.ProfileOffer.check(this);
         if (swipeRefreshLayout != null) {
             swipeRefreshLayout.setEnabled(isPullToRefreshEnable());
         }

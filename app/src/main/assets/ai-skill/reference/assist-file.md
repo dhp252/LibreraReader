@@ -1,4 +1,4 @@
-# `assist/<book>.json`: skeleton, pre-questions, X-ray, the book updated
+# `ai/assist/<book>.json`: skeleton, pre-questions, X-ray, the book updated
 
 One JSON object per book: `{"<item key>": {<item>}, ...}`. Phones merge this file item by item,
 the item with the larger `t` winning, so:

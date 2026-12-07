@@ -38,7 +38,8 @@ to the options in section 2 (a book name -> `--book`, feature names -> `--featur
    Read it (and its reference/) once yourself so you can answer questions; agents read it too.
 
 ## 1. Safety rules (always)
-- Writes only: `profile.<name>/ai/<book>.json`, `profile.<name>/assist/<book>.json`,
+- Writes only: `profile.<name>/ai/<book>.json`, `profile.<name>/ai/assist/<book>.json` (in
+  `assist/` before 2026-12-07; the scripts read an old copy when the new place has none),
   `profile.<name>/.changed`, and backups under `<root>/.claude/ai-data-backups/<YYYY-MM-DD>/`.
   Never delete, move or rename anything; never touch `Books/`, `.shared/`, any skill folder or other files.
   Only `merge.py` writes; it re-reads the server right before each write (keeps a phone's change made
@@ -102,7 +103,7 @@ Keep it short; answer in the user's language.
 - A server ai/assist file is 0 bytes or cannot be parsed (a write cut off by a container restart):
   `plan.py`/`merge.py` refuse that book. Restore it from the newest backup:
   `rclone cat <root>/.claude/ai-data-backups/<day>/<profile>/<ai|assist>/<file> > /tmp/x.json`, check
-  it parses, `rclone rcat <root>/<profile>/<ai|assist>/<file> < /tmp/x.json` (server-side `copyto`
+  it parses, `rclone rcat <root>/<profile>/<ai|ai/assist>/<file> < /tmp/x.json` (server-side `copyto`
   may fail with 412 on Koofr), then plan + run that book again to re-apply its drafts.
 - `app_keys_missing_here` in an index: the app computed other chapter keys; agents write only under
   keys present in the index and say so.

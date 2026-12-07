@@ -263,8 +263,16 @@ public class WebDav {
         summary.uploaded += AiSkill.sendIfMissing(c, client);
 
         for (String profile : profiles) {
-            deleteMigratedFolders(client, new File(root, profile), profile, summary);
-            summary.add(profileSync(c, client, profile, null).sync(), profile);
+            final File folder = new File(root, profile);
+            deleteMigratedFolders(client, folder, profile, summary);
+            // every AI result under ai/ (AiFolders): before, so the old copies leave the server in
+            // this run; after, for what the server still had in the old folders from a device on
+            // an older version (sent from its new place by the next run)
+            com.foobnix.ai.AiFolders.migrate(folder);
+            final FolderSync sync = profileSync(c, client, profile, null);
+            summary.add(sync.sync(), profile);
+            com.foobnix.ai.AiFolders.migrate(folder);
+            deleteEmptyAiFolders(client, sync, profile);
         }
         final FolderSync books = books(c, client);
         summary.add(books.sync(), BOOKS);
@@ -380,6 +388,44 @@ public class WebDav {
         return result;
     }
 
+    /**
+     * The reader cleared a book's AI results: these profile files (relative paths) are deleted
+     * here and, with WebDAV on, on the server at once, "Wi-Fi only" or not (a few small requests
+     * the reader asked for). With the server out of reach they are deleted here and the server's
+     * copies go at the next sync ({@link FolderSync#deletePaths}); {@link FolderSync.Result#errors}
+     * then names them.
+     */
+    public static synchronized FolderSync.Result deleteProfileFiles(Context c, List<String> paths) throws IOException {
+        AppProfile.init(c);
+        if (!isEnabled(c)) {
+            final FolderSync.Result result = new FolderSync.Result();
+            synchronized (FolderSync.LOCAL_FILES) {
+                for (String path : paths) {
+                    final File file = new File(AppProfile.SYNC_FOLDER_PROFILE, path);
+                    if (file.isFile()) {
+                        if (!file.delete() && file.exists()) {
+                            throw new IOException("cannot delete " + file);
+                        }
+                        result.deletedLocal++;
+                    }
+                }
+            }
+            com.foobnix.android.utils.IO.invalidateCache();
+            return result;
+        }
+        final WebDavClient client = client(c);
+        final FolderSync.Result result = profileSync(c, client, currentProfile(), null).deletePaths(paths);
+        if (result.deletedRemote > 0) {
+            try {
+                touchMarker(c, client);
+            } catch (IOException e) {
+                LOG.d("WebDav", "marker", e.getMessage());
+            }
+        }
+        log("clear", result);
+        return result;
+    }
+
     /** True when another device sent something since this one last looked (one small request). */
     static synchronized boolean markerChanged(Context c) throws IOException {
         final WebDavClient.Entry entry = client(c).stat(currentProfile() + "/" + MARKER);
@@ -409,7 +455,7 @@ public class WebDav {
 
     /** Into the sync log the settings show, when something moved. */
     private static void log(String what, FolderSync.Result result) {
-        if (result.uploaded + result.downloaded == 0 && result.errors.isEmpty()) {
+        if (result.uploaded + result.downloaded + result.deletedLocal + result.deletedRemote == 0 && result.errors.isEmpty()) {
             return;
         }
         synchronized (GFile.debugOut) {
@@ -452,7 +498,23 @@ public class WebDav {
     private static FolderSync profileSync(Context c, WebDavClient client, String profile, FolderSync.Filter filter) {
         final File local = new File(AppProfile.SYNC_FOLDER_ROOT, profile);
         return new FolderSync(client, local, profile, stateFile(c, profile, local), FolderSync.Mode.MIRROR, filter)
-                .withMerger(ProfileMerge.MERGER);
+                .withMerger(ProfileMerge.MERGER).withRetired(com.foobnix.ai.AiFolders.retired());
+    }
+
+    /**
+     * The folders the AI results left ({@code assist/}, {@code study/}, {@code map/}) are removed
+     * from the server once nothing is in them: asked only while the server still has one.
+     */
+    private static void deleteEmptyAiFolders(WebDavClient client, FolderSync sync, String profile) {
+        for (String old : com.foobnix.ai.AiFolders.oldFolders()) {
+            try {
+                if (sync.getLastRemoteFolders().contains(old) && client.list(profile + "/" + old).isEmpty()) {
+                    client.deleteFolder(profile + "/" + old);
+                }
+            } catch (IOException e) {
+                LOG.d("WebDav", "old AI folder", old, e.getMessage());
+            }
+        }
     }
 
     /**

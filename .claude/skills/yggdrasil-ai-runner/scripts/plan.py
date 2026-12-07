@@ -14,7 +14,7 @@
 import sys, os, json, re, subprocess, time, argparse, shutil, hashlib
 from concurrent.futures import ThreadPoolExecutor
 TOOLS = os.path.abspath(sys.argv[1]); sys.path.insert(0, TOOLS)
-from cfg import ROOT, PROF, FEATURES
+from cfg import ROOT, PROF, FEATURES, places
 ap = argparse.ArgumentParser()
 ap.add_argument('--work', required=True); ap.add_argument('--book', action='append', default=[])
 ap.add_argument('--features', default=''); ap.add_argument('--replace', default='')
@@ -49,8 +49,8 @@ sys.path.insert(0, TOOLS); from fname import app_file
 books = [e for e in json.loads(rc('lsjson', f'{ROOT}/Books', '-R', '--files-only').stdout)
          if e['Path'].rsplit('.', 1)[-1].lower() in ('pdf', 'epub')]
 seen = {}
-for kind in ('ai', 'assist'):
-    r = rc('lsjson', f'{ROOT}/{PROF}/{kind}', '--files-only', check=False)
+for place in [p for kind in ('ai', 'assist') for p in places(kind)]:
+    r = rc('lsjson', f'{ROOT}/{PROF}/{place}', '--files-only', check=False)
     for e in json.loads(r.stdout or '[]'): seen[e['Name']] = max(seen.get(e['Name'], ''), e['ModTime'])
 for b in books: b['fn'] = app_file(os.path.basename(b['Path'])); b['seen'] = seen.get(b['fn'], '')
 books.sort(key=lambda b: (b['seen'] == '', '' if not b['seen'] else ''.join(chr(255 - ord(c)) for c in b['seen']),

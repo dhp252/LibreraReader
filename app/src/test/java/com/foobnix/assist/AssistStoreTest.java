@@ -146,10 +146,10 @@ public class AssistStoreTest {
 
     @Test
     public void assistFilesAreKnownByTheirFolder() {
-        assertTrue(AssistStore.isAssistFile("assist/Book.epub.json"));
-        assertTrue(AssistStore.isAssistFile("assist\\Book.epub.json"));
-        assertFalse(AssistStore.isAssistFile("study/Book.epub.json"));
-        assertFalse(AssistStore.isAssistFile("assist/Book.epub.json.tmp"));
-        assertEquals("assist/Book.epub.json", AssistStore.profilePath("Book.epub"));
+        assertTrue(AssistStore.isAssistFile("ai/assist/Book.epub.json"));
+        assertTrue(AssistStore.isAssistFile("ai\\assist\\Book.epub.json"));
+        assertFalse(AssistStore.isAssistFile("ai/study/Book.epub.json"));
+        assertFalse(AssistStore.isAssistFile("ai/assist/Book.epub.json.tmp"));
+        assertEquals("ai/assist/Book.epub.json", AssistStore.profilePath("Book.epub"));
     }
 }

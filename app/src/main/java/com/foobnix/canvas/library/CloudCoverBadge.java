@@ -207,8 +207,9 @@ public class CloudCoverBadge extends View {
     @Override
     protected void onSizeChanged(int w, int h, int oldw, int oldh) {
         super.onSizeChanged(w, h, oldw, oldh);
-        d = Math.min(CanvasLook.dp(30), Math.min(w, h) * 0.42f);
-        final float margin = Math.max(CanvasLook.dp(3), d * 0.2f);
+        // the same round as the one behind ⋮ in the upper corner (CoverRound)
+        d = CoverRound.diameter(Math.min(w, h), CanvasLook.dp(CoverRound.MAX_DP));
+        final float margin = CoverRound.margin(d, CanvasLook.dp(CoverRound.MARGIN_MIN_DP));
         cx = w - margin - d / 2;
         cy = h - margin - d / 2;
         final float half = CanvasLook.dp(TOUCH_DP) / 2f;
