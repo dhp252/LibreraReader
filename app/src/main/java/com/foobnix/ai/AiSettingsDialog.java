@@ -124,6 +124,8 @@ public class AiSettingsDialog {
         });
 
         settings = AiSettings.load(activity);
+        // an AI row that found nothing set up opened this: say why, before the reader wonders
+        view.findViewById(R.id.aiNotSetUp).setVisibility(settings.isReady() ? View.GONE : View.VISIBLE);
         fill();
         provider.check(settings.isClaude() ? R.id.aiClaude : R.id.aiOpenAi);
         provider.setOnCheckedChangeListener((group, checkedId) -> {
@@ -248,6 +250,11 @@ public class AiSettingsDialog {
                     link.setGravity(android.view.Gravity.CENTER_VERTICAL);
                     link.setPadding(0, 0, CanvasLook.dp(8), 0);
                     link.setBackground(CanvasParts.ripple(null));
+                } else if (row.getId() == R.id.aiNotSetUp) {
+                    CanvasParts.text((TextView) row, CanvasLook.TEXT_BODY, 400);
+                    ((TextView) row).setTextColor(CanvasLook.ink());
+                    ((TextView) row).setLineSpacing(0, 1.25f);
+                    row.setPadding(0, CanvasLook.dp(4), 0, CanvasLook.dp(6));
                 } else if (row.getId() == R.id.aiTestResult) {
                     CanvasParts.text((TextView) row, CanvasLook.TEXT_SMALL + 1, 400);
                     ((TextView) row).setTextColor(CanvasLook.ink2());

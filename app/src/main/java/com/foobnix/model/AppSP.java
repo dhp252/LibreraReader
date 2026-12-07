@@ -61,6 +61,12 @@ public class AppSP {
      * ({@link ProfileOffer}): not offered again.
      */
     public String profileOfferDeclined = "";
+    /**
+     * The profile the reader chose themself (made it or switched to it in Preferences &gt;
+     * Profile, or took a {@link ProfileOffer}); "" while the app picked the one in use. A chosen
+     * profile is never offered away from.
+     */
+    public String profileChosen = "";
 
     // Eye mode (F-010): on this device only (D-91)
     public boolean eyeExplained = false;

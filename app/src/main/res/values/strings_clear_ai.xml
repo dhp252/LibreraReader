@@ -12,5 +12,6 @@
     <string name="clear_ai_done">AI results cleared</string>
     <string name="clear_ai_done_server">AI results cleared here and on the server</string>
     <string name="clear_ai_done_later">Cleared on this device. The server could not be reached: its copies are removed at the next sync.</string>
+    <string name="clear_ai_done_background">Cleared here. The server\'s copies go in the background, or at the next sync.</string>
     <string name="clear_ai_failed">The AI results could not be cleared: %1$s</string>
 </resources>

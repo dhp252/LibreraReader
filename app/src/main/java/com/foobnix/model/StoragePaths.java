@@ -191,10 +191,28 @@ public final class StoragePaths {
     }
 
     /**
-     * The folders of a profile that hold the AI and assisted-reading results (F-004, F-015);
-     * "assist" is where a profile not opened since 2026-12-07 still keeps the second kind.
+     * The profile to offer in place of the one in use ({@link #fuller}), unless the reader chose
+     * the profile in use themself (made it, or switched to it, in Preferences &gt; Profile: an
+     * emptier profile picked on purpose is not a mistake to offer a way out of) or already said
+     * no to that one. Null for no offer.
+     *
+     * @param chosen   the profile the reader last chose themself, "" when the app picked it
+     * @param declined the profile the reader was offered before and kept away from, "" for none
      */
-    static final String[] DATA_FOLDERS = {"ai", "ai/assist", "assist"};
+    public static Found offer(List<Found> found, String current, String chosen, String declined) {
+        if (current == null || current.isEmpty() || current.equals(chosen)) {
+            return null;
+        }
+        final Found fuller = fuller(found, current);
+        return fuller == null || fuller.name.equals(declined) ? null : fuller;
+    }
+
+    /**
+     * The folders of a profile that hold the AI and assisted-reading results (F-004, F-009, F-013,
+     * F-015); "assist", "study" and "map" are where a profile not opened since 2026-12-07 still
+     * keeps the last three kinds.
+     */
+    static final String[] DATA_FOLDERS = {"ai", "ai/assist", "ai/study", "ai/map", "assist", "study", "map"};
     /** The files of a profile that hold the reading state. */
     static final String[] DATA_FILES = {"app-Progress.json", "app-Bookmarks.json", "app-Recent.json"};
     /** A JSON file this small holds nothing ("{}", "[ ]", "{\n}"); one real entry is longer. */

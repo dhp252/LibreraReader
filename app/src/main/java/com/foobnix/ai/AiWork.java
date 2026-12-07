@@ -117,7 +117,7 @@ public final class AiWork extends Worker {
             return Result.success();
         }
         if (o.state == AiJobs.Job.Outcome.CANCELLED || isStopped()) {
-            if (getStopReason() == WorkInfo.STOP_REASON_CANCELLED_BY_APP) {
+            if (cancelledByApp()) {
                 AiProgress.ended(key, AiProgress.CANCELLED, app.getString(R.string.ai_task_cancelled));
             } else {
                 // stopped by Android (its limits, the network gone): WorkManager runs it again
@@ -209,6 +209,24 @@ public final class AiWork extends Worker {
                 .build();
         final ExistingWorkPolicy policy = AiProgress.isRunning(task.key()) ? ExistingWorkPolicy.KEEP : ExistingWorkPolicy.REPLACE;
         WorkManager.getInstance(app).enqueueUniqueWork(task.key(), policy, request);
+    }
+
+    /**
+     * Whether the reader (the app) cancelled this work, as opposed to Android stopping it.
+     * androidx marks {@code getStopReason()} for Android 12 and later because the system's own
+     * reasons only exist there; the reason of a cancel by the app is set by WorkManager itself on
+     * every version, and the call is androidx code, not the platform's, so it is there on Android
+     * 7 too. On a version where it would not answer, a stop counts as Android's (the task waits
+     * and runs again).
+     */
+    @android.annotation.SuppressLint("NewApi")
+    private boolean cancelledByApp() {
+        try {
+            return getStopReason() == WorkInfo.STOP_REASON_CANCELLED_BY_APP;
+        } catch (Throwable t) {
+            LOG.e(t);
+            return false;
+        }
     }
 
     /** Stops the task (its saved steps stay; its batch, if any, is cancelled). */

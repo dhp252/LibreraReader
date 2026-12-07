@@ -218,6 +218,15 @@ public class WebDavClient implements FolderSync.Remote {
     /** Asked between chunks of a download: true stops it (an IOException, no file left). */
     public interface Cancel {
         boolean isCancelled();
+
+        /**
+         * Given, once the request is on its way, the way to break it off from another thread
+         * ({@code abort}, safe to run at any time and more than once). A download waiting for a
+         * server that stopped answering sits in one read and never reaches the question between
+         * chunks; whoever cancels runs {@code abort} to end that read at once. Ignored by default.
+         */
+        default void onAbortable(Runnable abort) {
+        }
     }
 
     /** Told how far a download is: bytes read so far and the length the server announced (-1 when it did not). */
@@ -237,7 +246,12 @@ public class WebDavClient implements FolderSync.Remote {
             throw new IOException("Cannot create " + parent);
         }
         final File temp = new File(parent, "." + target.getName() + ".part");
-        try (Response response = http.newCall(request).execute()) {
+        final okhttp3.Call call = http.newCall(request);
+        if (cancel != null) {
+            // a stalled connection is cut when the reader cancels, not at the next chunk or timeout
+            cancel.onAbortable(call::cancel);
+        }
+        try (Response response = call.execute()) {
             check(response, "GET " + path);
             final ResponseBody body = response.body();
             if (body == null) {
@@ -365,18 +379,33 @@ public class WebDavClient implements FolderSync.Remote {
      * {@link #PRECONDITION_FAILED}.
      */
     public void move(String from, String to) throws IOException {
+        move(from, to, false);
+    }
+
+    /**
+     * Renames a folder on the server with all it holds (MOVE on a collection); never over a
+     * folder that exists ({@link WebDavException}, {@link #PRECONDITION_FAILED}).
+     */
+    public void moveFolder(String from, String to) throws IOException {
+        move(from, to, true);
+    }
+
+    private void move(String from, String to, boolean folder) throws IOException {
         final String parent = parentOf(to);
         if (!parent.isEmpty()) {
             mkdirs(parent);
         }
         final Request request = new Request.Builder()
-                .url(url(from, false))
-                .header("Destination", url(to, false).toString())
+                .url(url(from, folder))
+                .header("Destination", url(to, folder).toString())
                 .header("Overwrite", "F")
                 .method("MOVE", null)
                 .build();
         try (Response response = http.newCall(request).execute()) {
             check(response, "MOVE " + from);
+        }
+        if (folder) {
+            knownFolders.remove(trimSlashes(from));
         }
     }
 

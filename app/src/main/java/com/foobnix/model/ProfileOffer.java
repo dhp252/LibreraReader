@@ -25,9 +25,10 @@ import java.util.List;
  * <p>
  * So the library screen asks: when it comes to the front and after each sync, the profiles on the
  * device are counted ({@link StoragePaths#userData}); when another holds more than the one in use
- * ({@link StoragePaths#fuller}), the reader is offered to switch, once per profile ("Keep" is
- * remembered in {@link AppSP#profileOfferDeclined}). Switching is what Preferences > Profile does;
- * nothing is deleted or merged.
+ * ({@link StoragePaths#offer}), the reader is offered to switch, once per profile ("Keep" is
+ * remembered in {@link AppSP#profileOfferDeclined}). A profile the reader made or switched to
+ * themself ({@link AppSP#profileChosen}) is never offered away from. Switching is what
+ * Preferences > Profile does; nothing is deleted or merged.
  */
 public final class ProfileOffer {
 
@@ -48,6 +49,11 @@ public final class ProfileOffer {
                 return;
             }
             final String declined = AppSP.get().profileOfferDeclined;
+            final String chosen = AppSP.get().profileChosen;
+            if (current.equals(chosen)) {
+                // the reader made or picked this profile: an emptier one on purpose
+                return;
+            }
             new Thread(() -> {
                 try {
                     final List<StoragePaths.Found> found = new ArrayList<>();
@@ -55,8 +61,8 @@ public final class ProfileOffer {
                         found.add(new StoragePaths.Found(root.getPath(), name, 0,
                                 StoragePaths.userData(new File(root, AppProfile.PROFILE_PREFIX + name))));
                     }
-                    final StoragePaths.Found fuller = StoragePaths.fuller(found, current);
-                    if (fuller == null || fuller.name.equals(declined)) {
+                    final StoragePaths.Found fuller = StoragePaths.offer(found, current, chosen, declined);
+                    if (fuller == null) {
                         return;
                     }
                     LOG.d("ProfileOffer", current, "holds less than", fuller.name, fuller.data);
@@ -87,6 +93,11 @@ public final class ProfileOffer {
                 .show();
         if (com.foobnix.canvas.CanvasLook.isOn()) {
             com.foobnix.canvas.dialogs.CanvasDialogs.styleBuilt(d);
+            // sentence case would write the profile's name in lower case: Keep "demo"
+            final android.widget.Button keep = d.getButton(AlertDialog.BUTTON_NEGATIVE);
+            if (keep != null) {
+                keep.setText(a.getString(R.string.profile_offer_keep, current));
+            }
         }
     }
 

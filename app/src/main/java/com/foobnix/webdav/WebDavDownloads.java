@@ -89,6 +89,8 @@ public final class WebDavDownloads {
         volatile long read;
         volatile long total = -1;
         long lastTick;
+        /** Breaks off the request the fetch is waiting in ({@link WebDavClient.Cancel#onAbortable}); null before it started. */
+        volatile Runnable abort;
 
         Job(WebDavClient.Entry entry, Fetcher fetcher) {
             this.entry = entry;
@@ -356,8 +358,9 @@ public final class WebDavDownloads {
     }
 
     /**
-     * Cancels one book: a waiting one is dropped at once, the one being fetched stops at its next
-     * chunk (no file is left: {@link WebDavClient#download} deletes its ".part") and its state
+     * Cancels one book: a waiting one is dropped at once, the one being fetched has its request
+     * broken off (also while the server does not answer: {@link #abort}; no file is left:
+     * {@link WebDavClient#download} deletes its ".part") and its state
      * goes back to {@link #NONE} when it has stopped. A book of the run leaves it, so its
      * numbers stay right ("3 of 11", and "finished" at the end when the rest arrived).
      *
@@ -384,9 +387,28 @@ public final class WebDavDownloads {
         if (dropped && job.outcome != null) {
             job.outcome.ended(job.entry, false, null);
         }
+        if (!dropped) {
+            abort(job);
+        }
         fire(serverPath);
         fire(null);
         return true;
+    }
+
+    /**
+     * Ends the request a cancelled fetch is waiting in. Without it a book whose server stopped
+     * answering stays "being fetched" until the read times out (a minute), whatever the reader
+     * taps. Called outside the lock.
+     */
+    private static void abort(Job job) {
+        final Runnable abort = job.abort;
+        if (abort != null) {
+            try {
+                abort.run();
+            } catch (RuntimeException e) {
+                // the fetch still stops at its next chunk
+            }
+        }
     }
 
     /**
@@ -395,6 +417,7 @@ public final class WebDavDownloads {
      */
     public void cancelAll() {
         final List<String> paths = new ArrayList<>();
+        final List<Job> fetching = new ArrayList<>();
         synchronized (this) {
             for (Iterator<Map.Entry<String, Job>> it = jobs.entrySet().iterator(); it.hasNext(); ) {
                 final Job job = it.next().getValue();
@@ -405,12 +428,17 @@ public final class WebDavDownloads {
                 if (!job.active) {
                     paths.add(job.entry.path);
                     it.remove();
+                } else {
+                    fetching.add(job);
                 }
             }
             // A run stopped short keeps a total above what came, which is how the status line
             // tells "stopped" from "finished": also when no book of the run was being fetched
             // (the worker was on a book from its badge) and the waiting ones were only dropped.
             totalInRun = doneInRun + failedInRun + Math.max(runActiveLocked(), paths.isEmpty() ? 0 : 1);
+        }
+        for (Job job : fetching) {
+            abort(job);
         }
         for (String p : paths) {
             fire(p);
@@ -559,14 +587,32 @@ public final class WebDavDownloads {
     }
 
     private void run(final Job job) throws IOException {
-        job.fetcher.fetch(job.entry, (read, total) -> {
-            job.read = read;
-            job.total = total;
-            final long now = System.currentTimeMillis();
-            if (now - job.lastTick >= TICK_MS) {
-                job.lastTick = now;
-                fire(job.entry.path);
-            }
-        }, () -> job.cancelled);
+        try {
+            job.fetcher.fetch(job.entry, (read, total) -> {
+                job.read = read;
+                job.total = total;
+                final long now = System.currentTimeMillis();
+                if (now - job.lastTick >= TICK_MS) {
+                    job.lastTick = now;
+                    fire(job.entry.path);
+                }
+            }, new WebDavClient.Cancel() {
+                @Override
+                public boolean isCancelled() {
+                    return job.cancelled;
+                }
+
+                @Override
+                public void onAbortable(Runnable abort) {
+                    job.abort = abort;
+                    if (job.cancelled) {
+                        // cancelled while the request was being set up
+                        abort(job);
+                    }
+                }
+            });
+        } finally {
+            job.abort = null;
+        }
     }
 }

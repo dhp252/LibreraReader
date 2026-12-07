@@ -291,6 +291,9 @@ public class DefaultListeners {
             searchAdapter.getItemsList()
                          .remove(result);
             searchAdapter.notifyDataSetChanged();
+            // every list drops the file and the library's count follows (it stayed one too high)
+            EventBus.getDefault()
+                    .post(new com.foobnix.pdf.search.activity.msg.UpdateAllFragments());
 
         } else {
             if (!Clouds.isCloud(result.getPath())) {

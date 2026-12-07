@@ -231,8 +231,26 @@ public class WebDavFragment2 extends UIFragment<FileMeta> {
     /** Puts the tab back in the tab bar and restarts the main screen on it, as the tab settings do. */
     public static void showTab(Activity a) {
         UITab.show(UITab.WebDavFragment);
+        AppState.get().isWebDavTabShown = true;
         if (a instanceof MainTabs2) {
             restartMainScreen(a, UITab.getCurrentTabIndex(UITab.WebDavFragment));
+        }
+    }
+
+    /**
+     * With WebDAV sync on, puts the tab in the tab bar once in each profile, before the main
+     * screen builds its tabs: the tab order is the profile's, so a profile made (or last saved)
+     * while the tab was hidden by default had none although the sync was on. Hidden by the reader
+     * afterwards, it stays hidden.
+     */
+    public static void showTabOnce(Context c) {
+        try {
+            if (WebDav.isEnabled(c) && !AppState.get().isWebDavTabShown) {
+                UITab.show(UITab.WebDavFragment);
+                AppState.get().isWebDavTabShown = true;
+            }
+        } catch (Exception e) {
+            LOG.e(e);
         }
     }
 
@@ -631,7 +649,7 @@ public class WebDavFragment2 extends UIFragment<FileMeta> {
         WebDavListings.Listing listed = kept.get(path);
         WebDavListings.Listing covers = kept.get(WebDavCovers.COVERS);
         final long now = System.currentTimeMillis();
-        final boolean folderAgain = again || listed == null || listed.olderThan(FRESH_MS, now);
+        final boolean folderAgain = again || listed == null || listed.askAgain(FRESH_MS, now);
         final boolean coversAgain = again || covers == null || covers.olderThan(COVERS_FRESH_MS, now);
         final boolean known = listed != null && covers != null;
         if (known) {
@@ -792,7 +810,8 @@ public class WebDavFragment2 extends UIFragment<FileMeta> {
                 fetchMissingMeta(shown.metaToFetch);
                 prefetch();
             }
-            setStatus(shown.items.isEmpty()
+            // "nothing here" is the server's answer, never the kept listing shown ahead of it
+            setStatus(shown.items.isEmpty() && last
                     ? getString(WebDav.BOOKS.equals(path) ? R.string.webdav_empty : R.string.webdav_folder_empty)
                     : null);
         });

@@ -101,7 +101,9 @@ public enum UITab {
         List<UITab> ordered = getOrdered();
         int count = -1;
         for (int i = 0; i < ordered.size(); i++) {
-            if (ordered.get(i).isVisible) {
+            // as the tab bar is built (MainTabs2): a tab switched on in the order but not
+            // shown (WebDAV with the sync off) has no page
+            if (ordered.get(i).isVisible()) {
                 count++;
             }
             if (ordered.get(i) == tab) {

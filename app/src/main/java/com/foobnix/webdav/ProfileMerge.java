@@ -51,7 +51,26 @@ public final class ProfileMerge {
         public boolean valid(String relativePath, String text) {
             return ProfileMerge.valid(relativePath, text);
         }
+
+        @Override
+        public boolean clearable(String relativePath) {
+            return ProfileMerge.clearable(relativePath);
+        }
     };
+
+    /**
+     * Whether the file holds one book's AI results that "Clear all AI results" deletes whole
+     * (its study data, book map and assist file) and that is merged by item, so a clear made on
+     * another device can be told from what this device wrote since ({@link FolderSync.Merger#clearable}).
+     * Not the library-wide assist file ("@library": nothing clears it), not the reader's own marks.
+     */
+    public static boolean clearable(String path) {
+        if (path == null || nameOf(path).startsWith("@")) {
+            return false;
+        }
+        return StudyStore.isStudyFile(path) || com.foobnix.bookmap.MapStore.isMapFile(path)
+                || com.foobnix.assist.AssistStore.isAssistFile(path);
+    }
 
     /**
      * Whether the text is a whole file of its kind: a JSON array for the book lists, an object for

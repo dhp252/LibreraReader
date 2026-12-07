@@ -23,10 +23,14 @@ public class ClearAiPlanTest {
 
     @Test
     public void theClosingLineSaysWhereTheResultsWent() {
-        assertEquals(ClearAiPlan.DONE, ClearAiPlan.outcome(false, false));
-        assertEquals(ClearAiPlan.DONE, ClearAiPlan.outcome(false, true));
-        assertEquals(ClearAiPlan.DONE_SERVER, ClearAiPlan.outcome(true, false));
-        assertEquals(ClearAiPlan.DONE_SERVER_LATER, ClearAiPlan.outcome(true, true));
+        assertEquals(ClearAiPlan.DONE, ClearAiPlan.outcome(false, true, false));
+        assertEquals(ClearAiPlan.DONE, ClearAiPlan.outcome(false, true, true));
+        assertEquals(ClearAiPlan.DONE, ClearAiPlan.outcome(false, false, false));
+        assertEquals(ClearAiPlan.DONE_SERVER, ClearAiPlan.outcome(true, true, false));
+        assertEquals(ClearAiPlan.DONE_SERVER_LATER, ClearAiPlan.outcome(true, true, true));
+        // the server's half still waits (a running sync, a timeout): the dialog does not
+        assertEquals(ClearAiPlan.DONE_SERVER_BACKGROUND, ClearAiPlan.outcome(true, false, false));
+        assertEquals(ClearAiPlan.DONE_SERVER_BACKGROUND, ClearAiPlan.outcome(true, false, true));
     }
 
     @Test
