@@ -309,6 +309,57 @@ public class FolderSync {
         return result;
     }
 
+    /**
+     * In the state, in place of a file's server tag: the reader deleted the file here and on the
+     * server ({@link #deletePaths}) while the server was out of reach. The next sync that looks at
+     * the file deletes the server's copy, whatever it holds by then, before anything else.
+     */
+    static final String PENDING_DELETE = "!delete";
+
+    /**
+     * Deletes these files (paths relative to the synced folder) here and on the server, now: the
+     * reader asked for it (a book's AI results cleared), so no state is compared and the guard
+     * against mass deletion has no say. A server out of reach is no error to stop on: the file is
+     * deleted here and marked {@link #PENDING_DELETE}, and each such path is in
+     * {@link Result#errors}.
+     */
+    public Result deletePaths(Collection<String> paths) throws IOException {
+        final Map<String, Record> state = loadState();
+        final Result result = new Result();
+        try {
+            for (String path : new TreeSet<>(paths)) {
+                if (!accept(path)) {
+                    continue;
+                }
+                final File local = new File(localRoot, path);
+                synchronized (LOCAL_FILES) {
+                    if (local.isFile()) {
+                        if (!local.delete() && local.exists()) {
+                            result.errors.add(path + ": cannot delete " + local);
+                            continue;
+                        }
+                        wroteLocal();
+                        result.deletedLocal++;
+                    }
+                }
+                dropBase(path);
+                try {
+                    if (remote.stat(remotePath(path)) != null) {
+                        remote.delete(remotePath(path));
+                        result.deletedRemote++;
+                    }
+                    state.remove(path);
+                } catch (IOException e) {
+                    state.put(path, new Record(-1, -1, PENDING_DELETE, -1));
+                    result.errors.add(path + ": " + e.getMessage());
+                }
+            }
+        } finally {
+            saveState(state);
+        }
+        return result;
+    }
+
     /** Both copies of a merged file are empty or damaged: left as they are, reported. */
     private static final class DamagedBothSides extends IOException {
         DamagedBothSides(String path) {
@@ -389,7 +440,19 @@ public class FolderSync {
     /** @param deletes false: a file missing on one side is never taken for a deletion (targeted runs) */
     private void syncOne(String path, File local, WebDavClient.Entry remoteEntry, Map<String, Record> state,
                          Result result, boolean deletes) throws IOException {
-        final Record last = state.get(path);
+        Record last = state.get(path);
+        if (last != null && PENDING_DELETE.equals(last.remoteTag)) {
+            // deleted here and there by the reader while the server was out of reach (deletePaths):
+            // the server's copy goes first, in any kind of run; a file made here since is new
+            if (remoteEntry != null) {
+                remote.delete(remotePath(path));
+                result.deletedRemote++;
+                remoteEntry = null;
+            }
+            state.remove(path);
+            dropBase(path);
+            last = null;
+        }
         final boolean localChanged = local != null
                 && (last == null || local.lastModified() != last.localModified || local.length() != last.localSize);
         final boolean remoteChanged = remoteEntry != null

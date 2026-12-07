@@ -161,6 +161,35 @@ public final class StoragePaths {
         return sameRoot && a.name.compareToIgnoreCase(b.name) < 0;
     }
 
+    /**
+     * The profile to offer in place of the one in use, once a sync brought other profiles to the
+     * device: the one that holds the most data, when that is more than the profile in use holds.
+     * A new device starts in an empty default profile ("Yggdrasil") while the reader's AI results,
+     * positions and bookmarks arrive in the profile the other devices use ("Librera"); when this
+     * device last used a profile says nothing then (it only ever used the one it started in), so
+     * unlike {@link #pick} only the data counts. Null when the profile in use holds as much as
+     * any other, or there is no other.
+     *
+     * @param found   the profiles of the root in use
+     * @param current the name of the profile in use
+     */
+    public static Found fuller(List<Found> found, String current) {
+        int own = 0;
+        Found best = null;
+        for (Found f : found) {
+            if (f == null || f.name == null || f.name.isEmpty()) {
+                continue;
+            }
+            if (f.name.equals(current)) {
+                own = f.data;
+            } else if (best == null || f.data > best.data
+                    || (f.data == best.data && f.name.compareToIgnoreCase(best.name) < 0)) {
+                best = f;
+            }
+        }
+        return best != null && best.data > own ? best : null;
+    }
+
     /** The folders of a profile that hold the AI and assisted-reading results (F-004, F-015). */
     static final String[] DATA_FOLDERS = {"ai", "assist"};
     /** The files of a profile that hold the reading state. */

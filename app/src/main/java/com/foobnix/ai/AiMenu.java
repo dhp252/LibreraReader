@@ -208,6 +208,11 @@ public final class AiMenu {
                     row(menu, a, R.drawable.canvas_t31_ic_stored, R.string.canvas_t31_stored_title, false, null,
                             () -> com.foobnix.assist.readsyou.ReadsYou.showStored(a, dc));
                     break;
+                case CLEAR_ALL:
+                    // every stored AI result of the book, here and on the WebDAV server; it asks first
+                    row(menu, a, R.drawable.ic_annot_eraser, R.string.clear_ai_title, false, null,
+                            () -> ClearAi.ask(a, dc.getCurrentBook().getPath(), null));
+                    break;
             }
         }
         menu.show();

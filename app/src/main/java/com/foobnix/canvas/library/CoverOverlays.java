@@ -40,8 +40,10 @@ public final class CoverOverlays {
     }
 
     /**
-     * Sizes the marks to a cover {@code coverDp} wide: ⋮ keeps 48 dp where the cover is at least
-     * twice that, else half the cover; the pill stays clear of ⋮ or is hidden.
+     * Sizes the marks to a cover {@code coverDp} wide: ⋮ keeps a 48 dp touch area where the cover
+     * is at least twice that, else half the cover; its round is the download badge's
+     * ({@link CoverRound}: 30 dp, less on a small cover), the same distance from the cover's edge;
+     * the pill stays clear of ⋮ or is hidden.
      *
      * @param showPill false when the pill is not wanted at all
      */
@@ -49,16 +51,20 @@ public final class CoverOverlays {
         try {
             final int targetDp = targetDp(coverDp);
             if (menu != null) {
+                final CoverRound.InArea in = round(coverDp);
                 final ViewGroup.LayoutParams lp = menu.getLayoutParams();
-                final int target = CanvasLook.dp(targetDp);
-                if (lp != null && (lp.width != target || lp.height != target)) {
-                    lp.width = target;
-                    lp.height = target;
+                if (lp != null && (lp.width != in.area || lp.height != in.area)) {
+                    lp.width = in.area;
+                    lp.height = in.area;
                     menu.setLayoutParams(lp);
                 }
-                // a 20 dp mark in a 48 dp area, in proportion on a smaller one
-                final int pad = CanvasLook.dp(targetDp * 14 / TARGET_DP);
-                menu.setPadding(pad, pad, pad, pad);
+                // the area fills the cover's top right corner: the mark sits in the round's middle
+                menu.setPadding(in.markInner, in.markEdge, in.markEdge, in.markInner);
+                final MenuFace face = menu.getBackground() instanceof MenuFace ? (MenuFace) menu.getBackground() : null;
+                final int surface = CanvasLook.surface();
+                if (face == null || !face.is(surface, in)) {
+                    menu.setBackground(new MenuFace(surface, in.roundInner, in.roundEdge));
+                }
             }
             if (pill != null) {
                 final int room = coverDp - targetDp - 6;
@@ -69,6 +75,13 @@ public final class CoverOverlays {
         } catch (Exception e) {
             LOG.e(e);
         }
+    }
+
+    /** The round of ⋮ on a cover {@code coverDp} wide (a cover is never wider than it is tall). */
+    static CoverRound.InArea round(int coverDp) {
+        final float d = CoverRound.diameter(CanvasLook.dp(coverDp), CanvasLook.dp(CoverRound.MAX_DP));
+        return CoverRound.inArea(CanvasLook.dp(targetDp(coverDp)), d,
+                CoverRound.margin(d, CanvasLook.dp(CoverRound.MARGIN_MIN_DP)));
     }
 
     static int targetDp(int coverDp) {
@@ -100,11 +113,16 @@ public final class CoverOverlays {
                 menu.setImageTintList(null);
                 menu.setColorFilter(canvas ? CanvasLook.ink2() : CanvasLook.ink(), PorterDuff.Mode.SRC_ATOP);
                 menu.setImageAlpha(255);
-                // the round sits where the padding leaves the mark: 4 dp short of the area's edge
-                final int inset = Math.max(0, menu.getPaddingLeft() - CanvasLook.dp(4));
-                final int key = surface ^ (inset * 31);
-                if (!(menu.getBackground() instanceof MenuFace) || ((MenuFace) menu.getBackground()).key != key) {
-                    menu.setBackground(new MenuFace(surface, inset, key));
+                // the round is sized by fit(); here it only follows the theme's surface
+                if (menu.getBackground() instanceof MenuFace) {
+                    final MenuFace face = (MenuFace) menu.getBackground();
+                    if (face.surface != surface) {
+                        menu.setBackground(new MenuFace(surface, face.inner, face.edge));
+                    }
+                } else {
+                    // never fitted: a round 4 dp short of the area's edge, as before
+                    final int inset = Math.max(0, menu.getPaddingLeft() - CanvasLook.dp(4));
+                    menu.setBackground(new MenuFace(surface, inset, inset));
                 }
             }
             if (cloud != null) {
@@ -152,20 +170,30 @@ public final class CoverOverlays {
         }
     }
 
-    /** The surface round behind ⋮, with an ink press that stays inside it. */
+    /**
+     * The surface round behind ⋮, with an ink press that stays inside it. The round lies in the
+     * top right corner of the button's area: {@code edge} from the top and the right, {@code inner}
+     * from the left and the bottom.
+     */
     static final class MenuFace extends RippleDrawable {
-        final int key;
+        final int surface, inner, edge;
 
-        MenuFace(int surface, int inset, int key) {
-            super(ColorStateList.valueOf((CanvasLook.ink() & 0x00FFFFFF) | 0x1F000000), round(surface, inset), null);
-            this.key = key;
+        MenuFace(int surface, int inner, int edge) {
+            super(ColorStateList.valueOf((CanvasLook.ink() & 0x00FFFFFF) | 0x1F000000), round(surface, inner, edge), null);
+            this.surface = surface;
+            this.inner = inner;
+            this.edge = edge;
         }
 
-        private static InsetDrawable round(int surface, int inset) {
+        boolean is(int surface, CoverRound.InArea in) {
+            return this.surface == surface && inner == in.roundInner && edge == in.roundEdge;
+        }
+
+        private static InsetDrawable round(int surface, int inner, int edge) {
             final GradientDrawable oval = new GradientDrawable();
             oval.setShape(GradientDrawable.OVAL);
             oval.setColor(surface);
-            return new InsetDrawable(oval, inset);
+            return new InsetDrawable(oval, inner, edge, edge, inner);
         }
     }
 }

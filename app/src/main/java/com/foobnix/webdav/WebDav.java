@@ -380,6 +380,44 @@ public class WebDav {
         return result;
     }
 
+    /**
+     * The reader cleared a book's AI results: these profile files (relative paths) are deleted
+     * here and, with WebDAV on, on the server at once, "Wi-Fi only" or not (a few small requests
+     * the reader asked for). With the server out of reach they are deleted here and the server's
+     * copies go at the next sync ({@link FolderSync#deletePaths}); {@link FolderSync.Result#errors}
+     * then names them.
+     */
+    public static synchronized FolderSync.Result deleteProfileFiles(Context c, List<String> paths) throws IOException {
+        AppProfile.init(c);
+        if (!isEnabled(c)) {
+            final FolderSync.Result result = new FolderSync.Result();
+            synchronized (FolderSync.LOCAL_FILES) {
+                for (String path : paths) {
+                    final File file = new File(AppProfile.SYNC_FOLDER_PROFILE, path);
+                    if (file.isFile()) {
+                        if (!file.delete() && file.exists()) {
+                            throw new IOException("cannot delete " + file);
+                        }
+                        result.deletedLocal++;
+                    }
+                }
+            }
+            com.foobnix.android.utils.IO.invalidateCache();
+            return result;
+        }
+        final WebDavClient client = client(c);
+        final FolderSync.Result result = profileSync(c, client, currentProfile(), null).deletePaths(paths);
+        if (result.deletedRemote > 0) {
+            try {
+                touchMarker(c, client);
+            } catch (IOException e) {
+                LOG.d("WebDav", "marker", e.getMessage());
+            }
+        }
+        log("clear", result);
+        return result;
+    }
+
     /** True when another device sent something since this one last looked (one small request). */
     static synchronized boolean markerChanged(Context c) throws IOException {
         final WebDavClient.Entry entry = client(c).stat(currentProfile() + "/" + MARKER);
@@ -409,7 +447,7 @@ public class WebDav {
 
     /** Into the sync log the settings show, when something moved. */
     private static void log(String what, FolderSync.Result result) {
-        if (result.uploaded + result.downloaded == 0 && result.errors.isEmpty()) {
+        if (result.uploaded + result.downloaded + result.deletedLocal + result.deletedRemote == 0 && result.errors.isEmpty()) {
             return;
         }
         synchronized (GFile.debugOut) {

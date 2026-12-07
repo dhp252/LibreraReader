@@ -40,7 +40,7 @@ public class AiMenuRowsTest {
         assertEquals(Arrays.asList(Row.HEAD_REMEMBER, Row.RECALL, Row.REVIEW_CHAPTER, Row.REVIEW_TODAY, Row.USE_IT,
                 Row.EDITION), rows.subList(14, 20));
         assertEquals(Arrays.asList(Row.HEAD_EXPLORE, Row.PATH, Row.TOPIC, Row.CONNECTIONS), rows.subList(20, 24));
-        assertEquals(Arrays.asList(Row.HEAD_MORE, Row.KEY_PASSAGE_TOOLS, Row.HOW_YOU_READ, Row.STORED),
+        assertEquals(Arrays.asList(Row.HEAD_MORE, Row.KEY_PASSAGE_TOOLS, Row.HOW_YOU_READ, Row.STORED, Row.CLEAR_ALL),
                 rows.subList(24, rows.size()));
     }
 

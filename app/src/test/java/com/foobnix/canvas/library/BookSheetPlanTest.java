@@ -115,6 +115,21 @@ public class BookSheetPlanTest {
     }
 
     @Test
+    public void clearAiResultsShowsOnlyForABookThatHasSome() {
+        final BookSheetPlan.Flags f = full();
+        assertFalse(BookSheetPlan.of(f).all().contains(BookSheetPlan.CLEAR_AI));
+        f.hasAiResults = true;
+        // with the destructive rows, after Erase my annotations
+        assertEquals(Arrays.asList(BookSheetPlan.RESET_PROGRESS, BookSheetPlan.ERASE_MARKS, BookSheetPlan.CLEAR_AI,
+                BookSheetPlan.REMOVE_FROM_LIBRARY, BookSheetPlan.DELETE_FILE), BookSheetPlan.of(f).danger);
+        // not for a book that is only on the server
+        f.local = false;
+        assertFalse(BookSheetPlan.of(f).all().contains(BookSheetPlan.CLEAR_AI));
+        assertTrue(BookSheetPlan.confirms(BookSheetPlan.CLEAR_AI));
+        assertFalse(BookSheetPlan.undoable(BookSheetPlan.CLEAR_AI));
+    }
+
+    @Test
     public void undoAndConfirmRules() {
         assertTrue(BookSheetPlan.undoable(BookSheetPlan.RESET_PROGRESS));
         assertTrue(BookSheetPlan.undoable(BookSheetPlan.REMOVE_DOWNLOAD));

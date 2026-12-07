@@ -39,6 +39,7 @@ public final class BookSheetPlan {
     public static final int REMOVE_FROM_LIBRARY = 33;
     public static final int DELETE_FILE = 34;
     public static final int DELETE_SERVER = 35;
+    public static final int CLEAR_AI = 36;
 
     /** What is known about the book; all false by default. */
     public static final class Flags {
@@ -67,6 +68,8 @@ public final class BookSheetPlan {
         public boolean canExportNotes;
         public boolean isPdf;
         public boolean canDelete;
+        /** The book has AI results stored on this device (summaries, key passages, skeleton...). */
+        public boolean hasAiResults;
     }
 
     public final List<Integer> quick = new ArrayList<>();
@@ -100,6 +103,8 @@ public final class BookSheetPlan {
 
         add(p.danger, RESET_PROGRESS, f.local);
         add(p.danger, ERASE_MARKS, f.local);
+        // only where there is something to clear; it asks first, and goes for the server's copies too
+        add(p.danger, CLEAR_AI, f.local && f.hasAiResults);
         add(p.danger, REMOVE_DOWNLOAD, f.local && f.webdavRemoveDownload);
         add(p.danger, REMOVE_FROM_LIBRARY, f.local && !f.excluded);
         // a downloaded WebDAV book is deleted from this device by Remove download (with Undo)
@@ -122,9 +127,9 @@ public final class BookSheetPlan {
         return action == RESET_PROGRESS || action == REMOVE_DOWNLOAD || action == REMOVE_FROM_LIBRARY;
     }
 
-    /** Delete file and Delete from server keep their confirm. */
+    /** Delete file, Delete from server and Clear all AI results keep their confirm. */
     public static boolean confirms(int action) {
-        return action == DELETE_FILE || action == DELETE_SERVER;
+        return action == DELETE_FILE || action == DELETE_SERVER || action == CLEAR_AI;
     }
 
     private static void add(List<Integer> list, int action, boolean when) {

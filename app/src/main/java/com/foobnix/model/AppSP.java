@@ -56,6 +56,11 @@ public class AppSP {
      * the storage became readable), the next start opens that one instead.
      */
     public boolean autoProfile = false;
+    /**
+     * The profile the reader was offered in place of this one and said no to
+     * ({@link ProfileOffer}): not offered again.
+     */
+    public String profileOfferDeclined = "";
 
     // Eye mode (F-010): on this device only (D-91)
     public boolean eyeExplained = false;

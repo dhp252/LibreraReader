@@ -115,6 +115,30 @@ public class StoragePathsTest {
     }
 
     @Test
+    public void fullerIsTheOtherProfileWithMoreDataThanTheOneInUse() {
+        // a new device: it used only "Yggdrasil", the sync brought "Librera" with the reader's data
+        assertEquals("Librera", StoragePaths.fuller(Arrays.asList(found(NEW, "Yggdrasil", 9, 0), found(NEW, "Librera", 0, 40)),
+                "Yggdrasil").name);
+        // a page read here, or a little data under the same name on the server, changes nothing
+        assertEquals("Librera", StoragePaths.fuller(Arrays.asList(found(NEW, "Yggdrasil", 9, 3), found(NEW, "Librera", 0, 40)),
+                "Yggdrasil").name);
+        // of several, the fullest
+        assertEquals("C", StoragePaths.fuller(Arrays.asList(found(NEW, "A", 9, 1), found(NEW, "B", 0, 5), found(NEW, "C", 0, 7)),
+                "A").name);
+        assertEquals("B", StoragePaths.fuller(Arrays.asList(found(NEW, "A", 9, 1), found(NEW, "C", 0, 5), found(NEW, "B", 0, 5)),
+                "A").name);
+    }
+
+    @Test
+    public void fullerIsNullWhenTheProfileInUseHoldsAsMuchAsAnyOther() {
+        assertNull(StoragePaths.fuller(Arrays.asList(found(NEW, "Librera", 9, 40), found(NEW, "Yggdrasil", 0, 3)), "Librera"));
+        assertNull(StoragePaths.fuller(Arrays.asList(found(NEW, "A", 9, 5), found(NEW, "B", 0, 5)), "A"));
+        assertNull(StoragePaths.fuller(Arrays.asList(found(NEW, "A", 9, 0), found(NEW, "B", 0, 0)), "A"));
+        assertNull(StoragePaths.fuller(Arrays.asList(found(NEW, "A", 9, 0)), "A"));
+        assertNull(StoragePaths.fuller(java.util.Collections.<StoragePaths.Found>emptyList(), "A"));
+    }
+
+    @Test
     public void pickWithoutDataStillTakesTheOneUsedLast() {
         assertEquals("B", StoragePaths.pick(Arrays.asList(found(NEW, "A", 1, 0), found(OLD, "B", 2, 0))).name);
     }
