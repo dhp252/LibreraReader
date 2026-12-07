@@ -37,7 +37,9 @@ abstract class MessageWorker extends Worker {
         try {
             Prefs.get().init(getApplicationContext());
             LOG.d("MessageWorker-Status", "Status: #1 Started", this.getClass(), Thread.currentThread());
-            BooksService.isRunning = true;
+            if (busiesLibrary()) {
+                BooksService.isRunning = true;
+            }
             notifyResult = doWorkInner();
             return Result.success();
         } catch (Exception e) {
@@ -54,13 +56,25 @@ abstract class MessageWorker extends Worker {
             } else {
                 LOG.d("MessageWorker-Status", "Status: #0 Cancelled", this.getClass(), Thread.currentThread());
             }
-            BooksService.isRunning = false;
+            if (busiesLibrary()) {
+                BooksService.isRunning = false;
+            }
             LOG.d("MessageWorker-Status", "Status: #2 Finished", this.getClass(), Thread.currentThread());
         }
 
     }
 
     abstract boolean doWorkInner() throws IOException;
+
+    /**
+     * Whether the library counts as "being updated" while this work runs
+     * ({@link BooksService#isRunning}): the profile menu, the profile editor and the folder
+     * pickers then only say "Updating library … Please wait". True for the scans that rebuild
+     * the book list; a worker that leaves the list alone says false.
+     */
+    boolean busiesLibrary() {
+        return true;
+    }
 
     protected void sendFinishMessage() {
         try {

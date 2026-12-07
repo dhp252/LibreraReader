@@ -291,6 +291,8 @@ public class AppProfile {
         final BookCSS bookCss = new BookCSS();
         bookCss.resetToDefault(c);
         IO.writeObjSync(css, bookCss);
+        // a profile of this name deleted before (on any device) is a new one now
+        com.foobnix.webdav.WebDav.profileCreated(c, name);
         LOG.d("Profile Created");
 
     }
@@ -302,7 +304,11 @@ public class AppProfile {
                 try {
                     final File file = new File(SYNC_FOLDER_ROOT, PROFILE_PREFIX + name);
                     GFile.deleteRemoteFile(file);
+                    // WebDAV: noted first, so that the folder also goes from the server and the
+                    // other devices and no sync brings it back (ProfileTombstones)
+                    com.foobnix.webdav.WebDav.profileDeleted(a, name);
                     ExtUtils.deleteRecursive(file);
+                    com.foobnix.webdav.WebDav.settleProfilesSoon(a);
                     //GFile.runSyncService(a);
                 } catch (Exception e) {
                     LOG.e(e);
@@ -363,8 +369,11 @@ public class AppProfile {
                         delete.setOnClickListener(new View.OnClickListener() {
 
                             @Override public void onClick(View v) {
+                                // with WebDAV on the profile goes everywhere: said before it does
+                                final String everywhere = com.foobnix.webdav.WebDav.isEnabled(a)
+                                        ? "\n\n" + a.getString(R.string.profile_delete_everywhere) : "";
                                 AlertDialogs.showOkDialog(a,
-                                        a.getString(R.string.do_you_want_to_delete_) + " " + tagName, new Runnable() {
+                                        a.getString(R.string.do_you_want_to_delete_) + " " + tagName + everywhere, new Runnable() {
 
                                             @Override public void run() {
 
