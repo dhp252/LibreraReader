@@ -139,6 +139,25 @@ public class StoragePathsTest {
     }
 
     @Test
+    public void offerIsTheFullerProfileUnlessTheReaderChoseTheOneInUseOrSaidNo() {
+        final java.util.List<StoragePaths.Found> found =
+                Arrays.asList(found(NEW, "Yggdrasil", 9, 0), found(NEW, "Librera", 0, 40));
+        // the app picked "Yggdrasil" on a new device: offered
+        assertEquals("Librera", StoragePaths.offer(found, "Yggdrasil", "", "").name);
+        // an earlier choice of another profile does not count for this one
+        assertEquals("Librera", StoragePaths.offer(found, "Yggdrasil", "Other", "").name);
+        // the reader made "Yggdrasil" and switched to it: an emptier profile on purpose
+        assertNull(StoragePaths.offer(found, "Yggdrasil", "Yggdrasil", ""));
+        // offered before and kept away from
+        assertNull(StoragePaths.offer(found, "Yggdrasil", "", "Librera"));
+        // nothing fuller, nothing in use
+        assertNull(StoragePaths.offer(found, "Librera", "", ""));
+        assertNull(StoragePaths.offer(found, "", "", ""));
+        assertNull(StoragePaths.offer(found, null, "", ""));
+        assertEquals("Librera", StoragePaths.offer(found, "Yggdrasil", null, null).name);
+    }
+
+    @Test
     public void pickWithoutDataStillTakesTheOneUsedLast() {
         assertEquals("B", StoragePaths.pick(Arrays.asList(found(NEW, "A", 1, 0), found(OLD, "B", 2, 0))).name);
     }
@@ -170,6 +189,17 @@ public class StoragePathsTest {
         new File(profile, "ai/assist").mkdirs();
         write(new File(profile, "ai/assist/Other.json"), "{\"recall\":[1,2,3]}");
         assertEquals(4, StoragePaths.userData(profile));
+        // Study previews and book maps count too, in their new place and their old one
+        new File(profile, "ai/study").mkdirs();
+        new File(profile, "ai/map").mkdirs();
+        new File(profile, "study").mkdirs();
+        new File(profile, "map").mkdirs();
+        write(new File(profile, "ai/study/Book.json"), "{\"preview\":\"text\"}");
+        write(new File(profile, "ai/map/Book.json"), "{\"parts\":[1,2,3]}");
+        assertEquals(6, StoragePaths.userData(profile));
+        write(new File(profile, "study/Old.json"), "{\"preview\":\"text\"}");
+        write(new File(profile, "map/Old.json"), "{\"parts\":[1,2,3]}");
+        assertEquals(8, StoragePaths.userData(profile));
         assertEquals(0, StoragePaths.userData(new File(profile, "missing")));
     }
 

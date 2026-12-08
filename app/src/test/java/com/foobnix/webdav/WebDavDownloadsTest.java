@@ -159,6 +159,89 @@ public class WebDavDownloadsTest {
         return Collections.synchronizedList(new ArrayList<String>());
     }
 
+    /**
+     * A fetcher on a server that stopped answering: it sits in one read, never reaching the
+     * question between chunks, until the request is broken off (as OkHttp's Call.cancel does).
+     */
+    private static WebDavDownloads.Fetcher stalled(final CountDownLatch started, final CountDownLatch aborted) {
+        return (entry, progress, cancel) -> {
+            cancel.onAbortable(aborted::countDown);
+            started.countDown();
+            try {
+                if (!aborted.await(20, TimeUnit.SECONDS)) {
+                    throw new IOException("GET " + entry.path + ": timeout");
+                }
+            } catch (InterruptedException e) {
+                throw new IOException(e);
+            }
+            throw new IOException("Canceled");
+        };
+    }
+
+    @Test
+    public void cancellingABookWhoseServerStalledStopsItAtOnce() throws Exception {
+        final WebDavDownloads downloads = new WebDavDownloads();
+        final CountDownLatch started = new CountDownLatch(1);
+        final CountDownLatch aborted = new CountDownLatch(1);
+        final List<String> ended = Collections.synchronizedList(new ArrayList<String>());
+        downloads.download(book("big.pdf"), stalled(started, aborted),
+                (entry, arrived, error) -> ended.add(arrived + " " + error));
+        assertTrue(started.await(5, TimeUnit.SECONDS));
+        assertEquals(WebDavDownloads.ACTIVE, downloads.stateOf("Books/big.pdf"));
+
+        final long before = System.currentTimeMillis();
+        assertTrue(downloads.cancel("Books/big.pdf"));
+        waitFor(() -> downloads.stateOf("Books/big.pdf") == WebDavDownloads.NONE);
+
+        // well before the 20 s the stalled read would have taken, and not counted as a failure
+        assertTrue(System.currentTimeMillis() - before < 3000);
+        waitFor(() -> ended.size() == 1);
+        assertEquals("false null", ended.get(0));
+        assertEquals(0, downloads.pending());
+    }
+
+    @Test
+    public void stoppingTheRunBreaksOffItsStalledBook() throws Exception {
+        final WebDavDownloads downloads = new WebDavDownloads();
+        final CountDownLatch started = new CountDownLatch(1);
+        final CountDownLatch aborted = new CountDownLatch(1);
+        downloads.enqueue(Arrays.asList(book("a.pdf"), book("b.pdf")), stalled(started, aborted));
+        assertTrue(started.await(5, TimeUnit.SECONDS));
+
+        final long before = System.currentTimeMillis();
+        downloads.cancelAll();
+        waitFor(() -> downloads.pending() == 0);
+
+        assertTrue(System.currentTimeMillis() - before < 3000);
+        assertEquals(0, downloads.failedInRun());
+    }
+
+    @Test
+    public void aBookCancelledWhileItsRequestIsSetUpIsBrokenOffWhenItStarts() throws Exception {
+        final WebDavDownloads downloads = new WebDavDownloads();
+        final CountDownLatch active = new CountDownLatch(1);
+        final CountDownLatch cancelled = new CountDownLatch(1);
+        final CountDownLatch aborted = new CountDownLatch(1);
+        downloads.download(book("big.pdf"), (entry, progress, cancel) -> {
+            active.countDown();
+            try {
+                // the cancel comes before the request exists
+                assertTrue(cancelled.await(5, TimeUnit.SECONDS));
+                cancel.onAbortable(aborted::countDown);
+                assertTrue(aborted.await(5, TimeUnit.SECONDS));
+            } catch (InterruptedException e) {
+                throw new IOException(e);
+            }
+            throw new IOException("Canceled");
+        }, null);
+        assertTrue(active.await(5, TimeUnit.SECONDS));
+        waitFor(() -> downloads.stateOf("Books/big.pdf") == WebDavDownloads.ACTIVE);
+        assertTrue(downloads.cancel("Books/big.pdf"));
+        cancelled.countDown();
+        waitFor(() -> downloads.stateOf("Books/big.pdf") == WebDavDownloads.NONE);
+        assertEquals(0, aborted.getCount());
+    }
+
     @Test
     public void cancellingAWaitingBookDropsItAtOnceAndKeepsTheRunRight() throws Exception {
         final WebDavDownloads downloads = new WebDavDownloads();

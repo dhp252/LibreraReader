@@ -10,7 +10,6 @@ import com.foobnix.assist.AssistStore;
 import com.foobnix.model.AppProfile;
 import com.foobnix.pdf.info.R;
 import com.foobnix.pdf.info.view.MyProgressDialog;
-import com.foobnix.webdav.FolderSync;
 import com.foobnix.webdav.WebDav;
 
 import org.json.JSONObject;
@@ -21,7 +20,9 @@ import java.util.Map;
 /**
  * "Clear all AI results" of one book (DHP 2026-12-07), on the reader's ✦ menu (More) and on the
  * library's book sheet. After a confirm, everything the AI tools stored for the book goes, here
- * and on the WebDAV server ({@link WebDav#deleteProfileFiles}, the files of {@link ClearAiPlan#files}): its AI file (summaries, key
+ * at once ({@link WebDav#deleteProfileFilesHere}) and then on the WebDAV server
+ * ({@link WebDav#deleteProfileFiles}, the files of {@link ClearAiPlan#files}; the dialog waits
+ * {@link ClearAiPlan#SERVER_WAIT_MS} for that half, then it goes on behind): its AI file (summaries, key
  * passages, the reading goal), its assist file (skeleton, X-ray, zoom levels, pictures, recall,
  * review cards...), its study data and its book map; with them this device's half-done work
  * (whole-book summary parts, a waiting batch) and the book's lines in the library-wide review and
@@ -101,31 +102,69 @@ public final class ClearAi {
         progress.setCancelable(false);
         progress.show();
         new Thread(() -> {
+            final java.util.List<String> files = ClearAiPlan.files(name);
             String error = null;
-            boolean unreachable = false;
             try {
-                final FolderSync.Result result = WebDav.deleteProfileFiles(app, ClearAiPlan.files(name));
-                unreachable = !result.errors.isEmpty();
+                // here first and at once: not behind a running sync, not behind the server
+                WebDav.deleteProfileFilesHere(app, files);
                 forgetWork(app, name);
                 forgetInLibrary(name);
             } catch (Exception e) {
                 LOG.e(e);
                 error = e.getMessage() == null ? e.toString() : e.getMessage();
             }
-            final String failed = error;
-            final int outcome = ClearAiPlan.outcome(webdav, unreachable);
-            a.runOnUiThread(() -> {
-                try {
-                    progress.dismiss();
-                } catch (Exception e) {
-                    LOG.e(e);
-                }
+            final Runnable reload = () -> {
                 // an open reader shows the book without its AI marks and study data at once
                 final AiHighlights highlights = AiHighlights.get();
                 if (name.equals(highlights.getBook())) {
                     highlights.reload(name);
                 }
                 com.foobnix.study.StudySession.reloadIfOpen(name);
+            };
+            // the server's half waits for the sync lock (a full sync holds it until it ends) and
+            // for the server: the dialog gives it a few seconds, then it goes on behind
+            final java.util.concurrent.CountDownLatch server = new java.util.concurrent.CountDownLatch(1);
+            final java.util.concurrent.atomic.AtomicBoolean unreachable = new java.util.concurrent.atomic.AtomicBoolean();
+            final java.util.concurrent.atomic.AtomicBoolean late = new java.util.concurrent.atomic.AtomicBoolean();
+            boolean serverDone = true;
+            if (error == null && webdav) {
+                new Thread(() -> {
+                    try {
+                        unreachable.set(!WebDav.deleteProfileFiles(app, files).errors.isEmpty());
+                    } catch (Exception e) {
+                        // the files are gone here: the next sync takes them from the server
+                        LOG.e(e);
+                        unreachable.set(true);
+                    } finally {
+                        server.countDown();
+                    }
+                    if (late.get()) {
+                        // a sync running meanwhile may have brought a file back before it went again
+                        a.runOnUiThread(() -> {
+                            try {
+                                reload.run();
+                            } catch (Exception e) {
+                                LOG.e(e);
+                            }
+                        });
+                    }
+                }, "@T clear AI server").start();
+                try {
+                    serverDone = server.await(ClearAiPlan.SERVER_WAIT_MS, java.util.concurrent.TimeUnit.MILLISECONDS);
+                } catch (InterruptedException e) {
+                    serverDone = false;
+                }
+                late.set(!serverDone);
+            }
+            final String failed = error;
+            final int outcome = ClearAiPlan.outcome(webdav, serverDone, unreachable.get());
+            a.runOnUiThread(() -> {
+                try {
+                    progress.dismiss();
+                } catch (Exception e) {
+                    LOG.e(e);
+                }
+                reload.run();
                 if (a.isFinishing()) {
                     return;
                 }
@@ -134,7 +173,9 @@ public final class ClearAi {
                     return;
                 }
                 Toast.makeText(a, outcome == ClearAiPlan.DONE ? R.string.clear_ai_done
-                        : outcome == ClearAiPlan.DONE_SERVER ? R.string.clear_ai_done_server : R.string.clear_ai_done_later,
+                        : outcome == ClearAiPlan.DONE_SERVER ? R.string.clear_ai_done_server
+                        : outcome == ClearAiPlan.DONE_SERVER_BACKGROUND ? R.string.clear_ai_done_background
+                        : R.string.clear_ai_done_later,
                         Toast.LENGTH_LONG).show();
                 if (cleared != null) {
                     cleared.run();

@@ -253,12 +253,16 @@ public class FileMetaAdapter extends AppRecycleAdapter<FileMeta, RecyclerView.Vi
             IMG.getCoverPageWithEffect(holder.image.getContext(), fileMeta.getPath(), bitmap -> {
 
                 try {
-                    if (position < items.size() && needRefresh) {
+                    // the cover comes later: by then the list may have changed (a file deleted,
+                    // a new sort), so the row is asked where it is now and whether it still
+                    // shows this book. The position it was bound at put the book over another.
+                    final int at = holder.getBindingAdapterPosition();
+                    if (needRefresh && at != RecyclerView.NO_POSITION && at < items.size() && items.get(at) == fileMeta) {
                         FileMeta it = AppDB.get().load(fileMeta.getPath());
 
                         if (it != null) {
-                            items.set(position, it);
-                            bindFileMetaView(holder, position);
+                            items.set(at, it);
+                            bindFileMetaView(holder, at);
                         }
                     }
                 } catch (Exception e) {
@@ -377,8 +381,11 @@ public class FileMetaAdapter extends AppRecycleAdapter<FileMeta, RecyclerView.Vi
                             try {
                                 FileMeta meta = AppDB.get().load(fileMeta.getPath());
 
-                                if (meta != null && position < items.size()) {
-                                    items.set(position, meta);
+                                // as above: where the row is now, not where it was bound
+                                final int at = holder.getBindingAdapterPosition();
+                                if (meta != null && at != RecyclerView.NO_POSITION && at < items.size()
+                                        && items.get(at) == fileMeta) {
+                                    items.set(at, meta);
                                     if (AppState.get().isFolderPreview && meta.getFilesCount() != null && meta.getFilesCount() > 0) {
                                         holder.count.setVisibility(View.VISIBLE);
                                         holder.count.setText("" + meta.getFilesCount());

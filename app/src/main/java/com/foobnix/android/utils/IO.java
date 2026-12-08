@@ -38,9 +38,60 @@ public class IO {
     }
 
 
+    /** Writes queued by {@link #writeObj} and not on disk yet. */
+    private static final Object PENDING = new Object();
+    private static int pending;
+
     public static void writeObj(File file, Object o) {
         //new Thread(() -> writeObjAsync(file, o), "@T writeObj").start();
-        AppsConfig.executorServiceSingle.execute(() -> writeObjSync(file, o));
+        synchronized (PENDING) {
+            pending++;
+        }
+        try {
+            AppsConfig.executorServiceSingle.execute(() -> {
+                try {
+                    writeObjSync(file, o);
+                } finally {
+                    written();
+                }
+            });
+        } catch (RuntimeException e) {
+            // not queued (the executor refused it): nothing to wait for
+            written();
+            throw e;
+        }
+    }
+
+    private static void written() {
+        synchronized (PENDING) {
+            pending--;
+            PENDING.notifyAll();
+        }
+    }
+
+    /**
+     * Waits until every write queued by {@link #writeObj} is on disk, for at most
+     * {@code timeoutMs}: for a caller about to read those files again (settings saved, then the
+     * profile set up anew). Without it the read can come before the write and bring the old
+     * settings back. False when the time ran out.
+     */
+    public static boolean awaitWrites(long timeoutMs) {
+        final long end = System.currentTimeMillis() + timeoutMs;
+        synchronized (PENDING) {
+            while (pending > 0) {
+                final long left = end - System.currentTimeMillis();
+                if (left <= 0) {
+                    return false;
+                }
+                try {
+                    PENDING.wait(left);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 
     public static void writeObjSync(File file, Object o) {

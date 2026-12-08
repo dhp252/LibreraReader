@@ -148,14 +148,32 @@ public class RecentFragment2 extends UIFragment<FileMeta> {
         int oldSize = allRecent.size();
         ExtUtils.removeReadBooks(allRecent);
         count = oldSize - allRecent.size();
+        firstStarted = true;
+        try {
+            if (!allRecent.isEmpty() && allRecent.get(0) != null && allRecent.get(0).getPath() != null) {
+                // read here, off the main thread (the records are in memory after the list's refresh)
+                final com.foobnix.model.AppBook record =
+                        org.ebookdroid.common.settings.books.SharedBooks.load(allRecent.get(0).getPath());
+                firstStarted = com.foobnix.canvas.library.ContinueLine.started(record.p, record.t);
+            }
+        } catch (Exception e) {
+            LOG.e(e);
+        }
         return allRecent;
     }
+
+    /**
+     * Whether the first book of the list has a reading position (set by
+     * {@link #prepareDataInBackground}): a book whose progress was reset stays in the list as a
+     * row, but "Continue reading" is not offered on a book with nowhere to continue from.
+     */
+    private volatile boolean firstStarted = true;
 
     @Override
     public void populateDataInUI(List<FileMeta> items) {
         // the last book moves up into the Continue card; the rest of the list stays as it was
         FileMeta last = null;
-        if (continueCard != null && CanvasLook.isOn() && !items.isEmpty() && isContinuable(items.get(0))) {
+        if (continueCard != null && CanvasLook.isOn() && !items.isEmpty() && firstStarted && isContinuable(items.get(0))) {
             last = items.get(0);
         }
         if (continueCard != null) {

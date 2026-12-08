@@ -567,18 +567,7 @@ public class WebDav {
         AppProfile.init(c);
         if (!isEnabled(c)) {
             final FolderSync.Result result = new FolderSync.Result();
-            synchronized (FolderSync.LOCAL_FILES) {
-                for (String path : paths) {
-                    final File file = new File(AppProfile.SYNC_FOLDER_PROFILE, path);
-                    if (file.isFile()) {
-                        if (!file.delete() && file.exists()) {
-                            throw new IOException("cannot delete " + file);
-                        }
-                        result.deletedLocal++;
-                    }
-                }
-            }
-            com.foobnix.android.utils.IO.invalidateCache();
+            result.deletedLocal = deleteProfileFilesHere(c, paths);
             return result;
         }
         final WebDavClient client = client(c);
@@ -592,6 +581,31 @@ public class WebDav {
         }
         log("clear", result);
         return result;
+    }
+
+    /**
+     * The device's half of {@link #deleteProfileFiles}, for a caller that will not keep the reader
+     * waiting for the server: these profile files are deleted here, now. It does not wait for a
+     * running sync (no lock but the files' own), so the reader sees the results gone at once;
+     * {@link #deleteProfileFiles}, called after it, removes the server's copies (and a copy a sync
+     * running in between brought back). Returns how many files were deleted.
+     */
+    public static int deleteProfileFilesHere(Context c, List<String> paths) throws IOException {
+        AppProfile.init(c);
+        int deleted = 0;
+        synchronized (FolderSync.LOCAL_FILES) {
+            for (String path : paths) {
+                final File file = new File(AppProfile.SYNC_FOLDER_PROFILE, path);
+                if (file.isFile()) {
+                    if (!file.delete() && file.exists()) {
+                        throw new IOException("cannot delete " + file);
+                    }
+                    deleted++;
+                }
+            }
+        }
+        com.foobnix.android.utils.IO.invalidateCache();
+        return deleted;
     }
 
     /** True when another device sent something since this one last looked (one small request). */
@@ -671,13 +685,39 @@ public class WebDav {
 
     /**
      * The folders the AI results left ({@code assist/}, {@code study/}, {@code map/}) are removed
-     * from the server once nothing is in them: asked only while the server still has one.
+     * from the server once nothing is in them: asked only while the server still has one (or its
+     * parked copy). Renamed first, deleted after ({@link RetiredFolders}): a file a device on an
+     * older version uploads in between is not lost with the folder.
      */
-    private static void deleteEmptyAiFolders(WebDavClient client, FolderSync sync, String profile) {
+    private static void deleteEmptyAiFolders(final WebDavClient client, FolderSync sync, String profile) {
+        final RetiredFolders.Server server = new RetiredFolders.Server() {
+            @Override
+            public List<WebDavClient.Entry> list(String folder) throws IOException {
+                return client.list(folder);
+            }
+
+            @Override
+            public void moveFolder(String from, String to) throws IOException {
+                client.moveFolder(from, to);
+            }
+
+            @Override
+            public void move(String from, String to) throws IOException {
+                client.move(from, to);
+            }
+
+            @Override
+            public void deleteFolder(String path) throws IOException {
+                client.deleteFolder(path);
+            }
+        };
+        final Set<String> onServer = sync.getLastRemoteFolders();
         for (String old : com.foobnix.ai.AiFolders.oldFolders()) {
             try {
-                if (sync.getLastRemoteFolders().contains(old) && client.list(profile + "/" + old).isEmpty()) {
-                    client.deleteFolder(profile + "/" + old);
+                final boolean there = onServer.contains(old);
+                final boolean parked = onServer.contains(RetiredFolders.parked(old));
+                if (there || parked) {
+                    RetiredFolders.remove(server, profile + "/" + old, there, parked);
                 }
             } catch (IOException e) {
                 LOG.d("WebDav", "old AI folder", old, e.getMessage());

@@ -38,6 +38,18 @@ public class WebDavListingsTest {
     }
 
     @Test
+    public void anEmptyListingIsAlwaysAskedAgain() {
+        // a folder with books is taken as listed while it is fresh
+        final WebDavListings.Listing books = new WebDavListings.Listing(10_000, Collections.singletonList(BOOK));
+        assertFalse(books.askAgain(60_000, 20_000));
+        assertTrue(books.askAgain(60_000, 80_000));
+        // "nothing on the server" is never said from memory, however fresh
+        final WebDavListings.Listing empty = new WebDavListings.Listing(10_000, Collections.<WebDavClient.Entry>emptyList());
+        assertTrue(empty.askAgain(60_000, 10_001));
+        assertFalse(empty.olderThan(60_000, 10_001));
+    }
+
+    @Test
     public void anotherAccountOrFolderNeverSeesIt() throws Exception {
         final File dir = tmp.newFolder();
         new WebDavListings(dir, "https://a/dav|me").put("Books", Collections.singletonList(BOOK), 5000);

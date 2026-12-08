@@ -142,7 +142,9 @@ public class AppState {
                     "'#bla':'bla disabled' , " +//
                     "'*(L|l)ibre.':'$1ibréra'}";//
     public static final String TTS_PUNCUATIONS = ".;:!?";
-    public final static String DEFAULTS_TABS_ORDER = "0#1,1#1,2#1,3#1,4#1,5#0,6#0,7#0,8#0,9#1";
+    // 8 (WebDAV) is on: the tab only shows while WebDAV sync is on (UITab.isVisible), so a
+    // profile made after the sync was switched on has it too
+    public final static String DEFAULTS_TABS_ORDER = "0#1,1#1,2#1,3#1,4#1,5#0,6#0,7#0,8#1,9#1";
     final public static List<Integer> WIDGET_SIZE = Arrays.asList(0, 70, 100, 150, 200, 250);
     public final static int MAX_SPEED = 149;
     public final static int MODE_GRID = 1;
@@ -320,6 +322,12 @@ public class AppState {
     // public static String DEFAULTS_TABS_ORDER =
     // "0#1,1#1,2#1,3#1,4#1,5#1,6#0,7#1";BETA
     public String tabsOrder9 = DEFAULTS_TABS_ORDER;
+    /**
+     * The WebDAV tab was put in this profile's tab bar once (WebDavFragment2.showTabOnce): a
+     * profile whose order was saved with the tab hidden by the old default gets it, and a reader
+     * who hides it afterwards keeps it hidden.
+     */
+    public boolean isWebDavTabShown = false;
     public int tintThemeColor = Color.parseColor(STYLE_COLORS.get(DEFAULT_STYLE_COLOR));
     /**
      * Set once the old default theme colour (indigo) has been moved to the forest

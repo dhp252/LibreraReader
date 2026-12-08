@@ -25,6 +25,18 @@ public final class ContinueLine {
         return CoverState.percent(progress);
     }
 
+    /**
+     * Whether there is a place to continue from: the book has a reading position (a progress
+     * record: its time, or a progress above nothing). A book whose progress was reset has none
+     * and is not offered on the card; a book just opened on its first page has a record and is.
+     *
+     * @param progress   the record's progress, 0 for none
+     * @param recordTime when the record was written, 0 for no record
+     */
+    public static boolean started(float progress, long recordTime) {
+        return progress > 0 || recordTime > 0;
+    }
+
     /** A book that was read to the end. */
     public static boolean finished(Float progress) {
         return CoverState.fraction(progress) >= CoverState.FINISHED_AT;

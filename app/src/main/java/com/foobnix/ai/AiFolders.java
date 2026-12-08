@@ -114,7 +114,10 @@ public final class AiFolders {
         }
         if (!target.exists()) {
             if (!file.renameTo(target)) {
-                copy(file, target);
+                // copied beside its place and put there whole: a copy that stops halfway must not
+                // stand as the file (the next run would take the cut-off copy for the newer one
+                // and delete the old)
+                copyWhole(file, target);
                 delete(file);
             }
             return;
@@ -129,9 +132,7 @@ public final class AiFolders {
         }
         if (merged == null) {
             if (file.lastModified() > target.lastModified()) {
-                final File temp = new File(folder, target.getName() + ".tmp");
-                copy(file, temp);
-                FolderSync.replace(temp, target);
+                copyWhole(file, target);
             }
         } else if (!sameJson(merged, mine)) {
             final File temp = new File(folder, target.getName() + ".tmp");
@@ -185,6 +186,18 @@ public final class AiFolders {
     private static void delete(File file) throws IOException {
         if (!file.delete() && file.exists()) {
             throw new IOException("cannot delete " + file);
+        }
+    }
+
+    /** Copies {@code from} to a temporary file beside {@code target}, then puts it in its place in one step. */
+    private static void copyWhole(File from, File target) throws IOException {
+        final File temp = new File(target.getParentFile(), target.getName() + ".tmp");
+        try {
+            copy(from, temp);
+            FolderSync.replace(temp, target);
+        } catch (IOException e) {
+            temp.delete();
+            throw e;
         }
     }
 

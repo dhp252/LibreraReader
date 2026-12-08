@@ -37,6 +37,17 @@ public class WebDavListings {
         public boolean olderThan(long ms, long now) {
             return now - time > ms;
         }
+
+        /**
+         * Whether the server is asked again before this listing is taken for the folder's
+         * state: it is older than {@code ms}, or it is empty. "Nothing on the server" is only
+         * said on the server's own word: a folder listed empty a moment ago (right after the
+         * first sync made it) may hold books by now, and the tab said "No books on the server yet"
+         * over them until a pull to refresh.
+         */
+        public boolean askAgain(long ms, long now) {
+            return entries.isEmpty() || olderThan(ms, now);
+        }
     }
 
     private final File dir;

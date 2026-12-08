@@ -19,6 +19,14 @@ public final class ClearAiPlan {
     public static final int DONE = 0;
     public static final int DONE_SERVER = 1;
     public static final int DONE_SERVER_LATER = 2;
+    public static final int DONE_SERVER_BACKGROUND = 3;
+
+    /**
+     * How long the "clearing" dialog waits for the server's half. The device's half is done by
+     * then; past this the dialog closes and the server's half goes on behind it (a running full
+     * sync holds the sync lock for as long as it takes, a server out of reach takes a timeout).
+     */
+    public static final long SERVER_WAIT_MS = 4000;
 
     private ClearAiPlan() {
     }
@@ -34,14 +42,22 @@ public final class ClearAiPlan {
     }
 
     /**
-     * The closing line of a finished clear: there is no server (WebDAV off), the server's copies
-     * went too, or they go at the next sync because the server was out of reach.
+     * The closing line of a clear, once the device's copies are gone: there is no server (WebDAV
+     * off), the server's copies went too, they go at the next sync because the server was out of
+     * reach, or the server's half is still running behind the closed dialog.
      *
      * @param webdav      WebDAV sync is on
+     * @param serverDone  the server's half ended within {@link #SERVER_WAIT_MS}
      * @param unreachable the server could not be asked about one of the files
      */
-    public static int outcome(boolean webdav, boolean unreachable) {
-        return !webdav ? DONE : unreachable ? DONE_SERVER_LATER : DONE_SERVER;
+    public static int outcome(boolean webdav, boolean serverDone, boolean unreachable) {
+        if (!webdav) {
+            return DONE;
+        }
+        if (!serverDone) {
+            return DONE_SERVER_BACKGROUND;
+        }
+        return unreachable ? DONE_SERVER_LATER : DONE_SERVER;
     }
 
     /**

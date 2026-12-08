@@ -10,6 +10,18 @@
         android:orientation="vertical"
         android:padding="8dip">
 
+        <!-- shown while no provider is set up: an AI row that needs one opens this dialog, and
+             without the line nothing said why (app scan 2026-12-07) -->
+        <TextView
+            android:id="@+id/aiNotSetUp"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingLeft="4dip"
+            android:paddingBottom="8dip"
+            android:text="@string/ai_not_set_up_note"
+            android:textSize="14sp"
+            android:visibility="gone" />
+
         <!-- whether and how the AI highlights are drawn, in every book: the only place (DHP 2026-12-01) -->
         <TextView
             android:layout_width="match_parent"

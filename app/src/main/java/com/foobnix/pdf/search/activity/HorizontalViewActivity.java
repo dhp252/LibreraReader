@@ -339,6 +339,7 @@ public class HorizontalViewActivity extends AdsFragmentActivity {
 
     @Override
     protected void onNewIntent(final Intent intent) {
+        super.onNewIntent(intent);
         finishOtherViewer(this, VerticalViewActivity.class);
         if (TTSNotification.ACTION_TTS.equals(intent.getAction())) {
             return;
@@ -1648,6 +1649,7 @@ public class HorizontalViewActivity extends AdsFragmentActivity {
 
     @Override
     public void onRequestPermissionsResult(int requestCode, String permissions[], int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         Android6.onRequestPermissionsResult(this, requestCode, permissions, grantResults);
         com.foobnix.eye.EyeMode.onPermissionResult(this, requestCode, grantResults);
     }

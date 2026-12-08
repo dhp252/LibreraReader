@@ -256,6 +256,7 @@ public class AppProfile {
         AppSP.get().currentProfile = name;
         // the user's own choice: never switched away from by the app
         AppSP.get().autoProfile = false;
+        AppSP.get().profileChosen = name;
         save(c);
 
     }
@@ -527,7 +528,16 @@ public class AppProfile {
               });
     }
 
+    /**
+     * The next {@link #init} sets the profile up again from its files. Callers save first
+     * ({@link #save}), and those writes are queued off the main thread: they are waited for here,
+     * or the set-up (often on another thread, at once) reads the files before them and the change
+     * just made is gone until the next start (a tab shown, a theme picked).
+     */
     public static void clear() {
+        if (!IO.awaitWrites(2000)) {
+            LOG.d("AppProfile clear: writes still queued");
+        }
         profile = "";
         AppState.get().isLoaded = false;
     }

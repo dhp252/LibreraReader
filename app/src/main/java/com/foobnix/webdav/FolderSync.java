@@ -86,6 +86,17 @@ public class FolderSync {
         default boolean valid(String relativePath, String text) {
             return text != null && !text.trim().isEmpty();
         }
+
+        /**
+         * Whether the file is one a reader deletes whole on purpose (a book's AI results, by
+         * "Clear all AI results"). Such a file, synced before, gone from the server and changed
+         * here since, is not sent back whole: what it held at the last sync goes, as it did on the
+         * device that cleared it ({@link FolderSync#dropCleared}). False: a file missing on the
+         * server is put back as it is here.
+         */
+        default boolean clearable(String relativePath) {
+            return false;
+        }
     }
 
     /** State of one file as of the last sync. */
@@ -350,11 +361,14 @@ public class FolderSync {
      * reader asked for it (a book's AI results cleared), so no state is compared and the guard
      * against mass deletion has no say. A server out of reach is no error to stop on: the file is
      * deleted here and marked {@link #PENDING_DELETE}, and each such path is in
-     * {@link Result#errors}.
+     * {@link Result#errors}. Once the server did not answer at all (no HTTP answer: a timeout, no
+     * network), the files that follow are marked without asking it again: each try would wait for
+     * its own timeout while the reader looks at a "clearing" dialog.
      */
     public Result deletePaths(Collection<String> paths) throws IOException {
         final Map<String, Record> state = loadState();
         final Result result = new Result();
+        boolean outOfReach = false;
         try {
             for (String path : new TreeSet<>(paths)) {
                 if (!accept(path)) {
@@ -372,6 +386,11 @@ public class FolderSync {
                     }
                 }
                 dropBase(path);
+                if (outOfReach) {
+                    state.put(path, new Record(-1, -1, PENDING_DELETE, -1));
+                    result.errors.add(path + ": server out of reach");
+                    continue;
+                }
                 try {
                     if (remote.stat(remotePath(path)) != null) {
                         remote.delete(remotePath(path));
@@ -381,6 +400,8 @@ public class FolderSync {
                 } catch (IOException e) {
                     state.put(path, new Record(-1, -1, PENDING_DELETE, -1));
                     result.errors.add(path + ": " + e.getMessage());
+                    // an HTTP error is about this file; anything else is about the connection
+                    outOfReach = !(e instanceof WebDavClient.WebDavException);
                 }
             }
         } finally {
@@ -530,6 +551,15 @@ public class FolderSync {
                 state.remove(path);
                 dropBase(path);
                 result.deletedLocal++;
+            } else if (last != null && merges(path) && merger.clearable(path)) {
+                // synced before, gone from the server and changed here since: the book's AI
+                // results were cleared on another device while this one went on writing to the file
+                if (!deletes) {
+                    // a run for single files cannot tell a clear from a server that lost its
+                    // files (no guard against mass deletion): the full sync decides
+                    return;
+                }
+                dropCleared(path, local, state, result);
             } else {
                 upload(path, local, null, state, result);
             }
@@ -805,6 +835,46 @@ public class FolderSync {
         if (merged) {
             result.downloaded++;
         }
+    }
+
+    /**
+     * A file of a book's AI results ({@link Merger#clearable}) was deleted on the server (cleared
+     * on another device) and changed here since the last sync. Sent back whole, as before, it
+     * brought every cleared result back to the server and from there to the device that cleared
+     * them. Merged against the copy of the last sync with nothing on the other side instead: what
+     * the file held then goes, what this device added or changed since stays and goes up as the
+     * new file. Nothing left: the file is deleted here too. Without the copy of the last sync
+     * nothing can be told apart, and the file goes up whole.
+     */
+    private void dropCleared(String path, File local, Map<String, Record> state, Result result) throws IOException {
+        final File base = baseOf(path);
+        synchronized (LOCAL_FILES) {
+            final String mine = read(local);
+            String kept = null;
+            if (base.isFile() && merger.valid(path, mine)) {
+                try {
+                    kept = merger.merge(path, read(base), mine, "{}");
+                } catch (Exception e) {
+                    kept = null;
+                }
+            }
+            if (kept != null && kept.trim().equals("{}")) {
+                if (!local.delete() && local.exists()) {
+                    throw new IOException("cannot delete " + local);
+                }
+                wroteLocal();
+                state.remove(path);
+                dropBase(path);
+                result.deletedLocal++;
+                return;
+            }
+            if (kept != null && !kept.equals(mine)) {
+                writeAtomically(local, kept);
+                wroteLocal();
+                result.changedHere.add(path);
+            }
+        }
+        upload(path, local, null, state, result);
     }
 
     /** Where the copies of merged files after the last sync are kept: beside the state file. */

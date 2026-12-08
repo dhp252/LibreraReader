@@ -174,12 +174,21 @@ public class MainTabs2 extends AdsFragmentActivity {
                     onDestroyBanner();
                     finish();
                 } else {
+                    // Back with nothing to undo shows the menu; a second Back there leaves the app
+                    drawerOpenedByBack = true;
                     drawerLayout.openDrawer(GravityCompat.START, AppState.get().appTheme != AppState.THEME_INK);
                 }
 
             }
         }
     };
+    /**
+     * The menu drawer is open because Back opened it (the step before leaving the app), not
+     * because the reader opened it: only then does the next Back leave the app. A drawer the
+     * reader opened is closed by Back ({@link #onBackNow}); before, that Back ended the app with
+     * the Preferences still open.
+     */
+    private boolean drawerOpenedByBack;
     boolean once = true;
     private SlidingTabLayout indicator;
     private DrawerLayout drawerLayout;
@@ -212,6 +221,7 @@ public class MainTabs2 extends AdsFragmentActivity {
 
     @Override
     protected void onNewIntent(final Intent intent) {
+        super.onNewIntent(intent);
         LOG.d(TAG, "onNewIntent");
         // testIntentHandler();
         if (intent.getBooleanExtra(EXTRA_EXIT, false)) {
@@ -480,6 +490,7 @@ public class MainTabs2 extends AdsFragmentActivity {
 
         tabFragments = new ArrayList<UIFragment>();
         com.foobnix.stats.StatsFragment2.showTabOnce(this);
+        com.foobnix.ui2.fragment.WebDavFragment2.showTabOnce(this);
 
         try {
 
@@ -579,6 +590,7 @@ public class MainTabs2 extends AdsFragmentActivity {
             @Override
             public void onDrawerClosed(View arg0) {
                 LOG.d("drawerLayout-onDrawerClosed");
+                drawerOpenedByBack = false;
                 try {
                     tabFragments.get(pager.getCurrentItem()).onSelectFragment();
 
@@ -1023,6 +1035,7 @@ public class MainTabs2 extends AdsFragmentActivity {
 
     @Override
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         Android6.onRequestPermissionsResult(this, requestCode, permissions, grantResults);
     }
 
@@ -1043,7 +1056,12 @@ public class MainTabs2 extends AdsFragmentActivity {
     /** The tab's own back (up a folder) runs at once, as the arrow on the folder row does. */
     @Override
     protected boolean onBackNow() {
-        // Back first ends a selection of books (library idea 8)
+        // Back first closes the menu the reader opened (the menu button, a swipe from the edge)
+        if (drawerLayout != null && !drawerOpenedByBack && drawerLayout.isDrawerOpen(GravityCompat.START)) {
+            drawerLayout.closeDrawer(GravityCompat.START, AppState.get().appTheme != AppState.THEME_INK);
+            return true;
+        }
+        // then ends a selection of books (library idea 8)
         if (com.foobnix.canvas.library.SelectionBar.end(this)) {
             return true;
         }

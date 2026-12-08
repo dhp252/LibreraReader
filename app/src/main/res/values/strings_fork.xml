@@ -97,6 +97,7 @@
     <string name="ai_show_bars">Paragraph bars</string>
     <string name="ai_show_sentences">Key sentences</string>
     <string name="ai_settings">AI settings</string>
+    <string name="ai_not_set_up_note">The AI is not set up on this device yet, so the AI tools cannot run. Choose a provider below and fill in its server, API key and model. Keys stay on this device and are never synced.</string>
     <string name="ai_key_passages">Key passages</string>
     <string name="ai_reading_book">Reading the book…</string>
     <string name="ai_reading_pages">Reading page %1$d of %2$d…</string>

@@ -66,11 +66,19 @@ public class FolderSyncTest {
 
         /** The server cannot be reached: asking about a file or deleting one fails. */
         boolean offline;
+        /** The server answers every question about a file with this HTTP error. */
+        int statError;
+        /** How often a single file was asked about. */
+        int stats;
 
         @Override
         public WebDavClient.Entry stat(String path) throws IOException {
+            stats++;
             if (offline) {
                 throw new IOException("offline");
+            }
+            if (statError != 0) {
+                throw new WebDavClient.WebDavException(statError, "PROPFIND " + path);
             }
             final Item item = files.get(path);
             return item == null ? null : entry(path, item);
@@ -701,6 +709,55 @@ public class FolderSyncTest {
     }
 
     @Test
+    public void deletePathsAsksAServerOutOfReachOnlyOnce() throws IOException {
+        write("ai/book.json", "{summaries}", 10_000);
+        write("ai/assist/book.json", "{\"xray:c#0\":{\"t\":1}}", 10_000);
+        write("ai/map/book.json", "{\"@book\":{\"t\":1}}", 10_000);
+        write("ai/study/book.json", "{\"preview\":1}", 10_000);
+        sync(FolderSync.Mode.MIRROR).withMerger(ProfileMerge.MERGER).sync();
+        final java.util.List<String> files =
+                java.util.Arrays.asList("ai/book.json", "ai/assist/book.json", "ai/map/book.json", "ai/study/book.json");
+        remote.offline = true;
+        remote.stats = 0;
+
+        final FolderSync.Result result = sync(FolderSync.Mode.MIRROR).withMerger(ProfileMerge.MERGER).deletePaths(files);
+
+        // one timeout, not four: the other three are marked without asking
+        assertEquals(1, remote.stats);
+        assertEquals(4, result.deletedLocal);
+        assertEquals(0, result.deletedRemote);
+        assertEquals(4, result.errors.size());
+        // and all four still go from the server at the next sync
+        remote.offline = false;
+        final FolderSync.Result next = sync(FolderSync.Mode.MIRROR).withMerger(ProfileMerge.MERGER).sync();
+        assertEquals(4, next.deletedRemote);
+        assertEquals(0, next.downloaded);
+        for (String path : files) {
+            assertEquals(null, remote.get("Librera/" + path));
+            assertFalse(new File(local, path).exists());
+        }
+    }
+
+    @Test
+    public void deletePathsGoesOnAfterAnHttpErrorAboutOneFile() throws IOException {
+        write("ai/book.json", "{summaries}", 10_000);
+        write("ai/assist/book.json", "{\"xray:c#0\":{\"t\":1}}", 10_000);
+        sync(FolderSync.Mode.MIRROR).withMerger(ProfileMerge.MERGER).sync();
+        remote.statError = 500;
+        remote.stats = 0;
+
+        final FolderSync.Result result = sync(FolderSync.Mode.MIRROR).withMerger(ProfileMerge.MERGER)
+                .deletePaths(java.util.Arrays.asList("ai/book.json", "ai/assist/book.json"));
+
+        // the server answered: each file is asked about
+        assertEquals(2, remote.stats);
+        assertEquals(2, result.errors.size());
+        remote.statError = 0;
+        final FolderSync.Result next = sync(FolderSync.Mode.MIRROR).withMerger(ProfileMerge.MERGER).sync();
+        assertEquals(2, next.deletedRemote);
+    }
+
+    @Test
     public void aResultMadeAfterAClearOutOfReachReplacesTheServersOldCopy() throws IOException {
         write("ai/assist/book.json", "{\"xray:c#0\":{\"t\":1}}", 10_000);
         sync(FolderSync.Mode.MIRROR).withMerger(ProfileMerge.MERGER).sync();
@@ -717,6 +774,92 @@ public class FolderSyncTest {
         assertEquals(1, result.uploaded);
         assertEquals("{\"skeleton:book\":{\"t\":5}}", remote.get("Librera/ai/assist/book.json"));
         assertEquals("{\"skeleton:book\":{\"t\":5}}", read("ai/assist/book.json"));
+    }
+
+    /** Device B of the tests below: its own folder and state, the same server. */
+    private FolderSync deviceB(File localB, File stateB) {
+        return new FolderSync(remote, localB, "Librera", stateB, FolderSync.Mode.MIRROR, null).withMerger(ProfileMerge.MERGER);
+    }
+
+    private static void writeIn(File folder, String path, String text, long modified) throws IOException {
+        final File file = new File(folder, path);
+        file.getParentFile().mkdirs();
+        Files.write(file.toPath(), text.getBytes(StandardCharsets.UTF_8));
+        assertTrue(file.setLastModified(modified));
+    }
+
+    @Test
+    public void resultsClearedElsewhereDoNotComeBackFromADeviceThatWroteToTheFileSince() throws IOException {
+        // two devices with the same assist results of a book
+        final File localB = tmp.newFolder("localB");
+        final File stateB = new File(tmp.getRoot(), "stateB.txt");
+        write("ai/assist/book.json", "{\"xray:c#0\":{\"t\":1},\"skeleton:book\":{\"t\":2}}", 10_000);
+        sync(FolderSync.Mode.MIRROR).withMerger(ProfileMerge.MERGER).sync();
+        deviceB(localB, stateB).sync();
+        final File onB = new File(localB, "ai/assist/book.json");
+        assertTrue(onB.exists());
+
+        // device A clears the book's AI results
+        sync(FolderSync.Mode.MIRROR).withMerger(ProfileMerge.MERGER).deletePaths(java.util.Arrays.asList("ai/assist/book.json"));
+        assertEquals(null, remote.get("Librera/ai/assist/book.json"));
+        // device B, not synced yet, goes on reading: assisted reading adds an item by itself
+        writeIn(localB, "ai/assist/book.json",
+                "{\"xray:c#0\":{\"t\":1},\"skeleton:book\":{\"t\":2},\"recall:c#1\":{\"t\":9}}", 50_000);
+
+        // its run for the book's own files sends nothing back: it cannot tell a clear from a lost file
+        final FolderSync.Result targeted = deviceB(localB, stateB).syncPaths(java.util.Arrays.asList("ai/assist/book.json"));
+        assertEquals(0, targeted.uploaded);
+        assertEquals(null, remote.get("Librera/ai/assist/book.json"));
+
+        // its full sync drops what was cleared and keeps what it wrote since
+        final FolderSync.Result full = deviceB(localB, stateB).sync();
+        assertEquals(1, full.uploaded);
+        assertEquals("{\"recall:c#1\":{\"t\":9}}", remote.get("Librera/ai/assist/book.json"));
+        assertEquals("{\"recall:c#1\":{\"t\":9}}", new String(Files.readAllBytes(onB.toPath()), StandardCharsets.UTF_8));
+        // device A gets the new item only, and nothing moves after that
+        final FolderSync.Result back = sync(FolderSync.Mode.MIRROR).withMerger(ProfileMerge.MERGER).sync();
+        assertEquals(1, back.downloaded);
+        assertEquals("{\"recall:c#1\":{\"t\":9}}", read("ai/assist/book.json"));
+        final FolderSync.Result after = deviceB(localB, stateB).sync();
+        assertEquals(0, after.uploaded + after.downloaded + after.deletedLocal + after.deletedRemote);
+    }
+
+    @Test
+    public void aFileClearedElsewhereAndOnlyRewrittenHereIsDeletedHere() throws IOException {
+        final File localB = tmp.newFolder("localB");
+        final File stateB = new File(tmp.getRoot(), "stateB.txt");
+        write("ai/study/book.json", "{\"@book\":{\"t\":1}}", 10_000);
+        sync(FolderSync.Mode.MIRROR).withMerger(ProfileMerge.MERGER).sync();
+        deviceB(localB, stateB).sync();
+        sync(FolderSync.Mode.MIRROR).withMerger(ProfileMerge.MERGER).deletePaths(java.util.Arrays.asList("ai/study/book.json"));
+        // written again on B with the same items (a new file time, nothing new in it)
+        writeIn(localB, "ai/study/book.json", "{\"@book\":{\"t\":1}}", 50_000);
+
+        final FolderSync.Result full = deviceB(localB, stateB).sync();
+
+        assertEquals(0, full.uploaded);
+        assertEquals(1, full.deletedLocal);
+        assertFalse(new File(localB, "ai/study/book.json").exists());
+        assertEquals(null, remote.get("Librera/ai/study/book.json"));
+    }
+
+    @Test
+    public void aLostFileThatIsNotABooksAiResultsStillGoesBackWhole() throws IOException {
+        // the library-wide assist file and the reader's own marks: nothing clears them, so a copy
+        // gone from the server while this device changed it is a loss to repair
+        write("ai/assist/@library.json", "{\"lens:a\":{\"t\":1}}", 10_000);
+        write("marks/book.json", "{\"m1\":{\"t\":1}}", 10_000);
+        sync(FolderSync.Mode.MIRROR).withMerger(ProfileMerge.MERGER).sync();
+        remote.files.remove("Librera/ai/assist/@library.json");
+        remote.files.remove("Librera/marks/book.json");
+        write("ai/assist/@library.json", "{\"lens:a\":{\"t\":1},\"lens:b\":{\"t\":5}}", 50_000);
+        write("marks/book.json", "{\"m1\":{\"t\":1},\"m2\":{\"t\":5}}", 50_000);
+
+        final FolderSync.Result full = sync(FolderSync.Mode.MIRROR).withMerger(ProfileMerge.MERGER).sync();
+
+        assertEquals(2, full.uploaded);
+        assertEquals("{\"lens:a\":{\"t\":1},\"lens:b\":{\"t\":5}}", remote.get("Librera/ai/assist/@library.json"));
+        assertEquals("{\"m1\":{\"t\":1},\"m2\":{\"t\":5}}", remote.get("Librera/marks/book.json"));
     }
 
     @Test

@@ -231,8 +231,26 @@ public class WebDavFragment2 extends UIFragment<FileMeta> {
     /** Puts the tab back in the tab bar and restarts the main screen on it, as the tab settings do. */
     public static void showTab(Activity a) {
         UITab.show(UITab.WebDavFragment);
+        AppState.get().isWebDavTabShown = true;
         if (a instanceof MainTabs2) {
             restartMainScreen(a, UITab.getCurrentTabIndex(UITab.WebDavFragment));
+        }
+    }
+
+    /**
+     * With WebDAV sync on, puts the tab in the tab bar once in each profile, before the main
+     * screen builds its tabs: the tab order is the profile's, so a profile made (or last saved)
+     * while the tab was hidden by default had none although the sync was on. Hidden by the reader
+     * afterwards, it stays hidden.
+     */
+    public static void showTabOnce(Context c) {
+        try {
+            if (WebDav.isEnabled(c) && !AppState.get().isWebDavTabShown) {
+                UITab.show(UITab.WebDavFragment);
+                AppState.get().isWebDavTabShown = true;
+            }
+        } catch (Exception e) {
+            LOG.e(e);
         }
     }
 
@@ -622,6 +640,41 @@ public class WebDavFragment2 extends UIFragment<FileMeta> {
         lister.execute(() -> list(c, path, id, again));
     }
 
+    /**
+     * The tab came into view. Every tab is built when the app starts, so the folder was listed
+     * then, perhaps long ago and perhaps empty: it is asked again when what is kept is empty or
+     * older than {@link #FRESH_MS}, as {@link #list} decides for a screen built anew. A listing
+     * still fresh is left as shown, and so is a folder being listed now (scan 2026-12-07: "No
+     * books on the server yet" stayed over a folder that had books until a pull to refresh).
+     */
+    private void requestWhenOld() {
+        final Activity a = getActivity();
+        if (a == null || adapter == null) {
+            return;
+        }
+        final Context c = a.getApplicationContext();
+        final String path = folder;
+        lister.execute(() -> {
+            try {
+                if (!WebDav.isEnabled(c) || !path.equals(folder)) {
+                    return;
+                }
+                synchronized (beingListed) {
+                    if (beingListed.containsKey(path)) {
+                        return;
+                    }
+                }
+                final WebDavListings.Listing listed = kept(c).get(path);
+                if (listed != null && !listed.askAgain(FRESH_MS, System.currentTimeMillis())) {
+                    return;
+                }
+                list(c, path, requests.incrementAndGet(), false);
+            } catch (Exception e) {
+                LOG.e(e);
+            }
+        });
+    }
+
     private void list(Context c, String path, int id, boolean again) {
         if (!WebDav.isEnabled(c)) {
             answer(path, id, new Shown(), c.getString(R.string.webdav_tab_off), true);
@@ -631,7 +684,7 @@ public class WebDavFragment2 extends UIFragment<FileMeta> {
         WebDavListings.Listing listed = kept.get(path);
         WebDavListings.Listing covers = kept.get(WebDavCovers.COVERS);
         final long now = System.currentTimeMillis();
-        final boolean folderAgain = again || listed == null || listed.olderThan(FRESH_MS, now);
+        final boolean folderAgain = again || listed == null || listed.askAgain(FRESH_MS, now);
         final boolean coversAgain = again || covers == null || covers.olderThan(COVERS_FRESH_MS, now);
         final boolean known = listed != null && covers != null;
         if (known) {
@@ -792,7 +845,8 @@ public class WebDavFragment2 extends UIFragment<FileMeta> {
                 fetchMissingMeta(shown.metaToFetch);
                 prefetch();
             }
-            setStatus(shown.items.isEmpty()
+            // "nothing here" is the server's answer, never the kept listing shown ahead of it
+            setStatus(shown.items.isEmpty() && last
                     ? getString(WebDav.BOOKS.equals(path) ? R.string.webdav_empty : R.string.webdav_folder_empty)
                     : null);
         });
@@ -1101,6 +1155,7 @@ public class WebDavFragment2 extends UIFragment<FileMeta> {
         final boolean was = shown;
         shown = now;
         if (now && !was) {
+            requestWhenOld();
             makeMissingCovers();
             prefetch();
         } else if (!now) {

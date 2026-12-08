@@ -32,6 +32,16 @@ public class ContinueLineTest {
     }
 
     @Test
+    public void aBookWithoutAReadingPositionIsNotToContinue() {
+        // progress reset: no record
+        assertFalse(ContinueLine.started(0f, 0));
+        // just opened, still on the first page: a record, no progress to speak of
+        assertTrue(ContinueLine.started(0f, 1_700_000_000_000L));
+        assertTrue(ContinueLine.started(0.42f, 1_700_000_000_000L));
+        assertTrue(ContinueLine.started(0.42f, 0));
+    }
+
+    @Test
     public void pageStaysInsideTheBook() {
         assertEquals(1, ContinueLine.page(0.001f, 100));
         assertEquals(100, ContinueLine.page(1.5f, 100));

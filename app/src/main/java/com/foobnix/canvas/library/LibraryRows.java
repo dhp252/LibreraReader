@@ -25,6 +25,7 @@ import androidx.cardview.widget.CardView;
 import com.foobnix.android.utils.LOG;
 import com.foobnix.canvas.CanvasLook;
 import com.foobnix.canvas.CanvasParts;
+import com.foobnix.pdf.info.IMG;
 import com.foobnix.pdf.info.TintUtil;
 import com.foobnix.ui2.MainTabs2;
 import com.foobnix.ui2.adapter.FileMetaAdapter;
@@ -123,7 +124,11 @@ public final class LibraryRows {
         }
     }
 
-    /** The cover, cut to 8 dp; in a list held off the text by 12 dp. */
+    /**
+     * The cover, cut to 8 dp; in a list held off the text by 12 dp, and in a cover's own shape.
+     * The old card rows stretch the cover to the row's height; on a flat row that only crops it
+     * at the sides, the more the taller the row (Recent's rows: text cut off a PDF's first page).
+     */
     private static void cover(View cover, boolean list) {
         if (cover == null) {
             return;
@@ -135,8 +140,10 @@ public final class LibraryRows {
         }
         if (list && cover.getLayoutParams() instanceof ViewGroup.MarginLayoutParams) {
             final ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) cover.getLayoutParams();
-            if (lp.rightMargin != CanvasLook.dp(12)) {
+            final int height = lp.width > 0 ? (int) (lp.width * IMG.WIDTH_DK) : lp.height;
+            if (lp.rightMargin != CanvasLook.dp(12) || lp.height != height) {
                 lp.rightMargin = CanvasLook.dp(12);
+                lp.height = height;
                 cover.setLayoutParams(lp);
             }
         }
