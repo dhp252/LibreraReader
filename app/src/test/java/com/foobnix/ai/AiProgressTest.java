@@ -172,4 +172,46 @@ public class AiProgressTest {
         }
         assertEquals(AiProgress.WAITING, AiProgress.state(KEY));
     }
+
+    @Test
+    public void aTaskSaysWhetherItIsTheWholeBookAndItsStep() {
+        AiProgress.queued(KEY, false);
+        assertEquals(Boolean.FALSE, AiProgress.wholeBook(KEY));
+        assertEquals(0, AiProgress.stepOf(KEY)[1]);
+
+        AiProgress.started(KEY, new Job(), false);
+        AiProgress.step(KEY, "Chapter 2", 2, 5);
+        assertEquals(Boolean.FALSE, AiProgress.wholeBook(KEY));
+        assertEquals(2, AiProgress.stepOf(KEY)[0]);
+        assertEquals(5, AiProgress.stepOf(KEY)[1]);
+        assertEquals("Chapter 2", AiProgress.stepText(KEY));
+
+        // waiting between two runs: no step shown
+        AiProgress.waiting(KEY, "network");
+        assertEquals(0, AiProgress.stepOf(KEY)[1]);
+        assertEquals("", AiProgress.stepText(KEY));
+    }
+
+    @Test
+    public void aTaskQueuedAgainWithTheWholeBookIsTheWholeBook() {
+        AiProgress.queued(KEY, false);
+        AiProgress.ended(KEY, AiProgress.DONE, null);
+        AiProgress.queued(KEY, true);
+        assertEquals(Boolean.TRUE, AiProgress.wholeBook(KEY));
+    }
+
+    @Test
+    public void aRunningTaskKeepsItsScopeWhenQueuedAgain() {
+        AiProgress.started(KEY, new Job(), true);
+        AiProgress.queued(KEY, false);
+        assertEquals(Boolean.TRUE, AiProgress.wholeBook(KEY));
+    }
+
+    @Test
+    public void aTaskRecoveredAfterARestartTakesItsScopeWhenItStarts() {
+        AiProgress.queued(KEY);
+        assertNull(AiProgress.wholeBook(KEY));
+        AiProgress.started(KEY, new Job(), true);
+        assertEquals(Boolean.TRUE, AiProgress.wholeBook(KEY));
+    }
 }

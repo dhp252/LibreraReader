@@ -97,9 +97,12 @@ public final class AiWork extends Worker {
         }
         final AiJobs.Job j = job(app, task);
         job = j;
-        j.setSteps((status, step, steps) -> foreground(app, task, status, step, steps));
+        j.setSteps((status, step, steps) -> {
+            AiProgress.step(key, status, step, steps);
+            foreground(app, task, status, step, steps);
+        });
         j.setTask(task);
-        AiProgress.started(key, j);
+        AiProgress.started(key, j, task.wholeBook);
         if (isStopped()) {
             j.cancel();
         }
@@ -199,7 +202,7 @@ public final class AiWork extends Worker {
      */
     public static void enqueue(Context c, AiTask task) {
         final Context app = c.getApplicationContext();
-        AiProgress.queued(task.key());
+        AiProgress.queued(task.key(), task.wholeBook);
         final Map<String, Object> values = task.toMap();
         final OneTimeWorkRequest request = new OneTimeWorkRequest.Builder(AiWork.class)
                 .setInputData(new Data.Builder().putAll(values).build())
