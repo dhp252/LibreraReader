@@ -80,7 +80,8 @@ public final class AiMenu {
         final boolean markingChapter = AiRunning.marksChapter(marking, marksWholeBook);
         final boolean markingBook = AiRunning.marksBook(marking, marksWholeBook);
 
-        final MyPopupMenu menu = new MyPopupMenu(a, anchor);
+        // hangs from the reader's top panel (DHP 2026-12-09: it stood apart from it)
+        final MyPopupMenu menu = new MyPopupMenu(a, anchor).attachBelow(MyPopupMenu.barOf(anchor));
         running(menu, a, dc, target, marksWholeBook);
         for (AiMenuRows.Row row : AiMenuRows.main()) {
             switch (row) {
@@ -362,7 +363,7 @@ public final class AiMenu {
     private static void showTools(Activity a, View anchor, DocumentController dc, AiJobs.Target target,
                                   AiStore.Book data, boolean busy) {
         final boolean pdfDrawable = target.pdf && AppsConfig.isPDF_DRAW_ENABLE() && !dc.isPasswordProtected();
-        final MyPopupMenu menu = new MyPopupMenu(a, anchor);
+        final MyPopupMenu menu = new MyPopupMenu(a, anchor).attachBelow(MyPopupMenu.barOf(anchor));
         for (AiMenuRows.Tool row : AiMenuRows.keyPassageTools(busy, !data.highlights.isEmpty(), pdfDrawable)) {
             switch (row) {
                 case GOAL:
