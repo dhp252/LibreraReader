@@ -47,6 +47,12 @@ public final class AiProgress {
         int state = WAITING;
         String status = "";
         String message;
+        /** Key passages: the whole book (TRUE), one chapter (FALSE), not known (null: queued before a restart). */
+        Boolean wholeBook;
+        /** The running job's last step: what it does, step {@code step} of {@code steps} (0: not counted). */
+        String stepText = "";
+        int step;
+        int steps;
         Attachable job;
         Object screen;
         Activity owner;
@@ -85,12 +91,24 @@ public final class AiProgress {
 
     /** The task was queued (or was already): waiting until it runs, unless it runs now. */
     public static void queued(String key) {
+        queued(key, null);
+    }
+
+    /**
+     * As {@link #queued(String)}, saying whether it is the whole book (key passages: one task key
+     * serves a chapter and the whole book, and the ✦ menu marks only the row that runs).
+     */
+    public static void queued(String key, Boolean wholeBook) {
         synchronized (entries) {
             final Entry e = entry(key);
             if (e.state != RUNNING) {
                 e.state = WAITING;
                 e.status = "";
                 e.message = null;
+                e.wholeBook = wholeBook;
+                e.stepText = "";
+                e.step = 0;
+                e.steps = 0;
             }
         }
         changed(key);
@@ -98,6 +116,11 @@ public final class AiProgress {
 
     /** The task's job runs: a screen waiting for it gets it. */
     public static void started(String key, Attachable job) {
+        started(key, job, null);
+    }
+
+    /** As {@link #started(String, Attachable)}, saying whether it is the whole book (null: not known). */
+    public static void started(String key, Attachable job, Boolean wholeBook) {
         final Object screen;
         final Activity owner;
         synchronized (entries) {
@@ -105,6 +128,12 @@ public final class AiProgress {
             e.state = RUNNING;
             e.status = "";
             e.message = null;
+            if (wholeBook != null) {
+                e.wholeBook = wholeBook;
+            }
+            e.stepText = "";
+            e.step = 0;
+            e.steps = 0;
             e.job = job;
             screen = alive(e) ? e.screen : null;
             owner = e.owner;
@@ -114,6 +143,19 @@ public final class AiProgress {
             job.attach(screen, owner);
         }
         changed(key);
+    }
+
+    /**
+     * The running job's progress (as its notification shows it): the ✦ menu's "Running now" row
+     * says it. Screens hear it from the job itself, so no one is told here.
+     */
+    public static void step(String key, String status, int step, int steps) {
+        synchronized (entries) {
+            final Entry e = entry(key);
+            e.stepText = status == null ? "" : status;
+            e.step = Math.max(0, step);
+            e.steps = Math.max(0, steps);
+        }
     }
 
     /** Between two runs (network, a restart): the screen hears why it waits. */
@@ -247,6 +289,30 @@ public final class AiProgress {
         synchronized (entries) {
             final Entry e = entries.get(key);
             return e == null ? "" : e.status;
+        }
+    }
+
+    /** Key passages: whether the task is the whole book; null when not known. */
+    public static Boolean wholeBook(String key) {
+        synchronized (entries) {
+            final Entry e = entries.get(key);
+            return e == null ? null : e.wholeBook;
+        }
+    }
+
+    /** The running job's last step, as {@code {step, steps}} (0, 0 when not counted or not running). */
+    public static int[] stepOf(String key) {
+        synchronized (entries) {
+            final Entry e = entries.get(key);
+            return e == null || e.state != RUNNING ? new int[]{0, 0} : new int[]{e.step, e.steps};
+        }
+    }
+
+    /** What the running job does now ("" when not known or not running). */
+    public static String stepText(String key) {
+        synchronized (entries) {
+            final Entry e = entries.get(key);
+            return e == null || e.state != RUNNING ? "" : e.stepText;
         }
     }
 

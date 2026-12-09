@@ -4,4 +4,14 @@
     <string name="ai_menu_ready">Ready</string>
     <!-- while the menu reads the book's contents to find the chapter at the page (AiMenu.show) -->
     <string name="ai_menu_checking">Checking what\'s ready…</string>
+    <!-- AI menu: the head over the book's tasks going on, at the top (AiMenu.running, DHP 2026-12-09) -->
+    <string name="ai_menu_running_now">Running now</string>
+    <!-- the pill of a task going on: its step of its steps, e.g. "3 of 12" (chapters, parts) -->
+    <string name="ai_menu_pill_step">%1$d of %2$d</string>
+    <!-- the pill of a task running whose steps are not counted -->
+    <string name="ai_menu_pill_running">Running</string>
+    <!-- the pill of a task between two runs (network, a batch not answered yet) -->
+    <string name="ai_menu_pill_waiting">Waiting</string>
+    <!-- the pill of a task queued that has not started -->
+    <string name="ai_menu_pill_queued">Queued</string>
 </resources>

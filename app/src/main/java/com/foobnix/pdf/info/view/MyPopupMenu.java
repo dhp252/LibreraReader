@@ -21,6 +21,8 @@ import android.view.View.MeasureSpec;
 import android.view.View.OnClickListener;
 import android.view.View.OnLongClickListener;
 import android.view.ViewGroup;
+import android.view.ViewParent;
+import android.view.ViewTreeObserver;
 import android.widget.CheckBox;
 import android.widget.CompoundButton;
 import android.widget.FrameLayout;
@@ -58,6 +60,8 @@ public class MyPopupMenu {
     private boolean isTabsActivity;
     private boolean isLightSurface;
     private OnDismissListener onDismissListener;
+    /** The bar the popup's top edge sits on (null: the plain drop-down below the anchor). */
+    private View attachBelow;
 
     public MyPopupMenu(Context c, View anchor) {
         this.c = c;
@@ -318,6 +322,9 @@ public class MyPopupMenu {
             }
             try {
                 p1.show();
+                if (attachBelow != null) {
+                    stickBelow(p1, attachBelow);
+                }
             }catch (Exception e) {
                 LOG.e(e);
             }
@@ -403,6 +410,74 @@ public class MyPopupMenu {
 
     public void setAnchor(View anchor) {
         this.anchor = anchor;
+    }
+
+    /**
+     * The popup's top edge sits on {@code bar}'s bottom edge (a panel hanging from the reader's
+     * top bar), wherever the drop-down below the anchor would have put it.
+     */
+    public MyPopupMenu attachBelow(View bar) {
+        this.attachBelow = bar;
+        return this;
+    }
+
+    /**
+     * The bar an anchor stands in: its highest parent shorter than half the window (the reader's
+     * top panel for a button of it), or the anchor itself.
+     */
+    public static View barOf(View anchor) {
+        final View root = anchor.getRootView();
+        View bar = anchor;
+        for (ViewParent p = anchor.getParent(); p instanceof View; p = p.getParent()) {
+            final View v = (View) p;
+            if (v == root || v.getHeight() >= root.getHeight() / 2) {
+                break;
+            }
+            bar = v;
+        }
+        return bar;
+    }
+
+    /**
+     * Moves a shown popup so its top is on the bar's bottom edge, before it is drawn.
+     * <p>
+     * DHP 2026-12-09 (screenshot): the ✦ menu stood about a status bar's height below the reader's
+     * top panel ("the panel is detached from the header"). The drop-down position is worked out
+     * against the window's insets, which the reader's full-screen layout makes differ from where
+     * the bar is drawn; measuring both on the screen does not depend on them.
+     */
+    private static void stickBelow(final ListPopupWindow p, final View bar) {
+        final ListView list = p.getListView();
+        if (list == null) {
+            return;
+        }
+        final View root = list.getRootView();
+        final ViewTreeObserver.OnPreDrawListener[] self = {null};
+        self[0] = new ViewTreeObserver.OnPreDrawListener() {
+            private int tries;
+
+            @Override
+            public boolean onPreDraw() {
+                final int[] popupAt = new int[2];
+                final int[] barAt = new int[2];
+                int delta = 0;
+                if (p.isShowing() && bar.isAttachedToWindow()) {
+                    root.getLocationOnScreen(popupAt);
+                    bar.getLocationOnScreen(barAt);
+                    delta = popupAt[1] - (barAt[1] + bar.getHeight());
+                }
+                if (Math.abs(delta) <= 1 || tries++ >= 2) {
+                    if (root.getViewTreeObserver().isAlive()) {
+                        root.getViewTreeObserver().removeOnPreDrawListener(self[0]);
+                    }
+                    return true;
+                }
+                p.setVerticalOffset(p.getVerticalOffset() - delta);
+                p.show();
+                return false;
+            }
+        };
+        root.getViewTreeObserver().addOnPreDrawListener(self[0]);
     }
 
     public void setOnDismissListener(OnDismissListener onDismissListener) {
