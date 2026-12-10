@@ -56,7 +56,10 @@ public final class AiWork extends Worker {
         final String key = task.key();
         try {
             if (!TURN.tryAcquire()) {
-                AiProgress.waiting(key, app.getString(R.string.ai_task_waiting_turn));
+                if (AiProgress.state(key) != AiProgress.CANCELLED) {
+                    // (a task cancelled on its way in is not shown as waiting again)
+                    AiProgress.waiting(key, app.getString(R.string.ai_task_waiting_turn));
+                }
                 while (!TURN.tryAcquire(1, TimeUnit.SECONDS)) {
                     if (isStopped()) {
                         return Result.failure();
@@ -102,31 +105,33 @@ public final class AiWork extends Worker {
             foreground(app, task, status, step, steps);
         });
         j.setTask(task);
-        AiProgress.started(key, j, task.wholeBook);
-        if (isStopped()) {
+        if (!AiProgress.startRun(key, j, task.wholeBook) || isStopped()) {
+            // cancelled on its way in: it stops at its first look
             j.cancel();
         }
         final AiJobs.Job.Outcome o = j.runNow();
         job = null;
 
+        // the ends below change nothing once the reader cancelled this run (AiProgress.cancel)
         if (o.state == AiJobs.Job.Outcome.OK) {
             if (j.batchUsed()) {
                 AiBatches.clear(app, key);
             }
-            AiProgress.ended(key, AiProgress.DONE, o.message);
+            AiProgress.endRun(key, j, AiProgress.DONE, o.message);
             if (o.message != null && !o.message.isEmpty()) {
                 AiNotifications.done(app, task, o.message);
             }
             return Result.success();
         }
         if (o.state == AiJobs.Job.Outcome.CANCELLED || isStopped()) {
-            if (cancelledByApp()) {
-                AiProgress.ended(key, AiProgress.CANCELLED, app.getString(R.string.ai_task_cancelled));
+            if (o.state == AiJobs.Job.Outcome.CANCELLED && !isStopped() || cancelledByApp()) {
+                AiProgress.endRun(key, j, AiProgress.CANCELLED, app.getString(R.string.ai_task_cancelled));
             } else {
                 // stopped by Android (its limits, the network gone): WorkManager runs it again
                 final String message = app.getString(R.string.ai_task_paused);
-                AiProgress.waiting(key, message);
-                AiNotifications.waiting(app, task, message);
+                if (AiProgress.waitRun(key, j, message)) {
+                    AiNotifications.waiting(app, task, message);
+                }
             }
             // the result of a stopped work is not used
             return Result.failure();
@@ -134,23 +139,26 @@ public final class AiWork extends Worker {
         if (o.state == AiJobs.Job.Outcome.WAITING) {
             // its batch is not answered yet: looked at again after WorkManager's growing backoff
             // (30 s, 1 min, 2 min ... at most 5 h), or when the app or a book opens (AiBatches)
-            AiProgress.waiting(key, o.message);
-            AiNotifications.waiting(app, task, o.message);
+            if (AiProgress.waitRun(key, j, o.message)) {
+                AiNotifications.waiting(app, task, o.message);
+            }
             return Result.retry();
         }
         // runs that only waited for a batch are not failures
         final int failedRuns = Math.max(0, getRunAttemptCount() - AiBatches.waits(app, key));
         if (AiRetry.retryTask(o.retryable, failedRuns)) {
             final String message = app.getString(R.string.ai_task_waiting_network);
-            AiProgress.waiting(key, message);
-            AiNotifications.waiting(app, task, message);
+            if (AiProgress.waitRun(key, j, message)) {
+                AiNotifications.waiting(app, task, message);
+            }
             return Result.retry();
         }
         if (!o.shown) {
             j.failed(o.message);
         }
-        AiProgress.ended(key, AiProgress.FAILED, o.message);
-        AiNotifications.stopped(app, task, o.message);
+        if (AiProgress.endRun(key, j, AiProgress.FAILED, o.message)) {
+            AiNotifications.stopped(app, task, o.message);
+        }
         return Result.failure();
     }
 
@@ -232,10 +240,25 @@ public final class AiWork extends Worker {
         }
     }
 
-    /** Stops the task (its saved steps stay; its batch, if any, is cancelled). */
+    /**
+     * Stops the task (its saved steps stay; its batch, if any, is cancelled). It ends at once for
+     * the screens and the menu, queued, waiting or running, and a job running in this process is
+     * stopped here, not when WorkManager gets round to telling it ({@link #onStopped}): its
+     * request is broken off, so the next task's turn comes as soon as its thread lets go.
+     * <p>
+     * DHP 2026-12-10: "when I cancel the task, e.g. Mark the whole book, it still running and
+     * block other task to run".
+     */
     public static void cancel(Context c, String key) {
-        WorkManager.getInstance(c.getApplicationContext()).cancelUniqueWork(key);
-        AiBatches.cancel(c, key);
+        final Context app = c.getApplicationContext();
+        final AiProgress.Attachable job = AiProgress.cancel(key, app.getString(R.string.ai_task_cancelled));
+        if (job instanceof AiJobs.Job) {
+            ((AiJobs.Job) job).cancel();
+        }
+        // a "waiting" or "stopped" notice of the task would offer it again
+        AiNotifications.clear(app, key);
+        WorkManager.getInstance(app).cancelUniqueWork(key);
+        AiBatches.cancel(app, key);
     }
 
     /** Whether the task is queued and not running (waiting for its turn, the network or a retry). Off the main thread. */

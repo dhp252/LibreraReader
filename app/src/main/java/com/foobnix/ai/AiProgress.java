@@ -54,6 +54,11 @@ public final class AiProgress {
         int step;
         int steps;
         Attachable job;
+        /**
+         * The job of the run started last under this key, kept after it ended or was cancelled:
+         * that run's own end ({@link #endRun}) changes nothing once a newer run is queued.
+         */
+        Object run;
         Object screen;
         Activity owner;
     }
@@ -105,6 +110,8 @@ public final class AiProgress {
                 e.state = WAITING;
                 e.status = "";
                 e.message = null;
+                e.job = null;
+                e.run = null;
                 e.wholeBook = wholeBook;
                 e.stepText = "";
                 e.step = 0;
@@ -121,10 +128,26 @@ public final class AiProgress {
 
     /** As {@link #started(String, Attachable)}, saying whether it is the whole book (null: not known). */
     public static void started(String key, Attachable job, Boolean wholeBook) {
+        start(key, job, wholeBook, false);
+    }
+
+    /**
+     * As {@link #started(String, Attachable, Boolean)}, for a task's run: nothing changes, and
+     * false is returned, when the reader cancelled the task while its run was on its way in (a
+     * new request is queued first, {@link #queued}, so it is never taken for that).
+     */
+    public static boolean startRun(String key, Attachable job, Boolean wholeBook) {
+        return start(key, job, wholeBook, true);
+    }
+
+    private static boolean start(String key, Attachable job, Boolean wholeBook, boolean unlessCancelled) {
         final Object screen;
         final Activity owner;
         synchronized (entries) {
             final Entry e = entry(key);
+            if (unlessCancelled && e.state == CANCELLED) {
+                return false;
+            }
             e.state = RUNNING;
             e.status = "";
             e.message = null;
@@ -135,6 +158,7 @@ public final class AiProgress {
             e.step = 0;
             e.steps = 0;
             e.job = job;
+            e.run = job;
             screen = alive(e) ? e.screen : null;
             owner = e.owner;
             running = key;
@@ -143,6 +167,7 @@ public final class AiProgress {
             job.attach(screen, owner);
         }
         changed(key);
+        return true;
     }
 
     /**
@@ -160,8 +185,23 @@ public final class AiProgress {
 
     /** Between two runs (network, a restart): the screen hears why it waits. */
     public static void waiting(String key, String status) {
+        waiting(key, null, status);
+    }
+
+    /**
+     * As {@link #waiting(String, String)}, from the end of the run of {@code job}: nothing changes
+     * when the reader cancelled that run or a newer one is queued. Says whether it changed.
+     */
+    public static boolean waitRun(String key, Object job, String status) {
+        return waiting(key, job, status);
+    }
+
+    private static boolean waiting(String key, Object run, String status) {
         final Object screen;
         synchronized (entries) {
+            if (run != null && !isRun(entries.get(key), run)) {
+                return false;
+            }
             final Entry e = entry(key);
             e.state = WAITING;
             e.status = status;
@@ -175,12 +215,70 @@ public final class AiProgress {
             toScreen(key, screen, () -> ((TaskScreen) screen).onWaiting(status));
         }
         changed(key);
+        return true;
     }
 
     /** The task ended (done, failed, cancelled); the screen hears it when it wants to. */
     public static void ended(String key, int state, String message) {
+        ended(key, null, state, message);
+    }
+
+    /**
+     * As {@link #ended(String, int, String)}, from the end of the run of {@code job}: nothing
+     * changes when the reader cancelled that run (it ended for everyone then) or a newer one is
+     * queued. Says whether it changed.
+     */
+    public static boolean endRun(String key, Object job, int state, String message) {
+        return ended(key, job, state, message);
+    }
+
+    /**
+     * The reader cancelled the task: it ends now for the screens, the ✦ button and the menu,
+     * whether it was queued, waiting for its turn or running. Before 2026-12-10 it ended only when
+     * its run did, and a task cancelled while it waited (for the network, its batch, its turn)
+     * never did: it stayed "Waiting" and a tap on its row showed it again instead of starting.
+     *
+     * @return the job running it in this process, to be stopped at once, or null
+     */
+    public static Attachable cancel(String key, String message) {
+        final Object screen;
+        final Attachable job;
+        synchronized (entries) {
+            final Entry e = entries.get(key);
+            if (e == null || (e.state != WAITING && e.state != RUNNING)) {
+                return null;
+            }
+            job = e.job;
+            e.state = CANCELLED;
+            e.status = "";
+            e.message = message;
+            e.job = null;
+            e.stepText = "";
+            e.step = 0;
+            e.steps = 0;
+            screen = alive(e) ? e.screen : null;
+            if (key.equals(running)) {
+                running = null;
+            }
+        }
+        if (screen instanceof TaskScreen) {
+            toScreen(key, screen, () -> ((TaskScreen) screen).onEnded(CANCELLED, message));
+        }
+        changed(key);
+        return job;
+    }
+
+    /** Whether {@code e} still belongs to the run of {@code job}, not cancelled. */
+    private static boolean isRun(Entry e, Object job) {
+        return e != null && e.run == job && e.state != CANCELLED;
+    }
+
+    private static boolean ended(String key, Object run, int state, String message) {
         final Object screen;
         synchronized (entries) {
+            if (run != null && !isRun(entries.get(key), run)) {
+                return false;
+            }
             final Entry e = entry(key);
             e.state = state;
             e.message = message;
@@ -194,6 +292,7 @@ public final class AiProgress {
             toScreen(key, screen, () -> ((TaskScreen) screen).onEnded(state, message));
         }
         changed(key);
+        return true;
     }
 
     public static void listen(Listener l) {
