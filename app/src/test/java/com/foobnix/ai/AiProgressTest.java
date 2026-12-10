@@ -245,7 +245,110 @@ public class AiProgressTest {
     }
 
     @Test
+    public void aTaskCancelledIsNotIdleBusy() {
+        AiProgress.queued(KEY, true);
+        AiProgress.cancel(KEY, "Cancelled");
+        assertFalse(AiProgress.idleBusy(KEY, 0));
+    }
+
+    @Test
     public void anUnknownTaskIsNotIdleBusy() {
         assertFalse(AiProgress.idleBusy("map:Other.epub", 0));
+    }
+
+    // --- Cancel (DHP 2026-12-10: a cancelled task still ran and kept others waiting) ---
+
+    @Test
+    public void aTaskCancelledWhileItWaitsEndsAtOnce() {
+        final List<String> heard = new ArrayList<>();
+        AiProgress.listen((key, state) -> heard.add(key + "=" + state));
+        AiProgress.queued(KEY, true);
+        AiProgress.waiting(KEY, "Waiting for another AI task to finish…");
+        assertTrue(AiProgress.isBusy(KEY));
+
+        assertNull(AiProgress.cancel(KEY, "Cancelled"));
+
+        assertEquals(AiProgress.CANCELLED, AiProgress.state(KEY));
+        assertFalse(AiProgress.isBusy(KEY));
+        assertEquals(KEY + "=" + AiProgress.CANCELLED, heard.get(heard.size() - 1));
+    }
+
+    @Test
+    public void cancelHandsBackTheRunningJobAndItsOwnLateEndChangesNothing() {
+        final Job job = new Job();
+        final Screen screen = new Screen();
+        AiProgress.queued(KEY, true);
+        AiProgress.attach(KEY, null, screen);
+        AiProgress.started(KEY, job, true);
+        AiProgress.step(KEY, "Chapter 3 of 12", 3, 12);
+
+        assertSame(job, AiProgress.cancel(KEY, "Cancelled"));
+
+        assertEquals(AiProgress.CANCELLED, AiProgress.state(KEY));
+        assertFalse(AiProgress.isRunning(KEY));
+        assertNull(AiProgress.running());
+        assertEquals(0, AiProgress.stepOf(KEY)[1]);
+        assertEquals("ended " + AiProgress.CANCELLED + ": Cancelled", screen.heard.get(screen.heard.size() - 1));
+        // the job's thread lets go later: it does not say "failed" or "waiting" over the cancel
+        assertFalse(AiProgress.endRun(KEY, job, AiProgress.FAILED, "Canceled"));
+        assertFalse(AiProgress.waitRun(KEY, job, "Paused by Android"));
+        assertEquals(AiProgress.CANCELLED, AiProgress.state(KEY));
+    }
+
+    @Test
+    public void aRunQueuedAgainAfterACancelIsNotEndedByTheOldRun() {
+        final Job old = new Job();
+        AiProgress.queued(KEY, true);
+        AiProgress.started(KEY, old, true);
+        AiProgress.cancel(KEY, "Cancelled");
+
+        AiProgress.queued(KEY, false);
+        assertFalse(AiProgress.endRun(KEY, old, AiProgress.CANCELLED, "Cancelled"));
+        assertEquals(AiProgress.WAITING, AiProgress.state(KEY));
+        assertEquals(Boolean.FALSE, AiProgress.wholeBook(KEY));
+
+        final Job next = new Job();
+        AiProgress.started(KEY, next, false);
+        assertFalse(AiProgress.endRun(KEY, old, AiProgress.DONE, "old"));
+        assertEquals(AiProgress.RUNNING, AiProgress.state(KEY));
+        assertTrue(AiProgress.endRun(KEY, next, AiProgress.DONE, "12 passages"));
+        assertEquals(AiProgress.DONE, AiProgress.state(KEY));
+    }
+
+    @Test
+    public void aRunEndsAndWaitsAsBeforeWhenNotCancelled() {
+        final Job job = new Job();
+        AiProgress.queued(KEY, true);
+        AiProgress.started(KEY, job, true);
+        assertTrue(AiProgress.waitRun(KEY, job, "Waiting for the network"));
+        assertEquals(AiProgress.WAITING, AiProgress.state(KEY));
+        AiProgress.started(KEY, job, true);
+        assertTrue(AiProgress.endRun(KEY, job, AiProgress.FAILED, "No key"));
+        assertEquals(AiProgress.FAILED, AiProgress.state(KEY));
+    }
+
+    @Test
+    public void cancelLeavesATaskThatAlreadyEndedOrIsUnknownAlone() {
+        assertNull(AiProgress.cancel(KEY, "Cancelled"));
+        assertEquals(-1, AiProgress.state(KEY));
+        final Job job = new Job();
+        AiProgress.started(KEY, job, true);
+        AiProgress.endRun(KEY, job, AiProgress.DONE, "done");
+        assertNull(AiProgress.cancel(KEY, "Cancelled"));
+        assertEquals(AiProgress.DONE, AiProgress.state(KEY));
+    }
+
+    @Test
+    public void aRunOnItsWayInWhenTheTaskWasCancelledDoesNotStartIt() {
+        AiProgress.queued(KEY, true);
+        AiProgress.cancel(KEY, "Cancelled");
+        final Job job = new Job();
+        assertFalse(AiProgress.startRun(KEY, job, true));
+        assertEquals(AiProgress.CANCELLED, AiProgress.state(KEY));
+        assertFalse(AiProgress.isBusy(KEY));
+        // a new request queues first, so its run starts
+        AiProgress.queued(KEY, true);
+        assertTrue(AiProgress.startRun(KEY, job, true));
+        assertTrue(AiProgress.isRunning(KEY));
     }
 }

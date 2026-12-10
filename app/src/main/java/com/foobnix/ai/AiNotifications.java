@@ -178,7 +178,20 @@ public final class AiNotifications {
     }
 
     static int resultId(AiTask task) {
-        return 0x50000000 | (task.key().hashCode() & 0x0fffffff);
+        return resultId(task.key());
+    }
+
+    private static int resultId(String key) {
+        return 0x50000000 | (key.hashCode() & 0x0fffffff);
+    }
+
+    /** The reader cancelled the task: its "waiting" or "stopped" notice goes (the running one goes with its work). */
+    static void clear(Context c, String key) {
+        try {
+            cancel(c, resultId(key));
+        } catch (RuntimeException e) {
+            LOG.e(e);
+        }
     }
 
     private static void notify(Context c, int id, Notification n) {
