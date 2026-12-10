@@ -88,6 +88,8 @@ public class AiClient {
     private final OkHttpClient http;
     private final AiSettings settings;
     private volatile Call call;
+    /** Cancelled: a request started from now on fails at once. */
+    private volatile boolean cancelled;
     private volatile String stopReason;
     private volatile Usage usage;
 
@@ -119,8 +121,9 @@ public class AiClient {
         this.settings = settings;
     }
 
-    /** Stops the request running in {@link #complete}, which then throws. */
+    /** Stops the request running in {@link #complete}, which then throws; a request it starts later too. */
     public void cancel() {
+        cancelled = true;
         final Call running = call;
         if (running != null) {
             running.cancel();
@@ -147,8 +150,13 @@ public class AiClient {
         }
         stopReason = null;
         usage = null;
-        call = http.newCall(request);
-        try (Response response = call.execute()) {
+        final Call started = http.newCall(request);
+        call = started;
+        if (cancelled) {
+            // cancelled between the job's last look and this request: it fails at once
+            started.cancel();
+        }
+        try (Response response = started.execute()) {
             final ResponseBody body = response.body();
             if (!response.isSuccessful()) {
                 final String text = body == null ? "" : body.string();

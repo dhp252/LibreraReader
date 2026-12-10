@@ -96,6 +96,27 @@ public final class AiNotifications {
                 .addAction(0, c.getString(R.string.ai_task_continue), cont).build());
     }
 
+    /**
+     * The task of {@code key} by the name of the ✦ menu row that starts it ("Mark the whole book",
+     * "Book map"), with its book when that is not {@code forBook}.
+     */
+    public static String taskName(Context c, String key, String forBook) {
+        final String kind = AiRunning.kindOf(key);
+        String name;
+        if (AiTask.HIGHLIGHTS.equals(kind)) {
+            final Boolean whole = AiProgress.wholeBook(key);
+            name = c.getString(Boolean.TRUE.equals(whole) ? R.string.wp_ailayout_mark_book
+                    : Boolean.FALSE.equals(whole) ? R.string.wp_ailayout_mark_chapter : R.string.ai_task_highlights);
+        } else {
+            name = kindName(c, kind);
+        }
+        final String book = AiRunning.bookOf(key);
+        if (forBook == null || !forBook.equals(book)) {
+            name = c.getString(R.string.ai_task_of_book, name, AiRunning.shownBook(book));
+        }
+        return name;
+    }
+
     public static String kindName(Context c, String kind) {
         if (AiTask.MAP.equals(kind)) {
             return c.getString(R.string.book_map);
@@ -157,7 +178,20 @@ public final class AiNotifications {
     }
 
     static int resultId(AiTask task) {
-        return 0x50000000 | (task.key().hashCode() & 0x0fffffff);
+        return resultId(task.key());
+    }
+
+    private static int resultId(String key) {
+        return 0x50000000 | (key.hashCode() & 0x0fffffff);
+    }
+
+    /** The reader cancelled the task: its "waiting" or "stopped" notice goes (the running one goes with its work). */
+    static void clear(Context c, String key) {
+        try {
+            cancel(c, resultId(key));
+        } catch (RuntimeException e) {
+            LOG.e(e);
+        }
     }
 
     private static void notify(Context c, int id, Notification n) {

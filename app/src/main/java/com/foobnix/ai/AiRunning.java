@@ -34,6 +34,27 @@ public final class AiRunning {
         return waitStatus == null || waitStatus.isEmpty() ? Pill.QUEUED : Pill.WAITING;
     }
 
+    /** The kind of a task key ({@link AiTask#key}: "kind:book"). */
+    public static String kindOf(String key) {
+        final int i = key == null ? -1 : key.indexOf(':');
+        return i < 0 ? "" : key.substring(0, i);
+    }
+
+    /** The book name of a task key ({@link AiTask#key}: "kind:book"). */
+    public static String bookOf(String key) {
+        final int i = key == null ? -1 : key.indexOf(':');
+        return i < 0 ? "" : key.substring(i + 1);
+    }
+
+    /** A book name as a reader knows it: its file name without the extension. */
+    public static String shownBook(String bookName) {
+        if (bookName == null) {
+            return "";
+        }
+        final int dot = bookName.lastIndexOf('.');
+        return dot > 0 && bookName.length() - dot <= 6 ? bookName.substring(0, dot) : bookName;
+    }
+
     /** "Mark the whole book" is the running one: a whole-book run, or one whose scope is not known. */
     public static boolean marksBook(boolean busy, Boolean wholeBook) {
         return busy && !Boolean.FALSE.equals(wholeBook);

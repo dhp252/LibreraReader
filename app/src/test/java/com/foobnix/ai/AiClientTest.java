@@ -241,4 +241,22 @@ public class AiClientTest {
         assertEquals("404: model not found", AiClient.errorMessage(404, "{\"error\":{\"message\":\"model not found\"}}"));
         assertEquals("502: Bad gateway", AiClient.errorMessage(502, "Bad gateway"));
     }
+
+    /** DHP 2026-12-10: a cancel that came just before the request started let it run its course. */
+    @Test(timeout = 10_000)
+    public void aRequestStartedAfterCancelFailsAtOnce() throws Exception {
+        try (java.net.ServerSocket silent = new java.net.ServerSocket(0)) {
+            // accepts the connection and never answers: only the cancel can end the request
+            final AiClient client = new AiClient(new OkHttpClient.Builder()
+                    .readTimeout(60, java.util.concurrent.TimeUnit.SECONDS).build(),
+                    claude("http://127.0.0.1:" + silent.getLocalPort(), "claude-opus-5-5"));
+            client.cancel();
+            try {
+                client.complete("s", "u", null);
+                org.junit.Assert.fail("a cancelled client asked anyway");
+            } catch (java.io.IOException expected) {
+                // Canceled
+            }
+        }
+    }
 }

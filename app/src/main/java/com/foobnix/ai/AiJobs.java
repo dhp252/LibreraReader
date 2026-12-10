@@ -505,6 +505,8 @@ public final class AiJobs {
             final AiClient c = new AiClient(settings);
             client = c;
             try {
+                // a cancel that came before the client was there to break the request off
+                checkCancelled();
                 final String answer = c.complete(system, user, output);
                 stopReason = c.getStopReason();
                 if (c.getUsage() != null) {

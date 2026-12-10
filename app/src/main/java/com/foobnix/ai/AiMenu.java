@@ -14,9 +14,9 @@ import com.foobnix.pdf.info.wrapper.DocumentController;
  * The ✦ button at the top of an open book, Layout A (DHP 2026-12-02): one level, every AI tool
  * under the heads This book / This chapter / Remember / Explore / More ({@link AiMenuRows}). A
  * row whose result is stored ends in a "Ready" pill; a task going on ends in a pill of its state
- * ("3 of 12", "Running", "Waiting", "Queued") and is listed again under "Running now" at the top
- * (DHP 2026-12-09: "I want to know which ai task is being done"). Settings for every book are in
- * AI settings.
+ * ("3 of 12", "Running", "Waiting", "Queued"); "Running now" at the top names a task going on
+ * that has no row here (the book's summary, another book's task) (DHP 2026-12-09: "I want to know
+ * which ai task is being done"). Settings for every book are in AI settings.
  */
 public final class AiMenu {
 
@@ -40,7 +40,9 @@ public final class AiMenu {
         }
         final AiJobs.Target target = AiJobs.Target.of(dc);
         final BookChapters.Range known = AiJobs.knownChapter(target);
-        if (known != null) {
+        // a task said to wait whose work is gone is asked about first (DHP 2026-12-10: stuck on "Waiting")
+        final boolean stale = AiWork.maybeStale(target.name);
+        if (known != null && !stale) {
             build(a, anchor, dc, target, known);
             return;
         }
@@ -53,7 +55,10 @@ public final class AiMenu {
         };
         anchor.postDelayed(slow, 400);
         new Thread(() -> {
-            final BookChapters.Range chapter = AiJobs.chapterAt(target);
+            if (stale) {
+                AiWork.forgetStale(a, target.name);
+            }
+            final BookChapters.Range chapter = known != null ? known : AiJobs.chapterAt(target);
             a.runOnUiThread(() -> {
                 opening = false;
                 anchor.removeCallbacks(slow);
@@ -82,7 +87,7 @@ public final class AiMenu {
 
         // hangs from the reader's top panel (DHP 2026-12-09: it stood apart from it)
         final MyPopupMenu menu = new MyPopupMenu(a, anchor).attachBelow(MyPopupMenu.barOf(anchor));
-        running(menu, a, dc, target, marksWholeBook);
+        running(menu, a, dc, target);
         for (AiMenuRows.Row row : AiMenuRows.main()) {
             switch (row) {
                 case HEAD_CHAPTER:
@@ -281,69 +286,53 @@ public final class AiMenu {
     }
 
     /**
-     * "Running now" at the top: each long task of this book queued or running, by the name of the
-     * row that started it, with its state pill; a tap shows its progress. Nothing when none is.
+     * "Running now" at the top, only for a task going on that has no row of its own here: the
+     * book's summary, or the task of another book that the book's tasks wait for (a tap asks
+     * whether to stop it). A task with a row shows its state there, once.
      * <p>
      * DHP 2026-12-09: "I want to know which ai task is being done" (the ✦ only turned).
+     * DHP 2026-12-10: "Mark the whole book · Waiting" was listed twice (here and under This book),
+     * and "Waiting for another AI task to finish…" did not say which.
      */
-    private static void running(MyPopupMenu menu, Activity a, DocumentController dc, AiJobs.Target target,
-                                Boolean marksWholeBook) {
+    private static void running(MyPopupMenu menu, Activity a, DocumentController dc, AiJobs.Target target) {
         boolean headed = false;
-        for (String kind : AiTask.KINDS) {
-            if (!AiBusyButton.isBusy(dc, kind)) {
-                continue;
-            }
-            if (!headed) {
-                head(menu, R.string.ai_menu_running_now);
-                headed = true;
-            }
-            final String key = AiTask.key(target.name, kind);
-            final int icon;
-            final String name;
-            final Runnable open;
-            switch (kind) {
-                case AiTask.HIGHLIGHTS:
-                    icon = Boolean.FALSE.equals(marksWholeBook) ? R.drawable.ai_ic_mark_chapter : R.drawable.ai_ic_mark_book;
-                    name = a.getString(Boolean.TRUE.equals(marksWholeBook) ? R.string.wp_ailayout_mark_book
-                            : Boolean.FALSE.equals(marksWholeBook) ? R.string.wp_ailayout_mark_chapter
-                            : R.string.ai_task_highlights);
-                    open = () -> AiHighlightDialog.showRunning(a, dc);
-                    break;
-                case AiTask.MAP:
-                    icon = R.drawable.ai_ic_book_map;
-                    name = a.getString(R.string.book_map);
-                    open = () -> com.foobnix.bookmap.BookMapView.show(a, dc);
-                    break;
-                case AiTask.STUDY_PREVIEW:
-                    icon = R.drawable.ai_ic_study;
-                    name = a.getString(R.string.study_this_book);
-                    open = () -> com.foobnix.study.StudyStart.begin(a, dc, false);
-                    break;
-                case AiTask.SKELETON:
-                    icon = R.drawable.ai_ic_skeleton;
-                    name = a.getString(R.string.canvas_t13_skeleton_first);
-                    open = () -> com.foobnix.assist.skeleton.SkeletonScreen.show(a, dc);
-                    break;
-                case AiTask.FICTION_CAST:
-                case AiTask.FICTION_TIMELINE:
-                    icon = R.drawable.canvas_t29_ic_cast;
-                    name = AiNotifications.kindName(a, kind);
-                    open = () -> com.foobnix.assist.fiction.FictionScreen.show(a, dc);
-                    break;
-                default:
-                    // the book's summary (study mode and the skeleton start it)
-                    icon = R.drawable.ai_ic_skeleton;
-                    name = AiNotifications.kindName(a, kind);
-                    open = () -> AiSummaryDialog.showBook(a, dc, null);
-                    break;
-            }
-            menu.getMenu().add(name)
-                    .setIcon(icon)
+        if (AiBusyButton.isBusy(dc, AiTask.BOOK_SUMMARY)) {
+            head(menu, R.string.ai_menu_running_now);
+            headed = true;
+            final String key = AiTask.key(target.name, AiTask.BOOK_SUMMARY);
+            menu.getMenu().add(AiNotifications.taskName(a, key, target.name))
+                    .setIcon(R.drawable.ai_ic_skeleton)
                     .status(pill(a, key))
                     .setOnMenuItemClickListener(item -> {
-                        open.run();
+                        AiSummaryDialog.showBook(a, dc, null);
                         return true;
                     });
+        }
+        final String other = AiProgress.running();
+        if (other != null && !target.name.equals(AiRunning.bookOf(other)) && AiProgress.isBusy(other)) {
+            if (!headed) {
+                head(menu, R.string.ai_menu_running_now);
+            }
+            final String name = AiNotifications.taskName(a, other, target.name);
+            menu.getMenu().add(name)
+                    .setIcon(R.drawable.ic_ai_sparkle)
+                    .status(pill(a, other))
+                    .setOnMenuItemClickListener(item -> {
+                        confirmStop(a, name, other);
+                        return true;
+                    });
+        }
+    }
+
+    /** Stops another book's task the reader cannot open from here; its saved steps stay. */
+    private static void confirmStop(Activity a, String name, String key) {
+        final AlertDialog d = new AlertDialog.Builder(a)
+                .setMessage(a.getString(R.string.ai_menu_stop_task, name))
+                .setPositiveButton(R.string.ai_menu_stop, (dialog, w) -> AiWork.cancel(a, key))
+                .setNegativeButton(R.string.cancel, null)
+                .show();
+        if (com.foobnix.canvas.CanvasLook.isOn()) {
+            com.foobnix.canvas.dialogs.CanvasDialogs.styleBuilt(d);
         }
     }
 
