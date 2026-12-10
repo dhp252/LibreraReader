@@ -73,6 +73,8 @@ public final class AiBusyButton implements AiProgress.Listener {
                     AiProgress.queued(key);
                 }
             }
+            // and the ones said to wait whose work is gone are no longer shown
+            AiWork.forgetStale(activity, book);
         }, "@T AI tasks").start();
     }
 

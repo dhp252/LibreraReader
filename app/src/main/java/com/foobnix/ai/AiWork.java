@@ -56,12 +56,23 @@ public final class AiWork extends Worker {
         final String key = task.key();
         try {
             if (!TURN.tryAcquire()) {
-                AiProgress.waiting(key, app.getString(R.string.ai_task_waiting_turn));
-                while (!TURN.tryAcquire(1, TimeUnit.SECONDS)) {
+                // says which task it waits for (DHP 2026-12-10: "Waiting for another AI task to
+                // finish…" without a name looked stuck)
+                String told = null;
+                do {
+                    final String said = waitingFor(app, task);
+                    if (!said.equals(told)) {
+                        AiProgress.waiting(key, said);
+                        told = said;
+                    }
                     if (isStopped()) {
+                        if (cancelledByApp()) {
+                            // no job runs to say it ended: the menu and the screens would wait for it
+                            AiProgress.ended(key, AiProgress.CANCELLED, app.getString(R.string.ai_task_cancelled));
+                        }
                         return Result.failure();
                     }
-                }
+                } while (!TURN.tryAcquire(1, TimeUnit.SECONDS));
             }
         } catch (InterruptedException e) {
             return Result.failure();
@@ -232,10 +243,60 @@ public final class AiWork extends Worker {
         }
     }
 
-    /** Stops the task (its saved steps stay; its batch, if any, is cancelled). */
+    /** What a task waiting its turn says: the task it waits for, by name, when one runs. */
+    private static String waitingFor(Context app, AiTask task) {
+        final String holder = AiProgress.running();
+        if (holder == null) {
+            return app.getString(R.string.ai_task_waiting_turn);
+        }
+        if (holder.equals(task.key())) {
+            // its own earlier run, stopped by Android, has not let go yet
+            return app.getString(R.string.ai_task_waiting_self);
+        }
+        return app.getString(R.string.ai_task_waiting_for, AiNotifications.taskName(app, holder, task.book()));
+    }
+
+    /**
+     * Stops the task (its saved steps stay; its batch, if any, is cancelled). A task that only
+     * waits (its turn, the network, a retry) has no job to say it ended, so it is ended here.
+     * <p>
+     * DHP 2026-12-10: a task cancelled while it waited stayed "Waiting" in the ✦ menu, and a tap
+     * on the row showed "Waiting for another AI task to finish…" for ever.
+     */
     public static void cancel(Context c, String key) {
         WorkManager.getInstance(c.getApplicationContext()).cancelUniqueWork(key);
         AiBatches.cancel(c, key);
+        if (AiProgress.isBusy(key) && !AiProgress.isRunning(key)) {
+            AiProgress.ended(key, AiProgress.CANCELLED, c.getString(R.string.ai_task_cancelled));
+        }
+    }
+
+    /** A task said "waiting" this long before WorkManager is asked whether it is still there. */
+    static final long STALE_AFTER_MS = 15_000;
+
+    /** Whether a task of the book says it waits, with no job in this process, for a while ({@link #forgetStale}). */
+    public static boolean maybeStale(String book) {
+        for (String kind : AiTask.KINDS) {
+            if (AiProgress.idleBusy(AiTask.key(book, kind), STALE_AFTER_MS)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Ends the book's tasks that say they wait but whose work WorkManager no longer holds (stopped
+     * before it could say so): the ✦ menu, its rows and their screens no longer wait for them, and
+     * the task can be started again. Off the main thread.
+     */
+    public static void forgetStale(Context c, String book) {
+        for (String kind : AiTask.KINDS) {
+            final String key = AiTask.key(book, kind);
+            if (AiProgress.idleBusy(key, STALE_AFTER_MS) && !isQueued(c, key)) {
+                LOG.d("AI task gone from WorkManager, no longer shown as waiting", key);
+                AiProgress.ended(key, AiProgress.CANCELLED, c.getString(R.string.ai_task_cancelled));
+            }
+        }
     }
 
     /** Whether the task is queued and not running (waiting for its turn, the network or a retry). Off the main thread. */

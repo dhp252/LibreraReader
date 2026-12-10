@@ -214,4 +214,38 @@ public class AiProgressTest {
         AiProgress.started(KEY, new Job(), true);
         assertEquals(Boolean.TRUE, AiProgress.wholeBook(KEY));
     }
+
+    @Test
+    public void aTaskSaidToWaitIsIdleBusyOnlyAfterAWhileAndWithNoJob() {
+        final long[] now = {1_000};
+        AiProgress.clock = () -> now[0];
+        try {
+            AiProgress.queued(KEY, true);
+            assertFalse(AiProgress.idleBusy(KEY, 15_000));
+            now[0] += 15_000;
+            assertTrue(AiProgress.idleBusy(KEY, 15_000));
+
+            // its job runs: not idle
+            AiProgress.started(KEY, new Job(), true);
+            now[0] += 60_000;
+            assertFalse(AiProgress.idleBusy(KEY, 15_000));
+
+            // waiting between two runs, long: idle again
+            AiProgress.waiting(KEY, "network");
+            now[0] += 15_000;
+            assertTrue(AiProgress.idleBusy(KEY, 15_000));
+
+            // ended: not busy at all
+            AiProgress.ended(KEY, AiProgress.CANCELLED, "x");
+            assertFalse(AiProgress.idleBusy(KEY, 0));
+            assertFalse(AiProgress.isBusy(KEY));
+        } finally {
+            AiProgress.clock = System::currentTimeMillis;
+        }
+    }
+
+    @Test
+    public void anUnknownTaskIsNotIdleBusy() {
+        assertFalse(AiProgress.idleBusy("map:Other.epub", 0));
+    }
 }

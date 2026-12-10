@@ -14,4 +14,13 @@
     <string name="ai_menu_pill_waiting">Waiting</string>
     <!-- the pill of a task queued that has not started -->
     <string name="ai_menu_pill_queued">Queued</string>
+    <!-- a task waiting its turn names the one it waits for, e.g. "Waiting for Book map to finish…" (AiWork, DHP 2026-12-10) -->
+    <string name="ai_task_waiting_for">Waiting for %1$s to finish…</string>
+    <!-- a task waiting for its own earlier run (stopped by Android) to let go -->
+    <string name="ai_task_waiting_self">Waiting for the last run of this task to stop…</string>
+    <!-- a task of another book: its name and the book, e.g. "Book map · Atomic Habits" -->
+    <string name="ai_task_of_book">%1$s · %2$s</string>
+    <!-- AI menu, "Running now": a tap on another book's task asks this -->
+    <string name="ai_menu_stop_task">Stop %1$s? What was finished is kept.</string>
+    <string name="ai_menu_stop">Stop</string>
 </resources>

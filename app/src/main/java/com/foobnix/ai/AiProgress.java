@@ -53,10 +53,15 @@ public final class AiProgress {
         String stepText = "";
         int step;
         int steps;
+        /** When the state last changed ({@link #clock}): a task just queued is not taken for stale. */
+        long since;
         Attachable job;
         Object screen;
         Activity owner;
     }
+
+    /** The time in ms (a fixed clock in tests). */
+    static volatile java.util.function.LongSupplier clock = System::currentTimeMillis;
 
     /** The main thread (a plain call in tests). */
     static volatile Executor main;
@@ -103,6 +108,7 @@ public final class AiProgress {
             final Entry e = entry(key);
             if (e.state != RUNNING) {
                 e.state = WAITING;
+                e.since = clock.getAsLong();
                 e.status = "";
                 e.message = null;
                 e.wholeBook = wholeBook;
@@ -126,6 +132,7 @@ public final class AiProgress {
         synchronized (entries) {
             final Entry e = entry(key);
             e.state = RUNNING;
+            e.since = clock.getAsLong();
             e.status = "";
             e.message = null;
             if (wholeBook != null) {
@@ -164,6 +171,7 @@ public final class AiProgress {
         synchronized (entries) {
             final Entry e = entry(key);
             e.state = WAITING;
+            e.since = clock.getAsLong();
             e.status = status;
             e.job = null;
             screen = alive(e) ? e.screen : null;
@@ -183,6 +191,7 @@ public final class AiProgress {
         synchronized (entries) {
             final Entry e = entry(key);
             e.state = state;
+            e.since = clock.getAsLong();
             e.message = message;
             e.job = null;
             screen = alive(e) ? e.screen : null;
@@ -313,6 +322,19 @@ public final class AiProgress {
         synchronized (entries) {
             final Entry e = entries.get(key);
             return e == null || e.state != RUNNING ? "" : e.stepText;
+        }
+    }
+
+    /**
+     * Whether the task says it is queued or waiting, while no job of it runs in this process, and
+     * has said so for at least {@code forMs}: a task whose work may be gone (cancelled while it
+     * waited its turn, or never started). {@link AiWork#forgetStale} asks WorkManager about it.
+     */
+    public static boolean idleBusy(String key, long forMs) {
+        synchronized (entries) {
+            final Entry e = entries.get(key);
+            return e != null && e.job == null && (e.state == WAITING || e.state == RUNNING)
+                    && clock.getAsLong() - e.since >= forMs;
         }
     }
 

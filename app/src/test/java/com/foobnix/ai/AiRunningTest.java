@@ -42,4 +42,22 @@ public class AiRunningTest {
         assertEquals(AiRunning.Pill.QUEUED, AiRunning.pill(AiProgress.WAITING, 0, 0, ""));
         assertEquals(AiRunning.Pill.QUEUED, AiRunning.pill(AiProgress.WAITING, 0, 0, null));
     }
+
+    @Test
+    public void aTaskKeyGivesItsKindAndBook() {
+        assertEquals("highlights", AiRunning.kindOf("highlights:Storytelling with Data.pdf"));
+        assertEquals("Storytelling with Data.pdf", AiRunning.bookOf("highlights:Storytelling with Data.pdf"));
+        // a book name may hold a colon of its own
+        assertEquals("Part 1: Habits.epub", AiRunning.bookOf("map:Part 1: Habits.epub"));
+        assertEquals("", AiRunning.kindOf("nokey"));
+        assertEquals("", AiRunning.bookOf(null));
+    }
+
+    @Test
+    public void aBookIsShownWithoutItsExtension() {
+        assertEquals("Storytelling with Data", AiRunning.shownBook("Storytelling with Data.pdf"));
+        assertEquals("Book.v2 final", AiRunning.shownBook("Book.v2 final"));
+        assertEquals("README", AiRunning.shownBook("README"));
+        assertEquals("", AiRunning.shownBook(null));
+    }
 }
