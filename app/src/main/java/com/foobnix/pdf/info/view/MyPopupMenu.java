@@ -13,6 +13,7 @@ import android.graphics.drawable.Drawable;
 import android.util.TypedValue;
 import android.view.ActionProvider;
 import android.view.ContextMenu;
+import android.view.Gravity;
 import android.view.MenuItem;
 import android.view.MenuItem.OnMenuItemClickListener;
 import android.view.SubMenu;
@@ -300,7 +301,13 @@ public class MyPopupMenu {
             });
 
 
-            p1.setAnchorView(anchor);
+            if (attachBelow != null && attachBelow != anchor) {
+                // placed from the bar, not the button: the AI button spins while a task runs,
+                // and a rotated view reports a moved position, so the menu used to land too high
+                anchorToBar(p1, anchor, attachBelow);
+            } else {
+                p1.setAnchorView(anchor);
+            }
 
 
             p1.setAdapter(a);
@@ -446,6 +453,33 @@ public class MyPopupMenu {
      * against the window's insets, which the reader's full-screen layout makes differ from where
      * the bar is drawn; measuring both on the screen does not depend on them.
      */
+    /**
+     * Anchors the menu to {@code bar} at the button's place along it. The place comes from
+     * layout positions, which a rotation or other transform of the button does not change.
+     */
+    private static void anchorToBar(ListPopupWindow p, View anchor, View bar) {
+        int left = 0;
+        View v = anchor;
+        while (v != bar) {
+            left += v.getLeft();
+            final ViewParent parent = v.getParent();
+            if (!(parent instanceof View)) {
+                p.setAnchorView(anchor);
+                return;
+            }
+            v = (View) parent;
+            left -= v.getScrollX();
+        }
+        p.setAnchorView(bar);
+        if (bar.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL) {
+            p.setDropDownGravity(Gravity.TOP | Gravity.RIGHT);
+            p.setHorizontalOffset(left + anchor.getWidth() - bar.getWidth());
+        } else {
+            p.setDropDownGravity(Gravity.TOP | Gravity.LEFT);
+            p.setHorizontalOffset(left);
+        }
+    }
+
     private static void stickBelow(final ListPopupWindow p, final View bar) {
         final ListView list = p.getListView();
         if (list == null) {

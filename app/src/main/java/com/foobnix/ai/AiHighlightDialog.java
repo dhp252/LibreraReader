@@ -146,7 +146,8 @@ public class AiHighlightDialog implements AiJobs.HighlightScreen, AiProgress.Tas
         view.addView(note);
 
         dialog = new AlertDialog.Builder(activity)
-                .setTitle(R.string.ai_key_passages)
+                // names the task: whole book or one chapter
+                .setTitle(AiNotifications.taskName(activity, key, AiRunning.bookOf(key)))
                 .setView(view)
                 .setPositiveButton(R.string.ai_task_hide, (d, w) -> AiProgress.detach(key, this))
                 .setNegativeButton(R.string.cancel, (d, w) -> {
