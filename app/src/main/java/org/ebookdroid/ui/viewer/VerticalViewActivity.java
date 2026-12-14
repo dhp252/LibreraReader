@@ -227,6 +227,9 @@ public class VerticalViewActivity extends AbstractActionActivity<VerticalViewAct
         getController().onResume();
         com.foobnix.stats.ReadingTracker.resumed(this);
         com.foobnix.eye.EyeMode.resumed(getController().getWrapperControlls().eyeHost);
+        // a pause without a stop (a permission prompt, a system dialog over the reader) never
+        // reaches onStart: auto-scroll stayed off while its button still showed it running
+        restoreAutoScroll();
         if (handler != null) {
             handler.removeCallbacks(closeRunnable);
         }
@@ -292,11 +295,17 @@ public class VerticalViewActivity extends AbstractActionActivity<VerticalViewAct
             LOG.e(e);
         }
 
+        restoreAutoScroll();
+
+    }
+
+    /** Starts the auto-scroll that onPause stopped, once. */
+    private void restoreAutoScroll() {
         if (needToRestore) {
+            needToRestore = false;
             AppState.get().isAutoScroll = true;
             getController().getListener().onAutoScroll();
         }
-
     }
 
     @Override
