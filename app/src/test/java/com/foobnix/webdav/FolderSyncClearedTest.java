@@ -136,7 +136,7 @@ public class FolderSyncClearedTest {
         fullSync(tablet);
         // the tablet makes a new X-ray after the clear
         write(tablet, assist(2), "{\"xray:9\":{\"t\":" + (CLEAR + 5000) + "}}", CLEAR + 5000);
-        write(tablet, ai(2), "{\"updated\":" + (CLEAR + 5000) + "}", CLEAR + 5000);
+        write(tablet, ai(2), "{\"updated\":" + (CLEAR + 5000) + ",\"summaries\":[{\"key\":\"c1\",\"time\":" + (CLEAR + 5000) + "}]}", CLEAR + 5000);
         fullSync(tablet);
         fullSync(phone);
         assertTrue(has(phone, assist(2)));
@@ -189,6 +189,79 @@ public class FolderSyncClearedTest {
         assertNull(remote.get("profile.Librera/" + ai(1)));
         assertTrue(has(tablet, ai(2)));
         assertTrue(remote.get("profile.Librera/" + ai(2)) != null);
+    }
+
+    @Test
+    public void aSummaryAddedToAnOldFileBringsBackNoClearedOne() throws Exception {
+        write(phone, ai(5), "{\"updated\":" + OLD + ",\"summaries\":[{\"key\":\"c1\",\"time\":" + OLD + "}]}", OLD);
+        library2();
+        clearAllOnPhone();
+        // the tablet, before it heard of the clear, made summary c2 on top of its old file
+        write(tablet, ai(5), "{\"updated\":" + (CLEAR + 7000) + ",\"summaries\":[{\"key\":\"c1\",\"time\":" + OLD
+                + "},{\"key\":\"c2\",\"time\":" + (CLEAR + 7000) + "}]}", CLEAR + 7000);
+        fullSync(tablet);
+        fullSync(phone);
+        for (String text : new String[]{read(tablet, ai(5)), read(phone, ai(5)), remote.get("profile.Librera/" + ai(5))}) {
+            final JSONObject o = new JSONObject(text);
+            assertEquals(1, o.getJSONArray("summaries").length());
+            assertEquals("c2", o.getJSONArray("summaries").getJSONObject(0).getString("key"));
+        }
+    }
+
+    /** {@link #library} after a file of the test was written on the phone. */
+    private void library2() throws IOException {
+        for (int i = 0; i < 15; i++) {
+            if (i != 5) {
+                write(phone, ai(i), "{\"updated\":" + OLD + "}", OLD);
+            }
+            write(phone, assist(i), "{\"xray:1\":{\"t\":" + OLD + "}}", OLD);
+        }
+        fullSync(phone);
+        fullSync(tablet);
+    }
+
+    @Test
+    public void aClearMadeOfflineKeepsWhatAnotherDeviceAddedMeanwhile() throws Exception {
+        library();
+        // the phone clears book 3 with the server out of reach: its copies are marked to be deleted
+        AiClears.note(phone, "Book3.epub.json", CLEAR);
+        remote.offline = true;
+        plain(phone).deletePaths(java.util.Arrays.asList(ai(3), assist(3)));
+        remote.offline = false;
+        remote.clock = CLEAR + 1000;
+        // meanwhile the tablet, which has not heard of the clear, adds an X-ray chapter
+        write(tablet, assist(3), "{\"xray:1\":{\"t\":" + OLD + "},\"xray:7\":{\"t\":" + (CLEAR + 3000) + "}}", CLEAR + 3000);
+        plain(tablet).syncPaths(Collections.singletonList(assist(3)));
+        fullSync(phone);
+        fullSync(tablet);
+        for (String text : new String[]{read(phone, assist(3)), read(tablet, assist(3)), remote.get("profile.Librera/" + assist(3))}) {
+            final JSONObject o = new JSONObject(text);
+            assertTrue(o.has("xray:7"));
+            assertFalse(o.has("xray:1"));
+        }
+        assertFalse(has(phone, ai(3)));
+        assertNull(remote.get("profile.Librera/" + ai(3)));
+    }
+
+    @Test
+    public void aCopyCheckedOnceIsNotReadAgainUntilTheClearsChange() throws IOException {
+        library();
+        clearAllOnPhone();
+        write(tablet, assist(2), "{\"xray:9\":{\"t\":" + (CLEAR + 5000) + "}}", CLEAR + 5000);
+        fullSync(tablet);
+        // an old item slipped into the file without changing its time or size is not looked for...
+        final int size = read(tablet, assist(2)).length();
+        String same = "{\"x\":{\"t\":" + OLD + ",\"p\":\"\"}}";
+        same = same.replace("\"\"}}", "\"" + new String(new char[size - same.length()]).replace('\0', 'x') + "\"}}");
+        assertEquals(size, same.length());
+        write(tablet, assist(2), same, CLEAR + 5000);
+        new File(tablet, assist(2)).setLastModified(new File(tablet, assist(2)).lastModified());
+        fullSync(tablet);
+        assertTrue(read(tablet, assist(2)).contains("\"x\""));
+        // ...until a new clear: then every copy is read once
+        AiClears.note(tablet, "Other.epub.json", CLEAR + 9000);
+        fullSync(tablet);
+        assertFalse(has(tablet, assist(2)));
     }
 
     @Test

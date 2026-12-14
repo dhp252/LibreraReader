@@ -70,11 +70,26 @@ public class AiClearsTest {
     @Test
     public void aiFileGoesWholeByItsUpdatedTime() {
         final String old = "{\"updated\":90,\"summaries\":[]}";
-        final String fresh = "{\"updated\":110,\"summaries\":[]}";
+        final String fresh = "{\"updated\":110,\"summaries\":[{\"key\":\"c1\",\"time\":105}]}";
         assertNull(AiClears.keep("ai/A.epub.json", old, 100));
         assertSame(fresh, AiClears.keep("ai/A.epub.json", fresh, 100));
+        assertNull("written after, but nothing in it is", AiClears.keep("ai/A.epub.json", "{\"updated\":110,\"summaries\":[]}", 100));
         assertNull("no time at all is old", AiClears.keep("ai/A.epub.json", "{\"summaries\":[]}", 100));
         assertNull(AiClears.keep("device.X/ai/A.epub.json", old, 100));
+    }
+
+    @Test
+    public void aiFileRewrittenAfterTheClearLosesItsOlderSummariesAndPassages() throws Exception {
+        // a device that had not heard of the clear added summary c2 to its old file
+        final String text = "{\"version\":2,\"updated\":130,\"goal\":\"exam\","
+                + "\"summaries\":[{\"key\":\"c1\",\"time\":50},{\"key\":\"c2\",\"time\":130}],"
+                + "\"highlights\":[{\"key\":\"c1\",\"time\":60,\"quotes\":[]}]}";
+        final JSONObject kept = new JSONObject(AiClears.keep("ai/A.epub.json", text, 100));
+        assertEquals(1, kept.getJSONArray("summaries").length());
+        assertEquals("c2", kept.getJSONArray("summaries").getJSONObject(0).getString("key"));
+        assertEquals(0, kept.getJSONArray("highlights").length());
+        assertEquals("exam", kept.getString("goal"));
+        assertEquals(130, kept.getLong("updated"));
     }
 
     @Test

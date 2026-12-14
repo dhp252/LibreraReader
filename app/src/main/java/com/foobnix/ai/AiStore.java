@@ -408,8 +408,8 @@ public class AiStore {
                         folders.add(new File(folder, FOLDER));
                     }
                 }
-                // a copy written before the reader cleared the book's AI results is not shown, nor
-                // built on: it goes at the next sync (AiClears)
+                // what was written before the reader cleared the book's AI results is not shown,
+                // nor built on: it goes at the next sync (AiClears)
                 final long clearedAt = AiClears.clearedAt(profile, FOLDER + "/" + name);
                 for (File folder : folders) {
                     final File file = new File(folder, name);
@@ -417,10 +417,15 @@ public class AiStore {
                         continue;
                     }
                     try {
-                        final Book book = Book.fromJson(read(file));
-                        if (clearedAt > 0 && book.updated < clearedAt) {
-                            continue;
+                        String text = read(file);
+                        if (clearedAt > 0) {
+                            // without the summaries and key passages made before the clear
+                            text = AiClears.keep(FOLDER + "/" + name, text, clearedAt);
+                            if (text == null) {
+                                continue;
+                            }
                         }
+                        final Book book = Book.fromJson(text);
                         if (newest == null || book.updated > newest.updated) {
                             newest = book;
                         }

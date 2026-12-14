@@ -23,5 +23,5 @@
     <string name="clear_ai_all_keep">Your AI settings and lens, your own highlights and pen marks, bookmarks and reading positions stay.</string>
     <string name="clear_ai_all_do">Clear all</string>
     <string name="clear_ai_all_done">AI results of every book cleared</string>
-    <string name="clear_ai_all_done_server">AI results of every book cleared here. The server\'s copies go in the sync that is running now.</string>
+    <string name="clear_ai_all_done_server">AI results of every book cleared here. The server\'s copies go in a sync that starts now (or right after the one running).</string>
 </resources>

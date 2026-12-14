@@ -37,8 +37,10 @@ import java.util.TreeMap;
  * <p>
  * The sync asks it for every file ({@link #forFolder}, {@link FolderSync#withCleared}): a copy
  * here or on the server written before the clear is deleted wherever it is, whatever the guard
- * against mass deletion would say, and a file merged by item loses the items older than the
- * clear ({@link #keep}). It needs no list of what was deleted, so a device that never saw the
+ * against mass deletion would say, and a file that holds newer results too loses the older ones
+ * ({@link #keep}: items by their {@code t}, a book's summaries and key passages by their
+ * {@code time}). {@link AiStore#load} reads a book's AI file the same way, so no new result is
+ * written on top of cleared ones. It needs no list of what was deleted, so a device that never saw the
  * clear, one on an older version that uploads its old copy, or a copy in an old folder, all end
  * the same way at the next sync of a device on this version.
  * <p>
@@ -189,7 +191,7 @@ public final class AiClears {
             return text;
         }
         if (isAiFile(path)) {
-            return o.optLong("updated", 0) >= clearedAt ? text : null;
+            return keepAiFile(o, text, clearedAt);
         }
         final boolean library = keyOf(path).startsWith("@");
         final JSONObject out = new JSONObject();
@@ -223,6 +225,45 @@ public final class AiClears {
         return key == null || !key.startsWith("@");
     }
 
+    /**
+     * A book's AI file ({@link AiStore}): gone when it was last written before the clear; else
+     * without the summaries and key passage chapters made before it (each has its {@code time}):
+     * a device that had not heard of the clear and added a result rewrote the old ones with a new
+     * {@code updated}. Gone when nothing but the reading goal's absence is left.
+     */
+    private static String keepAiFile(JSONObject o, String text, long clearedAt) {
+        if (o.optLong("updated", 0) < clearedAt) {
+            return null;
+        }
+        boolean dropped = false;
+        boolean left = o.has("goal");
+        for (String list : new String[]{"summaries", "highlights"}) {
+            final org.json.JSONArray entries = o.optJSONArray(list);
+            if (entries == null) {
+                continue;
+            }
+            final org.json.JSONArray kept = new org.json.JSONArray();
+            for (int i = 0; i < entries.length(); i++) {
+                final JSONObject entry = entries.optJSONObject(i);
+                if (entry != null && entry.optLong("time", 0) >= clearedAt) {
+                    kept.put(entry);
+                } else {
+                    dropped = true;
+                }
+            }
+            left |= kept.length() > 0;
+            try {
+                o.put(list, kept);
+            } catch (JSONException e) {
+                throw new IllegalStateException(e);
+            }
+        }
+        if (!left) {
+            return null;
+        }
+        return dropped ? o.toString() : text;
+    }
+
     /** What the sync asks of the clears in a profile folder ({@link FolderSync#withCleared}). */
     public static FolderSync.Cleared forFolder(File profile) {
         final Map<String, Long> clears = read(profile);
@@ -244,6 +285,11 @@ public final class AiClears {
             public boolean goneByTime(String relativePath) {
                 return AiClears.goneByTime(relativePath);
             }
+
+            @Override
+            public String signature() {
+                return clears.toString();
+            }
         };
     }
 
@@ -261,7 +307,7 @@ public final class AiClears {
         }
         final File file = new File(profile, FILE);
         synchronized (AiClears.class) {
-            final long modified = file.lastModified();
+            long modified = file.lastModified();
             final long size = file.length();
             if (file.equals(cachedFile) && modified == cachedModified && size == cachedSize) {
                 return cached;
@@ -270,7 +316,10 @@ public final class AiClears {
             try {
                 clears = file.isFile() ? Collections.unmodifiableMap(parse(readText(file))) : Collections.<String, Long>emptyMap();
             } catch (IOException e) {
+                com.foobnix.android.utils.LOG.d("AiClears", "unreadable", file, e.getMessage());
                 clears = Collections.emptyMap();
+                // read again next time
+                modified = -1;
             }
             cachedFile = file;
             cachedModified = modified;

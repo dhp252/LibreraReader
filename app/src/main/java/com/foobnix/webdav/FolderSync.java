@@ -119,7 +119,18 @@ public class FolderSync {
         default boolean goneByTime(String relativePath) {
             return true;
         }
+
+        /**
+         * Changes whenever the clears change. A full sync reads every copy here once per change;
+         * otherwise only the copies written or brought since the last sync.
+         */
+        default String signature() {
+            return "";
+        }
     }
+
+    /** In the state: the clears ({@link Cleared#signature}) the last full sync checked every file against. Hidden: never a file. */
+    static final String CLEARED_STATE = ".cleared";
 
     /** State of one file as of the last sync. */
     static class Record {
@@ -218,6 +229,8 @@ public class FolderSync {
     private String[] retired = new String[0];
     private Merger merger;
     private Cleared cleared;
+    /** This run reads every copy here against the clears: they changed since the last full sync. */
+    private boolean checkAllCleared;
 
     /**
      * @param remoteRoot folder on the server relative to the client root, "" for the root itself
@@ -309,6 +322,9 @@ public class FolderSync {
 
         final Result result = new Result();
         keepFromMassDeletion(state, localFiles, remoteFiles, remoteMissing, result);
+        final String clears = cleared == null ? null : cleared.signature();
+        final Record checked = state.get(CLEARED_STATE);
+        checkAllCleared = clears != null && (checked == null || !clears.equals(checked.remoteTag));
         int done = 0;
         try {
             for (String path : paths) {
@@ -322,7 +338,11 @@ public class FolderSync {
                     saveState(state);
                 }
             }
+            if (clears != null && result.errors.isEmpty()) {
+                state.put(CLEARED_STATE, new Record(0, 0, clears, 0));
+            }
         } finally {
+            checkAllCleared = false;
             saveState(state);
         }
         return result;
@@ -528,10 +548,13 @@ public class FolderSync {
     private void syncOne(String path, File local, WebDavClient.Entry remoteEntry, Map<String, Record> state,
                          Result result, boolean deletes) throws IOException {
         Record last = state.get(path);
+        final long clearedAt = cleared == null ? 0 : cleared.clearedAt(path);
         if (last != null && PENDING_DELETE.equals(last.remoteTag)) {
             // deleted here and there by the reader while the server was out of reach (deletePaths):
-            // the server's copy goes first, in any kind of run; a file made here since is new
-            if (remoteEntry != null) {
+            // the server's copy goes first, in any kind of run; a file made here since is new.
+            // A cleared book's copy is left to the clear: another device may have added a result
+            // since, which a clear keeps (clearThere reads it)
+            if (remoteEntry != null && clearedAt <= 0) {
                 remote.delete(remotePath(path));
                 result.deletedRemote++;
                 remoteEntry = null;
@@ -540,9 +563,16 @@ public class FolderSync {
             dropBase(path);
             last = null;
         }
-        final long clearedAt = cleared == null ? 0 : cleared.clearedAt(path);
         if (clearedAt > 0) {
-            local = clearHere(path, local, clearedAt, result);
+            // a copy here is read when the clears changed, or when it is new or changed since
+            // the last sync; else only its modified time is looked at (a library of results made
+            // after a clear is not read again at every sync)
+            final boolean localNew = local != null && (last == null
+                    || local.lastModified() != last.localModified || local.length() != last.localSize);
+            final boolean oldByTime = local != null && local.lastModified() < clearedAt && cleared.goneByTime(path);
+            if (checkAllCleared || localNew || oldByTime) {
+                local = clearHere(path, local, clearedAt, result);
+            }
             remoteEntry = clearThere(path, remoteEntry, clearedAt, last, state, result);
             last = state.get(path);
         }

@@ -11,6 +11,8 @@
 #   --include-leftovers  also queue books whose only gaps are in a few chapters earlier agents left out
 # Books the reader cleared in the app (profile/ai-cleared.json: the book's file name, or "*" for every
 # book) are not filled again unless named with --book: the reader removed their AI results on purpose.
+# A cleared book counts as cleared while the server has no AI file for it; once the reader makes results
+# for it again, or for a book added to Books/ after a clear of every book, it is planned as usual.
 # Writes <work>/queue/q<i>.json (one per lane) and <work>/queue/plan.json, and the marker files
 # FEATURES / REPLACE / UPGRADE_V1 in each book's work dir (stale markers are removed).
 import sys, os, json, re, subprocess, time, argparse, shutil, hashlib
@@ -56,9 +58,14 @@ for place in [p for kind in ('ai', 'assist') for p in places(kind)]:
     for e in json.loads(r.stdout or '[]'): seen[e['Name']] = max(seen.get(e['Name'], ''), e['ModTime'])
 for b in books: b['fn'] = app_file(os.path.basename(b['Path'])); b['seen'] = seen.get(b['fn'], '')
 # AI results the reader cleared in the app: {"<book file name>" | "*": {"t": ms}} (AiClears in the app)
-r = rc('cat', f'{ROOT}/{PROF}/ai-cleared.json', check=False)
-try: cleared = {k for k, v in json.loads(r.stdout).items() if isinstance(v, dict) and v.get('t')} if r.returncode == 0 and r.stdout.strip() else set()
-except ValueError: cleared = set()
+r = rc('lsjson', f'{ROOT}/{PROF}', '--files-only', '--include', 'ai-cleared.json')
+cleared = {}
+if json.loads(r.stdout or '[]'):
+    r = rc('cat', f'{ROOT}/{PROF}/ai-cleared.json')
+    try: cleared = {k: int(v['t']) for k, v in json.loads(r.stdout).items() if isinstance(v, dict) and v.get('t')}
+    except (ValueError, TypeError, KeyError): raise SystemExit('STOP: ai-cleared.json cannot be read: tell the user, fill nothing')
+def mtime_ms(e): return int((time.mktime(time.strptime(e['ModTime'][:19], '%Y-%m-%dT%H:%M:%S')) - time.timezone) * 1000)
+def cleared_at(b): return max(cleared.get(b['fn'], 0), cleared.get('*', 0) if mtime_ms(b) < cleared.get('*', 0) else 0)
 books.sort(key=lambda b: (b['seen'] == '', '' if not b['seen'] else ''.join(chr(255 - ord(c)) for c in b['seen']),
                           ''.join(chr(255 - ord(c)) for c in b['ModTime'])))
 if a.book:
@@ -66,8 +73,10 @@ if a.book:
     if not books: raise SystemExit(f'no book under Books/ matches {a.book}')
 cleared_skip = []
 if not a.book and cleared:
-    cleared_skip = [b['Path'] for b in books if '*' in cleared or b['fn'] in cleared]
-    books = [b for b in books if not ('*' in cleared or b['fn'] in cleared)]
+    # still cleared: no AI file of the book on the server since (seen is the newest ai/assist file)
+    still = lambda b: cleared_at(b) > 0 and not b['seen']
+    cleared_skip = [b['Path'] for b in books if still(b)]
+    books = [b for b in books if not still(b)]
 
 def wdir(rel): return os.path.join(WORK, 'books', re.sub(r'[^\w.-]+', '_', rel)[:80] + '-' + hashlib.md5(rel.encode()).hexdigest()[:6])
 

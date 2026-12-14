@@ -215,6 +215,24 @@ public class WebDav {
         }
     }
 
+    /**
+     * A full sync that starts after the one running now, if one is (a queued one, not yet
+     * started, is replaced by it): what changed meanwhile is synced, not only what the running
+     * one saw ("Clear AI results of all books": the running sync has the old list of clears).
+     */
+    public static void runSyncAfterCurrent(Context c) {
+        try {
+            if (!isEnabled(c)) {
+                return;
+            }
+            SyncEvents.fullQueued();
+            final OneTimeWorkRequest request = new OneTimeWorkRequest.Builder(WebDavSyncWorker.class).build();
+            WorkManager.getInstance(c).enqueueUniqueWork(WORK_NAME, ExistingWorkPolicy.APPEND_OR_REPLACE, request);
+        } catch (Exception e) {
+            LOG.e(e);
+        }
+    }
+
     /** A full sync is running: it holds the lock, and brings the positions itself. */
     private static volatile boolean fullSyncRunning;
 

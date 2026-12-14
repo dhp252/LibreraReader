@@ -244,17 +244,21 @@ public final class ClearAi {
                 final File profile = AppProfile.SYNC_FOLDER_PROFILE;
                 AiClears.note(profile, AiClears.ALL, now);
                 deleteAllHere(profile, now);
-                stopBatches(app);
-                deleteTree(AiParts.folder(app));
                 com.foobnix.android.utils.IO.invalidateCache();
             } catch (Exception e) {
                 LOG.e(e);
                 error = e.getMessage() == null ? e.toString() : e.getMessage();
             }
             if (error == null && webdav) {
-                // the sync deletes the server's copies and tells the other devices (AiClears)
-                WebDav.runSyncService(app, true);
+                // the sync deletes the server's copies and tells the other devices (AiClears);
+                // after one running now, which still had the old list
+                WebDav.runSyncAfterCurrent(app);
             }
+            // the provider's batches are asked to stop behind the dialog (each call may wait for the network)
+            new Thread(() -> {
+                stopBatches(app);
+                deleteTree(AiParts.folder(app));
+            }, "@T clear all AI batches").start();
             final String failed = error;
             a.runOnUiThread(() -> {
                 try {
