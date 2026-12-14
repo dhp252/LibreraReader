@@ -20,13 +20,10 @@ final class EyeGaze {
     private int rotation = -1;
     private GazeModel model;
     private GazeGeometry geometry;
-    /** The head the point is put through, smoothed ({@link EyeRules#HEAD_SMOOTH}); null when lost. */
-    private float[] head;
+    /** The smoothed head and screen point, kept through a blink ({@link GazeTrack}). */
+    private final GazeTrack track = new GazeTrack();
     private final BottomTopTurn turn = new BottomTopTurn();
     private final ScrollZones zones = new ScrollZones();
-    private float sx = Float.NaN;
-    private float sy = Float.NaN;
-    private long lastT = -1;
     // re-zero from a page turn: the gaze y in the first moments of the page
     private long pageAt = -1;
     private final List<float[]> pageStart = new ArrayList<>();
@@ -43,11 +40,9 @@ final class EyeGaze {
         rotation = r;
         model = load(r);
         geometry = GazeGeometry.of(screenMm[0], screenMm[1], r);
-        head = null;
-        sx = Float.NaN;
-        sy = Float.NaN;
+        track.forget();
         turn.pageShown(-1, -1);
-        zones.update(Float.NaN, 0);
+        zones.reset();
         return true;
     }
 
@@ -74,6 +69,8 @@ final class EyeGaze {
 
     void setModel(GazeModel m) {
         model = m;
+        // the point of the model before is not this one's
+        track.forget();
         save(rotation, m);
     }
 
@@ -85,45 +82,22 @@ final class EyeGaze {
     /**
      * The smoothed screen point of the frame's gaze: {x, y}, NaN when there is no good model or
      * the frame cannot say ({@code usable} false: no face, eyes closed, the reader not looking).
+     * {@link #x} and {@link #y} keep the last point through such a frame for a moment
+     * ({@link GazeTrack}), so a blink does not start the zones or the last-lines dwell again.
      */
     float[] predict(FaceFrame f, boolean usable) {
-        final long dt = lastT < 0 ? 0 : f.t - lastT;
-        lastT = f.t;
-        final float[] now = usable ? GazeGeometry.head(f) : null;
-        if (!hasModel() || now == null || geometry == null) {
-            head = null;
-            sx = Float.NaN;
-            sy = Float.NaN;
-            return new float[]{sx, sy};
+        if (track.update(f, usable, hasModel() ? model : null, geometry)) {
+            return new float[]{track.x(), track.y()};
         }
-        if (head == null) {
-            head = now;
-        } else {
-            final float h = EyeRules.alpha(EyeRules.HEAD_SMOOTH, dt);
-            for (int i = 0; i < head.length; i++) {
-                head[i] += h * (now[i] - head[i]);
-            }
-        }
-        final float[] p = model.point(GazeModel.features(f), head, geometry);
-        final float x = p[0];
-        final float y = p[1];
-        if (Float.isNaN(sy)) {
-            sx = x;
-            sy = y;
-        } else {
-            final float a = EyeRules.alpha(EyeRules.POSE_SMOOTH, dt);
-            sx += a * (x - sx);
-            sy += a * (y - sy);
-        }
-        return new float[]{sx, sy};
+        return new float[]{Float.NaN, Float.NaN};
     }
 
     float x() {
-        return sx;
+        return track.x();
     }
 
     float y() {
-        return sy;
+        return track.y();
     }
 
     /** Book mode: a page came at {@code t}. */
@@ -136,7 +110,7 @@ final class EyeGaze {
 
     /** Book mode: whether the last lines then the top say "next page" now. */
     boolean bookTurn(long t, Boolean secondPage) {
-        return turn.update(t, sy, sx, secondPage);
+        return turn.update(t, track.y(), track.x(), secondPage);
     }
 
     boolean isArmed() {
@@ -161,8 +135,10 @@ final class EyeGaze {
             return false;
         }
         final long in = t - pageAt;
-        if (in >= EyeRules.NUDGE_FROM_MS && in <= EyeRules.NUDGE_TO_MS && looking && !Float.isNaN(sy)) {
-            pageStart.add(new float[]{sy});
+        // only frames that saw the eyes: a point kept through a blink is not a new look
+        if (in >= EyeRules.NUDGE_FROM_MS && in <= EyeRules.NUDGE_TO_MS && looking && track.isFresh()
+                && !Float.isNaN(track.y())) {
+            pageStart.add(new float[]{track.y()});
         }
         if (in <= EyeRules.NUDGE_TO_MS) {
             return false;
@@ -182,7 +158,22 @@ final class EyeGaze {
 
     /** Scroll mode with auto-scroll running: the speed factor for the gaze now. */
     float scrollFactor(long dtMs) {
-        return zones.update(sy, dtMs);
+        return zones.update(track.y(), dtMs);
+    }
+
+    /** Auto-scroll stopped, or the reader left: the zones start again from the set speed. */
+    void resetScroll() {
+        zones.reset();
+    }
+
+    /**
+     * The frames stop (the reader off screen, the camera lost): the point, the zones and book
+     * mode's dwell and armed turn go; the page and its time stay.
+     */
+    void lost() {
+        track.forget();
+        zones.reset();
+        turn.disarm();
     }
 
     ScrollZones.Zone zone() {

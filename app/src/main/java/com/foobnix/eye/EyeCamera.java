@@ -84,6 +84,7 @@ final class EyeCamera {
     private long lastFrame;
     private Bitmap frameBitmap;
     private Bitmap uprightBitmap;
+    private Canvas uprightCanvas;
     private final Matrix turn = new Matrix();
 
     private volatile int fps = EyeRules.PRESENCE_FPS;
@@ -137,7 +138,9 @@ final class EyeCamera {
         future.addListener(() -> {
             try {
                 provider = future.get();
-                if (running) {
+                // a stop and start before the provider came leave two of these waiting: bind once,
+                // or the first analysis stays bound (the camera on) with nothing left to unbind it
+                if (running && analysis == null) {
                     bind();
                 }
             } catch (Exception e) {
@@ -376,6 +379,7 @@ final class EyeCamera {
         final int[] size = CameraMath.upright(w, h, rot);
         if (uprightBitmap == null || uprightBitmap.getWidth() != size[0] || uprightBitmap.getHeight() != size[1]) {
             uprightBitmap = Bitmap.createBitmap(size[0], size[1], Bitmap.Config.ARGB_8888);
+            uprightCanvas = new Canvas(uprightBitmap);
         }
         turn.reset();
         turn.postRotate(rot);
@@ -390,7 +394,7 @@ final class EyeCamera {
                 turn.postTranslate(0, w);
                 break;
         }
-        new Canvas(uprightBitmap).drawBitmap(source, turn, null);
+        uprightCanvas.drawBitmap(source, turn, null);
         return uprightBitmap;
     }
 

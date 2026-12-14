@@ -16,13 +16,16 @@ public final class ScrollZones {
     /** How long the gaze has been in the top zone, ms (it waits from {@link EyeRules#SCROLL_TOP_DWELL_MS}). */
     private long topMs;
 
-    /** @param y the gaze's screen y, NaN when not known (the factor goes back to 1) */
+    /**
+     * @param y    the gaze's screen y, NaN when not known (the factor goes back to 1)
+     * @param dtMs the time since the last call; more than {@link EyeRules#SCROLL_MAX_STEP_MS}
+     *             counts as that (frames stopped for a while: no jump of the speed)
+     */
     public float update(float y, long dtMs) {
-        final float dt = Math.max(0, dtMs) / 1000f;
+        final long step = Math.max(0, Math.min(dtMs, EyeRules.SCROLL_MAX_STEP_MS));
+        final float dt = step / 1000f;
         if (Float.isNaN(y)) {
-            zone = Zone.MIDDLE;
-            factor = 1;
-            topMs = 0;
+            reset();
             return factor;
         }
         switch (zone) {
@@ -44,7 +47,7 @@ public final class ScrollZones {
                 }
                 break;
         }
-        topMs = zone == Zone.TOP ? topMs + Math.max(0, dtMs) : 0;
+        topMs = zone == Zone.TOP ? topMs + step : 0;
         switch (zone) {
             case TOP:
                 if (topMs >= EyeRules.SCROLL_TOP_DWELL_MS) {
@@ -61,6 +64,13 @@ public final class ScrollZones {
                 break;
         }
         return factor;
+    }
+
+    /** Back to the middle at the set speed (auto-scroll stopped, the gaze lost). */
+    public void reset() {
+        zone = Zone.MIDDLE;
+        factor = 1;
+        topMs = 0;
     }
 
     public Zone zone() {

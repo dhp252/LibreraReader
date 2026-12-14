@@ -14,14 +14,26 @@ public final class BottomTopTurn {
     private long bottomSince = -1;
     private boolean armed;
     private long leftBottomAt = -1;
+    /** The last {@link #update}, -1 before the first. */
+    private long lastAt = -1;
 
     /** A page was shown at {@code t}; {@code expectedMs} how long it should take, -1 = not known. */
     public void pageShown(long t, long expectedMs) {
         pageAt = t;
         this.expectedMs = expectedMs;
+        disarm();
+    }
+
+    /**
+     * Forgets the last lines' dwell and the armed turn; the page and its time stay. For when the
+     * frames stop (the reader left the book, the screen went off): what the eyes did before says
+     * nothing about what they do after.
+     */
+    public void disarm() {
         bottomSince = -1;
         armed = false;
         leftBottomAt = -1;
+        lastAt = -1;
     }
 
     /** Whether the page has been shown long enough for a gaze turn. */
@@ -42,8 +54,23 @@ public final class BottomTopTurn {
      * @return true once, when the page should turn
      */
     public boolean update(long t, float y, float x, Boolean secondPage) {
+        if (lastAt >= 0 && t - lastAt > EyeRules.JUMP_MS) {
+            // no frame for longer than the jump may take: the dwell and the armed turn are over
+            disarm();
+        }
+        lastAt = t;
         if (Float.isNaN(y)) {
             bottomSince = -1;
+            if (armed) {
+                // eyes that went off the page left the last lines too: armed only for the jump's
+                // time, or coming back to the top lines much later would turn the page
+                if (leftBottomAt < 0) {
+                    leftBottomAt = t;
+                } else if (t - leftBottomAt > EyeRules.JUMP_MS) {
+                    armed = false;
+                    leftBottomAt = -1;
+                }
+            }
             return false;
         }
         final boolean bottom = y >= EyeRules.BOTTOM_ZONE && (secondPage == null || secondPage);

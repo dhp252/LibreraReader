@@ -747,15 +747,33 @@ public class VerticalModeController extends DocumentController {
             return;
         }
         begin = System.currentTimeMillis();
+        final long frameMs = frameMs();
         t = new Thread(new Runnable() {
 
             @Override
             public void run() {
+                // one pixel per sleep as ever, but at most one step per display frame: faster
+                // speeds (and Eye mode's speed-up) move several pixels in one step (F-010)
+                final com.foobnix.eye.EyeScroll.Pacer pacer = new com.foobnix.eye.EyeScroll.Pacer();
                 while (AppState.get().isAutoScroll) {
                     boolean repeat = false;
 
                     long l = System.currentTimeMillis() - begin;
                     if (!AppState.get().isLoopAutoplay && l > TimeUnit.HOURS.toMillis(1)) {
+                        // the hour's limit stops it for real: left "on", the play button showed
+                        // it running (two taps to start again) and Eye mode kept following the gaze
+                        AppState.get().isAutoScroll = false;
+                        activity.runOnUiThread(new Runnable() {
+
+                            @Override
+                            public void run() {
+                                try {
+                                    ctr.getWrapperControlls().updateUI();
+                                } catch (Exception e) {
+                                    LOG.e(e);
+                                }
+                            }
+                        });
                         break;
                     }
 
@@ -769,8 +787,13 @@ public class VerticalModeController extends DocumentController {
                         }
                     }
                     // Eye mode (F-010) holds the scroll while the reader's eyes are at the top
-                    if (com.foobnix.eye.EyeScroll.factor() > 0) {
-                        auto();
+                    final float eye = com.foobnix.eye.EyeScroll.factor();
+                    if (eye > 0) {
+                        // at the end of a loop the step is the jump back to the top: never skipped
+                        final int px = repeat ? Math.max(1, pacer.take()) : pacer.take();
+                        if (px > 0) {
+                            auto(px);
+                        }
                     }
 
                     if (repeat) {
@@ -797,10 +820,9 @@ public class VerticalModeController extends DocumentController {
                             x = (x - x1) * (y2 - y1) / (x2 - x1) + y1;
 
                         }
-                        LOG.d("TEST", "Speed after" + x);
 
                         // Eye mode (F-010) speeds it up while the eyes are near the bottom
-                        Thread.sleep(com.foobnix.eye.EyeScroll.sleepMs(Math.max(AppState.MAX_SPEED - (int) x + 5, 5)));
+                        Thread.sleep(pacer.sleepMs(Math.max(AppState.MAX_SPEED - (int) x + 5, 5), eye, frameMs));
                     } catch (final InterruptedException e) {
                         e.printStackTrace();
                     }
@@ -812,7 +834,25 @@ public class VerticalModeController extends DocumentController {
         t.start();
     }
 
+    /** The display's frame time, ms: the auto-scroll never steps more often than the screen shows. */
+    private long frameMs() {
+        try {
+            final float hz = activity.getWindowManager().getDefaultDisplay().getRefreshRate();
+            if (hz >= 30 && hz <= 240) {
+                return Math.round(1000f / hz);
+            }
+        } catch (Exception e) {
+            LOG.e(e);
+        }
+        return 16;
+    }
+
     public void auto() {
+        auto(1);
+    }
+
+    /** One step of the auto-scroll: {@code px} pixels down, or back to the top in a loop. */
+    public void auto(final int px) {
         activity.runOnUiThread(new Runnable() {
 
             @Override
@@ -822,7 +862,7 @@ public class VerticalModeController extends DocumentController {
                     LOG.d("onScrollY 01");
                     onScrollY(0);
                 } else {
-                    ctr.getDocumentController().getView().scrollBy(0, 1);
+                    ctr.getDocumentController().getView().scrollBy(0, px);
                 }
             }
         });

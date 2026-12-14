@@ -422,6 +422,46 @@ public class GazeTest {
     }
 
     @Test
+    public void lookingAwayFromTheLastLinesDoesNotStayArmed() {
+        turn.pageShown(0, 4_000);
+        gaze(5_000, 0.5f);
+        gaze(1_200, 0.85f);
+        assertTrue(turn.isArmed());
+        // the eyes leave the page (not known) for a while, then come back to the top lines
+        assertEquals(0, gaze(3_000, Float.NaN));
+        assertFalse(turn.isArmed());
+        assertEquals(0, gaze(300, 0.1f));
+        // a blink on the way up is still the jump
+        gaze(1_200, 0.85f);
+        gaze(300, Float.NaN);
+        assertEquals(1, gaze(300, 0.1f));
+    }
+
+    @Test
+    public void framesThatStoppedDoNotLeaveTheTurnArmed() {
+        turn.pageShown(0, 4_000);
+        gaze(5_000, 0.5f);
+        gaze(1_200, 0.85f);
+        assertTrue(turn.isArmed());
+        // the screen went off on the last lines; an hour later the first frames cannot say yet,
+        // then the eyes are on the top lines of the same page: not a turn
+        t += 3_600_000;
+        assertEquals(0, gaze(300, Float.NaN));
+        assertEquals(0, gaze(300, 0.1f));
+        assertFalse(turn.isArmed());
+        // nor does a dwell go on across such a gap
+        gaze(600, 0.85f);
+        t += 60_000;
+        gaze(600, 0.85f);
+        assertFalse(turn.isArmed());
+        // and Eye mode's own pause disarms at once
+        gaze(1_200, 0.85f);
+        assertTrue(turn.isArmed());
+        turn.disarm();
+        assertEquals(0, gaze(300, 0.1f));
+    }
+
+    @Test
     public void twoPageViewCountsOnlyTheSecondPage() {
         turn.pageShown(0, 4_000);
         t = 5_000;
@@ -464,12 +504,206 @@ public class GazeTest {
     }
 
     @Test
-    public void scrollSleepFollowsTheFactor() {
-        EyeScroll.set(2);
-        assertEquals(10, EyeScroll.sleepMs(20));
-        EyeScroll.set(0);
-        assertEquals(50, EyeScroll.sleepMs(20));
-        EyeScroll.set(1);
-        assertEquals(20, EyeScroll.sleepMs(20));
+    public void aStalledFrameDoesNotJumpTheSpeed() {
+        final ScrollZones z = new ScrollZones();
+        z.update(0.85f, 100);
+        // a minute without frames is one step of at most a second, not a minute at the bottom
+        final float f = z.update(0.85f, 60_000);
+        assertEquals(1 + EyeRules.SCROLL_RAMP_PER_S * 1.1f, f, 0.01);
+        // at the top the late frame is a second there too: over the dwell, so the scroll waits...
+        final ScrollZones top = new ScrollZones();
+        assertEquals(0, top.update(0.1f, 60_000), E);
+        // ...and a reset starts again from the set speed in the middle
+        top.reset();
+        assertEquals(ScrollZones.Zone.MIDDLE, top.zone());
+        assertEquals(1, top.factor(), E);
+    }
+
+    // ------------------------------------------------------------------ the point from frame to frame
+
+    /** Frames every 100 ms of a reader looking at (0.5, y), into {@code track}; @return the last time. */
+    private static long look(GazeTrack track, GazeModel m, long from, long ms, float y) {
+        long at = from;
+        for (; at < from + ms; at += 100) {
+            assertTrue(track.update(looking(at, 0.5f, y, H0), true, m, G));
+        }
+        return at;
+    }
+
+    @Test
+    public void aBlinkKeepsTheGazePoint() {
+        final GazeModel m = GazeModel.fit(grid());
+        final GazeTrack track = new GazeTrack();
+        long at = look(track, m, 1_000, 1_000, 0.85f);
+        assertEquals(0.85f, track.y(), 0.01);
+        assertTrue(track.isFresh());
+        // a blink: three frames that cannot say (eyes closed, then no face for one)
+        for (int i = 0; i < 3; i++, at += 100) {
+            assertFalse(track.update(looking(at, 0.5f, 0.85f, H0), false, m, G));
+            assertFalse(track.isFresh());
+            assertEquals(0.85f, track.y(), 0.01);
+        }
+        assertFalse(track.update(new FaceFrame(), true, m, G));
+        // the eyes open again: the point goes on from where it was, smoothed, not from this frame alone
+        assertTrue(track.update(looking(at, 0.5f, 0.15f, H0), true, m, G));
+        assertTrue(track.y() > 0.3f && track.y() < 0.85f);
+    }
+
+    @Test
+    public void aKeptGapCountsInTheSmoothing() {
+        final GazeModel m = GazeModel.fit(grid());
+        // the same jump of the eyes, one frame after the last good one...
+        final GazeTrack near = new GazeTrack();
+        long at = look(near, m, 1_000, 1_000, 0.85f);
+        near.update(looking(at, 0.5f, 0.15f, H0), true, m, G);
+        // ...and after a blink of three frames: more time passed, so the point has moved further
+        final GazeTrack far = new GazeTrack();
+        at = look(far, m, 1_000, 1_000, 0.85f);
+        for (int i = 0; i < 3; i++, at += 100) {
+            far.update(looking(at, 0.5f, 0.85f, H0), false, m, G);
+        }
+        far.update(looking(at, 0.5f, 0.15f, H0), true, m, G);
+        assertTrue(far.y() < near.y() - 0.1f);
+    }
+
+    @Test
+    public void aLongGapForgetsTheGazePoint() {
+        final GazeModel m = GazeModel.fit(grid());
+        final GazeTrack track = new GazeTrack();
+        long at = look(track, m, 1_000, 1_000, 0.85f);
+        final long lost = at - 100 + EyeRules.GAZE_HOLD_MS;
+        for (; at <= lost; at += 100) {
+            track.update(looking(at, 0.5f, 0.85f, H0), false, m, G);
+            assertEquals(0.85f, track.y(), 0.01);
+        }
+        // a long blink, the reader gone: nothing is known any more
+        track.update(looking(at, 0.5f, 0.85f, H0), false, m, G);
+        assertTrue(Float.isNaN(track.y()));
+        assertTrue(Float.isNaN(track.x()));
+        // and the next look starts from its own frame
+        assertTrue(track.update(looking(at + 100, 0.5f, 0.15f, H0), true, m, G));
+        assertEquals(0.15f, track.y(), 0.01);
+    }
+
+    @Test
+    public void noModelNoPoint() {
+        final GazeTrack track = new GazeTrack();
+        assertFalse(track.update(looking(1_000, 0.5f, 0.5f, H0), true, null, G));
+        assertTrue(Float.isNaN(track.y()));
+        final GazeModel m = GazeModel.fit(grid());
+        look(track, m, 1_100, 500, 0.5f);
+        // the calibration went (another rotation): the point with it, at once
+        assertFalse(track.update(looking(1_600, 0.5f, 0.5f, H0), true, null, G));
+        assertTrue(Float.isNaN(track.y()));
+    }
+
+    @Test
+    public void aBlinkDoesNotStartTheScrollZonesAgain() {
+        final GazeModel m = GazeModel.fit(grid());
+        final GazeTrack track = new GazeTrack();
+        final ScrollZones z = new ScrollZones();
+        // reading the top lines: the scroll waits
+        long at = 1_000;
+        for (; at < 3_000; at += 100) {
+            track.update(looking(at, 0.5f, 0.1f, H0), true, m, G);
+            z.update(track.y(), 100);
+        }
+        assertEquals(0, z.factor(), E);
+        // a blink (two frames) must not let it run: before, the lost point put the factor back to 1
+        for (int i = 0; i < 2; i++, at += 100) {
+            track.update(looking(at, 0.5f, 0.1f, H0), false, m, G);
+            assertEquals(0, z.update(track.y(), 100), E);
+        }
+        // reading the bottom lines: the speed-up builds through blinks too
+        for (int i = 0; i < 100; i++, at += 100) {
+            track.update(looking(at, 0.5f, 0.9f, H0), i % 30 != 29, m, G);
+            z.update(track.y(), 100);
+        }
+        assertTrue(z.factor() > 1.8f);
+    }
+
+    @Test
+    public void aBlinkDoesNotStartTheLastLinesDwellAgain() {
+        final GazeModel m = GazeModel.fit(grid());
+        final GazeTrack track = new GazeTrack();
+        turn.pageShown(0, 4_000);
+        long at = 5_000;
+        // 0.6 s on the last lines, a blink, 0.5 s more: together over the dwell
+        for (int i = 0; i < 12; i++, at += 100) {
+            track.update(looking(at, 0.5f, 0.9f, H0), i != 6, m, G);
+            turn.update(at, track.y(), track.x(), null);
+        }
+        assertTrue(turn.isArmed());
+    }
+
+    // ------------------------------------------------------------------ the auto-scroll thread's side
+
+    @Test
+    public void aFactorNotRenewedGoesBackToTheSetSpeed() {
+        try {
+            EyeScroll.set(0, 10_000);
+            assertEquals(0, EyeScroll.factor(10_000 + EyeScroll.STALE_MS), E);
+            // the frames stopped (the camera taken, the analysis failing): not held for ever
+            assertEquals(1, EyeScroll.factor(10_000 + EyeScroll.STALE_MS + 1), E);
+            EyeScroll.set(2, 20_000);
+            assertEquals(2, EyeScroll.factor(20_100), E);
+            assertEquals(1, EyeScroll.factor(30_000), E);
+            // renewed in time it stays
+            EyeScroll.set(2, 21_000);
+            assertEquals(2, EyeScroll.factor(22_000), E);
+        } finally {
+            EyeScroll.set(1);
+        }
+    }
+
+    @Test
+    public void scrollStepsFollowTheFactor() {
+        final long frame = 16;
+        EyeScroll.Pacer p = new EyeScroll.Pacer();
+        // the set speed, slower than the screen's frames: a pixel per sleep, as it always was
+        assertEquals(1, p.take());
+        for (int i = 0; i < 5; i++) {
+            assertEquals(20, p.sleepMs(20, 1, frame));
+            assertEquals(1, p.take());
+        }
+        // eyes at the top: wait, nothing earned
+        assertEquals(EyeScroll.WAIT_MS, p.sleepMs(20, 0, frame));
+        assertEquals(0, p.take());
+        // twice the speed is under a frame per pixel: a frame's sleep, and its pixels in one step
+        p = new EyeScroll.Pacer();
+        p.take();
+        int px = 0;
+        long ms = 0;
+        for (int i = 0; i < 100; i++) {
+            final long sleep = p.sleepMs(20, 2, frame);
+            assertEquals(frame, sleep);
+            ms += sleep;
+            final int step = p.take();
+            assertTrue(step == 1 || step == 2);
+            px += step;
+        }
+        assertEquals(ms / 10f, px, 1);
+    }
+
+    @Test
+    public void theFastestScrollStepsOncePerFrame() {
+        // 5 ms a pixel at twice the speed: 400 pixels a second in about 60 steps, not 400
+        final EyeScroll.Pacer p = new EyeScroll.Pacer();
+        p.take();
+        int px = 0;
+        int steps = 0;
+        long ms = 0;
+        while (ms < 1_000) {
+            ms += p.sleepMs(5, 2, 16);
+            px += p.take();
+            steps++;
+        }
+        assertEquals(400, px, 8);
+        assertTrue(steps <= 63);
+        // a 120 Hz screen takes twice the steps
+        final EyeScroll.Pacer fast = new EyeScroll.Pacer();
+        assertEquals(8, fast.sleepMs(5, 2, 8));
+        // and a made-up base or frame time cannot stall or spin it
+        assertTrue(fast.sleepMs(0, 1, 0) >= 1);
     }
 }
