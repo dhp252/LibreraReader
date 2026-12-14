@@ -12,7 +12,8 @@ import com.foobnix.pdf.info.wrapper.DocumentController;
 
 /**
  * The ✦ button at the top of an open book, Layout A (DHP 2026-12-02): one level, every AI tool
- * under the heads This book / This chapter / Remember / Explore / More ({@link AiMenuRows}). A
+ * under the heads This book / This chapter / Remember / Explore / More, then a Danger zone that
+ * clears the book's or every book's results ({@link AiMenuRows}). A
  * row whose result is stored ends in a "Ready" pill; a task going on ends in a pill of its state
  * ("3 of 12", "Running", "Waiting", "Queued"); "Running now" at the top names a task going on
  * that has no row here (the book's summary, another book's task) (DHP 2026-12-09: "I want to know
@@ -223,10 +224,18 @@ public final class AiMenu {
                     row(menu, a, R.drawable.canvas_t31_ic_stored, R.string.canvas_t31_stored_title, null, null,
                             () -> com.foobnix.assist.readsyou.ReadsYou.showStored(a, dc));
                     break;
+                case HEAD_DANGER:
+                    head(menu, R.string.danger_zone);
+                    break;
                 case CLEAR_ALL:
                     // every stored AI result of the book, here and on the WebDAV server; it asks first
-                    row(menu, a, R.drawable.ic_annot_eraser, R.string.clear_ai_title, null, null,
-                            () -> ClearAi.ask(a, dc.getCurrentBook().getPath(), null));
+                    danger(row(menu, a, R.drawable.ic_annot_eraser, R.string.clear_ai_title, null, null,
+                            () -> ClearAi.ask(a, dc.getCurrentBook().getPath(), null)));
+                    break;
+                case CLEAR_EVERY_BOOK:
+                    // every book's, the same way (DHP 2026-12-14); it asks first
+                    danger(row(menu, a, R.drawable.ic_annot_eraser, R.string.clear_ai_all_title, null, null,
+                            () -> ClearAi.askAll(a, null)));
                     break;
             }
         }
@@ -247,17 +256,23 @@ public final class AiMenu {
      * the icons came from three sets. One set now, and the state in words (not the ✓ dropped on
      * 2026-12-01). DHP 2026-12-09: "· running…" after the name was cut off; it is a pill now.
      */
-    private static void row(MyPopupMenu menu, Activity a, int icon, int text, String busyKey, Boolean stored,
-                            Runnable open) {
+    private static MyPopupMenu.Menu row(MyPopupMenu menu, Activity a, int icon, int text, String busyKey, Boolean stored,
+                                        Runnable open) {
         final String status = busyKey != null ? pill(a, busyKey)
                 : Boolean.TRUE.equals(stored) ? a.getString(R.string.ai_menu_ready) : null;
-        menu.getMenu().add(text)
+        return menu.getMenu().add(text)
                 .setIcon(icon)
                 .status(status)
                 .setOnMenuItemClickListener(item -> {
                     open.run();
                     return true;
                 });
+    }
+
+    /** A row that deletes: name and icon in the danger colour, as on the library's book sheet. */
+    private static void danger(MyPopupMenu.Menu row) {
+        final int color = com.foobnix.canvas.CanvasLook.danger();
+        row.iconColor(color).textColor(color);
     }
 
     /** The key of the open book's first task of these kinds queued or running, else null. */

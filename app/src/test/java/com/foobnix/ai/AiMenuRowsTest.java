@@ -26,7 +26,8 @@ public class AiMenuRowsTest {
                 heads.add(r);
             }
         }
-        assertEquals(Arrays.asList(Row.HEAD_BOOK, Row.HEAD_CHAPTER, Row.HEAD_REMEMBER, Row.HEAD_EXPLORE, Row.HEAD_MORE), heads);
+        assertEquals(Arrays.asList(Row.HEAD_BOOK, Row.HEAD_CHAPTER, Row.HEAD_REMEMBER, Row.HEAD_EXPLORE, Row.HEAD_MORE,
+                Row.HEAD_DANGER), heads);
         assertEquals("the menu starts with the whole book (DHP 2026-12-02)", Row.HEAD_BOOK, AiMenuRows.main().get(0));
     }
 
@@ -40,8 +41,11 @@ public class AiMenuRowsTest {
         assertEquals(Arrays.asList(Row.HEAD_REMEMBER, Row.RECALL, Row.REVIEW_CHAPTER, Row.REVIEW_TODAY, Row.USE_IT,
                 Row.EDITION), rows.subList(14, 20));
         assertEquals(Arrays.asList(Row.HEAD_EXPLORE, Row.PATH, Row.TOPIC, Row.CONNECTIONS), rows.subList(20, 24));
-        assertEquals(Arrays.asList(Row.HEAD_MORE, Row.KEY_PASSAGE_TOOLS, Row.HOW_YOU_READ, Row.STORED, Row.CLEAR_ALL),
-                rows.subList(24, rows.size()));
+        assertEquals(Arrays.asList(Row.HEAD_MORE, Row.KEY_PASSAGE_TOOLS, Row.HOW_YOU_READ, Row.STORED),
+                rows.subList(24, 28));
+        // the clears last, under a head of their own (DHP 2026-12-14: it was not seen under More)
+        assertEquals(Arrays.asList(Row.HEAD_DANGER, Row.CLEAR_ALL, Row.CLEAR_EVERY_BOOK),
+                rows.subList(28, rows.size()));
     }
 
     @Test

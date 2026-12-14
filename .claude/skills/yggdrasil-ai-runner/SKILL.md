@@ -70,6 +70,9 @@ python3 -I SKILL/scripts/plan.py SKILL/scripts --work WORK [options]
 Feature names: `summary` (chapter summaries), `book` (@book summary), `highlights` (key passages),
 `skeleton`, `preq` (pre-questions), `xray`, `updated` (the book, updated).
 Order: books with existing ai/assist first (most recently changed), then the rest, newest file first.
+Books the reader cleared in the app ("Clear all AI results", "Clear AI results of all books": listed in
+`profile.*/ai-cleared.json`, `"*"` = every book) are left out and reported as `cleared`; only a
+`--book` naming one fills it again. Never write results for a cleared book the user did not name.
 
 The planner downloads and extracts each selected book once (cached in WORK/books/, the book file is
 deleted after extraction; `--refresh` redoes it), fetches the current server files, writes

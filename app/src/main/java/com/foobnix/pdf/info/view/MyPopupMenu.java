@@ -138,6 +138,12 @@ public class MyPopupMenu {
                 textView.setVisibility(TxtUtils.visibleIf(TxtUtils.isNotEmpty(stringRes)));
                 textView.setText(stringRes);
                 textView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20);
+                // a recycled row that was a danger row (textColor) gets the menu's colour back
+                if (textView.getTag(R.id.text1) == null) {
+                    textView.setTag(R.id.text1, textView.getTextColors());
+                } else {
+                    textView.setTextColor((ColorStateList) textView.getTag(R.id.text1));
+                }
 
                 // A head names what the rows under it choose between: set in caps, underlined,
                 // and out of reach of a tap. Rows come back recycled, so the plain ones undo it.
@@ -230,6 +236,10 @@ public class MyPopupMenu {
                     com.foobnix.canvas.dialogs.CanvasDialogs.menuRow(layout, item.isTitle,
                             TxtUtils.isNotEmpty(item.fontPath),
                             item.iconRes != R.mipmap.icon_pdf_pro && item.active == null && item.iconColor == null);
+                }
+                // last, over the theme's and the canvas look's ink (rows are recycled: set only where asked)
+                if (item.textColor != null && !item.isTitle) {
+                    textView.setTextColor(item.textColor);
                 }
                 if (item.isTitle) {
                     layout.setOnClickListener(null);
@@ -808,6 +818,8 @@ public class MyPopupMenu {
         Boolean active;
         /** A colour the row's icon is drawn in instead of the menu's (e.g. AI: result stored or not). */
         Integer iconColor;
+        /** A colour the row's name is written in instead of the menu's (a row that deletes). */
+        Integer textColor;
         String status;
         boolean smallIcon;
         String checkboxString;
@@ -884,6 +896,12 @@ public class MyPopupMenu {
         /** Draws the row's icon in {@code color}; null keeps the menu's colour. */
         public Menu iconColor(Integer color) {
             this.iconColor = color;
+            return this;
+        }
+
+        /** Writes the row's name in {@code color}; null keeps the menu's colour. */
+        public Menu textColor(Integer color) {
+            this.textColor = color;
             return this;
         }
 

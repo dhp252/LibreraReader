@@ -20,6 +20,7 @@ edit it.
   Books/                                the book files (EPUB, PDF, FB2...); read the text from here
   profile.<name>/                       one per reader profile, usually one
     .changed                            "something changed": overwrite after you write (step 7)
+    ai-cleared.json                     books whose AI results the reader cleared: never fill them on your own
     .shared/app-AI.json                 the app's AI settings; "answerLanguage" = language of results
     ai/<book>.json                      summaries and key passages of a book    → reference/ai-file.md
     ai/assist/<book>.json               the other features' results of a book   → reference/assist-file.md
@@ -38,6 +39,10 @@ Every AI result is under `ai/`. Before December 2026 the second file was in
 
 - **Which books:** one book (match its title or file name), several, or all books in `Books/`.
 - **Which results:** any of the features below; "everything" means all of them.
+- **Cleared books:** `ai-cleared.json` lists the books whose AI results the reader removed in the
+  app, as `{"<book>.json": {"t": <ms>}}`, and `"*"` for every book. Leave those books out when
+  asked to fill all books; write for one only when the user names it. Phones delete any result
+  written before that time, so whatever you write must carry the current time (`updated`, `t`).
 - **Fill or overwrite:** by default only fill what is missing. Replace an existing result only
   when the user says so for that book or feature. Never remove results you were not asked to.
 

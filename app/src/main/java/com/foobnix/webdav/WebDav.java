@@ -281,6 +281,10 @@ public class WebDav {
             // an older version (sent from its new place by the next run)
             com.foobnix.ai.AiFolders.migrate(folder);
             final FolderSync sync = profileSync(c, client, profile, null);
+            // the AI results cleared on any device first: what they cover is then deleted
+            // wherever this run finds it, not sent back (AiClears)
+            summary.add(sync.syncPaths(java.util.Collections.singletonList(com.foobnix.ai.AiClears.FILE)), profile);
+            sync.withCleared(com.foobnix.ai.AiClears.forFolder(folder));
             summary.add(sync.sync(), profile);
             com.foobnix.ai.AiFolders.migrate(folder);
             deleteEmptyAiFolders(client, sync, profile);
@@ -571,8 +575,17 @@ public class WebDav {
             return result;
         }
         final WebDavClient client = client(c);
-        final FolderSync.Result result = profileSync(c, client, currentProfile(), null).deletePaths(paths);
-        if (result.deletedRemote > 0) {
+        final FolderSync profile = profileSync(c, client, currentProfile(), null);
+        final FolderSync.Result result = profile.deletePaths(paths);
+        try {
+            // the other devices learn of the clear and delete their copies, and send none back
+            final FolderSync.Result list = profile.syncPaths(java.util.Collections.singletonList(com.foobnix.ai.AiClears.FILE));
+            result.uploaded += list.uploaded;
+            result.errors.addAll(list.errors);
+        } catch (IOException e) {
+            result.errors.add(com.foobnix.ai.AiClears.FILE + ": " + e.getMessage());
+        }
+        if (result.deletedRemote > 0 || result.uploaded > 0) {
             try {
                 touchMarker(c, client);
             } catch (IOException e) {
@@ -680,7 +693,8 @@ public class WebDav {
     private static FolderSync profileSync(Context c, WebDavClient client, String profile, FolderSync.Filter filter) {
         final File local = new File(AppProfile.SYNC_FOLDER_ROOT, profile);
         return new FolderSync(client, local, profile, stateFile(c, profile, local), FolderSync.Mode.MIRROR, filter)
-                .withMerger(ProfileMerge.MERGER).withRetired(com.foobnix.ai.AiFolders.retired());
+                .withMerger(ProfileMerge.MERGER).withRetired(com.foobnix.ai.AiFolders.retired())
+                .withCleared(com.foobnix.ai.AiClears.forFolder(local));
     }
 
     /**

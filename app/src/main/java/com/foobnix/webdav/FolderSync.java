@@ -99,6 +99,28 @@ public class FolderSync {
         }
     }
 
+    /**
+     * Results the reader cleared ({@code AiClears}): a copy, here or on the server, of what was
+     * written before the clear is deleted wherever it is found, and a file merged by item loses
+     * the items older than the clear. Asked before anything else is decided about a file, so
+     * neither the guard against mass deletion nor a copy that was never synced brings a clear back.
+     */
+    public interface Cleared {
+        /** When the file's contents were last cleared, 0 for never (the file is synced as usual). */
+        long clearedAt(String relativePath);
+
+        /** The file's text without what is older than the clear; null when nothing is left. */
+        String keep(String relativePath, String text, long clearedAt);
+
+        /**
+         * Whether a copy last written before the clear (its modified time) is gone without being
+         * read; false for a file that may keep something old ({@link #keep} decides).
+         */
+        default boolean goneByTime(String relativePath) {
+            return true;
+        }
+    }
+
     /** State of one file as of the last sync. */
     static class Record {
         long localModified;
@@ -195,6 +217,7 @@ public class FolderSync {
     private Set<String> lastRemoteFolders = new TreeSet<>();
     private String[] retired = new String[0];
     private Merger merger;
+    private Cleared cleared;
 
     /**
      * @param remoteRoot folder on the server relative to the client root, "" for the root itself
@@ -207,6 +230,12 @@ public class FolderSync {
         this.stateFile = stateFile;
         this.mode = mode;
         this.filter = filter;
+    }
+
+    /** Deletes what the reader cleared wherever it is found ({@link Cleared}); null for none. */
+    public FolderSync withCleared(Cleared cleared) {
+        this.cleared = cleared;
+        return this;
     }
 
     /** Merges the files {@code merger} handles item by item when both sides changed them. */
@@ -439,6 +468,12 @@ public class FolderSync {
             final File file = new File(localRoot, path);
             syncOne(path, file.isFile() ? file : null, e.now, state, result, deletes);
         }
+        final long clearedAt = cleared == null ? 0 : cleared.clearedAt(path);
+        if (clearedAt > 0 && result.changedHere.contains(path)) {
+            // a copy brought from the server keeps what is newer than the clear, and only that
+            // (the next run sends it without the rest)
+            clearHere(path, new File(localRoot, path), clearedAt, result);
+        }
     }
 
     /**
@@ -504,6 +539,12 @@ public class FolderSync {
             state.remove(path);
             dropBase(path);
             last = null;
+        }
+        final long clearedAt = cleared == null ? 0 : cleared.clearedAt(path);
+        if (clearedAt > 0) {
+            local = clearHere(path, local, clearedAt, result);
+            remoteEntry = clearThere(path, remoteEntry, clearedAt, last, state, result);
+            last = state.get(path);
         }
         final boolean localChanged = local != null
                 && (last == null || local.lastModified() != last.localModified || local.length() != last.localSize);
@@ -875,6 +916,80 @@ public class FolderSync {
             }
         }
         upload(path, local, null, state, result);
+    }
+
+    /**
+     * The device's copy after a clear ({@link Cleared}): deleted when it was written before the
+     * clear (its modified time says so without reading it) or holds nothing newer, else without
+     * the older items. The sync state is left: with the server's copy unchanged, the run then
+     * takes the file for deleted here and deletes it there too.
+     *
+     * @return the file, null when it is gone
+     */
+    private File clearHere(String path, File local, long clearedAt, Result result) throws IOException {
+        if (local == null) {
+            return null;
+        }
+        synchronized (LOCAL_FILES) {
+            if (!local.isFile()) {
+                return null;
+            }
+            String kept = null;
+            String text = null;
+            if (local.lastModified() >= clearedAt || !cleared.goneByTime(path)) {
+                text = read(local);
+                kept = cleared.keep(path, text, clearedAt);
+            }
+            if (kept == null) {
+                if (!local.delete() && local.exists()) {
+                    throw new IOException("cannot delete " + local);
+                }
+                wroteLocal();
+                result.deletedLocal++;
+                result.changedHere.add(path);
+                return null;
+            }
+            if (!kept.equals(text)) {
+                writeAtomically(local, kept);
+                wroteLocal();
+                result.changedHere.add(path);
+            }
+            return local;
+        }
+    }
+
+    /**
+     * The server's copy after a clear ({@link Cleared}): deleted when it was sent before the clear
+     * (its modified time says so), or, when it is new to this device (never synced, or changed
+     * since), when it holds nothing newer than the clear. A copy that keeps something newer is
+     * synced as usual; the older items in it go at the device's side ({@link #clearHere}).
+     *
+     * @return the server's entry, null when it is gone
+     */
+    private WebDavClient.Entry clearThere(String path, WebDavClient.Entry remoteEntry, long clearedAt, Record last,
+                                          Map<String, Record> state, Result result) throws IOException {
+        if (remoteEntry == null) {
+            return null;
+        }
+        boolean old = remoteEntry.lastModified > 0 && remoteEntry.lastModified < clearedAt && cleared.goneByTime(path);
+        if (!old && (last == null || !tag(remoteEntry).equals(last.remoteTag))) {
+            final File theirs = new File(baseFolder(), path + ".cleared.tmp");
+            theirs.getParentFile().mkdirs();
+            try {
+                remote.download(remotePath(path), theirs);
+                old = cleared.keep(path, read(theirs), clearedAt) == null;
+            } finally {
+                theirs.delete();
+            }
+        }
+        if (!old) {
+            return remoteEntry;
+        }
+        remote.delete(remotePath(path));
+        result.deletedRemote++;
+        state.remove(path);
+        dropBase(path);
+        return null;
     }
 
     /** Where the copies of merged files after the last sync are kept: beside the state file. */

@@ -186,5 +186,28 @@
             android:layout_height="wrap_content"
             android:padding="4dip"
             android:visibility="gone" />
+
+        <!-- every book's AI results, here and on the server (ai/ClearAi.askAll) -->
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dip"
+            android:layout_marginTop="8dip"
+            android:layout_marginBottom="4dip"
+            android:background="@color/lt_grey_alpha" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingLeft="4dip"
+            android:paddingTop="6dip"
+            android:text="@string/danger_zone"
+            android:textSize="13sp" />
+
+        <TextView
+            android:id="@+id/aiClearAll"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:padding="8dip"
+            android:text="@string/clear_ai_all_title" />
     </LinearLayout>
 </ScrollView>

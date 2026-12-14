@@ -7,7 +7,8 @@ import java.util.List;
 
 /**
  * The rows of the ✦ menu, Layout A (DHP 2026-12-02): one level, under the heads This book,
- * This chapter, Remember, Explore and More; every tool always there. Only the destructive key
+ * This chapter, Remember, Explore and More, then the Danger zone (clearing results); every tool
+ * always there. Only the destructive key
  * passage tools are one popup down ({@link #keyPassageTools}). No Android here.
  */
 public final class AiMenuRows {
@@ -18,7 +19,9 @@ public final class AiMenuRows {
         HEAD_CHAPTER, IN_SHORT, MARK_CHAPTER, XRAY, LENS, PICTURE, UPDATED, ANOTHER_WAY,
         HEAD_REMEMBER, RECALL, REVIEW_CHAPTER, REVIEW_TODAY, USE_IT, EDITION,
         HEAD_EXPLORE, PATH, TOPIC, CONNECTIONS,
-        HEAD_MORE, KEY_PASSAGE_TOOLS, HOW_YOU_READ, STORED, CLEAR_ALL;
+        HEAD_MORE, KEY_PASSAGE_TOOLS, HOW_YOU_READ, STORED,
+        // last, apart and in the danger colour, as on the library's book sheet (DHP 2026-12-14)
+        HEAD_DANGER, CLEAR_ALL, CLEAR_EVERY_BOOK;
 
         /** A section head: named, not tapped. */
         public boolean isHead() {
