@@ -229,14 +229,23 @@ public final class AiClears {
      * A book's AI file ({@link AiStore}): gone when it was last written before the clear; else
      * without the summaries and key passage chapters made before it (each has its {@code time}):
      * a device that had not heard of the clear and added a result rewrote the old ones with a new
-     * {@code updated}. Gone when nothing but the reading goal's absence is left.
+     * {@code updated}. Gone when nothing at all is left.
      */
     private static String keepAiFile(JSONObject o, String text, long clearedAt) {
         if (o.optLong("updated", 0) < clearedAt) {
             return null;
         }
         boolean dropped = false;
-        boolean left = o.has("goal");
+        // anything beside the results (the reading goal, the chapters known or left out) was
+        // written after the clear too: it stays, and with it the file
+        boolean left = false;
+        for (java.util.Iterator<String> keys = o.keys(); keys.hasNext(); ) {
+            final String key = keys.next();
+            if (!"version".equals(key) && !"updated".equals(key) && !"summaries".equals(key) && !"highlights".equals(key)) {
+                left = true;
+                break;
+            }
+        }
         for (String list : new String[]{"summaries", "highlights"}) {
             final org.json.JSONArray entries = o.optJSONArray(list);
             if (entries == null) {

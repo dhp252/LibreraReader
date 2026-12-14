@@ -216,9 +216,10 @@ public class WebDav {
     }
 
     /**
-     * A full sync that starts after the one running now, if one is (a queued one, not yet
-     * started, is replaced by it): what changed meanwhile is synced, not only what the running
-     * one saw ("Clear AI results of all books": the running sync has the old list of clears).
+     * A full sync that runs after the one running or queued now, if there is one: what changed
+     * meanwhile is synced, not only what the running one saw ("Clear AI results of all books":
+     * a running sync has the old list of clears). A running sync that fails takes this one with
+     * it; the next sync does the work then.
      */
     public static void runSyncAfterCurrent(Context c) {
         try {

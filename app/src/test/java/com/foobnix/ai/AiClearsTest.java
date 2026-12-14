@@ -74,6 +74,8 @@ public class AiClearsTest {
         assertNull(AiClears.keep("ai/A.epub.json", old, 100));
         assertSame(fresh, AiClears.keep("ai/A.epub.json", fresh, 100));
         assertNull("written after, but nothing in it is", AiClears.keep("ai/A.epub.json", "{\"updated\":110,\"summaries\":[]}", 100));
+        final String keys = "{\"updated\":110,\"chapterKeys\":[\"c1\"],\"summaries\":[],\"highlights\":[]}";
+        assertSame("the chapters known, written after: kept", keys, AiClears.keep("ai/A.epub.json", keys, 100));
         assertNull("no time at all is old", AiClears.keep("ai/A.epub.json", "{\"summaries\":[]}", 100));
         assertNull(AiClears.keep("device.X/ai/A.epub.json", old, 100));
     }

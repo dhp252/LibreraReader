@@ -240,11 +240,15 @@ public final class ClearAi {
         progress.show();
         new Thread(() -> {
             String error = null;
+            final java.util.List<String> batches = new java.util.ArrayList<>();
             try {
                 final File profile = AppProfile.SYNC_FOLDER_PROFILE;
                 AiClears.note(profile, AiClears.ALL, now);
                 deleteAllHere(profile, now);
                 com.foobnix.android.utils.IO.invalidateCache();
+                // the provider's batches: noted, then the device's half-done work goes while the dialog is up
+                batches.addAll(batchIds(app));
+                deleteTree(AiParts.folder(app));
             } catch (Exception e) {
                 LOG.e(e);
                 error = e.getMessage() == null ? e.toString() : e.getMessage();
@@ -254,11 +258,8 @@ public final class ClearAi {
                 // after one running now, which still had the old list
                 WebDav.runSyncAfterCurrent(app);
             }
-            // the provider's batches are asked to stop behind the dialog (each call may wait for the network)
-            new Thread(() -> {
-                stopBatches(app);
-                deleteTree(AiParts.folder(app));
-            }, "@T clear all AI batches").start();
+            // and asked to stop behind it (each call may wait for the network)
+            new Thread(() -> stopBatches(app, batches), "@T clear all AI batches").start();
             final String failed = error;
             a.runOnUiThread(() -> {
                 try {
@@ -362,25 +363,37 @@ public final class ClearAi {
         }
     }
 
-    /** Batches still running at the AI provider are stopped: their results would cost and come back. */
-    private static void stopBatches(Context app) {
+    /** The provider's batches still running for this device's tasks. */
+    private static java.util.List<String> batchIds(Context app) {
+        final java.util.List<String> ids = new java.util.ArrayList<>();
         final File[] files = AiBatches.folder(app).listFiles();
-        if (files == null) {
+        if (files != null) {
+            for (File f : files) {
+                try {
+                    final AiBatchState s = AiBatchState.load(f);
+                    if (s.batchId != null && !s.failed) {
+                        ids.add(s.batchId);
+                    }
+                } catch (Exception e) {
+                    LOG.e(e);
+                }
+            }
+        }
+        return ids;
+    }
+
+    /** Batches still running at the AI provider are stopped: their results would cost and come back. */
+    private static void stopBatches(Context app, java.util.List<String> ids) {
+        if (ids.isEmpty()) {
             return;
         }
-        AiBatchClient client = null;
-        for (File f : files) {
-            try {
-                final AiBatchState s = AiBatchState.load(f);
-                if (s.batchId != null && !s.failed) {
-                    if (client == null) {
-                        client = new AiBatchClient(AiSettings.load(app));
-                    }
-                    AiBatches.cancelQuietly(client, s.batchId);
-                }
-            } catch (Exception e) {
-                LOG.e(e);
+        try {
+            final AiBatchClient client = new AiBatchClient(AiSettings.load(app));
+            for (String id : ids) {
+                AiBatches.cancelQuietly(client, id);
             }
+        } catch (Exception e) {
+            LOG.e(e);
         }
     }
 

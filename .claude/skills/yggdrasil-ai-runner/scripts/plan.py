@@ -73,8 +73,10 @@ if a.book:
     if not books: raise SystemExit(f'no book under Books/ matches {a.book}')
 cleared_skip = []
 if not a.book and cleared:
-    # still cleared: no AI file of the book on the server since (seen is the newest ai/assist file)
-    still = lambda b: cleared_at(b) > 0 and not b['seen']
+    # still cleared: no AI file of the book on the server written since (seen: the newest ai/assist file's time)
+    def still(b):
+        t = cleared_at(b)
+        return t > 0 and (not b['seen'] or mtime_ms({'ModTime': b['seen']}) < t)
     cleared_skip = [b['Path'] for b in books if still(b)]
     books = [b for b in books if not still(b)]
 

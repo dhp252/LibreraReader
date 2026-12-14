@@ -338,7 +338,8 @@ public class FolderSync {
                     saveState(state);
                 }
             }
-            if (clears != null && result.errors.isEmpty()) {
+            // every copy was looked at (one that failed is retried at the next run like any other)
+            if (clears != null) {
                 state.put(CLEARED_STATE, new Record(0, 0, clears, 0));
             }
         } finally {
@@ -525,14 +526,16 @@ public class FolderSync {
                 goneThere.add(path);
             }
         }
+        // the files synced, not the record of the clears checked
+        final int synced = state.size() - (state.containsKey(CLEARED_STATE) ? 1 : 0);
         // in ON_DEMAND mode a copy missing here is only a download removed: the server keeps it anyway
-        if (mode == Mode.MIRROR && (localFiles.isEmpty() || isMass(goneHere.size(), state.size()))) {
+        if (mode == Mode.MIRROR && (localFiles.isEmpty() || isMass(goneHere.size(), synced))) {
             for (String path : goneHere) {
                 state.remove(path);
             }
             result.keptOnServer += goneHere.size();
         }
-        if (remoteMissing || isMass(goneThere.size(), state.size())) {
+        if (remoteMissing || isMass(goneThere.size(), synced)) {
             for (String path : goneThere) {
                 state.remove(path);
             }
