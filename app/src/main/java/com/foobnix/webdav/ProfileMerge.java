@@ -99,7 +99,7 @@ public final class ProfileMerge {
         return PROGRESS.equals(name) || BOOKMARKS.equals(name) || RECENT.equals(name) || FAVORITE.equals(name)
                 || EXCLUDE.equals(name) || TAGS.equals(name) || MarksStore.isMarksFile(path)
                 || StudyStore.isStudyFile(path) || com.foobnix.bookmap.MapStore.isMapFile(path)
-                || com.foobnix.assist.AssistStore.isAssistFile(path);
+                || com.foobnix.assist.AssistStore.isAssistFile(path) || com.foobnix.ai.AiClears.FILE.equals(path);
     }
 
     /**
@@ -114,7 +114,9 @@ public final class ProfileMerge {
         // study data (F-009), a book's map (F-013) and assist data (F-015): {"@book" | ... | chapter key: object}, the same way
         if (PROGRESS.equals(name) || BOOKMARKS.equals(name) || MarksStore.isMarksFile(path)
                 || StudyStore.isStudyFile(path) || com.foobnix.bookmap.MapStore.isMapFile(path)
-                || com.foobnix.assist.AssistStore.isAssistFile(path)) {
+                || com.foobnix.assist.AssistStore.isAssistFile(path)
+                // the AI results cleared ({@code AiClears}): {book: {"t": when}}, every clear kept, the later per book
+                || com.foobnix.ai.AiClears.FILE.equals(path)) {
             return mergeObjects(base, local, remote, "t").toString();
         }
         if (RECENT.equals(name) || FAVORITE.equals(name) || EXCLUDE.equals(name)) {

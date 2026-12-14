@@ -15,6 +15,7 @@ import com.foobnix.webdav.WebDav;
 import org.json.JSONObject;
 
 import java.io.File;
+import java.io.IOException;
 import java.util.Map;
 
 /**
@@ -30,6 +31,11 @@ import java.util.Map;
  * <p>
  * Never the reader's own marks ({@code marks/}, erased by "Erase my annotations"), bookmarks or
  * reading position, nor what the AI wrote into a PDF file itself.
+ * <p>
+ * The clear is noted in the profile's list of clears ({@link AiClears}), which syncs: no device
+ * sends the book's old results back, and each deletes its own copies at its next sync (DHP
+ * 2026-12-14: "do not sync back from other device"). {@link #askAll} clears every book at once
+ * (the ✦ menu's Danger zone and AI settings).
  */
 public final class ClearAi {
 
@@ -98,6 +104,7 @@ public final class ClearAi {
                 LOG.e(e);
             }
         }
+        final long now = System.currentTimeMillis();
         final MyProgressDialog progress = MyProgressDialog.show(a, a.getString(R.string.clear_ai_working));
         progress.setCancelable(false);
         progress.show();
@@ -105,6 +112,8 @@ public final class ClearAi {
             final java.util.List<String> files = ClearAiPlan.files(name);
             String error = null;
             try {
+                // noted first: from now on no sync brings the book's old results back (AiClears)
+                AiClears.note(AppProfile.SYNC_FOLDER_PROFILE, AiStore.fileName(name), now);
                 // here first and at once: not behind a running sync, not behind the server
                 WebDav.deleteProfileFilesHere(app, files);
                 forgetWork(app, name);
@@ -182,6 +191,222 @@ public final class ClearAi {
                 }
             });
         }, "@T clear AI").start();
+    }
+
+    // ---- every book -----------------------------------------------------------------------------
+
+    /**
+     * "Clear AI results of all books" (DHP 2026-12-14): asks, then clears every book's AI results
+     * here, and with WebDAV on starts a sync that deletes the server's copies. The other devices
+     * delete theirs at their next sync and send none back ({@link AiClears#ALL}).
+     *
+     * @param cleared run on the main thread once the results are gone here; null for nothing
+     */
+    public static void askAll(final Activity a, final Runnable cleared) {
+        if (a == null) {
+            return;
+        }
+        final boolean webdav = WebDav.isEnabled(a);
+        final String message = a.getString(R.string.clear_ai_all_confirm) + "\n\n"
+                + a.getString(webdav ? R.string.clear_ai_all_confirm_server : R.string.clear_ai_confirm_local) + "\n\n"
+                + a.getString(R.string.clear_ai_all_keep);
+        show(new AlertDialog.Builder(a)
+                .setTitle(R.string.clear_ai_all_title)
+                .setMessage(message)
+                .setPositiveButton(R.string.clear_ai_all_do, (d, w) -> clearAll(a, cleared))
+                .setNegativeButton(R.string.cancel, null));
+    }
+
+    private static void clearAll(final Activity a, final Runnable cleared) {
+        final Context app = a.getApplicationContext();
+        final boolean webdav = WebDav.isEnabled(a);
+        final long now = System.currentTimeMillis();
+        // nothing may write a result back while the files go
+        AiJobs.cancelAll();
+        for (String key : AiProgress.busyKeys()) {
+            try {
+                AiWork.cancel(app, key);
+            } catch (Exception e) {
+                LOG.e(e);
+            }
+        }
+        try {
+            androidx.work.WorkManager.getInstance(app).cancelAllWorkByTag(AiWork.TAG);
+        } catch (Exception e) {
+            LOG.e(e);
+        }
+        final MyProgressDialog progress = MyProgressDialog.show(a, a.getString(R.string.clear_ai_working));
+        progress.setCancelable(false);
+        progress.show();
+        new Thread(() -> {
+            String error = null;
+            final java.util.List<String> batches = new java.util.ArrayList<>();
+            try {
+                final File profile = AppProfile.SYNC_FOLDER_PROFILE;
+                AiClears.note(profile, AiClears.ALL, now);
+                deleteAllHere(profile, now);
+                com.foobnix.android.utils.IO.invalidateCache();
+                // the provider's batches: noted, then the device's half-done work goes while the dialog is up
+                batches.addAll(batchIds(app));
+                deleteTree(AiParts.folder(app));
+            } catch (Exception e) {
+                LOG.e(e);
+                error = e.getMessage() == null ? e.toString() : e.getMessage();
+            }
+            if (error == null && webdav) {
+                // the sync deletes the server's copies and tells the other devices (AiClears);
+                // after one running now, which still had the old list
+                WebDav.runSyncAfterCurrent(app);
+            }
+            // and asked to stop behind it (each call may wait for the network)
+            new Thread(() -> stopBatches(app, batches), "@T clear all AI batches").start();
+            final String failed = error;
+            a.runOnUiThread(() -> {
+                try {
+                    progress.dismiss();
+                } catch (Exception e) {
+                    LOG.e(e);
+                }
+                final AiHighlights highlights = AiHighlights.get();
+                final String open = highlights.getBook();
+                if (open != null) {
+                    highlights.reload(open);
+                    com.foobnix.study.StudySession.reloadIfOpen(open);
+                }
+                if (a.isFinishing()) {
+                    return;
+                }
+                if (failed != null) {
+                    Toast.makeText(a, a.getString(R.string.clear_ai_failed, failed), Toast.LENGTH_LONG).show();
+                    return;
+                }
+                Toast.makeText(a, webdav ? R.string.clear_ai_all_done_server : R.string.clear_ai_all_done,
+                        Toast.LENGTH_LONG).show();
+                if (cleared != null) {
+                    cleared.run();
+                }
+            });
+        }, "@T clear all AI").start();
+    }
+
+    /**
+     * Every AI file of the profile here: {@code ai/} and what is in it, the old {@code assist/},
+     * {@code study/} and {@code map/}, the per-device {@code device.*}{@code /ai/} of older versions.
+     * The library-wide file keeps the reader's settings in it ({@link AiClears#keep}).
+     */
+    static void deleteAllHere(File profile, long clearedAt) throws IOException {
+        if (profile == null) {
+            return;
+        }
+        final java.util.List<File> roots = new java.util.ArrayList<>();
+        roots.add(new File(profile, AiStore.FOLDER));
+        for (String old : AiFolders.oldFolders()) {
+            roots.add(new File(profile, old));
+        }
+        final File[] children = profile.listFiles();
+        if (children != null) {
+            for (File child : children) {
+                if (child.isDirectory() && child.getName().startsWith(AppProfile.DEVICE_PREFIX)) {
+                    roots.add(new File(child, AiStore.FOLDER));
+                }
+            }
+        }
+        final String base = profile.getAbsolutePath() + File.separator;
+        synchronized (com.foobnix.webdav.FolderSync.LOCAL_FILES) {
+            for (File root : roots) {
+                for (File f : files(root)) {
+                    final String path = f.getAbsolutePath().substring(base.length()).replace(File.separatorChar, '/');
+                    if (AiClears.keyOf(path) == null) {
+                        // not a book's file (a half-written .tmp, something unknown): left alone
+                        continue;
+                    }
+                    final String kept = AiClears.goneByTime(path) ? null
+                            : AiClears.keep(path, readText(f), clearedAt);
+                    if (kept != null) {
+                        final File temp = new File(f.getParentFile(), f.getName() + ".tmp");
+                        try (java.io.OutputStream out = new java.io.FileOutputStream(temp)) {
+                            out.write(kept.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                        }
+                        com.foobnix.webdav.FolderSync.replace(temp, f);
+                    } else if (!f.delete() && f.exists()) {
+                        throw new IOException("cannot delete " + f);
+                    }
+                }
+            }
+        }
+    }
+
+    private static java.util.List<File> files(File folder) {
+        final java.util.List<File> out = new java.util.ArrayList<>();
+        final File[] children = folder.listFiles();
+        if (children != null) {
+            for (File child : children) {
+                if (child.isDirectory()) {
+                    out.addAll(files(child));
+                } else {
+                    out.add(child);
+                }
+            }
+        }
+        return out;
+    }
+
+    private static String readText(File file) throws IOException {
+        try (java.io.InputStream in = new java.io.FileInputStream(file)) {
+            final java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+            final byte[] buffer = new byte[8192];
+            int n;
+            while ((n = in.read(buffer)) > 0) {
+                out.write(buffer, 0, n);
+            }
+            return new String(out.toByteArray(), java.nio.charset.StandardCharsets.UTF_8);
+        }
+    }
+
+    /** The provider's batches still running for this device's tasks. */
+    private static java.util.List<String> batchIds(Context app) {
+        final java.util.List<String> ids = new java.util.ArrayList<>();
+        final File[] files = AiBatches.folder(app).listFiles();
+        if (files != null) {
+            for (File f : files) {
+                try {
+                    final AiBatchState s = AiBatchState.load(f);
+                    if (s.batchId != null && !s.failed) {
+                        ids.add(s.batchId);
+                    }
+                } catch (Exception e) {
+                    LOG.e(e);
+                }
+            }
+        }
+        return ids;
+    }
+
+    /** Batches still running at the AI provider are stopped: their results would cost and come back. */
+    private static void stopBatches(Context app, java.util.List<String> ids) {
+        if (ids.isEmpty()) {
+            return;
+        }
+        try {
+            final AiBatchClient client = new AiBatchClient(AiSettings.load(app));
+            for (String id : ids) {
+                AiBatches.cancelQuietly(client, id);
+            }
+        } catch (Exception e) {
+            LOG.e(e);
+        }
+    }
+
+    private static void deleteTree(File file) {
+        final File[] children = file.listFiles();
+        if (children != null) {
+            for (File child : children) {
+                deleteTree(child);
+            }
+        }
+        if (file.exists() && !file.delete()) {
+            LOG.d("ClearAi", "not deleted", file);
+        }
     }
 
     /** This device's own half-done work on the book: the whole-book summary's parts, the tasks' batches. */

@@ -125,6 +125,13 @@ public final class AiJobs {
         return toc;
     }
 
+    /** Stops every job running in this process ("Clear AI results of all books"). */
+    public static void cancelAll() {
+        for (Job job : running) {
+            job.cancel();
+        }
+    }
+
     /** Stops the jobs of a reader screen that is going away. */
     public static void cancelFor(Activity activity) {
         for (Job job : running) {

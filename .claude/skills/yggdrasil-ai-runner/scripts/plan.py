@@ -9,6 +9,10 @@
 #   --limit N          at most N books
 #   --refresh          re-download and re-extract books already prepared in --work
 #   --include-leftovers  also queue books whose only gaps are in a few chapters earlier agents left out
+# Books the reader cleared in the app (profile/ai-cleared.json: the book's file name, or "*" for every
+# book) are not filled again unless named with --book: the reader removed their AI results on purpose.
+# A cleared book counts as cleared while the server has no AI file for it; once the reader makes results
+# for it again, or for a book added to Books/ after a clear of every book, it is planned as usual.
 # Writes <work>/queue/q<i>.json (one per lane) and <work>/queue/plan.json, and the marker files
 # FEATURES / REPLACE / UPGRADE_V1 in each book's work dir (stale markers are removed).
 import sys, os, json, re, subprocess, time, argparse, shutil, hashlib
@@ -53,11 +57,28 @@ for place in [p for kind in ('ai', 'assist') for p in places(kind)]:
     r = rc('lsjson', f'{ROOT}/{PROF}/{place}', '--files-only', check=False)
     for e in json.loads(r.stdout or '[]'): seen[e['Name']] = max(seen.get(e['Name'], ''), e['ModTime'])
 for b in books: b['fn'] = app_file(os.path.basename(b['Path'])); b['seen'] = seen.get(b['fn'], '')
+# AI results the reader cleared in the app: {"<book file name>" | "*": {"t": ms}} (AiClears in the app)
+r = rc('lsjson', f'{ROOT}/{PROF}', '--files-only', '--include', 'ai-cleared.json')
+cleared = {}
+if json.loads(r.stdout or '[]'):
+    r = rc('cat', f'{ROOT}/{PROF}/ai-cleared.json')
+    try: cleared = {k: int(v['t']) for k, v in json.loads(r.stdout).items() if isinstance(v, dict) and v.get('t')}
+    except (ValueError, TypeError, KeyError): raise SystemExit('STOP: ai-cleared.json cannot be read: tell the user, fill nothing')
+def mtime_ms(e): return int((time.mktime(time.strptime(e['ModTime'][:19], '%Y-%m-%dT%H:%M:%S')) - time.timezone) * 1000)
+def cleared_at(b): return max(cleared.get(b['fn'], 0), cleared.get('*', 0) if mtime_ms(b) < cleared.get('*', 0) else 0)
 books.sort(key=lambda b: (b['seen'] == '', '' if not b['seen'] else ''.join(chr(255 - ord(c)) for c in b['seen']),
                           ''.join(chr(255 - ord(c)) for c in b['ModTime'])))
 if a.book:
     books = [b for b in books if any(t.lower() in b['Path'].lower() for t in a.book)]
     if not books: raise SystemExit(f'no book under Books/ matches {a.book}')
+cleared_skip = []
+if not a.book and cleared:
+    # still cleared: no AI file of the book on the server written since (seen: the newest ai/assist file's time)
+    def still(b):
+        t = cleared_at(b)
+        return t > 0 and (not b['seen'] or mtime_ms({'ModTime': b['seen']}) < t)
+    cleared_skip = [b['Path'] for b in books if still(b)]
+    books = [b for b in books if not still(b)]
 
 def wdir(rel): return os.path.join(WORK, 'books', re.sub(r'[^\w.-]+', '_', rel)[:80] + '-' + hashlib.md5(rel.encode()).hexdigest()[:6])
 
@@ -74,7 +95,8 @@ def one(b):
     return {'rel': rel, 'W': W, 'status': st}
 with ThreadPoolExecutor(4) as ex: res = list(ex.map(one, books))
 
-queue, report = [], {'skipped': [], 'complete': [], 'leftovers': [], 'errors': [], 'v1': []}
+queue, report = [], {'skipped': [], 'complete': [], 'leftovers': [], 'errors': [], 'v1': [],
+                     'cleared': [f'{p}: AI results cleared in the app (name it with --book to fill it again)' for p in cleared_skip]}
 for r in res:
     if 'error' in r: report['errors'].append(f"{r['rel']}: {r['error']}"); continue
     st = r['status']; W = r['W']
@@ -115,7 +137,7 @@ json.dump({'queue': queue, 'report': report, 'made': time.strftime('%Y-%m-%dT%H:
 
 print(f'books on server: {len(books)}; queued: {len(queue)}; complete: {len(report["complete"])}; '
       f'skipped: {len(report["skipped"])}; leftovers only: {len(report["leftovers"])}; errors: {len(report["errors"])}')
-for k in ('skipped', 'v1', 'leftovers', 'errors'):
+for k in ('cleared', 'skipped', 'v1', 'leftovers', 'errors'):
     if report[k]: print(f'\n{k}:'); print('\n'.join('  ' + x for x in report[k][:40]))
 print('\nqueue:'); print('\n'.join(f"  {q['rel']}  {q['missing'] or q['why']}" for q in queue[:60]))
 if queue:

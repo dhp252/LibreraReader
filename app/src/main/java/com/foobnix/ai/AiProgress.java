@@ -452,6 +452,19 @@ public final class AiProgress {
         }
     }
 
+    /** The keys of every task queued, waiting or running (the menu's pills), of any book. */
+    public static java.util.List<String> busyKeys() {
+        final java.util.List<String> out = new java.util.ArrayList<>();
+        synchronized (entries) {
+            for (Map.Entry<String, Entry> e : entries.entrySet()) {
+                if (e.getValue().state == RUNNING || e.getValue().state == WAITING) {
+                    out.add(e.getKey());
+                }
+            }
+        }
+        return out;
+    }
+
     /** The key of the task running now, or null. */
     public static String running() {
         return running;

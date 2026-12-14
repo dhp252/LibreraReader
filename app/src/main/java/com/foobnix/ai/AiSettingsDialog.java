@@ -179,6 +179,10 @@ public class AiSettingsDialog {
         });
         dialog.show();
         canvas(dialog, view);
+        // every book's AI results, here and on the server (DHP 2026-12-14); it asks first
+        final TextView clearAll = view.findViewById(R.id.aiClearAll);
+        clearAll.setTextColor(CanvasLook.danger());
+        clearAll.setOnClickListener(v -> ClearAi.askAll(activity, null));
         help();
     }
 
@@ -241,7 +245,8 @@ public class AiSettingsDialog {
                         insertLabel(list, row, row.getId() == R.id.aiKey ? activity.getString(R.string.ai_key)
                                 : ((EditText) row).getHint(), false);
                     }
-                } else if (row.getId() == R.id.aiColors) {
+                } else if (row.getId() == R.id.aiColors || row.getId() == R.id.aiClearAll) {
+                    // a link; the clear's colour is set after (danger)
                     final TextView link = (TextView) row;
                     CanvasParts.text(link, CanvasLook.TEXT_BODY, 500);
                     link.setTextColor(CanvasLook.accent());
