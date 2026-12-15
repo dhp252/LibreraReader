@@ -158,6 +158,21 @@ public final class EyeRules {
     public static final float SCROLL_MAX_FACTOR = 2f;
     /** The gaze must stay in the top zone this long before the scroll waits (a glance up re-reads). */
     public static final long SCROLL_TOP_DWELL_MS = 600L;
+    /** One step of the zones counts at most this much time (frames may stop for a while). */
+    public static final long SCROLL_MAX_STEP_MS = 1_000L;
+    /**
+     * The gaze point stays where it was through frames that cannot say (a blink, a frame without
+     * the face) for this long ({@link GazeTrack}), counted from the last frame that could: a
+     * natural blink is 0.1-0.4 s, and at {@link #PRESENCE_FPS} two frames in a row that cannot say
+     * come 0.4 s after it, or a little later. No longer than {@link #LONG_BLINK_MIN_MS}: a long
+     * blink's closed frames go on past it, so the point is forgotten then.
+     */
+    public static final long GAZE_HOLD_MS = 600L;
+    /**
+     * No frame from the camera for this long while Eye mode runs is "can't see" (the camera
+     * stalled, the analysis failed), as a camera error is.
+     */
+    public static final long FRAMES_LOST_MS = 3_000L;
 
     /**
      * Frames to analyse a second now (D-171): {@link #PRESENCE_FPS} covers focus, away and the

@@ -205,7 +205,9 @@ public class HorizontalViewActivity extends AdsFragmentActivity {
             if (isFlipping && flippingPaused) {
                 flippingPaused = false;
                 flippingHandler.removeCallbacks(flippingRunnable);
-                flippingHandler.post(flippingRunnable);
+                // the next tick a second from now, as between ticks: run at once it counted a
+                // second that did not pass, and turned a page that was due the moment you looked back
+                flippingHandler.postDelayed(flippingRunnable, 1000);
             }
         }
 

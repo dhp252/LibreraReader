@@ -151,6 +151,8 @@ public final class EyeMode implements EyeCamera.Listener {
     private ScrollZones.Zone lastZone = ScrollZones.Zone.MIDDLE;
 
     private final Runnable dim = this::dim;
+    /** Looks now and then whether the camera still gives frames ({@link EyeRules#FRAMES_LOST_MS}). */
+    private final Runnable watch = this::watch;
 
     private EyeMode(Host host) {
         this.host = host;
@@ -434,6 +436,8 @@ public final class EyeMode implements EyeCamera.Listener {
         handler.removeCallbacks(dim);
         dimmed = false;
         brightnessBefore = WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE;
+        // nor its auto-scroll or flipping: the new reader has none that Eye mode paused
+        pausedAuto = false;
         host = next;
         host.showEyeButton(true);
         applySettings();
@@ -449,6 +453,9 @@ public final class EyeMode implements EyeCamera.Listener {
         blink.setProfile(gaze.profile());
         host.showEyeState(State.CANT_SEE);
         camera.start(host.activity());
+        lastFrameAt = 0;
+        handler.removeCallbacks(watch);
+        handler.postDelayed(watch, EyeRules.FRAMES_LOST_MS);
         if (trace != null) {
             trace.event(SystemClock.uptimeMillis(), "resume");
         }
@@ -460,7 +467,8 @@ public final class EyeMode implements EyeCamera.Listener {
         }
         resumed = false;
         handler.removeCallbacks(dim);
-        EyeScroll.set(1);
+        handler.removeCallbacks(watch);
+        forgetGaze();
         if (camera != null) {
             camera.stop();
         }
@@ -557,6 +565,12 @@ public final class EyeMode implements EyeCamera.Listener {
 
         if (syncRotation()) {
             blink.setProfile(gaze.profile());
+            if (calibrating != null) {
+                // its dots and the camera's place were the other orientation's: a model fitted on
+                // them would be saved as this one's
+                endCalibration(true);
+                Toast.makeText(host.activity(), R.string.eye_cal_rotated, Toast.LENGTH_LONG).show();
+            }
         }
         final State before = presence.state();
         final boolean wasClosing = blink.isClosing();
@@ -633,11 +647,46 @@ public final class EyeMode implements EyeCamera.Listener {
             busyNoted = true;
             Toast.makeText(a, R.string.eye_camera_busy, Toast.LENGTH_LONG).show();
         }
+        cameraLost();
+    }
+
+    /**
+     * No frames come (the camera busy or failed, the analysis stalled): can't see, and the
+     * auto-scroll goes at its set speed instead of staying held or fast.
+     */
+    private void cameraLost() {
+        forgetGaze();
         final State before = presence.state();
         final State state = presence.cameraBusy(SystemClock.uptimeMillis());
         if (state != before) {
             changed(before, state);
         }
+    }
+
+    /** While Eye mode runs: frames that stopped coming without a camera error count as one. */
+    private void watch() {
+        if (current != this || !resumed) {
+            return;
+        }
+        handler.postDelayed(watch, EyeRules.FRAMES_LOST_MS);
+        final long now = SystemClock.uptimeMillis();
+        if (lastFrameAt > 0 && now - lastFrameAt > EyeRules.FRAMES_LOST_MS && presence.state() != State.CANT_SEE) {
+            act("no frames from the camera");
+            cameraLost();
+        }
+    }
+
+    /** The scroll zones start again and auto-scroll goes at its set speed. */
+    private void forgetScroll() {
+        gaze.resetScroll();
+        lastGazeAt = -1;
+        EyeScroll.set(1);
+    }
+
+    /** No frames from now on: with the zones, the gaze point and book mode's armed turn go too. */
+    private void forgetGaze() {
+        gaze.lost();
+        forgetScroll();
     }
 
     private void changed(State before, State state) {
@@ -720,15 +769,22 @@ public final class EyeMode implements EyeCamera.Listener {
         String label = "";
         if (used && gaze.hasModel()) {
             if (host.isScrollMode()) {
-                final float factor = host.isAutoRunning() ? gaze.scrollFactor(lastGazeAt < 0 ? 0 : f.t - lastGazeAt) : 1;
+                final boolean running = host.isAutoRunning();
+                if (!running) {
+                    // stopped (by the reader, or by Eye mode while away): the next start is a fresh one
+                    gaze.resetScroll();
+                }
+                final float factor = running ? gaze.scrollFactor(lastGazeAt < 0 ? 0 : f.t - lastGazeAt) : 1;
                 EyeScroll.set(factor);
-                if (gaze.zone() != lastZone && host.isAutoRunning()) {
+                if (gaze.zone() != lastZone && running) {
                     lastZone = gaze.zone();
                     if (trace != null) {
                         trace.event(f.t, "zone", "zone", lastZone.name());
                     }
                 }
-                label = String.format(java.util.Locale.US, "%s ×%.1f", gaze.zone().name(), factor);
+                if (gazeView != null) {
+                    label = String.format(java.util.Locale.US, "%s ×%.1f", gaze.zone().name(), factor);
+                }
             } else {
                 final Boolean second = host.isTwoPages()
                         ? (host.isRtl() ? gaze.x() < 0.5f : gaze.x() > 0.5f) : null;
@@ -756,6 +812,8 @@ public final class EyeMode implements EyeCamera.Listener {
     }
 
     private long lastGazeAt = -1;
+    /** When the gaze last turned the page, -1 before: the closure that ends just after is not a second turn. */
+    private long gazeTurnedAt = -1;
 
     private void gazeTurn(State state) {
         if (trace != null) {
@@ -770,6 +828,7 @@ public final class EyeMode implements EyeCamera.Listener {
         } else {
             host.nextPageByEye();
             tick();
+            gazeTurnedAt = SystemClock.uptimeMillis();
             act("gaze · next page");
         }
     }
@@ -803,6 +862,8 @@ public final class EyeMode implements EyeCamera.Listener {
                 host.pauseAuto();
                 pausedForCalibration = true;
             }
+            // the gaze is not followed meanwhile: the zones start again after it
+            forgetScroll();
             calibrating = rezero ? Calibration.rezero(SystemClock.uptimeMillis(), gaze.geometry())
                     : Calibration.full(SystemClock.uptimeMillis(), gaze.geometry());
             setRate(SystemClock.uptimeMillis(), EyeRules.FULL_FPS);
@@ -986,6 +1047,10 @@ public final class EyeMode implements EyeCamera.Listener {
             act("long blink · read-aloud turns the pages");
         } else if (!presence.canTell()) {
             act("long blink · too dark to trust");
+        } else if (gazeTurnedAt >= 0 && SystemClock.uptimeMillis() - gazeTurnedAt < EyeRules.BLINK_COOLDOWN_MS) {
+            // eyes closed on the last lines and opened on the top ones: the gaze turned the page on
+            // the first open frame, and this closure ends on the next. One turn, not two.
+            act("long blink · the gaze turned the page just now");
         } else {
             host.nextPageByEye();
             tick();
