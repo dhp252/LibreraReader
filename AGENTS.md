@@ -1,10 +1,17 @@
 # Agent instructions: Yggdrasil (LibreraReader fork)
 
-The context for AI agents (rules, feature docs, plans, notes) lives in its own repo,
-`dhp252/.agents_librera`. On the owner's PC it is checked out inside this repo as `.agents/` (not
-tracked here); in cloud sessions it sits beside this repo. Start at its `AGENTS.md`.
+All agent context (rules, feature docs, plans, notes) is in [`.agents/AGENTS.md`](.agents/AGENTS.md).
+`.agents/` is the `dhp252/.agents_librera` repo, checked out inside this one and not tracked here.
+Start there:
+
+@.agents/AGENTS.md
+
+In claude.ai cloud sessions that repo is checked out beside this one instead of inside it
+(`../.agents_librera/`, or `../_.agents_librera/`): read the `AGENTS.md` there.
 
 ## Commits and pull requests: no AI attribution (owner, 2026-12-15)
+
+Repeated from `.agents/rules/dev.md` because cloud sessions have no `.agents/` folder here.
 
 - Commit messages carry no AI attribution: no `Co-Authored-By: Claude …` trailer, no
   `Claude-Session: …` line, no "Generated with Claude Code", and nothing like them for other AI
