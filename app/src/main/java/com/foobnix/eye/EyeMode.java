@@ -407,7 +407,7 @@ public final class EyeMode implements EyeCamera.Listener {
             camera = null;
         }
         undim();
-        // the reader is here, turning Eye mode off: what it paused goes on
+        // the reader is here, turning Eye mode off: what it paused goes on (not for a closing reader)
         giveBack();
         if (resumed) {
             host.restartScreenTimer();
@@ -475,6 +475,12 @@ public final class EyeMode implements EyeCamera.Listener {
         if (trace != null) {
             trace.event(SystemClock.uptimeMillis(), "pause");
         }
+    }
+
+    /** The reader's activity is closing or closed (Back, another book): nothing of it goes on. */
+    private boolean readerGone() {
+        final Activity a = host.activity();
+        return a == null || a.isFinishing() || a.isDestroyed();
     }
 
     private void applySettings() {
@@ -1071,8 +1077,16 @@ public final class EyeMode implements EyeCamera.Listener {
         }
     }
 
-    /** Resumes what Eye mode paused, unless the reader restarted it already. */
+    /** Resumes what Eye mode paused, unless the reader restarted it already or is closing. */
     private void giveBack() {
+        if (readerGone()) {
+            // closing the book while Eye mode held the scroll: resumed here, auto-scroll was
+            // switched on again and its thread ran on without a reader (and read-aloud started
+            // as the book closed). What was paused stays paused.
+            pausedAuto = false;
+            pausedTts = false;
+            return;
+        }
         if (pausedAuto) {
             pausedAuto = false;
             if (!host.isAutoRunning()) {
