@@ -14,8 +14,9 @@ import java.util.List;
 public final class AiMenuRows {
 
     public enum Row {
-        // the whole book first, then the chapter (DHP 2026-12-02)
-        HEAD_BOOK, SKELETON, BOOK_MAP, STUDY, WHOS_WHO, MARK_BOOK,
+        // the whole book first, then the chapter (DHP 2026-12-02); its AI results as Markdown last
+        // (DHP 2026-12-17: for Obsidian)
+        HEAD_BOOK, SKELETON, BOOK_MAP, STUDY, WHOS_WHO, MARK_BOOK, EXPORT_MD,
         HEAD_CHAPTER, IN_SHORT, MARK_CHAPTER, XRAY, LENS, PICTURE, UPDATED, ANOTHER_WAY,
         HEAD_REMEMBER, RECALL, REVIEW_CHAPTER, REVIEW_TODAY, USE_IT, EDITION,
         HEAD_EXPLORE, PATH, TOPIC, CONNECTIONS,

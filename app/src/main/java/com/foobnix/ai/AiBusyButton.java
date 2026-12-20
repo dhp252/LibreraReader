@@ -66,6 +66,8 @@ public final class AiBusyButton implements AiProgress.Listener {
         }
         // a task of any book waiting for its Claude batch looks at it now
         AiBatches.lookSoon(activity);
+        // a paused task holding the AI turn goes on now (DHP 2026-12-17)
+        AiWork.resumeSoon(activity);
         new Thread(() -> {
             for (String kind : AiTask.KINDS) {
                 final String key = AiTask.key(book, kind);

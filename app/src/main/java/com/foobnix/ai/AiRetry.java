@@ -37,4 +37,51 @@ public final class AiRetry {
     public static boolean retryTask(boolean retryable, int attempt) {
         return retryable && attempt + 1 < TASK_ATTEMPTS;
     }
+
+    /**
+     * Whether the server gave no answer at all: offline, out of reach, or the connection broke.
+     * Such a task is held until the server can be reached (AiHold): it never uses up its tries,
+     * which only a failing answer does (a busy server, 5xx).
+     * <p>
+     * DHP 2026-12-17: when the phone loses the server, "Mark the whole book" must wait and go on,
+     * not stop.
+     */
+    public static boolean connectionLost(Throwable e) {
+        // a local failure (storage full, a file that cannot be written) is a plain IOException
+        // too: it fails as before, never held forever
+        for (int depth = 0; e != null && depth < 5; depth++, e = e.getCause()) {
+            if (e instanceof AiClient.AiException) {
+                return ((AiClient.AiException) e).connection;
+            }
+            // a batch call's own network failure (AiBatchClient): no host, refused, reset, timed out
+            if (e instanceof java.net.UnknownHostException || e instanceof java.net.SocketException
+                    || e instanceof java.net.SocketTimeoutException) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * The runs of a task that count as failures: not those that only waited for a batch, nor those
+     * that could not reach the server or waited for a paused task ({@link AiHold#waits}).
+     *
+     * @param attempts WorkManager's run attempts so far
+     */
+    public static int failedRuns(int attempts, int batchWaits, int holdWaits) {
+        return Math.max(0, attempts - Math.max(0, batchWaits) - Math.max(0, holdWaits));
+    }
+
+    /**
+     * Whether a task must wait for the task that holds the AI turn: another task, still queued, holds
+     * it (paused by the network, Android or a kill). DHP 2026-12-17: "When the one AI progress is
+     * being held, then don't switch to other AI tasks in the queue, because it has not done yet."
+     *
+     * @param holder       key of the task holding the turn, or null
+     * @param key          this task's key
+     * @param holderQueued WorkManager still has the holder's work
+     */
+    public static boolean waitsForHolder(String holder, String key, boolean holderQueued) {
+        return holder != null && !holder.equals(key) && holderQueued;
+    }
 }

@@ -7,9 +7,10 @@ import java.util.List;
 /**
  * A book's marks and notes as Markdown for Obsidian or a Zotero note, the layout "headings +
  * quotes" (.agents/features/F-008-separate-marks/design-2026-10-18.md): front matter, the title,
- * the marks in book order under the chapter they fall in, each as a quote with a
- * {@code p. 21 · 🟨 yellow · highlight} line and its note; then the bookmarks, then the AI key
- * passages. Sections with nothing in them are left out.
+ * the AI's whole-book summary and skeleton, the marks in book order under the chapter they fall in,
+ * each as a quote with a {@code p. 21 · 🟨 yellow · highlight} line and its note; then the
+ * bookmarks, then the AI's ideas by chapter and book map ({@link AiMarkdown}). Sections with nothing
+ * in them are left out.
  */
 public final class MarkdownExport {
 
@@ -105,6 +106,15 @@ public final class MarkdownExport {
     /** @param outline the study outline (F-009) as Markdown, or empty */
     public static String build(Book book, List<Item> items, List<Bookmark> bookmarks, List<Passage> passages,
                                String outline) {
+        return build(book, items, bookmarks, passages, outline, "", "");
+    }
+
+    /**
+     * @param aiTop    under the title: the AI's whole-book summary and skeleton ({@link AiMarkdown#top}), or empty
+     * @param aiBottom at the end: the AI's ideas by chapter and book map ({@link AiMarkdown#bottom}), or empty
+     */
+    public static String build(Book book, List<Item> items, List<Bookmark> bookmarks, List<Passage> passages,
+                               String outline, String aiTop, String aiBottom) {
         final StringBuilder md = new StringBuilder();
         md.append("---\n");
         md.append("title: ").append(yaml(book.title)).append('\n');
@@ -118,6 +128,9 @@ public final class MarkdownExport {
         md.append("# ").append(oneLine(book.title)).append('\n');
         if (!book.author.isEmpty()) {
             md.append(oneLine(book.author)).append('\n');
+        }
+        if (aiTop != null && !aiTop.trim().isEmpty()) {
+            md.append(aiTop.endsWith("\n") ? aiTop : aiTop + "\n");
         }
         if (outline != null && !outline.trim().isEmpty()) {
             md.append("\n## Outline\n\n").append(outline.trim()).append('\n');
@@ -169,6 +182,9 @@ public final class MarkdownExport {
                 quote(md, p.quote);
                 md.append("\np. ").append(p.page).append(" · ").append(p.label).append('\n');
             }
+        }
+        if (aiBottom != null && !aiBottom.trim().isEmpty()) {
+            md.append(aiBottom.endsWith("\n") ? aiBottom : aiBottom + "\n");
         }
         return md.toString();
     }

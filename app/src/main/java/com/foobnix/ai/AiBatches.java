@@ -84,8 +84,9 @@ public final class AiBatches {
                     if (!s.pending() || task == null || now - s.polled < LOOK_AGAIN_MS) {
                         continue;
                     }
-                    // only a task waiting for its next run, never one that runs now
-                    if (AiWork.isWaitingToRun(app, task.key())) {
+                    // only a task waiting for its next run, never one that runs now or is about to
+                    // start (queuing it anew would stop it)
+                    if (AiWork.runsIn(app, task.key()) > AiWork.RESUME_MARGIN_MS) {
                         AiWork.enqueue(app, task);
                     }
                 }

@@ -52,4 +52,38 @@ public class AiRetryTest {
         assertFalse(AiClient.retryableError("invalid_request_error"));
         assertFalse(AiClient.retryableError(null));
     }
+
+    @Test
+    public void noAnswerAtAllIsALostConnection() {
+        assertTrue("the server not reached", AiRetry.connectionLost(new AiClient.AiException("Network error: timeout", false, true, true)));
+        assertTrue("a batch call timed out", AiRetry.connectionLost(new SocketTimeoutException()));
+        assertTrue("a batch call found no host", AiRetry.connectionLost(new java.net.UnknownHostException("api.anthropic.com")));
+        assertTrue("refused, under another failure", AiRetry.connectionLost(new IOException(new java.net.ConnectException())));
+        // a local failure is no lost connection: it would never end, holding the queue
+        assertFalse("storage full", AiRetry.connectionLost(new IOException("cannot create /data/x")));
+        assertFalse(AiRetry.connectionLost(new java.io.FileNotFoundException("/data/x (No space left on device)")));
+        assertFalse("a busy server answered", AiRetry.connectionLost(NETWORK));
+        assertFalse(AiRetry.connectionLost(BAD_KEY));
+        assertFalse(AiRetry.connectionLost(new RuntimeException()));
+        assertTrue("a lost connection may pass", new AiClient.AiException("x", false, false, true).retryable);
+    }
+
+    @Test
+    public void runsWithoutAServerAreNotFailures() {
+        // DHP 2026-12-17: offline, "Mark the whole book" waits instead of stopping after five tries
+        assertEquals(0, AiRetry.failedRuns(7, 0, 7));
+        assertEquals(1, AiRetry.failedRuns(7, 2, 4));
+        assertEquals(3, AiRetry.failedRuns(3, 0, 0));
+        assertEquals("never below none", 0, AiRetry.failedRuns(1, 3, 3));
+        assertTrue(AiRetry.retryTask(true, AiRetry.failedRuns(40, 0, 38)));
+    }
+
+    @Test
+    public void aHeldTaskGoesFirst() {
+        // DHP 2026-12-17: while one task is held, the queue does not move on to others
+        assertTrue(AiRetry.waitsForHolder("highlights:book", "map:other", true));
+        assertFalse("its own hold", AiRetry.waitsForHolder("highlights:book", "highlights:book", true));
+        assertFalse("nothing holds", AiRetry.waitsForHolder(null, "map:other", true));
+        assertFalse("the holder's work is gone", AiRetry.waitsForHolder("highlights:book", "map:other", false));
+    }
 }

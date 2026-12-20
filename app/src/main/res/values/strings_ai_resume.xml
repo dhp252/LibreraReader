@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- A long AI task paused while it holds the AI turn (AiHold, DHP 2026-12-17) -->
+    <string name="ai_task_held_offline">Offline. Paused; it goes on by itself when the network is back.</string>
+    <string name="ai_task_held_server">Can\'t reach the AI server (%1$s). Paused; it tries again by itself, and when you open the app.</string>
+    <string name="ai_task_waiting_held">Waiting for %1$s to finish first. It is paused and goes on when it can.</string>
+</resources>

@@ -170,6 +170,11 @@ public final class AiMenu {
                     row(menu, a, R.drawable.ai_ic_mark_book, R.string.wp_ailayout_mark_book, markingBook ? marks : null,
                             data.allMarked(), () -> AiHighlightDialog.start(a, dc, true));
                     break;
+                case EXPORT_MD:
+                    // the book's AI results (and the reader's marks) as one .md file, shared or saved
+                    row(menu, a, R.drawable.ai_ic_export, R.string.ai_export_markdown, null, null,
+                            () -> com.foobnix.annotation.MarksExport.start(a, dc.getCurrentBook().getPath(), dc));
+                    break;
                 case HEAD_REMEMBER:
                     head(menu, R.string.wp_ailayout_head_remember);
                     break;

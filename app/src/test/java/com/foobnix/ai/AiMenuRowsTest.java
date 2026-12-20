@@ -34,18 +34,19 @@ public class AiMenuRowsTest {
     @Test
     public void rowsUnderTheirHeads() {
         final List<Row> rows = AiMenuRows.main();
-        assertEquals(Arrays.asList(Row.HEAD_BOOK, Row.SKELETON, Row.BOOK_MAP, Row.STUDY, Row.WHOS_WHO, Row.MARK_BOOK),
-                rows.subList(0, 6));
+        // Export to Markdown ends the book's section (DHP 2026-12-17)
+        assertEquals(Arrays.asList(Row.HEAD_BOOK, Row.SKELETON, Row.BOOK_MAP, Row.STUDY, Row.WHOS_WHO, Row.MARK_BOOK,
+                Row.EXPORT_MD), rows.subList(0, 7));
         assertEquals(Arrays.asList(Row.HEAD_CHAPTER, Row.IN_SHORT, Row.MARK_CHAPTER, Row.XRAY, Row.LENS, Row.PICTURE,
-                Row.UPDATED, Row.ANOTHER_WAY), rows.subList(6, 14));
+                Row.UPDATED, Row.ANOTHER_WAY), rows.subList(7, 15));
         assertEquals(Arrays.asList(Row.HEAD_REMEMBER, Row.RECALL, Row.REVIEW_CHAPTER, Row.REVIEW_TODAY, Row.USE_IT,
-                Row.EDITION), rows.subList(14, 20));
-        assertEquals(Arrays.asList(Row.HEAD_EXPLORE, Row.PATH, Row.TOPIC, Row.CONNECTIONS), rows.subList(20, 24));
+                Row.EDITION), rows.subList(15, 21));
+        assertEquals(Arrays.asList(Row.HEAD_EXPLORE, Row.PATH, Row.TOPIC, Row.CONNECTIONS), rows.subList(21, 25));
         assertEquals(Arrays.asList(Row.HEAD_MORE, Row.KEY_PASSAGE_TOOLS, Row.HOW_YOU_READ, Row.STORED),
-                rows.subList(24, 28));
+                rows.subList(25, 29));
         // the clears last, under a head of their own (DHP 2026-12-14: it was not seen under More)
         assertEquals(Arrays.asList(Row.HEAD_DANGER, Row.CLEAR_ALL, Row.CLEAR_EVERY_BOOK),
-                rows.subList(28, rows.size()));
+                rows.subList(29, rows.size()));
     }
 
     @Test
