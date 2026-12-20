@@ -219,6 +219,8 @@ public final class AiWork extends Worker {
         final int failedRuns = AiRetry.failedRuns(getRunAttemptCount(), AiBatches.waits(app, key),
                 AiHold.waits(hold, key, work));
         if (AiRetry.retryTask(o.retryable, failedRuns)) {
+            // one of its few tries: nothing runs it sooner than its backoff (resumeSoon)
+            AiHold.failed(hold, key);
             final String message = app.getString(R.string.ai_task_waiting_network);
             if (AiProgress.waitRun(key, j, message)) {
                 AiNotifications.waiting(app, task, message);
@@ -282,6 +284,10 @@ public final class AiWork extends Worker {
      * replaced: the screens show its progress instead of offering a new one.
      */
     public static void enqueue(Context c, AiTask task) {
+        queue(c, task);
+    }
+
+    private static androidx.work.Operation queue(Context c, AiTask task) {
         final Context app = c.getApplicationContext();
         AiProgress.queued(task.key(), task.wholeBook);
         final Map<String, Object> values = task.toMap();
@@ -292,7 +298,32 @@ public final class AiWork extends Worker {
                 .addTag(TAG)
                 .build();
         final ExistingWorkPolicy policy = AiProgress.isRunning(task.key()) ? ExistingWorkPolicy.KEEP : ExistingWorkPolicy.REPLACE;
-        WorkManager.getInstance(app).enqueueUniqueWork(task.key(), policy, request);
+        return WorkManager.getInstance(app).enqueueUniqueWork(task.key(), policy, request);
+    }
+
+    private static final Object SOONER = new Object();
+
+    /**
+     * Queues a waiting task anew, to run now, unless it runs, is due within
+     * {@link #RESUME_MARGIN_MS} or is gone. One caller at a time, and WorkManager has taken the new
+     * work in before the next one looks: two callers (the batch look, the hold, a holder letting
+     * go) never both queue the same work anew, where the second would stop the run the first one
+     * started. Off the main thread.
+     *
+     * @return whether it was queued anew
+     */
+    static boolean runSooner(Context app, AiTask task) {
+        synchronized (SOONER) {
+            if (runsIn(app, task.key()) <= RESUME_MARGIN_MS) {
+                return false;
+            }
+            try {
+                queue(app, task).getResult().get(10, TimeUnit.SECONDS);
+            } catch (Exception e) {
+                LOG.e(e);
+            }
+            return true;
+        }
     }
 
     /**
@@ -422,11 +453,9 @@ public final class AiWork extends Worker {
             if (AiProgress.state(key) == AiProgress.CANCELLED) {
                 continue;
             }
-            final long later = runsIn(app, key);
-            if (later > RESUME_MARGIN_MS) {
+            if (runSooner(app, t)) {
                 LOG.d("AI task waited for a paused task: goes on now", key);
-                enqueue(app, t);
-            } else if (later < 0 && lookAgain && isQueued(app, key)) {
+            } else if (runsIn(app, key) < 0 && lookAgain && isQueued(app, key)) {
                 // its work still runs: it may be giving its thread back this very moment, before
                 // WorkManager has queued its next run. Looked at once more in a few seconds.
                 AiHold.waitFor(hold, t);
@@ -466,13 +495,15 @@ public final class AiWork extends Worker {
                 if (AiProgress.isRunning(key)) {
                     return;
                 }
-                final long later = runsIn(app, key);
-                if (later > RESUME_MARGIN_MS) {
-                    LOG.d("AI task held: goes on now", key);
-                    enqueue(app, task);
-                } else if (later < 0 && !isQueued(app, key)) {
+                if (runsIn(app, key) < 0 && !isQueued(app, key)) {
                     // its work ended without letting go (the app killed at its very end): nothing holds
                     letGo(app, hold, key, true);
+                } else if (AiHold.backingOff(hold)) {
+                    // its last run failed on a busy or failing server and counted: queued anew it
+                    // would start its five tries from none at every opening, and never end
+                    LOG.d("AI task held: backs off after a failed run, left to its backoff", key);
+                } else if (runSooner(app, task)) {
+                    LOG.d("AI task held: goes on now", key);
                 }
             } catch (Throwable e) {
                 LOG.e(e);

@@ -56,16 +56,35 @@ public class AiRetryTest {
     @Test
     public void noAnswerAtAllIsALostConnection() {
         assertTrue("the server not reached", AiRetry.connectionLost(new AiClient.AiException("Network error: timeout", false, true, true)));
-        assertTrue("a batch call timed out", AiRetry.connectionLost(new SocketTimeoutException()));
-        assertTrue("a batch call found no host", AiRetry.connectionLost(new java.net.UnknownHostException("api.anthropic.com")));
-        assertTrue("refused, under another failure", AiRetry.connectionLost(new IOException(new java.net.ConnectException())));
-        // a local failure is no lost connection: it would never end, holding the queue
+        final IOException wrapped = new IOException("look failed");
+        wrapped.initCause(new AiClient.AiException("reset", false, true, true));
+        assertTrue("marked by the call, under another failure", AiRetry.connectionLost(wrapped));
+        // only what an HTTP call marked: a local failure is a plain IOException too, and would
+        // never end, holding the queue
         assertFalse("storage full", AiRetry.connectionLost(new IOException("cannot create /data/x")));
         assertFalse(AiRetry.connectionLost(new java.io.FileNotFoundException("/data/x (No space left on device)")));
+        assertFalse("not marked", AiRetry.connectionLost(new SocketTimeoutException()));
         assertFalse("a busy server answered", AiRetry.connectionLost(NETWORK));
         assertFalse(AiRetry.connectionLost(BAD_KEY));
         assertFalse(AiRetry.connectionLost(new RuntimeException()));
         assertTrue("a lost connection may pass", new AiClient.AiException("x", false, false, true).retryable);
+    }
+
+    @Test
+    public void aCallThatCanNeverWorkIsNotALostConnection() {
+        // the server may be reached later: the task waits for it
+        assertTrue(AiRetry.notReached(new SocketTimeoutException()));
+        assertTrue(AiRetry.notReached(new java.net.UnknownHostException("api.anthropic.com")));
+        assertTrue(AiRetry.notReached(new java.net.ConnectException("refused")));
+        assertTrue("broke off mid-answer", AiRetry.notReached(new IOException("unexpected end of stream")));
+        assertTrue("reset during a TLS read", AiRetry.notReached(new javax.net.ssl.SSLException("Connection reset")));
+        assertTrue("closed during the handshake", AiRetry.notReached(new javax.net.ssl.SSLHandshakeException("connection closed")));
+        // a set-up that never works would hold the task, and the queue behind it, for good
+        final javax.net.ssl.SSLHandshakeException untrusted = new javax.net.ssl.SSLHandshakeException("Trust anchor not found");
+        untrusted.initCause(new java.security.cert.CertificateException("Trust anchor for certification path not found"));
+        assertFalse("a certificate the device does not trust", AiRetry.notReached(untrusted));
+        assertFalse("another host's certificate", AiRetry.notReached(new javax.net.ssl.SSLPeerUnverifiedException("Hostname not verified")));
+        assertFalse("plain http refused by the system", AiRetry.notReached(new java.net.UnknownServiceException("CLEARTEXT communication not permitted")));
     }
 
     @Test

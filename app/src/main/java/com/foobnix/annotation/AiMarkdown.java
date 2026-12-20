@@ -2,6 +2,7 @@ package com.foobnix.annotation;
 
 import com.foobnix.ai.AiCategory;
 import com.foobnix.ai.AiStore;
+import com.foobnix.ai.BookChapters;
 import com.foobnix.assist.skeleton.SkeletonModel;
 import com.foobnix.bookmap.MapBook;
 
@@ -165,7 +166,7 @@ public final class AiMarkdown {
             final AiStore.Summary s = summaries.get(key);
             String title = titles.get(key);
             if (isBlank(title)) {
-                title = c != null && !isBlank(c.title) ? c.title : s != null && !isBlank(s.title) ? s.title : key;
+                title = c != null && !isBlank(c.title) ? c.title : s != null && !isBlank(s.title) ? s.title : untitled(key);
             }
             md.append("\n### ").append(oneLine(title)).append('\n');
             if (s != null) {
@@ -332,15 +333,22 @@ public final class AiMarkdown {
                 any = true;
             }
             md.append("\n#### ").append(oneLine(isBlank(c.title) ? "Chapter " + c.n : c.title)).append("\n\n");
-            for (int i = 0; i < c.moments.size(); i++) {
-                momentLine(md, map, c.momentId(i));
+            // its own moments: two stored chapters may carry the same number (a map built in two
+            // runs whose layouts differ), so an id would find the other one's
+            for (MapBook.Moment m : c.moments) {
+                momentLine(md, c, m);
             }
         }
     }
 
     private static void momentLine(StringBuilder md, MapBook map, String id) {
-        final MapBook.Moment m = moment(map, id);
-        final MapBook.Chapter c = chapterOf(map, id);
+        momentLine(md, chapterOf(map, id), moment(map, id));
+    }
+
+    private static void momentLine(StringBuilder md, MapBook.Chapter c, MapBook.Moment m) {
+        if (m == null) {
+            return;
+        }
         md.append("- ");
         if (!isBlank(m.kind)) {
             md.append('*').append(m.kind).append("* ");
@@ -406,6 +414,25 @@ public final class AiMarkdown {
 
     private static String nameOf(String title, int from) {
         return isBlank(title) ? "From page " + (from + 1) : title;
+    }
+
+    /**
+     * A name for a chapter without a title that the current layout does not know either (a book
+     * without a table of contents, the pages before the first chapter), from its stored key
+     * ({@link BookChapters}): never the key itself.
+     */
+    static String untitled(String key) {
+        if (BookChapters.FRONT.equals(key)) {
+            return "Before the first chapter";
+        }
+        if (key != null && key.startsWith("@pages:")) {
+            try {
+                return "From page " + (Integer.parseInt(key.substring("@pages:".length())) + 1);
+            } catch (NumberFormatException e) {
+                // not a block's key
+            }
+        }
+        return "Untitled chapter";
     }
 
     private static String trimLines(String text) {

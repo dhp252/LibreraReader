@@ -54,6 +54,8 @@ public final class AiHold {
         String key;
         /** The holder's spec ({@link AiTask#toMap}). */
         final Map<String, Object> task = new HashMap<>();
+        /** The holder's last run failed and counted (a busy or failing server): it backs off. */
+        boolean failing;
         /** Tasks that gave their thread back while the holder was paused, by key: their specs. */
         final Map<String, Map<String, Object>> waiters = new LinkedHashMap<>();
         /** Per task key: the work its waits were counted for, and how many. */
@@ -69,6 +71,7 @@ public final class AiHold {
             if (key != null) {
                 o.put("key", key);
                 o.put("task", map(task));
+                o.put("failing", failing);
             }
             final JSONObject w = new JSONObject();
             for (Map.Entry<String, Map<String, Object>> e : waiters.entrySet()) {
@@ -90,6 +93,7 @@ public final class AiHold {
                 s.key = null;
             } else {
                 s.task.putAll(map(o.optJSONObject("task")));
+                s.failing = o.optBoolean("failing", false);
             }
             final JSONObject w = o.optJSONObject("waiters");
             if (w != null) {
@@ -158,6 +162,7 @@ public final class AiHold {
             s.key = task.key();
             s.task.clear();
             s.task.putAll(task.toMap());
+            s.failing = false;
             s.waiters.remove(s.key);
             save(folder, s);
         }
@@ -176,6 +181,7 @@ public final class AiHold {
             if (key.equals(s.key)) {
                 s.key = null;
                 s.task.clear();
+                s.failing = false;
                 changed = true;
             }
             if (ended && s.waitRuns.remove(key) != null) {
@@ -195,11 +201,34 @@ public final class AiHold {
             if (s.key != null && book.equals(AiRunning.bookOf(s.key))) {
                 s.key = null;
                 s.task.clear();
+                s.failing = false;
             }
             s.waiters.keySet().removeIf(k -> book.equals(AiRunning.bookOf(k)));
             s.waitRuns.keySet().removeIf(k -> book.equals(AiRunning.bookOf(k)));
             s.waitWork.keySet().removeIf(k -> book.equals(AiRunning.bookOf(k)));
             save(folder, s);
+        }
+    }
+
+    /**
+     * The holder's run failed and counted as one of its tries (a busy or failing server): it backs
+     * off, and nothing runs it sooner, which would start its tries from none ({@link #backingOff}).
+     */
+    public static void failed(File folder, String key) {
+        synchronized (LOCK) {
+            final State s = load(folder);
+            if (key.equals(s.key) && !s.failing) {
+                s.failing = true;
+                save(folder, s);
+            }
+        }
+    }
+
+    /** Whether the holder backs off after a failed run that counted, until its next run starts. */
+    public static boolean backingOff(File folder) {
+        synchronized (LOCK) {
+            final State s = load(folder);
+            return s.key != null && s.failing;
         }
     }
 

@@ -562,7 +562,8 @@ public final class AiJobs {
                 // no answer at all: the server was not reached, or the connection broke
                 checkCancelled();
                 throw new AiClient.AiException(string(R.string.ai_network,
-                        TxtUtils.isNotEmpty(e.getMessage()) ? e.getMessage() : e.getClass().getSimpleName()), false, true, true);
+                        TxtUtils.isNotEmpty(e.getMessage()) ? e.getMessage() : e.getClass().getSimpleName()), false, true,
+                        AiRetry.notReached(e));
             } finally {
                 client = null;
             }

@@ -198,20 +198,29 @@ public final class MarksExport {
 
             // the AI's results: summaries, skeleton, every idea with its key sentences, the book map
             // (DHP 2026-12-17: for Obsidian or a knowledge vault)
-            final List<BookChapters.Entry> toc = text == null ? new ArrayList<BookChapters.Entry>() : text.toc();
-            final AiStore.Book ai = AiStore.get().load(bookName);
-            aiTop = AiMarkdown.top(ai, skeleton(bookName, toc, pageCount));
-            final List<AiMarkdown.Chapter> order = new ArrayList<>();
-            for (BookChapters.Range r : BookChapters.chaptersOrBlocks(toc, pageCount, BookChapters.BLOCK_PAGES)) {
-                order.add(new AiMarkdown.Chapter(r.key, r.title));
-            }
-            com.foobnix.bookmap.MapBook map = null;
+            // A failure here must not cost the reader's own marks: the file is then written without
+            // the AI's part.
             try {
-                map = com.foobnix.bookmap.MapStore.get().load(bookName);
-            } catch (Exception e) {
+                final List<BookChapters.Entry> toc = text == null ? new ArrayList<BookChapters.Entry>() : text.toc();
+                final AiStore.Book ai = AiStore.get().load(bookName);
+                aiTop = AiMarkdown.top(ai, skeleton(bookName, toc, pageCount));
+                final List<AiMarkdown.Chapter> order = new ArrayList<>();
+                for (BookChapters.Range r : BookChapters.chaptersOrBlocks(toc, pageCount, BookChapters.BLOCK_PAGES)) {
+                    // a chapter without a title (no table of contents) by its pages, as its screens name it
+                    order.add(new AiMarkdown.Chapter(r.key, r.title != null && !r.title.trim().isEmpty() ? r.title
+                            : c.getString(R.string.ai_pages, r.from + 1, r.to)));
+                }
+                com.foobnix.bookmap.MapBook map = null;
+                try {
+                    map = com.foobnix.bookmap.MapStore.get().load(bookName);
+                } catch (Exception e) {
+                    LOG.e(e);
+                }
+                aiBottom = AiMarkdown.bottom(ai, order, map, category -> categoryName(c, category));
+            } catch (RuntimeException e) {
                 LOG.e(e);
+                aiBottom = "";
             }
-            aiBottom = AiMarkdown.bottom(ai, order, map, category -> categoryName(c, category));
         } finally {
             if (text != null) {
                 text.close();

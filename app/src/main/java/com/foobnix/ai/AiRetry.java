@@ -47,19 +47,34 @@ public final class AiRetry {
      * not stop.
      */
     public static boolean connectionLost(Throwable e) {
-        // a local failure (storage full, a file that cannot be written) is a plain IOException
-        // too: it fails as before, never held forever
+        // only what an HTTP call marked ({@link #notReached}, in AiJobs.askOnce and AiBatchClient):
+        // a local failure (storage full, a file that cannot be written) is a plain IOException too,
+        // and fails as before, never held forever
         for (int depth = 0; e != null && depth < 5; depth++, e = e.getCause()) {
             if (e instanceof AiClient.AiException) {
                 return ((AiClient.AiException) e).connection;
             }
-            // a batch call's own network failure (AiBatchClient): no host, refused, reset, timed out
-            if (e instanceof java.net.UnknownHostException || e instanceof java.net.SocketException
-                    || e instanceof java.net.SocketTimeoutException) {
-                return true;
-            }
         }
         return false;
+    }
+
+    /**
+     * Whether an HTTP call that failed without an answer may get one later: the server was not
+     * reached (offline, no host, refused, timed out) or the connection broke. Not a set-up that can
+     * never work, which would hold the task and the queue behind it for good: a certificate the
+     * device does not trust, another host's certificate, plain http the system refuses. Those count
+     * as failures, as before.
+     */
+    public static boolean notReached(IOException e) {
+        Throwable t = e;
+        for (int depth = 0; t != null && depth < 8; depth++, t = t.getCause()) {
+            if (t instanceof java.security.cert.CertificateException
+                    || t instanceof javax.net.ssl.SSLPeerUnverifiedException
+                    || t instanceof java.net.UnknownServiceException) {
+                return false;
+            }
+        }
+        return e != null;
     }
 
     /**

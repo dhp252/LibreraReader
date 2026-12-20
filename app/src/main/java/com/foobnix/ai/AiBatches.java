@@ -75,20 +75,21 @@ public final class AiBatches {
                     return;
                 }
                 final long now = System.currentTimeMillis();
+                // the task that holds the AI turn is looked after by AiWork.resumeSoon, which knows
+                // whether it may run sooner (not while it backs off after a failed run)
+                final String holder = AiHold.holder(AiHold.folder(app));
                 for (File f : files) {
                     if (!f.getName().endsWith(".json")) {
                         continue;
                     }
                     final AiBatchState s = AiBatchState.load(f);
                     final AiTask task = AiTask.fromMap(s.task);
-                    if (!s.pending() || task == null || now - s.polled < LOOK_AGAIN_MS) {
+                    if (!s.pending() || task == null || now - s.polled < LOOK_AGAIN_MS || task.key().equals(holder)) {
                         continue;
                     }
                     // only a task waiting for its next run, never one that runs now or is about to
-                    // start (queuing it anew would stop it)
-                    if (AiWork.runsIn(app, task.key()) > AiWork.RESUME_MARGIN_MS) {
-                        AiWork.enqueue(app, task);
-                    }
+                    // start (queuing it anew would stop it); one caller at a time
+                    AiWork.runSooner(app, task);
                 }
             } catch (Throwable e) {
                 LOG.e(e);

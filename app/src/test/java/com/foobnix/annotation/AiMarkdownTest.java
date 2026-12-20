@@ -123,6 +123,50 @@ public class AiMarkdownTest {
     }
 
     @Test
+    public void twoMapChaptersWithTheSameNumberKeepTheirOwnMoments() {
+        // a map built in two runs whose layouts differ stores two chapters under one number: the
+        // second one's moments were looked up in the first by id, and the export failed outright
+        final MapBook map = new MapBook();
+        final MapBook.Chapter a = map.chapterOrNew("three#0");
+        a.n = 3;
+        a.title = "Three";
+        a.moments.add(new MapBook.Moment(Collections.singletonList("x"), MapBook.TURN, "Only moment of the first", "", -1, 0.1));
+        final MapBook.Chapter b = map.chapterOrNew("three#1");
+        b.n = 3;
+        b.title = "Three again";
+        b.moments.add(new MapBook.Moment(Collections.singletonList("x"), MapBook.TURN, "First of the second", "", -1, 0.1));
+        b.moments.add(new MapBook.Moment(Collections.singletonList("x"), MapBook.TURN, "Second of the second", "", -1, 0.5));
+        b.moments.add(new MapBook.Moment(Collections.singletonList("x"), MapBook.TURN, "Third of the second", "", -1, 0.9));
+
+        final String md = AiMarkdown.bottom(null, null, map, NAMES);
+        assertTrue(md, md.contains("\n#### Three again\n\n- *turn* First of the second (Three again) · x\n"
+                + "- *turn* Second of the second (Three again) · x\n"
+                + "- *turn* Third of the second (Three again) · x\n"));
+        assertTrue(md, md.contains("\n#### Three\n\n- *turn* Only moment of the first (Three) · x\n"));
+    }
+
+    @Test
+    public void aChapterWithoutATitleIsNeverNamedByItsKey() {
+        // a book without a table of contents: 20-page blocks, stored without a title
+        final AiStore.Book b = new AiStore.Book();
+        final List<AiStore.Quote> quote = Collections.singletonList(new AiStore.Quote("A key passage.", 2, AiCategory.MAIN));
+        b.putChapter(new AiStore.Chapter("@pages:0", "", "m", 1, quote));
+        b.putChapter(new AiStore.Chapter("@pages:20", "", "m", 2, quote));
+        b.putChapter(new AiStore.Chapter(BookChapters.FRONT, "", "m", 3, quote));
+        b.putChapter(new AiStore.Chapter("gone#4", "", "m", 4, quote));
+        // the layout names the first block by its pages, as the app's screens do
+        final List<AiMarkdown.Chapter> order = Collections.singletonList(new AiMarkdown.Chapter("@pages:0", "Pages 1–20"));
+        final String md = AiMarkdown.bottom(b, order, null, NAMES);
+        assertTrue(md, md.contains("\n### Pages 1–20\n"));
+        assertTrue(md, md.contains("\n### From page 21\n"));
+        assertTrue(md, md.contains("\n### Before the first chapter\n"));
+        assertTrue(md, md.contains("\n### Untitled chapter\n"));
+        assertFalse(md, md.contains("@pages"));
+        assertFalse(md, md.contains("@front"));
+        assertFalse(md, md.contains("gone#4"));
+    }
+
+    @Test
     public void theExportPutsTheAiPartsAroundTheReadersMarks() {
         final MarkdownExport.Book b = new MarkdownExport.Book("Wealth", "Smith", "wealth.pdf", "2026-12-20",
                 Collections.singletonList(new MarkdownExport.Chapter("One", 1)));

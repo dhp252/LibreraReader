@@ -72,6 +72,10 @@ public final class AiBatchClient {
             while ((line = source.readUtf8Line()) != null) {
                 lines.on(line);
             }
+        } catch (AiClient.AiException e) {
+            throw e;
+        } catch (IOException e) {
+            throw notAnswered(e);
         } finally {
             call = null;
         }
@@ -97,9 +101,24 @@ public final class AiBatchClient {
                 throw new AiClient.AiException("unreadable batch answer");
             }
             return s;
+        } catch (AiClient.AiException e) {
+            throw e;
+        } catch (IOException e) {
+            throw notAnswered(e);
         } finally {
             call = null;
         }
+    }
+
+    /**
+     * A call that got no answer, marked like a request's (AiJobs.askOnce): when the server was not
+     * reached or the connection broke, the task waits for it without using up its tries.
+     */
+    private static AiClient.AiException notAnswered(IOException e) {
+        final String message = e.getMessage() != null && !e.getMessage().isEmpty() ? e.getMessage() : e.getClass().getSimpleName();
+        final AiClient.AiException out = new AiClient.AiException(message, false, true, AiRetry.notReached(e));
+        out.initCause(e);
+        return out;
     }
 
     private Response execute(Request request) throws IOException {

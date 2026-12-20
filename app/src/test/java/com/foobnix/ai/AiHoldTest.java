@@ -125,6 +125,27 @@ public class AiHoldTest {
     }
 
     @Test
+    public void aHolderThatFailedBacksOffUntilItsNextRun() throws Exception {
+        // opening the app must not queue it anew: its five tries would start from none each time
+        final File folder = temp.newFolder("ai-work");
+        final AiTask marks = task(AiTask.HIGHLIGHTS, "/b/One.pdf");
+        assertFalse(AiHold.backingOff(folder));
+        AiHold.take(folder, marks);
+        assertFalse("paused without a failed run (offline, killed)", AiHold.backingOff(folder));
+        AiHold.failed(folder, "map:Other.pdf");
+        assertFalse("not the holder", AiHold.backingOff(folder));
+        AiHold.failed(folder, marks.key());
+        assertTrue(AiHold.backingOff(folder));
+        assertEquals("it still holds the turn", marks.key(), AiHold.holder(folder));
+        // its next run starts: a pause from here on is resumed again
+        AiHold.take(folder, marks);
+        assertFalse(AiHold.backingOff(folder));
+        AiHold.failed(folder, marks.key());
+        AiHold.release(folder, marks.key(), true);
+        assertFalse(AiHold.backingOff(folder));
+    }
+
+    @Test
     public void aHalfWrittenFileHoldsNothing() throws Exception {
         final File folder = temp.newFolder("ai-work");
         try (FileOutputStream out = new FileOutputStream(new File(folder, AiHold.FILE))) {
