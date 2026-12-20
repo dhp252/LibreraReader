@@ -20,6 +20,7 @@ import androidx.work.WorkerParameters;
 import com.foobnix.android.utils.LOG;
 import com.foobnix.pdf.info.R;
 
+import java.io.File;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.Semaphore;
@@ -54,32 +55,75 @@ public final class AiWork extends Worker {
         }
         final Context app = getApplicationContext();
         final String key = task.key();
+        final File hold = AiHold.folder(app);
+        final String work = getId().toString();
         try {
-            if (!TURN.tryAcquire()) {
-                // says which task it waits for (DHP 2026-12-10: "Waiting for another AI task to
-                // finish…" without a name looked stuck); a task cancelled on its way in is not
-                // shown as waiting again (AiWork.cancel ended it)
-                String told = null;
-                do {
-                    final String said = waitingFor(app, task);
-                    if (!said.equals(told) && AiProgress.state(key) != AiProgress.CANCELLED) {
-                        AiProgress.waiting(key, said);
-                        told = said;
+            // says which task it waits for (DHP 2026-12-10: "Waiting for another AI task to
+            // finish…" without a name looked stuck); a task cancelled on its way in is not shown as
+            // waiting again (AiWork.cancel ended it). Behind a running task it waits on the fair
+            // TURN, so the queue keeps its order. A task paused while it holds the turn (offline,
+            // the server out of reach, stopped, killed) goes first: the others wait for it (AiHold,
+            // DHP 2026-12-17), and after PAUSED_WAIT_MS give their thread back.
+            final HolderLook look = new HolderLook(key);
+            String told = null;
+            long pausedSince = 0;
+            for (boolean first = true; ; first = false) {
+                boolean paused = holderPaused(app, hold, look, key);
+                if (!paused && TURN.tryAcquire(first ? 0 : 1, TimeUnit.SECONDS)) {
+                    // the task before it may have paused, keeping the turn, while this one waited
+                    if (!holderPaused(app, hold, look, key)) {
+                        break;
                     }
-                    if (isStopped()) {
-                        return Result.failure();
+                    TURN.release();
+                    paused = true;
+                }
+                final String said = paused ? heldFor(app, AiHold.holder(hold), task) : waitingFor(app, task);
+                if (!said.equals(told) && AiProgress.state(key) != AiProgress.CANCELLED) {
+                    AiProgress.waiting(key, said);
+                    told = said;
+                }
+                if (isStopped()) {
+                    // stopped by Android while it waited (the network gone, its limits): WorkManager
+                    // counts the run, but it was no failure
+                    if (!cancelledByApp()) {
+                        AiHold.countWait(hold, key, work);
                     }
-                } while (!TURN.tryAcquire(1, TimeUnit.SECONDS));
+                    return Result.failure();
+                }
+                if (!paused) {
+                    pausedSince = 0;
+                    continue;
+                }
+                final long now = System.currentTimeMillis();
+                if (pausedSince == 0) {
+                    pausedSince = now;
+                } else if (now - pausedSince >= PAUSED_WAIT_MS) {
+                    // the holder may stay paused for hours: no thread of WorkManager's few (nor the
+                    // wake lock that comes with it) is kept for this one meanwhile. It runs again
+                    // when the holder lets go (kickWaiters), after its backoff, or when the app opens;
+                    // these runs are not failures.
+                    AiHold.waitFor(hold, task);
+                    if (holderPaused(app, hold, look, key)) {
+                        AiHold.countWait(hold, key, work);
+                        return Result.retry();
+                    }
+                    // the holder let go a moment ago, before this one was on its list: it goes on
+                    AiHold.release(hold, key, false);
+                    pausedSince = 0;
+                    continue;
+                }
+                Thread.sleep(1000);
             }
         } catch (InterruptedException e) {
             return Result.failure();
         }
         try {
-            return run(app, task, key);
+            return run(app, task, key, hold, work);
         } catch (Throwable e) {
             // a failure outside the job (a notification, the job's set-up): the task ends as
             // failed, so the screens, the turning ✦ and the next start do not wait for it forever
             LOG.e(e);
+            letGo(app, hold, key, true);
             final String message = e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName();
             AiProgress.ended(key, AiProgress.FAILED, message);
             try {
@@ -94,11 +138,12 @@ public final class AiWork extends Worker {
         }
     }
 
-    private Result run(Context app, AiTask task, String key) {
+    private Result run(Context app, AiTask task, String key, File hold, String work) {
         AiNotifications.running(app, task);
         foreground(app, task, app.getString(R.string.ai_task_starting), 0, 0);
         if (!AiSettings.load(app).isReady()) {
             final String message = app.getString(R.string.ai_task_needs_settings);
+            letGo(app, hold, key, true);
             AiProgress.ended(key, AiProgress.FAILED, message);
             AiNotifications.stopped(app, task, message);
             return Result.failure();
@@ -113,12 +158,16 @@ public final class AiWork extends Worker {
         if (!AiProgress.startRun(key, j, task.wholeBook) || isStopped()) {
             // cancelled on its way in: it stops at its first look
             j.cancel();
+        } else {
+            // it holds the AI turn until it ends, also while paused (AiHold)
+            AiHold.take(hold, task);
         }
         final AiJobs.Job.Outcome o = j.runNow();
         job = null;
 
         // the ends below change nothing once the reader cancelled this run (AiProgress.cancel)
         if (o.state == AiJobs.Job.Outcome.OK) {
+            letGo(app, hold, key, true);
             if (j.batchUsed()) {
                 AiBatches.clear(app, key);
             }
@@ -130,10 +179,13 @@ public final class AiWork extends Worker {
         }
         if (o.state == AiJobs.Job.Outcome.CANCELLED || isStopped()) {
             if (o.state == AiJobs.Job.Outcome.CANCELLED && !isStopped() || cancelledByApp()) {
+                letGo(app, hold, key, true);
                 AiProgress.endRun(key, j, AiProgress.CANCELLED, app.getString(R.string.ai_task_cancelled));
             } else {
-                // stopped by Android (its limits, the network gone): WorkManager runs it again
-                final String message = app.getString(R.string.ai_task_paused);
+                // stopped by Android (its limits, the network gone): WorkManager runs it again; it
+                // keeps the turn meanwhile, and the run, which WorkManager counts, is no failure
+                AiHold.countWait(hold, key, work);
+                final String message = app.getString(online(app) ? R.string.ai_task_paused : R.string.ai_task_held_offline);
                 if (AiProgress.waitRun(key, j, message)) {
                     AiNotifications.waiting(app, task, message);
                 }
@@ -143,15 +195,32 @@ public final class AiWork extends Worker {
         }
         if (o.state == AiJobs.Job.Outcome.WAITING) {
             // its batch is not answered yet: looked at again after WorkManager's growing backoff
-            // (30 s, 1 min, 2 min ... at most 5 h), or when the app or a book opens (AiBatches)
+            // (30 s, 1 min, 2 min ... at most 5 h), or when the app or a book opens (AiBatches);
+            // the provider works on it meanwhile, so the other tasks may run
+            letGo(app, hold, key, false);
             if (AiProgress.waitRun(key, j, o.message)) {
                 AiNotifications.waiting(app, task, o.message);
             }
             return Result.retry();
         }
-        // runs that only waited for a batch are not failures
-        final int failedRuns = Math.max(0, getRunAttemptCount() - AiBatches.waits(app, key));
+        if (o.connection) {
+            // no answer at all: offline, or the server out of reach. Held, never given up: it goes
+            // on when the network is back (WorkManager's constraint), after its backoff, or when the
+            // app or a book opens (resumeSoon). DHP 2026-12-17.
+            AiHold.countWait(hold, key, work);
+            final String message = online(app) ? app.getString(R.string.ai_task_held_server, o.message)
+                    : app.getString(R.string.ai_task_held_offline);
+            if (AiProgress.waitRun(key, j, message)) {
+                AiNotifications.waiting(app, task, message);
+            }
+            return Result.retry();
+        }
+        // runs that only waited for a batch, found no server or waited for a paused task are not failures
+        final int failedRuns = AiRetry.failedRuns(getRunAttemptCount(), AiBatches.waits(app, key),
+                AiHold.waits(hold, key, work));
         if (AiRetry.retryTask(o.retryable, failedRuns)) {
+            // one of its few tries: nothing runs it sooner than its backoff (resumeSoon)
+            AiHold.failed(hold, key);
             final String message = app.getString(R.string.ai_task_waiting_network);
             if (AiProgress.waitRun(key, j, message)) {
                 AiNotifications.waiting(app, task, message);
@@ -161,6 +230,7 @@ public final class AiWork extends Worker {
         if (!o.shown) {
             j.failed(o.message);
         }
+        letGo(app, hold, key, true);
         if (AiProgress.endRun(key, j, AiProgress.FAILED, o.message)) {
             AiNotifications.stopped(app, task, o.message);
         }
@@ -214,6 +284,10 @@ public final class AiWork extends Worker {
      * replaced: the screens show its progress instead of offering a new one.
      */
     public static void enqueue(Context c, AiTask task) {
+        queue(c, task);
+    }
+
+    private static androidx.work.Operation queue(Context c, AiTask task) {
         final Context app = c.getApplicationContext();
         AiProgress.queued(task.key(), task.wholeBook);
         final Map<String, Object> values = task.toMap();
@@ -224,7 +298,32 @@ public final class AiWork extends Worker {
                 .addTag(TAG)
                 .build();
         final ExistingWorkPolicy policy = AiProgress.isRunning(task.key()) ? ExistingWorkPolicy.KEEP : ExistingWorkPolicy.REPLACE;
-        WorkManager.getInstance(app).enqueueUniqueWork(task.key(), policy, request);
+        return WorkManager.getInstance(app).enqueueUniqueWork(task.key(), policy, request);
+    }
+
+    private static final Object SOONER = new Object();
+
+    /**
+     * Queues a waiting task anew, to run now, unless it runs, is due within
+     * {@link #RESUME_MARGIN_MS} or is gone. One caller at a time, and WorkManager has taken the new
+     * work in before the next one looks: two callers (the batch look, the hold, a holder letting
+     * go) never both queue the same work anew, where the second would stop the run the first one
+     * started. Off the main thread.
+     *
+     * @return whether it was queued anew
+     */
+    static boolean runSooner(Context app, AiTask task) {
+        synchronized (SOONER) {
+            if (runsIn(app, task.key()) <= RESUME_MARGIN_MS) {
+                return false;
+            }
+            try {
+                queue(app, task).getResult().get(10, TimeUnit.SECONDS);
+            } catch (Exception e) {
+                LOG.e(e);
+            }
+            return true;
+        }
     }
 
     /**
@@ -255,6 +354,17 @@ public final class AiWork extends Worker {
      * block other task to run".
      */
     public static void cancel(Context c, String key) {
+        cancel(c, key, true);
+    }
+
+    /**
+     * {@link #cancel(Context, String)}.
+     *
+     * @param kickWaiters the tasks that waited for this one, if it was paused, go on now. False
+     *                    when several tasks are cancelled at once (Clear AI results): one not
+     *                    cancelled yet must not be queued again by the first one's let-go.
+     */
+    public static void cancel(Context c, String key, boolean kickWaiters) {
         final Context app = c.getApplicationContext();
         final AiProgress.Attachable job = AiProgress.cancel(key, app.getString(R.string.ai_task_cancelled));
         if (job instanceof AiJobs.Job) {
@@ -262,6 +372,19 @@ public final class AiWork extends Worker {
         }
         // a "waiting" or "stopped" notice of the task would offer it again
         AiNotifications.clear(app, key);
+        // a held task lets the others go on (off the main thread: a file and WorkManager)
+        new Thread(() -> {
+            try {
+                final File hold = AiHold.folder(app);
+                if (kickWaiters) {
+                    letGo(app, hold, key, true);
+                } else {
+                    AiHold.release(hold, key, true);
+                }
+            } catch (Throwable e) {
+                LOG.e(e);
+            }
+        }, "@T AI let go").start();
         WorkManager.getInstance(app).cancelUniqueWork(key);
         AiBatches.cancel(app, key);
     }
@@ -277,6 +400,160 @@ public final class AiWork extends Worker {
             return app.getString(R.string.ai_task_waiting_self);
         }
         return app.getString(R.string.ai_task_waiting_for, AiNotifications.taskName(app, holder, task.book()));
+    }
+
+    /** What a task waiting for the task that holds the turn says: "paused" only while that one does not run. */
+    private static String heldFor(Context app, String holder, AiTask task) {
+        if (holder == null) {
+            return app.getString(R.string.ai_task_waiting_turn);
+        }
+        final int said = AiProgress.isRunning(holder) ? R.string.ai_task_waiting_for : R.string.ai_task_waiting_held;
+        return app.getString(said, AiNotifications.taskName(app, holder, task.book()));
+    }
+
+    /** How long a task waits in its thread for a paused holder before it gives the thread back. */
+    static final long PAUSED_WAIT_MS = 60_000;
+
+    /**
+     * A queued task runs again now (queued anew) only when WorkManager would start it later than
+     * this: one due sooner may be starting this very moment, and queuing it anew would stop it.
+     */
+    static final long RESUME_MARGIN_MS = 15_000;
+
+    /** Whether another task holds the turn and is paused (queued, not running in this process). */
+    private static boolean holderPaused(Context app, File hold, HolderLook look, String key) {
+        final String holder = AiHold.holder(hold);
+        return AiRetry.waitsForHolder(holder, key, look.queued(app, hold, holder)) && !AiProgress.isRunning(holder);
+    }
+
+    /**
+     * The task lets go of the turn ({@link AiHold#release}), and the tasks that gave their thread
+     * back while it was paused are queued again. In a worker thread or off the main thread.
+     */
+    static void letGo(Context app, File hold, String key, boolean ended) {
+        AiHold.release(hold, key, ended);
+        kickWaiters(app, hold);
+    }
+
+    /**
+     * Queues again, to run now, the tasks that gave their thread back while a task was paused, unless
+     * a task holds the turn again. Off the main thread.
+     */
+    static void kickWaiters(Context app, File hold) {
+        kickWaiters(app, hold, true);
+    }
+
+    private static void kickWaiters(Context app, File hold, boolean lookAgain) {
+        if (AiHold.holder(hold) != null) {
+            return;
+        }
+        boolean handingOver = false;
+        for (AiTask t : AiHold.takeWaiters(hold)) {
+            final String key = t.key();
+            if (AiProgress.state(key) == AiProgress.CANCELLED) {
+                continue;
+            }
+            if (runSooner(app, t)) {
+                LOG.d("AI task waited for a paused task: goes on now", key);
+            } else if (runsIn(app, key) < 0 && lookAgain && isQueued(app, key)) {
+                // its work still runs: it may be giving its thread back this very moment, before
+                // WorkManager has queued its next run. Looked at once more in a few seconds.
+                AiHold.waitFor(hold, t);
+                handingOver = true;
+            }
+            // else due soon anyway, really running (it takes the turn), or gone
+        }
+        if (handingOver) {
+            new Thread(() -> {
+                try {
+                    Thread.sleep(3000);
+                    kickWaiters(app, hold, false);
+                } catch (Throwable e) {
+                    LOG.e(e);
+                }
+            }, "@T AI kick").start();
+        }
+    }
+
+    /**
+     * On opening the app or a book: the held task, waiting between two runs (after a kill, in
+     * WorkManager's backoff), runs now from the steps it saved, instead of after its backoff; with
+     * nothing held, the tasks that waited for it run now. One running now, due soon anyway, or
+     * waiting only for the network is left alone. Off the main thread; never throws.
+     */
+    public static void resumeSoon(Context c) {
+        final Context app = c.getApplicationContext();
+        new Thread(() -> {
+            try {
+                final File hold = AiHold.folder(app);
+                final AiTask task = AiHold.task(hold);
+                if (task == null) {
+                    kickWaiters(app, hold);
+                    return;
+                }
+                final String key = task.key();
+                if (AiProgress.isRunning(key)) {
+                    return;
+                }
+                if (runsIn(app, key) < 0 && !isQueued(app, key)) {
+                    // its work ended without letting go (the app killed at its very end): nothing holds
+                    letGo(app, hold, key, true);
+                } else if (AiHold.backingOff(hold)) {
+                    // its last run failed on a busy or failing server and counted: queued anew it
+                    // would start its five tries from none at every opening, and never end
+                    LOG.d("AI task held: backs off after a failed run, left to its backoff", key);
+                } else if (runSooner(app, task)) {
+                    LOG.d("AI task held: goes on now", key);
+                }
+            } catch (Throwable e) {
+                LOG.e(e);
+            }
+        }, "@T AI hold").start();
+    }
+
+    /** How often a waiting task asks WorkManager whether the task holding the turn is still queued. */
+    static final long HOLD_LOOK_MS = 5_000;
+
+    /** Whether the holder is still queued, asked of WorkManager at most every {@link #HOLD_LOOK_MS}. */
+    private static final class HolderLook {
+        /** The waiting task's own key: its own hold never makes it wait. */
+        private final String own;
+        private String key;
+        private boolean queued;
+        private long at;
+
+        HolderLook(String own) {
+            this.own = own;
+        }
+
+        boolean queued(Context app, File hold, String holder) {
+            if (holder == null || holder.equals(own)) {
+                return false;
+            }
+            final long now = System.currentTimeMillis();
+            if (!holder.equals(key) || now - at >= HOLD_LOOK_MS) {
+                key = holder;
+                at = now;
+                queued = isQueued(app, holder);
+                if (!queued) {
+                    // its work ended without letting go (the app killed at its very end): nothing holds
+                    AiHold.release(hold, holder, true);
+                }
+            }
+            return queued;
+        }
+    }
+
+    /** Whether the device has a network now (offline: the task says so while it waits). */
+    @SuppressWarnings("deprecation")
+    static boolean online(Context c) {
+        try {
+            final android.net.ConnectivityManager cm = (android.net.ConnectivityManager) c.getSystemService(Context.CONNECTIVITY_SERVICE);
+            final android.net.NetworkInfo info = cm == null ? null : cm.getActiveNetworkInfo();
+            return info != null && info.isConnected();
+        } catch (Exception e) {
+            return true;
+        }
     }
 
     /** A task said "waiting" this long before WorkManager is asked whether it is still there. */
@@ -307,18 +584,21 @@ public final class AiWork extends Worker {
         }
     }
 
-    /** Whether the task is queued and not running (waiting for its turn, the network or a retry). Off the main thread. */
-    static boolean isWaitingToRun(Context c, String key) {
+    /**
+     * How long until the task's queued work, not running now, is due (its backoff or delay): 0 when
+     * due already (it may be waiting only for the network), -1 when none waits. Off the main thread.
+     */
+    static long runsIn(Context c, String key) {
         try {
             for (WorkInfo w : WorkManager.getInstance(c.getApplicationContext()).getWorkInfosForUniqueWork(key).get()) {
                 if (w.getState() == WorkInfo.State.ENQUEUED) {
-                    return true;
+                    return Math.max(0, w.getNextScheduleTimeMillis() - System.currentTimeMillis());
                 }
             }
         } catch (Exception e) {
             LOG.e(e);
         }
-        return false;
+        return -1;
     }
 
     /** Whether the task is queued, waiting or running. Off the main thread. */

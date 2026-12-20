@@ -53,9 +53,10 @@ import java.util.Map;
 
 /**
  * "Export notes (Markdown)" (D-62, D-63): a book's marks with their notes, the annotations already
- * inside its PDF, its bookmarks and AI key passages, as Markdown ({@link MarkdownExport}), worked
- * out in the background on a copy of the book laid out like the reader; then shared, or saved as
- * {@code <Title>.md} in a folder picked once on this device.
+ * inside its PDF, its bookmarks and the AI's results (whole-book summary, skeleton, every idea with
+ * its key sentences, book map: {@link AiMarkdown}), as Markdown ({@link MarkdownExport}), worked out
+ * in the background on a copy of the book laid out like the reader; then shared, or saved as
+ * {@code <Title>.md} in a folder picked once on this device. Also the ✦ menu's Export to Markdown.
  */
 public final class MarksExport {
 
@@ -134,6 +135,8 @@ public final class MarksExport {
         final List<MarkdownExport.Chapter> chapters = new ArrayList<>();
         final List<MarkdownExport.Bookmark> bookmarks = new ArrayList<>();
         final List<MarkdownExport.Passage> passages = new ArrayList<>();
+        String aiTop = "";
+        String aiBottom = "";
 
         final BookText text = BookText.open(path, width, height, fontSize);
         try {
@@ -193,12 +196,30 @@ public final class MarksExport {
                 bookmarks.add(new MarkdownExport.Bookmark(page, bookmark.getText()));
             }
 
-            // AI key passages
-            for (AiStore.Chapter chapter : AiStore.get().load(bookName).highlights) {
-                for (AiStore.Quote quote : chapter.quotes) {
-                    passages.add(new MarkdownExport.Passage(chapter.title, quote.page + 1, quote.text,
-                            ColorNames.emoji(ColorNames.hex(quote.category.color)) + " " + categoryName(c, quote.category)));
+            // the AI's results: summaries, skeleton, every idea with its key sentences, the book map
+            // (DHP 2026-12-17: for Obsidian or a knowledge vault)
+            // A failure here must not cost the reader's own marks: the file is then written without
+            // the AI's part.
+            try {
+                final List<BookChapters.Entry> toc = text == null ? new ArrayList<BookChapters.Entry>() : text.toc();
+                final AiStore.Book ai = AiStore.get().load(bookName);
+                aiTop = AiMarkdown.top(ai, skeleton(bookName, toc, pageCount));
+                final List<AiMarkdown.Chapter> order = new ArrayList<>();
+                for (BookChapters.Range r : BookChapters.chaptersOrBlocks(toc, pageCount, BookChapters.BLOCK_PAGES)) {
+                    // a chapter without a title (no table of contents) by its pages, as its screens name it
+                    order.add(new AiMarkdown.Chapter(r.key, r.title != null && !r.title.trim().isEmpty() ? r.title
+                            : c.getString(R.string.ai_pages, r.from + 1, r.to)));
                 }
+                com.foobnix.bookmap.MapBook map = null;
+                try {
+                    map = com.foobnix.bookmap.MapStore.get().load(bookName);
+                } catch (Exception e) {
+                    LOG.e(e);
+                }
+                aiBottom = AiMarkdown.bottom(ai, order, map, category -> categoryName(c, category));
+            } catch (RuntimeException e) {
+                LOG.e(e);
+                aiBottom = "";
             }
         } finally {
             if (text != null) {
@@ -207,11 +228,32 @@ public final class MarksExport {
         }
 
         final String outline = studyOutline(bookName, title, items);
-        result.empty = MarkdownExport.isEmpty(items, bookmarks, passages) && outline.isEmpty();
+        result.empty = MarkdownExport.isEmpty(items, bookmarks, passages) && outline.isEmpty()
+                && aiTop.trim().isEmpty() && aiBottom.trim().isEmpty();
         final String date = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
         result.markdown = MarkdownExport.build(new MarkdownExport.Book(title, author, file, date, chapters), items, bookmarks,
-                passages, outline);
+                passages, outline, aiTop, aiBottom);
         return result;
+    }
+
+    /** The book's skeleton as its screen shows it (the stored one, else the study preview's), or null. */
+    private static com.foobnix.assist.skeleton.SkeletonModel skeleton(String bookName, List<BookChapters.Entry> toc, int pageCount) {
+        try {
+            com.foobnix.assist.skeleton.SkeletonData d = com.foobnix.assist.skeleton.SkeletonData.fromJson(
+                    com.foobnix.assist.AssistStore.get().item(bookName, com.foobnix.assist.skeleton.SkeletonData.KEY));
+            if (d.isEmpty()) {
+                d = com.foobnix.assist.skeleton.SkeletonData.fromStudy(com.foobnix.study.StudyStore.get().load(bookName));
+            }
+            if (d.isEmpty()) {
+                return null;
+            }
+            return com.foobnix.assist.skeleton.SkeletonModel.build(
+                    com.foobnix.assist.skeleton.SkeletonParts.group(toc, pageCount), d, -1,
+                    com.foobnix.stats.ReadingSpeed.wpm(bookName));
+        } catch (Exception e) {
+            LOG.e(e);
+            return null;
+        }
     }
 
     /**

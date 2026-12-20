@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ✦ menu: the book's AI results (and the reader's marks) as one Markdown file (DHP 2026-12-17) -->
+    <string name="ai_export_markdown">Export to Markdown</string>
+</resources>

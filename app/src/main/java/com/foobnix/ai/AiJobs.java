@@ -246,12 +246,19 @@ public final class AiJobs {
             public final boolean retryable;
             /** The job already told its screen (a failure it found itself). */
             public final boolean shown;
+            /** No answer at all (offline, server out of reach): the task is held, its tries are not used up. */
+            public final boolean connection;
 
             Outcome(int state, String message, boolean retryable, boolean shown) {
+                this(state, message, retryable, shown, false);
+            }
+
+            Outcome(int state, String message, boolean retryable, boolean shown, boolean connection) {
                 this.state = state;
                 this.message = message;
                 this.retryable = retryable;
                 this.shown = shown;
+                this.connection = connection;
             }
         }
 
@@ -274,7 +281,7 @@ public final class AiJobs {
             } catch (Throwable e) {
                 LOG.e(e);
                 return cancelled ? new Outcome(Outcome.CANCELLED, null, false, false)
-                        : new Outcome(Outcome.FAILED, message(e), AiRetry.retryable(e), false);
+                        : new Outcome(Outcome.FAILED, message(e), AiRetry.retryable(e), false, AiRetry.connectionLost(e));
             } finally {
                 running.remove(this);
             }
@@ -495,6 +502,31 @@ public final class AiJobs {
             }
         }
 
+        /**
+         * {@link #ask}, with the answer kept on the device ({@link MarkParts}): a run that comes back
+         * (offline, killed) takes the kept answer instead of asking again.
+         *
+         * @param notBefore a redo's time: answers kept before it are asked again
+         */
+        protected String askKept(MarkParts kept, long notBefore, String system, String user) throws IOException, Cancelled {
+            final MarkParts.Answer had = kept == null ? null : kept.get(system, user, settings.model, notBefore);
+            if (had != null) {
+                checkCancelled();
+                stopReason = had.stopReason;
+                return had.text;
+            }
+            final String answer = ask(system, user, null);
+            if (kept != null) {
+                try {
+                    kept.put(system, user, settings.model, answer, stopReason, System.currentTimeMillis());
+                } catch (IOException e) {
+                    // the run goes on; only a run that comes back would ask this part again
+                    LOG.e(e);
+                }
+            }
+            return answer;
+        }
+
         private String askOnce(String system, String user, AiClient.Output output) throws IOException, Cancelled {
             checkCancelled();
             final AiBatch.Answer fromBatch;
@@ -530,7 +562,8 @@ public final class AiJobs {
                 // no answer at all: the server was not reached, or the connection broke
                 checkCancelled();
                 throw new AiClient.AiException(string(R.string.ai_network,
-                        TxtUtils.isNotEmpty(e.getMessage()) ? e.getMessage() : e.getClass().getSimpleName()), false, true);
+                        TxtUtils.isNotEmpty(e.getMessage()) ? e.getMessage() : e.getClass().getSimpleName()), false, true,
+                        AiRetry.notReached(e));
             } finally {
                 client = null;
             }
@@ -1030,6 +1063,8 @@ public final class AiJobs {
                 final List<BookChapters.Entry> toc = toc(target, text);
                 final List<BookChapters.Range> todo = new ArrayList<>();
                 final List<BookChapters.Range> all = BookChapters.chaptersOrBlocks(toc, pages, BookChapters.BLOCK_PAGES);
+                int doneBefore = 0;
+                int markedBefore = 0;
                 final AiStore.Book saved = rememberChapters(all);
                 if (wholeBook) {
                     for (BookChapters.Range chapter : all) {
@@ -1047,6 +1082,18 @@ public final class AiJobs {
                     if (todo.isEmpty()) {
                         finished(string(R.string.ai_all_done));
                         return;
+                    }
+                    // the chapters done before count, so a run that comes back goes on from "9 of 20",
+                    // not "1 of 12" (DHP 2026-12-17: it looked as if it started over)
+                    for (BookChapters.Range chapter : all) {
+                        if (SideMatter.isSideTitle(chapter.title) || todo.contains(chapter)) {
+                            continue;
+                        }
+                        doneBefore++;
+                        final AiStore.Chapter had = saved.chapter(chapter.key);
+                        if (had != null) {
+                            markedBefore += had.ideas.size() - had.notLocated();
+                        }
                     }
                 } else {
                     final BookChapters.Range chapter = given != null ? given
@@ -1073,6 +1120,8 @@ public final class AiJobs {
                 final int[] lengths = new int[pages];
                 final String goalText = hasGoal ? goal : "";
                 final int partChars = Math.min(settings.maxChars, IDEAS_PART_CHARS);
+                // the answers this book's run got inside the chapter it was in, when it was broken off
+                final MarkParts kept = MarkParts.open(MarkParts.folder(AiParts.folder(context)), target.name);
                 // pages read ahead for a batch: their words, so they are not read twice
                 final Map<Integer, List<String>> readAhead = new HashMap<>();
                 if (wholeBook && batching()) {
@@ -1089,6 +1138,8 @@ public final class AiJobs {
                             lengths[p] = plain[p].length();
                         }
                         for (BookChapters.Range part : BookChapters.parts(Collections.singletonList(chapter), lengths, partChars)) {
+                            // every request, also one kept (MarkParts): the batch's set stays the same
+                            // from run to run, so a batch sent before still covers it
                             items.add(new AiBatch.Item(system, ideasRequest(chapter, part, plain, goalText)));
                         }
                     }
@@ -1096,8 +1147,9 @@ public final class AiJobs {
                 }
                 for (int i = 0; i < todo.size(); i++) {
                     final BookChapters.Range chapter = todo.get(i);
-                    status(string(R.string.ai_chapter_progress, i + 1, todo.size(), marked));
-                    step(status, i + 1, todo.size());
+                    status(string(R.string.ai_chapter_progress, doneBefore + i + 1, doneBefore + todo.size(),
+                            markedBefore + marked));
+                    step(status, doneBefore + i + 1, doneBefore + todo.size());
 
                     final List<String> words = new ArrayList<>();
                     final List<Integer> wordPage = new ArrayList<>();
@@ -1127,8 +1179,8 @@ public final class AiJobs {
                     final List<List<AiPrompts.Idea>> partIdeas = new ArrayList<>();
                     boolean cutOff = false;
                     for (BookChapters.Range part : parts) {
-                        final AiPrompts.Ideas answer = AiPrompts.parseIdeas(ask(system,
-                                ideasRequest(chapter, part, plain, goalText), null));
+                        final AiPrompts.Ideas answer = AiPrompts.parseIdeas(askKept(kept, redoBefore, system,
+                                ideasRequest(chapter, part, plain, goalText)));
                         cutOff |= answer.cutOff || wasCutOff();
                         final List<AiPrompts.Idea> ideas = new ArrayList<>();
                         for (AiPrompts.Idea idea : answer.ideas) {
@@ -1150,10 +1202,10 @@ public final class AiJobs {
                         if (missing.isEmpty()) {
                             continue;
                         }
-                        status(string(R.string.ai_ideas_finding, i + 1, todo.size(), missing.size()));
+                        status(string(R.string.ai_ideas_finding, doneBefore + i + 1, doneBefore + todo.size(), missing.size()));
                         final BookChapters.Range part = parts.get(k);
-                        IdeaMarks.repair(placed, words, wordPage, missing, AiPrompts.parseRepair(ask(repairSystem,
-                                AiPrompts.repair(target.title, chapterTitle(chapter), join(plain, part.from, part.to), missing), null)));
+                        IdeaMarks.repair(placed, words, wordPage, missing, AiPrompts.parseRepair(askKept(kept, redoBefore,
+                                repairSystem, AiPrompts.repair(target.title, chapterTitle(chapter), join(plain, part.from, part.to), missing))));
                     }
                     for (int p = chapter.from; p < chapter.to; p++) {
                         plain[p] = null;
@@ -1163,6 +1215,7 @@ public final class AiJobs {
                         if (!cutOff) {
                             nothingToMark(chapter);
                         }
+                        kept.clear();
                         continue;
                     }
                     checkCancelled();
@@ -1170,6 +1223,8 @@ public final class AiJobs {
                             System.currentTimeMillis(), ideas, placed, wordPage, cutOff);
                     final AiStore.Book book = AiStore.get().update(target.name, b -> b.putChapter(done));
                     AiHighlights.get().set(target.name, book);
+                    // the chapter is stored: what was kept of it on the way goes
+                    kept.clear();
                     marked += ideas.size() - done.notLocated();
                     notLocated += done.notLocated();
                     anyCutOff |= cutOff;

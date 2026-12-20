@@ -99,7 +99,8 @@ public final class ClearAi {
         AiJobs.cancelFor(a);
         for (String kind : AiTask.KINDS) {
             try {
-                AiWork.cancel(app, AiTask.key(name, kind));
+                // the others wait: the book's own tasks are not queued again (forgetWork lets them go)
+                AiWork.cancel(app, AiTask.key(name, kind), false);
             } catch (Exception e) {
                 LOG.e(e);
             }
@@ -225,7 +226,7 @@ public final class ClearAi {
         AiJobs.cancelAll();
         for (String key : AiProgress.busyKeys()) {
             try {
-                AiWork.cancel(app, key);
+                AiWork.cancel(app, key, false);
             } catch (Exception e) {
                 LOG.e(e);
             }
@@ -413,6 +414,10 @@ public final class ClearAi {
     private static void forgetWork(Context app, String name) {
         final File work = AiParts.folder(app);
         delete(new File(work, AiStore.fileName(name)));
+        delete(MarkParts.file(MarkParts.folder(work), name));
+        AiHold.releaseBook(work, name);
+        // tasks of other books that waited for the book's paused task go on (a background thread)
+        AiWork.kickWaiters(app, work);
         final File batches = AiBatchState.folder(work);
         for (String kind : AiTask.KINDS) {
             delete(AiBatchState.file(batches, AiTask.key(name, kind)));

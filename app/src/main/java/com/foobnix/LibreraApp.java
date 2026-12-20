@@ -196,6 +196,8 @@ public class LibreraApp extends Application {
         com.foobnix.webdav.ForegroundSync.register(this);
         // a long AI task waiting for its Claude batch looks at it now
         com.foobnix.ai.AiBatches.lookSoon(this);
+        // a long AI task paused while it held the AI turn (offline, killed) goes on now
+        com.foobnix.ai.AiWork.resumeSoon(this);
 
 
 

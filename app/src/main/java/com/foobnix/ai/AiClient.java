@@ -44,6 +44,11 @@ public class AiClient {
          * 5xx, overloaded), an answer cut short in the stream. Not a refused key or request.
          */
         public final boolean retryable;
+        /**
+         * No answer at all: the server was not reached (offline, out of reach) or the connection
+         * broke. A long task waits for it without using up its tries (AiRetry, AiHold).
+         */
+        public final boolean connection;
 
         public AiException(String message) {
             this(message, false, false);
@@ -54,9 +59,14 @@ public class AiClient {
         }
 
         AiException(String message, boolean refusal, boolean retryable) {
+            this(message, refusal, retryable, false);
+        }
+
+        AiException(String message, boolean refusal, boolean retryable, boolean connection) {
             super(message);
             this.refusal = refusal;
-            this.retryable = retryable;
+            this.retryable = retryable || connection;
+            this.connection = connection;
         }
     }
 
