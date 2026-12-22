@@ -5,7 +5,14 @@ import android.os.Handler;
 import android.os.Looper;
 
 import com.foobnix.android.utils.LOG;
+import com.foobnix.model.AppBook;
+import com.foobnix.model.AppProfile;
+import com.foobnix.pdf.info.ExtUtils;
 
+import org.ebookdroid.common.settings.SettingsManager;
+import org.ebookdroid.common.settings.books.SharedBooks;
+
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.concurrent.Executors;
@@ -198,6 +205,54 @@ public final class SyncEvents {
         }
     }
 
+    /**
+     * A push merges with what the server has: a newer read it brought is in the shared file then.
+     * The book shown takes it as from its own pull.
+     */
+    private static void takePositions(FolderSync.Result pushed) {
+        final String book = shownBook;
+        if (book != null && pushed.changedHere.contains(AppProfile.APP_PROGRESS_JSON)) {
+            take(book, Collections.singleton(AppProfile.APP_PROGRESS_JSON));
+        }
+    }
+
+    /**
+     * A full sync has the positions (it asks for them first) and goes on with everything else,
+     * which can take minutes: the book shown takes a newer read now, or its next page turn wins.
+     */
+    static void positionsSynced(FolderSync.Result positions) {
+        final String book = shownBook;
+        if (book != null) {
+            takePulled(book, positions.changedHere);
+        }
+    }
+
+    /**
+     * The book shown takes what a sync changed, and a newer read of it that is in the shared file
+     * already: one that came with a push or a full sync while the screen was off, or whose sync
+     * then failed, is there without any later pull calling the file changed. Not once a page was
+     * turned here (that read is the newer one, whatever the other device's clock says, and is
+     * written a second later), nor a read the book was asked about already.
+     */
+    private static void takePulled(String book, Set<String> changedHere) {
+        final Set<String> changed = new HashSet<>(changedHere);
+        final AppBook current = SettingsManager.getBookSettings();
+        if (current != null && current.isTimeKept()
+                && ExtUtils.getFileName(book).equals(ExtUtils.getFileName(current.path))) {
+            final AppBook there = SharedBooks.newestRead(book);
+            if (there != null && there.t > current.t && !BookSync.isJudged(there.t)) {
+                changed.add(AppProfile.APP_PROGRESS_JSON);
+            }
+        }
+        if (!changed.isEmpty()) {
+            take(book, changed);
+        }
+    }
+
+    private static void take(String book, Set<String> changed) {
+        new Handler(Looper.getMainLooper()).post(() -> BookSync.pulled(book, changed));
+    }
+
     private static void runDue() {
         final SyncPlan.Job job;
         synchronized (plan) {
@@ -210,17 +265,18 @@ public final class SyncEvents {
                     WebDav.runSyncService(app, false);
                 } else {
                     if (job.push) {
-                        WebDav.pushDirty(app);
+                        takePositions(WebDav.pushDirty(app));
                     }
                     if (job.settings) {
                         WebDav.pushSettings(app);
                     }
                 }
                 for (String book : job.books) {
-                    final FolderSync.Result result = WebDav.pullBook(app, book);
-                    if (!result.changedHere.isEmpty()) {
-                        final Set<String> changed = result.changedHere;
-                        new Handler(Looper.getMainLooper()).post(() -> BookSync.pulled(book, changed));
+                    Set<String> changed = Collections.emptySet();
+                    try {
+                        changed = WebDav.pullBook(app, book).changedHere;
+                    } finally {
+                        takePulled(book, changed);
                     }
                 }
             }

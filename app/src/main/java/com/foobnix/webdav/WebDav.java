@@ -287,6 +287,13 @@ public class WebDav {
         summary.deletedLocal += gone.deletedLocal;
         summary.deletedRemote += gone.deletedRemote;
 
+        // the reading positions before the settings, the profiles and the books: a book opened while
+        // this run goes on waits for them (OpenPositions), and the open one takes a newer read now
+        final FolderSync.Result positions = profileSync(c, client, currentProfile(), null)
+                .syncPaths(Collections.singleton(AppProfile.APP_PROGRESS_JSON));
+        summary.add(positions, currentProfile());
+        SyncEvents.positionsSynced(positions);
+
         // settings shared by every device (they live in a hidden folder the mirror below skips)
         SharedSettings.sync(c, client, summary);
         // the skill that tells an AI agent how the app stores its AI results (F-016), when missing
@@ -777,10 +784,10 @@ public class WebDav {
     /**
      * When a book opens: the shared reading positions alone are synced, in the background. The
      * book does not wait for it (DHP 2026-12-03: "don't make the reader wait any moment"):
-     * {@code done} runs on the sync's thread once it is over, with whether this device's copy
-     * changed, and {@link OpenPositions} moves the open book there if the reader has not moved yet.
-     * Offline, Wi-Fi only without Wi-Fi, WebDAV off, or while a full sync runs (it brings the
-     * positions anyway), nothing starts and false comes back.
+     * {@code done} runs on the sync's thread once it is over, with whether the server answered,
+     * and {@link OpenPositions} moves the open book there if the reader has not moved yet.
+     * Wi-Fi only without Wi-Fi, WebDAV off, or while a full sync runs (it brings the positions
+     * anyway), nothing starts and false comes back. With the server out of reach it does start.
      */
     public static boolean refreshPositionsAsync(final Context c, final PositionsDone done) {
         if (!isEnabled(c) || AppProfile.SYNC_FOLDER_ROOT == null
@@ -792,7 +799,7 @@ public class WebDav {
         }
         final String profile = currentProfile();
         new Thread(() -> {
-            boolean changed = false;
+            boolean ok = false;
             // one sync of a profile at a time: they share its state file
             synchronized (WebDav.class) {
                 try {
@@ -800,14 +807,15 @@ public class WebDav {
                             .syncPaths(Collections.singleton(AppProfile.APP_PROGRESS_JSON));
                     if (r.changedLocal()) {
                         SharedBooks.preloadAll(true);
-                        changed = true;
                     }
+                    // a server out of reach is in the errors, not thrown
+                    ok = r.errors.isEmpty();
                 } catch (Exception e) {
                     LOG.d("WebDav positions", e.getMessage());
                 }
             }
             if (done != null) {
-                done.done(changed);
+                done.done(ok);
             }
         }, "@T webdav positions").start();
         return true;
@@ -815,7 +823,8 @@ public class WebDav {
 
     /** The end of {@link #refreshPositionsAsync}. */
     public interface PositionsDone {
-        void done(boolean changed);
+        /** @param ok this device's copy is the server's now; false when it could not be asked */
+        void done(boolean ok);
     }
 
     /**

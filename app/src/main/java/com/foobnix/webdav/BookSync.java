@@ -41,6 +41,9 @@ public final class BookSync {
 
     private static WeakReference<DocumentController> shown = new WeakReference<>(null);
 
+    /** The time of the read the book shown was last asked to go to; 0 = none since it came on screen. */
+    private static volatile long judged;
+
     private BookSync() {
     }
 
@@ -49,6 +52,9 @@ public final class BookSync {
         try {
             if (dc == null || dc.getCurrentBook() == null) {
                 return;
+            }
+            if (shown.get() != dc) {
+                judged = 0;
             }
             shown = new WeakReference<>(dc);
             SyncEvents.bookShown(dc.getCurrentBook().getPath());
@@ -67,6 +73,16 @@ public final class BookSync {
         }
     }
 
+    /** Whether {@code dc} is the reader on screen. */
+    static boolean isShown(DocumentController dc) {
+        return dc != null && shown.get() == dc;
+    }
+
+    /** Whether the book shown went to the read of {@code time}, offered it or stayed, since it came on screen. */
+    static boolean isJudged(long time) {
+        return time == judged;
+    }
+
     /** On the main thread: a sync changed these files (relative to the profile) of {@code book}. */
     static void pulled(String book, Set<String> changed) {
         try {
@@ -79,7 +95,7 @@ public final class BookSync {
                     // the reader keeps the record it saves to
                     SharedBooks.cache.put(ExtUtils.getFileName(book), current);
                     // just opened: judged against the read known before opening (OpenPositions)
-                    if (!OpenPositions.pulled(dc, book)) {
+                    if (!OpenPositions.pulled(dc)) {
                         follow(dc, current, SharedBooks.loadFromFile(book));
                     }
                 }
@@ -110,8 +126,7 @@ public final class BookSync {
     /**
      * Just after a book opened without waiting for the positions (OpenPositions): goes where
      * another device read last if that is newer than {@code knownBefore}, the newest read known
-     * here before the book opened. Opening itself dates this device's record, so it is not the
-     * one to compare with; the caller has checked the reader did not turn a page since.
+     * here before the book opened; the caller has checked the reader did not turn a page since.
      */
     static String followAfterOpen(final DocumentController dc, final long knownBefore, final AppBook elsewhere) {
         try {
@@ -139,6 +154,8 @@ public final class BookSync {
         final int page = dc.findBookmarkPage(synced.getCurrentPage(pages).viewIndex + 1, null, synced.pt);
         final int here = dc.getCurentPageFirst1();
         final boolean busy = TTSEngine.get().isPlaying() || AppState.get().isAutoScroll || AnnotationSession.isShownFor(dc);
+        final boolean again = isJudged(synced.t);
+        judged = synced.t;
         final String device = TextUtils.isEmpty(synced.dv) ? dc.getActivity().getString(R.string.sync_other_device) : synced.dv;
 
         switch (JumpRule.decide(localTime, here, synced.t, page, busy)) {
@@ -155,9 +172,17 @@ public final class BookSync {
                         });
                 return dc.getActivity().getString(R.string.sync_jumped_latest, device, page);
             case JumpRule.OFFER:
+                if (again) {
+                    // offered already: the same note does not come back with every sync
+                    return null;
+                }
                 note(dc.getActivity(), dc.getActivity().getString(R.string.sync_is_at, page, device),
                         dc.getActivity().getString(R.string.go), () -> {
-                            current.follow(synced, page);
+                            // pages turned since (reading aloud, scrolling by itself) are newer than
+                            // that read: going back to it is then a read of its own, or the save keeps them
+                            if (current.t < synced.t) {
+                                current.follow(synced, page);
+                            }
                             com.foobnix.stats.ReadingTracker.nextJumpVia(com.foobnix.stats.StatsEvent.VIA_SYNC);
                             com.foobnix.study.StudySession.nextJumpIsSync();
                             dc.onGoToPage(page);

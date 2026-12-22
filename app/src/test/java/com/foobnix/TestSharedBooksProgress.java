@@ -7,6 +7,7 @@ import static org.junit.Assert.assertTrue;
 import org.ebookdroid.common.settings.books.SharedBooks;
 import org.junit.Before;
 import org.junit.Test;
+import org.librera.LinkedJSONObject;
 
 /**
  * The two rules the progress store turns on, kept away from the files and the database so they
@@ -93,5 +94,35 @@ public class TestSharedBooksProgress {
         assertTrue(SharedBooks.hasChanged("book.epub", 111));
         assertTrue(SharedBooks.hasChanged("book.epub", 222));
         assertTrue(SharedBooks.hasChanged("book.epub", 111));
+    }
+
+    // the shared file, read past the cache for a book just opened (OpenPositions)
+
+    @Test
+    public void whenABookWasReadLast() {
+        final LinkedJSONObject all = new LinkedJSONObject("{\"a.pdf\":{\"p\":0.5,\"t\":" + (NOW - HOUR) + "},\"b.pdf\":{\"p\":0.1}}");
+        assertEquals(NOW - HOUR, SharedBooks.readTime(all, "a.pdf", NOW));
+        assertEquals("never dated", 0, SharedBooks.readTime(all, "b.pdf", NOW));
+        assertEquals("never read", 0, SharedBooks.readTime(all, "c.pdf", NOW));
+        assertEquals(0, SharedBooks.readTime(null, "a.pdf", NOW));
+    }
+
+    @Test
+    public void aReadDatedByAWrongClockIsPassedOver() {
+        final LinkedJSONObject all = new LinkedJSONObject("{\"a.pdf\":{\"t\":" + (NOW + 25 * HOUR) + "},\"b.pdf\":{\"t\":" + (NOW + HOUR) + "}}");
+        assertEquals(0, SharedBooks.readTime(all, "a.pdf", NOW));
+        assertEquals("a clock a little fast", NOW + HOUR, SharedBooks.readTime(all, "b.pdf", NOW));
+    }
+
+    /** Closed before the reader turned a page, after a sync brought where another device was. */
+    @Test
+    public void savingAPageJustOpenedKeepsTheOtherDevicesRead() {
+        final LinkedJSONObject mine = new LinkedJSONObject("{\"p\":0.05,\"pt\":\"old\",\"t\":100,\"dv\":\"phone\",\"z\":150}");
+        SharedBooks.keepRead(mine, new LinkedJSONObject("{\"p\":0.5,\"t\":200,\"dv\":\"tablet\",\"z\":100}"));
+        assertEquals(0.5, mine.getDouble("p"), 0);
+        assertEquals(200, mine.getLong("t"));
+        assertEquals("tablet", mine.getString("dv"));
+        assertFalse("the text of the page left behind", mine.has("pt"));
+        assertEquals("how this device shows it is its own", 150, mine.getInt("z"));
     }
 }

@@ -9,6 +9,10 @@ import com.foobnix.sys.TempHolder;
 import org.ebookdroid.core.PageIndex;
 import org.ebookdroid.core.events.CurrentPageListener;
 
+import java.io.File;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
 public class AppBook implements CurrentPageListener {
     public static int LOCK_NONE = 0;
     public static int LOCK_YES = 1;
@@ -35,8 +39,17 @@ public class AppBook implements CurrentPageListener {
     public String ln;
     public String dv; //the device that last moved the position, named when another device follows it
 
-    /** The page reached by following another device: still that device's read (event-sync E9). */
+    /**
+     * The page reached by following another device, still that device's read (event-sync E9), or the
+     * page opened or come back to ({@link #keepTime}): showing it does not date the record.
+     */
     private transient int followedPage;
+
+    /**
+     * When a page of each book (by file name) was shown here last since the app started, a read or
+     * not. Not a field: a record is loaded anew many times while the app runs.
+     */
+    private static final Map<String, Long> SHOWN = new ConcurrentHashMap<>();
 
     public boolean rtl = Urls.isRtl();
 
@@ -95,6 +108,7 @@ public class AppBook implements CurrentPageListener {
             pt = null; //text of the old page, DocumentController.saveCurrentPageAsync() sets the new one
         }
         this.p = percent;
+        SHOWN.put(fileName(), System.currentTimeMillis());
         LOG.d("currentPageChanged", page, pages, p);
         if (page != followedPage) {
             followedPage = 0;
@@ -119,6 +133,39 @@ public class AppBook implements CurrentPageListener {
         t = other.t;
         dv = other.dv;
         followedPage = page;
+    }
+
+    /**
+     * The page the book opened at ({@code OpenPositions}), or came back on screen at: showing it is
+     * not a read of this device, so it keeps the time of the read the book was left with. Another
+     * page dates the record.
+     */
+    public void keepTime(int page) {
+        followedPage = page;
+    }
+
+    /** The book opens anew: what an earlier reader left of {@link #keepTime} or {@link #follow} no longer holds. */
+    public void opened() {
+        followedPage = 0;
+    }
+
+    /**
+     * Whether showing the page on screen did not date the record (opened at, come back to, or
+     * followed): its time is that of an earlier read, here or on another device.
+     */
+    public boolean isTimeKept() {
+        return followedPage != 0;
+    }
+
+    /** The record goes by the book's file name, its path or the bare name in {@link #path}. */
+    private String fileName() {
+        return path == null ? "" : new File(path).getName();
+    }
+
+    /** When the book was read last, on any device, or lay open here since the app started, a page turned or not. */
+    public long lastRead() {
+        final Long shown = SHOWN.get(fileName());
+        return shown == null ? t : Math.max(t, shown);
     }
 
     public PageIndex getCurrentPage(int pages) {
