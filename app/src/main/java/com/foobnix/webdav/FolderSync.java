@@ -1,5 +1,7 @@
 package com.foobnix.webdav;
 
+import com.foobnix.model.OldNames;
+
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
@@ -1293,7 +1295,7 @@ public class FolderSync {
         return new Record(local.lastModified(), local.length(), tag(remoteEntry), remoteEntry.size);
     }
 
-    private static final String STATE_HEADER = "librera-webdav-sync 1";
+    private static final String STATE_HEADER = "yggdrasil-webdav-sync 1";
 
     /** One line per file: path, local modified, local size, remote tag, remote size (tab separated). */
     Map<String, Record> loadState() throws IOException {
@@ -1302,7 +1304,8 @@ public class FolderSync {
             return state;
         }
         final String[] lines = read(stateFile).split("\n");
-        if (lines.length == 0 || !STATE_HEADER.equals(lines[0].trim())) {
+        final String header = lines.length == 0 ? "" : lines[0].trim();
+        if (!STATE_HEADER.equals(header) && !OldNames.SYNC_STATE.equals(header)) {
             // unknown or damaged state only costs one full comparison
             return state;
         }

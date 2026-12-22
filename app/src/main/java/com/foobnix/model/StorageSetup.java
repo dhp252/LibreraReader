@@ -23,11 +23,11 @@ import java.util.List;
  * The app's folders on the device (rules in {@link StoragePaths}):
  * <ul>
  * <li>{@link #findExisting}: on a first run (no saved profile, e.g. after a reinstall) the
- * profiles already on the device are used, in {@code Yggdrasil/} or the old {@code Librera/},
+ * profiles already on the device are used, in {@code Yggdrasil/} or the old folder,
  * the one that holds data first; nothing is downloaded and no demo profile is made.</li>
  * <li>{@link #migrateOnce}: an install whose saved paths point at the old default folders has
- * them renamed once ({@code <storage>/Librera} to {@code <storage>/Yggdrasil},
- * {@code Download/Librera} to {@code Download/Yggdrasil}; same volume, one rename, never a copy)
+ * them renamed once (to {@code <storage>/Yggdrasil} and {@code Download/Yggdrasil}; same volume,
+ * one rename, never a copy)
  * and the saved paths under them rewritten. A failed rename keeps the old folder in use.</li>
  * </ul>
  */
@@ -47,7 +47,7 @@ public final class StorageSetup {
     }
 
     public static File oldRoot() {
-        return new File(storage(), StoragePaths.OLD_NAME);
+        return new File(storage(), OldNames.FOLDER);
     }
 
     /** A root folder and the profile to open in it. */
@@ -70,7 +70,7 @@ public final class StorageSetup {
 
     /**
      * The profile to open among those already on the device, in {@code Yggdrasil/} and the old
-     * {@code Librera/} together ({@link StoragePaths#pick}): one that holds data beats an empty
+     * folder together ({@link StoragePaths#pick}): one that holds data beats an empty
      * one, then the one this device used last. Null when there is none. Needs the storage
      * permission: without it the folders cannot be seen.
      */
@@ -145,7 +145,7 @@ public final class StorageSetup {
                 LOG.d(TAG, "root chosen by the user, left as it is", sp.rootPath1);
             }
 
-            final File oldDownloads = new File(AppProfile.DOWNLOADS_DIR, StoragePaths.OLD_NAME);
+            final File oldDownloads = new File(AppProfile.DOWNLOADS_DIR, OldNames.FOLDER);
             final File newDownloads = new File(AppProfile.DOWNLOADS_DIR, StoragePaths.NEW_NAME);
             if (move(oldDownloads, newDownloads)) {
                 sp.lastBookPath = StoragePaths.rewrite(sp.lastBookPath, oldDownloads.getPath(), newDownloads.getPath());

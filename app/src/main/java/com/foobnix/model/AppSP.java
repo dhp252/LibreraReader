@@ -46,7 +46,7 @@ public class AppSP {
 
     public String currentProfile = "";
     public String rootPath1 = getRootDir();
-    /** The old default folders (Librera) were looked at once: renamed, or kept (StorageSetup). */
+    /** The old default folders ({@link OldNames#FOLDER}) were looked at once: renamed, or kept (StorageSetup). */
     public boolean storageMigrated = false;
     /**
      * The current profile was picked by the app (a first run, a reinstall) and held no data then,

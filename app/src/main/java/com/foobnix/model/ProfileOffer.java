@@ -18,7 +18,7 @@ import java.util.List;
  * A new device's way to the reader's data (DHP 2026-12-07: "new devices can't get full AI
  * result"). A fresh install starts in an empty default profile ("Yggdrasil"), and the WebDAV sync
  * brings every profile of the server to the device, so the AI results, positions and bookmarks of
- * the other devices arrive in their profile ("Librera") while the app goes on showing the empty
+ * the other devices arrive in their profile while the app goes on showing the empty
  * one. {@link AppSP#getRootPath} moves to the profile with data at the next start only while the
  * one in use holds nothing at all: one page read here, or a little data under the same name on
  * the server, and the device stays apart for good.

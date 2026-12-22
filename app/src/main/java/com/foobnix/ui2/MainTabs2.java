@@ -893,7 +893,7 @@ public class MainTabs2 extends AdsFragmentActivity {
         LOG.d(TAG, "onResume");
         if (AppSP.get().isTempRoot(this) && Android6.canWrite(this)) {
             // the storage permission was granted outside the app (system settings): the profiles
-            // already in Yggdrasil/ (or Librera/) are found and used, and the screen opened again
+            // already in Yggdrasil/ (or the old folder) are found and used, and the screen opened again
             AppProfile.init(this);
             if (!AppSP.get().isTempRoot(this)) {
                 LOG.d(TAG, "storage permission granted: restart");

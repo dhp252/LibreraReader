@@ -19,6 +19,7 @@ import com.foobnix.android.utils.LOG;
 import com.foobnix.android.utils.Objects;
 import com.foobnix.android.utils.TxtUtils;
 import com.foobnix.ext.CacheZipUtils;
+import com.foobnix.model.OldNames;
 import com.foobnix.model.AppBook;
 import com.foobnix.model.AppProfile;
 import com.foobnix.pdf.info.model.BookCSS;
@@ -98,7 +99,7 @@ public class Clouds {
     }
 
     public static boolean isCloudImage(String path) {
-        return path.contains("Librera.Cloud");
+        return path.contains(LIBRERA_SYNC_ONLINE_FOLDER) || path.contains("/" + OldNames.CLOUD);
     }
 
     public static void runSync(Activity a) {

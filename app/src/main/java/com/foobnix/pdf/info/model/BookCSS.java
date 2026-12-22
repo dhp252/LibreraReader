@@ -15,6 +15,7 @@ import com.foobnix.android.utils.Objects;
 import com.foobnix.android.utils.Objects.IgnoreHashCode;
 import com.foobnix.android.utils.TxtUtils;
 import com.foobnix.dao2.FileMeta;
+import com.foobnix.model.OldNames;
 import com.foobnix.model.AppBook;
 import com.foobnix.model.AppProfile;
 import com.foobnix.model.AppSP;
@@ -39,8 +40,7 @@ import java.util.List;
 import java.util.Locale;
 
 public class BookCSS {
-    /// PATHS: in Download/Yggdrasil (Download/Librera before, renamed by StorageSetup). The
-    /// Librera.Cloud-* folder names stay: the Dropbox and Google Drive sync use them.
+    /// PATHS: in Download/Yggdrasil (its old name before, renamed by StorageSetup).
 
     public static final String LIBRERA_CLOUD_DROPBOX = "Librera.Cloud-Dropbox";
     public static final String LIBRERA_CLOUD_GOOGLEDRIVE = "Librera.Cloud-GoogleDrive";
@@ -268,6 +268,10 @@ public class BookCSS {
         resetToDefault(c);
 
         IO.readObj(AppProfile.syncCSS, instance);
+        if (userStyleCss != null && userStyleCss.startsWith(OldNames.CSS)) {
+            // a built-in style (the app writes these files itself, FontExtractor) saved under its old name
+            userStyleCss = "app-Yggdrasil" + userStyleCss.substring(OldNames.CSS.length());
+        }
 
         try {
             List<String> filtered = filtered(JsonDB.get(instance.searchPathsJson));

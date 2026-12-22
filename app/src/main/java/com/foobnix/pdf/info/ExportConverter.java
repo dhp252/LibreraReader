@@ -5,6 +5,7 @@ import android.content.Context;
 import com.foobnix.android.utils.IO;
 import com.foobnix.android.utils.LOG;
 import com.foobnix.android.utils.Objects;
+import com.foobnix.model.OldNames;
 import com.foobnix.model.AppBook;
 import com.foobnix.model.AppBookmark;
 import com.foobnix.model.AppData;
@@ -36,7 +37,7 @@ public class ExportConverter {
 
 
     public static void copyPlaylists() {
-        File oldDir = new File(AppProfile.DOWNLOADS_DIR, "Librera/Playlist");
+        File oldDir = new File(AppProfile.DOWNLOADS_DIR, OldNames.FOLDER + "/Playlist");
         File[] list = oldDir.listFiles();
 
         if (list != null) {

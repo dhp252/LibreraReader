@@ -1097,4 +1097,19 @@ public class FolderSyncTest {
         sync.sync();
         assertTrue(sync.getLastRemoteFolders().isEmpty());
     }
+
+    /** A sync record written before the app was renamed still counts: a file deleted here goes there too. */
+    @Test
+    public void aRecordFromBeforeTheRenameStillCounts() throws Exception {
+        write("a.json", "{a}", 10_000);
+        write("b.json", "{b}", 10_000);
+        sync(FolderSync.Mode.MIRROR).sync();
+        final String record = new String(Files.readAllBytes(stateFile.toPath()), StandardCharsets.UTF_8);
+        final String old = com.foobnix.model.OldNames.SYNC_STATE + record.substring(record.indexOf('\n'));
+        Files.write(stateFile.toPath(), old.getBytes(StandardCharsets.UTF_8));
+        new File(local, "a.json").delete();
+        sync(FolderSync.Mode.MIRROR).sync();
+        assertEquals(null, remote.get("Librera/a.json"));
+        assertEquals("{b}", remote.get("Librera/b.json"));
+    }
 }

@@ -14,6 +14,7 @@ import com.foobnix.LibreraApp;
 import com.foobnix.android.utils.LOG;
 import com.foobnix.android.utils.TxtUtils;
 import com.foobnix.dao2.FileMeta;
+import com.foobnix.model.OldNames;
 import com.foobnix.model.AppProfile;
 import com.foobnix.model.StoragePaths;
 import com.foobnix.model.AppSP;
@@ -270,13 +271,15 @@ public class GFile {
 
     public static File findLibreraSync() throws Exception {
 
-        final List<File> files = exeQF("name = 'Librera' and 'root' in parents and mimeType = '%s' and trashed = false", MIME_FOLDER);
-        debugPrint(files);
-        if (files.size() > 0) {
-            return files.get(0);
-        } else {
-            return null;
+        // the folder made before the app was renamed goes on being used where there is no new one
+        for (String name : new String[]{StoragePaths.NEW_NAME, OldNames.FOLDER}) {
+            final List<File> files = exeQF("name = '%s' and 'root' in parents and mimeType = '%s' and trashed = false", name, MIME_FOLDER);
+            debugPrint(files);
+            if (files.size() > 0) {
+                return files.get(0);
+            }
         }
+        return null;
     }
 
     public static void debugPrint(List<File> list) {
@@ -751,7 +754,7 @@ public class GFile {
                 File syncRoot = GFile.findLibreraSync();
                 LOG.d(TAG, "findLibreraSync finded", syncRoot);
                 if (syncRoot == null || syncRoot.getTrashed() == true) {
-                    syncRoot = GFile.createFolder("root", "Librera");
+                    syncRoot = GFile.createFolder("root", StoragePaths.NEW_NAME);
                     debug("\n Create remote [Librera]");
                 }
                 AppSP.get().syncRootID = syncRoot.getId();

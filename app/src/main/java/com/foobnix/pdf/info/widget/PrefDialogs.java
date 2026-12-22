@@ -40,6 +40,7 @@ import com.foobnix.android.utils.UI;
 import com.foobnix.model.AppData;
 import com.foobnix.model.AppProfile;
 import com.foobnix.model.AppState;
+import com.foobnix.model.OldNames;
 import com.foobnix.model.MyPath;
 import com.foobnix.model.SimpleMeta;
 import com.foobnix.pdf.info.ExportConverter;
@@ -74,7 +75,7 @@ import java.util.Set;
 
 public class PrefDialogs {
 
-    public static final String EXPORT_BACKUP_ZIP = "-librera-backup.zip";
+    public static final String EXPORT_BACKUP_ZIP = "-yggdrasil-backup.zip";
     private static String lastPaht;
 
     private static String getLastPath() {
@@ -204,7 +205,7 @@ public class PrefDialogs {
                         try {
                             if (result1.endsWith(".json") || result1.endsWith(".txt")) {
                                 ExportConverter.covertJSONtoNew(activity, new File(result1));
-                            } else if (result1.endsWith(EXPORT_BACKUP_ZIP)) {
+                            } else if (result1.endsWith(EXPORT_BACKUP_ZIP) || result1.endsWith(OldNames.BACKUP_ZIP)) {
                                 ExportConverter.unZipFolder(new File(result1), AppProfile.SYNC_FOLDER_ROOT);
                             } else {
                                 return false;
