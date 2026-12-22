@@ -56,7 +56,48 @@ public final class ProfileMerge {
         public boolean clearable(String relativePath) {
             return ProfileMerge.clearable(relativePath);
         }
+
+        @Override
+        public boolean lostMost(String relativePath, String base, String text) {
+            return ProfileMerge.lostMost(relativePath, base, text);
+        }
     };
+
+    /**
+     * Fewer places than this at the last sync: the reader may have reset most of them by hand, on
+     * another device while this one was off, say.
+     */
+    static final int MANY_PLACES = 30;
+
+    /**
+     * Whether the places of the books ({@code app-Progress.json}) shrank to less than a fifth
+     * since the last sync. The app removes them one book at a time, so this is a file written over
+     * after it could not be read, or by a program with a fault. The other lists have a
+     * "clear all" of their own: a short or empty one can be meant, and is taken as it is.
+     */
+    static boolean lostMost(String path, String base, String text) {
+        // a blank or cut-off file (perhaps being written right now) is valid()'s to refuse
+        if (!PROGRESS.equals(nameOf(path)) || base == null || !valid(path, text)) {
+            return false;
+        }
+        try {
+            final JSONObject before = object(base);
+            if (before.length() < MANY_PLACES) {
+                return false;
+            }
+            final JSONObject now = object(text);
+            int kept = 0;
+            final Iterator<String> it = before.keys();
+            while (it.hasNext()) {
+                if (now.has(it.next())) {
+                    kept++;
+                }
+            }
+            return kept * 5 < before.length();
+        } catch (JSONException e) {
+            return false;
+        }
+    }
 
     /**
      * Whether the file holds one book's AI results that "Clear all AI results" deletes whole

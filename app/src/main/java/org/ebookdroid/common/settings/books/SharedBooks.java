@@ -300,6 +300,8 @@ public class SharedBooks {
                 linkedJsonObject.remove(key);
                 IO.writeObjSync(fileName, linkedJsonObject);
                 LOG.d("deleteProgress", path);
+                // sent one by one: many resets at once would look like a lost file (ProfileMerge.lostMost)
+                com.foobnix.webdav.SyncEvents.readingChanged();
             }
         }
     }

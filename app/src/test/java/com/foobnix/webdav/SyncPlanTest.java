@@ -113,4 +113,38 @@ public class SyncPlanTest {
         assertEquals(JumpRule.OFFER, JumpRule.decide(1_000, 10, 2_000, 50, true));
         assertEquals(JumpRule.STAY, JumpRule.decide(1_000, 10, 2_000, 0, false));
     }
+
+    @Test
+    public void anOpenBookIsPulledOncePerNoteOfAnotherDevice() {
+        plan.changedElsewhere("n1", "/a.epub");
+        assertEquals(Collections.singleton("/a.epub"), plan.take(0).books);
+        plan.pulled("/a.epub");
+        // the note is still there a minute later: nothing new for this book
+        plan.changedElsewhere("n1", "/a.epub");
+        assertEquals(SyncPlan.NEVER, plan.nextDue());
+        // another book opened, or a new note: asked again
+        plan.changedElsewhere("n1", "/b.epub");
+        assertEquals(Collections.singleton("/b.epub"), plan.take(60_000).books);
+        plan.pulled("/b.epub");
+        plan.changedElsewhere("n2", "/a.epub");
+        assertEquals(Collections.singleton("/a.epub"), plan.take(120_000).books);
+    }
+
+    @Test
+    public void aPullThatFailedIsTriedAgain() {
+        plan.changedElsewhere("n1", "/a.epub");
+        plan.take(0);
+        plan.changedElsewhere("n1", "/a.epub");
+        assertEquals(Collections.singleton("/a.epub"), plan.take(60_000).books);
+    }
+
+    @Test
+    public void withNoBookOpenANoteBringsEverything() {
+        plan.changedElsewhere("n1", "/a.epub");
+        plan.take(0);
+        plan.pulled("/a.epub");
+        // the book was closed: its files came, the rest of the profile did not
+        plan.changedElsewhere("n1", null);
+        assertTrue(plan.take(60_000).full);
+    }
 }

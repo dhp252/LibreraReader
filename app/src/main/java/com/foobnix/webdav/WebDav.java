@@ -641,17 +641,26 @@ public class WebDav {
     }
 
     /** True when another device sent something since this one last looked (one small request). */
-    static synchronized boolean markerChanged(Context c) throws IOException {
-        final WebDavClient.Entry entry = client(c).stat(currentProfile() + "/" + MARKER);
-        final String tag = entry == null ? "" : FolderSync.tag(entry);
-        return !tag.equals(prefs(c).getString(KEY_MARKER_SEEN, ""));
+    static boolean markerChanged(Context c) throws IOException {
+        return newMarker(c) != null;
     }
 
-    /** Tells the other devices this one sent something. */
+    /** The marker's tag when no full sync of this device saw it yet, else null (one small request). */
+    static synchronized String newMarker(Context c) throws IOException {
+        final WebDavClient.Entry entry = client(c).stat(currentProfile() + "/" + MARKER);
+        final String tag = entry == null ? "" : FolderSync.tag(entry);
+        return tag.equals(prefs(c).getString(KEY_MARKER_SEEN, "")) ? null : tag;
+    }
+
+    /**
+     * Tells the other devices this one sent something. The last word is the app's version
+     * ({@code v...}): how another program that writes this profile can tell a device on old code.
+     */
     private static void touchMarker(Context c, WebDavClient client) throws IOException {
         final File temp = new File(c.getCacheDir(), "webdav" + MARKER);
         try (OutputStream out = new FileOutputStream(temp)) {
-            out.write((Build.MODEL + " " + System.currentTimeMillis()).getBytes(StandardCharsets.UTF_8));
+            out.write((Build.MODEL + " " + System.currentTimeMillis() + " v" + Apps.getVersionName(c))
+                    .getBytes(StandardCharsets.UTF_8));
         }
         try {
             client.upload(temp, currentProfile() + "/" + MARKER);

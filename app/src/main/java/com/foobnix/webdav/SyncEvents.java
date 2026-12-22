@@ -140,16 +140,12 @@ public final class SyncEvents {
             return;
         }
         run(() -> {
-            if (!WebDav.mayRunAuto(app) || !WebDav.markerChanged(app)) {
+            final String note = WebDav.mayRunAuto(app) ? WebDav.newMarker(app) : null;
+            if (note == null) {
                 return;
             }
-            final String book = shownBook;
             synchronized (plan) {
-                if (book != null) {
-                    plan.pull(book);
-                } else {
-                    plan.fullNow();
-                }
+                plan.changedElsewhere(note, shownBook);
             }
             schedule();
         });
@@ -218,6 +214,11 @@ public final class SyncEvents {
                 }
                 for (String book : job.books) {
                     final FolderSync.Result result = WebDav.pullBook(app, book);
+                    if (result.errors.isEmpty()) {
+                        synchronized (plan) {
+                            plan.pulled(book);
+                        }
+                    }
                     if (!result.changedHere.isEmpty()) {
                         final Set<String> changed = result.changedHere;
                         new Handler(Looper.getMainLooper()).post(() -> BookSync.pulled(book, changed));

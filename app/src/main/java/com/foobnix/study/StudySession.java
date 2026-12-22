@@ -316,18 +316,20 @@ public final class StudySession {
             return out;
         }
         final List<com.foobnix.annotation.Mark> marks = new ArrayList<>(com.foobnix.annotation.MarksStore.get().load(name).values());
-        Collections.sort(marks, (x, y) -> Integer.compare(x.firstPage(), y.firstPage()));
+        // the chapters reach the last page of the layout they were read in
+        final int pages = all.isEmpty() ? 0 : all.get(all.size() - 1).to;
+        Collections.sort(marks, (x, y) -> Integer.compare(x.firstPage(pages), y.firstPage(pages)));
         for (com.foobnix.annotation.Mark m : marks) {
             if (!m.hasNote()) {
                 continue;
             }
-            final BookChapters.Range r = StudyChapters.at(all, m.firstPage());
+            final BookChapters.Range r = StudyChapters.at(all, m.firstPage(pages));
             if (r == null || StudyChapters.isOutside(r)) {
                 continue;
             }
             final StudyBook.Node note = new StudyBook.Node(m.note.replace("\r", "").replace("\n", " ").trim(),
                     Outline.NOTE, m.quote);
-            note.page = m.firstPage();
+            note.page = m.firstPage(pages);
             List<StudyBook.Node> list = out.get(r.key);
             if (list == null) {
                 list = new ArrayList<>();

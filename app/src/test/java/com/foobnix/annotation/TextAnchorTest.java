@@ -149,4 +149,18 @@ public class TextAnchorTest {
         assertNull(TextAnchor.find(new QuoteMatcher.Words(Arrays.asList("my", "brother", "and", "my", "mother", "smiled")),
                 TextAnchor.key("other and my mother"), a));
     }
+
+    @Test
+    public void aMarkFromAnotherLayoutIsFiledByItsShareOfTheBook() {
+        final Mark mark = new Mark("m1");
+        mark.anchor = new Mark.Anchor("", "", 60, 300);
+        // made on a tablet (300 pages), read on a phone (1,000 pages)
+        assertEquals(200, mark.firstPage(1000));
+        assertEquals("the layout it was made in", 60, mark.firstPage(300));
+        assertEquals("page count not known here", 60, mark.firstPage(0));
+
+        final Mark onPdf = new Mark("m2");
+        onPdf.parts.add(new Mark.Part(7, new float[]{0, 0, 1, 1}));
+        assertEquals("a fixed layout does not move", 7, onPdf.firstPage(1000));
+    }
 }

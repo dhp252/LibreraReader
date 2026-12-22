@@ -39,6 +39,8 @@ public class FolderSyncTest {
         final Map<String, Item> files = new TreeMap<>();
         int etags;
         long clock = 1_000_000;
+        /** So many downloads break off. */
+        int failDownloads;
 
         void put(String path, String content) {
             final Item item = new Item();
@@ -90,6 +92,10 @@ public class FolderSyncTest {
                 final Runnable here = beforeDownload;
                 beforeDownload = null;
                 here.run();
+            }
+            if (failDownloads > 0) {
+                failDownloads--;
+                throw new IOException("connection reset");
             }
             target.getParentFile().mkdirs();
             try (FileOutputStream out = new FileOutputStream(target)) {
@@ -369,6 +375,11 @@ public class FolderSyncTest {
                     public boolean valid(String relativePath, String text) {
                         return ProfileMerge.valid(relativePath, text);
                     }
+
+                    @Override
+                    public boolean lostMost(String relativePath, String base, String text) {
+                        return ProfileMerge.lostMost(relativePath, base, text);
+                    }
                 });
     }
 
@@ -422,6 +433,77 @@ public class FolderSyncTest {
 
         assertEquals(POSITIONS, read("app-Progress.json"));
         assertEquals(POSITIONS, remote.get("Librera/app-Progress.json"));
+    }
+
+    /** Forty books' places, as a profile in use has them. */
+    private static String fortyPlaces() throws Exception {
+        final org.json.JSONObject o = new org.json.JSONObject();
+        for (int i = 1; i <= 40; i++) {
+            o.put("book" + i + ".epub", new org.json.JSONObject().put("p", 0.5).put("t", i));
+        }
+        return o.toString();
+    }
+
+    @Test
+    public void placesWipedOnTheServerAreNotWipedHere() throws Exception {
+        write("app-Progress.json", fortyPlaces(), 10_000);
+        merging().sync();
+        // a program with a fault wrote a valid file with one book in it
+        remote.put("Librera/app-Progress.json", "{\"new.epub\":{\"p\":0.1,\"t\":99}}");
+
+        merging().sync();
+        assertEquals(41, new org.json.JSONObject(read("app-Progress.json")).length());
+
+        merging().sync();
+        assertEquals(41, new org.json.JSONObject(remote.get("Librera/app-Progress.json")).length());
+    }
+
+    @Test
+    public void placesWipedHereAreNotWipedOnTheServer() throws Exception {
+        write("app-Progress.json", fortyPlaces(), 10_000);
+        merging().sync();
+        write("app-Progress.json", "{\"book3.epub\":{\"p\":0.9,\"t\":99}}", 20_000);
+
+        merging().syncPaths(java.util.Collections.singleton("app-Progress.json"));
+
+        for (String text : new String[]{read("app-Progress.json"), remote.get("Librera/app-Progress.json")}) {
+            final org.json.JSONObject all = new org.json.JSONObject(text);
+            assertEquals(40, all.length());
+            assertEquals(0.9, all.getJSONObject("book3.epub").getDouble("p"), 0);
+        }
+    }
+
+    @Test
+    public void placesRemovedOneByOneStillGoEverywhere() throws Exception {
+        write("app-Progress.json", fortyPlaces(), 10_000);
+        merging().sync();
+        final org.json.JSONObject fewer = new org.json.JSONObject(fortyPlaces());
+        for (int i = 1; i <= 6; i++) {
+            fewer.remove("book" + i + ".epub");
+        }
+        write("app-Progress.json", fewer.toString(), 20_000);
+
+        merging().sync();
+
+        assertEquals(34, new org.json.JSONObject(remote.get("Librera/app-Progress.json")).length());
+    }
+
+    @Test
+    public void aFailedDownloadDoesNotSendTheWipedPlaces() throws Exception {
+        write("app-Progress.json", fortyPlaces(), 10_000);
+        merging().sync();
+        write("app-Progress.json", "{\"book3.epub\":{\"p\":0.9,\"t\":99}}", 20_000);
+        remote.failDownloads = 1;
+
+        final FolderSync.Result result = merging().sync();
+
+        assertFalse(result.errors.isEmpty());
+        assertEquals(40, new org.json.JSONObject(remote.get("Librera/app-Progress.json")).length());
+
+        merging().sync();
+        for (String text : new String[]{read("app-Progress.json"), remote.get("Librera/app-Progress.json")}) {
+            assertEquals(40, new org.json.JSONObject(text).length());
+        }
     }
 
     @Test
