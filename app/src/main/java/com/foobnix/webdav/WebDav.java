@@ -571,9 +571,13 @@ public class WebDav {
     static synchronized FolderSync.Result pullBook(Context c, String bookPath) throws IOException {
         AppProfile.init(c);
         final WebDavClient client = client(c);
+        final String note = SyncEvents.noteNow();
         final FolderSync.Result result = profileSync(c, client, currentProfile(), null).syncPaths(bookFiles(bookPath));
         if (result.uploaded > 0) {
             touchMarker(c, client);
+        }
+        if (result.errors.isEmpty()) {
+            SyncEvents.pulled(note, bookPath);
         }
         log("book", result);
         return result;

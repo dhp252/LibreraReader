@@ -105,9 +105,15 @@ final class SyncPlan {
         }
     }
 
-    /** The files of this book came whole, without an error. */
-    void pulled(String book) {
-        pulledSince.add(book);
+    String note() {
+        return note;
+    }
+
+    /** The files of this book came whole, by a pull begun when {@code tag} was the note. */
+    void pulled(String tag, String book) {
+        if (tag != null && tag.equals(note)) {
+            pulledSince.add(book);
+        }
     }
 
     /** The app is leaving: true when changes were still waiting, which are then handed over. */

@@ -51,6 +51,20 @@ public final class SyncEvents {
         schedule();
     }
 
+    /** The other devices' note a pull that starts now answers, for {@link #pulled}. */
+    static String noteNow() {
+        synchronized (plan) {
+            return plan.note();
+        }
+    }
+
+    /** The files of a book came whole: {@code note} is not asked about again for it. */
+    static void pulled(String note, String book) {
+        synchronized (plan) {
+            plan.pulled(note, book);
+        }
+    }
+
     public static void settingsChanged() {
         synchronized (plan) {
             plan.settingsChanged(System.currentTimeMillis());
@@ -214,11 +228,6 @@ public final class SyncEvents {
                 }
                 for (String book : job.books) {
                     final FolderSync.Result result = WebDav.pullBook(app, book);
-                    if (result.errors.isEmpty()) {
-                        synchronized (plan) {
-                            plan.pulled(book);
-                        }
-                    }
                     if (!result.changedHere.isEmpty()) {
                         final Set<String> changed = result.changedHere;
                         new Handler(Looper.getMainLooper()).post(() -> BookSync.pulled(book, changed));
