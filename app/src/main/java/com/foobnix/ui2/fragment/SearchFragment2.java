@@ -1069,7 +1069,6 @@ public class SearchFragment2 extends UIFragment<FileMeta> {
 
     private void popupMenu(final ImageView onGridList) {
         MyPopupMenu p = new MyPopupMenu(getActivity(), onGridList);
-        PopupHelper.addPROIcon(p, getActivity());
         // Two choices (library idea 6): Layout, then Group by. libraryMode stays the one mode the
         // tab runs on: the group when there is one, else the layout (LibraryView.effective).
         final AppState st = AppState.get();

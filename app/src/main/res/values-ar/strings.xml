@@ -60,7 +60,6 @@
    <string name="autor_ivan_ivanenko">Ivan Ivanenko :المؤلف</string>
    <string name="support">الدعم</string>
    <string name="web">شبكة</string>
-   <string name="beta_version">النسخة التجريبية</string>
    <string name="archive">أرشيف</string>
    <string name="rate_pdf_reader1">يرجى إرسال ملاحظاتك ومعدل لنا في Google Play من المهم جدا بالنسبة لنا</string>
    <string name="___PREFERENCES___SECTION___"></string>
@@ -229,7 +228,6 @@
    <string name="apply_a_new_screen_orientation_">تطبيق اتجاه الشاشة الجديد؟</string>
    <string name="send_mail">إرسال البريد</string>
    <string name="do_you_want_to_clear_everything_">هل تريد مسح كل شيء؟</string>
-   <string name="new_beta_version_available">النسخة التجريبية الجديدة المتاحة</string>
    <string name="___NOTIFICATION___SECTION___"></string>
    <string name="fail">فشل</string>
    <string name="success">نجاح</string>
@@ -357,7 +355,6 @@
    <string name="on">مفعّل</string>
    <string name="open_in_browser">فتح في المتصفّح</string>
    <string name="press_color_to_apply">اضغط على اللون للتنفيذ</string>
-   <string name="pro_pdf_description_ads_free">برنامج بدون إعلانات</string>
    <string name="rotate">فتل</string>
    <string name="split_pages_in_two">قسم الصفحة لجزئين</string>
    <string name="save_changes">حفظ التغيرات؟</string>
@@ -388,7 +385,6 @@
    <string name="banner_slogan_PDF_READER">الأكثر ملاءمة "ريدر" لقراءة الوثائق الإلكترونية</string>
    <string name="books">كتب</string>
    <string name="reading_out_loud">قراءة بصوت عال</string>
-   <string name="librera_pro_no_ads_leading_book_reader_and_pdf">ليبريرا برو (لا إعلانات) الرائدة قارئ الكتاب و بدف</string>
    <string name="custom_text">نص مخصص</string>
    <string name="cd_search_books_in_the_library">البحث في الكتب في المكتبة</string>
    <string name="cd_clear_search_reasult">مسح البحث رياسولت</string>
@@ -438,7 +434,6 @@
    <string name="link_color">لون الرابط</string>
    <string name="show_battery_percentage">عرض نسبة البطارية</string>
    <string name="show_current_time">إظهار الوقت الحالي</string>
-   <string name="telegram_channel">قناة برقية</string>
    <string name="zoom_in_out_using_the_volume_keys">التكبير / التصغير باستخدام مفاتيح الصوت</string>
    <string name="tag">بطاقة</string>
    <string name="no_tag">لا علامه</string>
@@ -465,7 +460,6 @@
    <string name="crop_borders_symmetrically">حدود المحاصيل متناظرة</string>
    <string name="displaying_the_author_and_title_of_the_pdf_book_from_the_meta_tags">عرض المؤلف وعنوان كتاب PDF من العلامات الوصفية</string>
    <string name="meta_tags">العلامات الفوقية</string>
-   <string name="librera_pro">احصل على Librera PRO — بلا إعلانات، وهو يزيل الإعلانات من هذا التطبيق أيضًا</string>
    <string name="annotation">حاشية</string>
    <string name="book">كتاب</string>
    <string name="information">معلومات</string>
@@ -693,6 +687,5 @@
    <string name="text_and_background_color">لون النص والخلفية</string>
    <string name="library_folders">مجلدات المكتبة</string>
    <string name="watch">مشاهدة</string>
-   <string name="librerax_not_installed">LibreraX غير مثبّت. نزّله وثبّته، ثم افتح الكتاب مرة أخرى.</string>
    <string name="remove_library_folder">إزالة هذا المجلد من المكتبة؟ لن تُحذف الملفات الموجودة فيه.</string>
 </resources>

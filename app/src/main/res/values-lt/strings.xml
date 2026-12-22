@@ -60,7 +60,6 @@
    <string name="autor_ivan_ivanenko">Autorius: Ivan Ivanenko</string>
    <string name="support">Pagalba</string>
    <string name="web">Internetinis adresas</string>
-   <string name="beta_version">Bandomoji versija</string>
    <string name="archive">Archyvas</string>
    <string name="rate_pdf_reader1">Parašykite atsiliepimą ir įvertinkite programą Google Play parduotuvėje, tai mums labai svarbu</string>
    <string name="___PREFERENCES___SECTION___"></string>
@@ -229,7 +228,6 @@
    <string name="apply_a_new_screen_orientation_">Taikyti naują ekrano poziciją?</string>
    <string name="send_mail">Siųsti elektroninį laišką</string>
    <string name="do_you_want_to_clear_everything_">Ar norite išvalyti viską?</string>
-   <string name="new_beta_version_available">Yra nauja beta versijos versija</string>
    <string name="___NOTIFICATION___SECTION___"></string>
    <string name="fail">Nepavyko</string>
    <string name="success">Atlikta</string>
@@ -357,7 +355,6 @@
    <string name="on">Įjungti</string>
    <string name="open_in_browser">Atverti naršyklėje</string>
    <string name="press_color_to_apply">Pasirinkti spalvą ir redaguoti</string>
-   <string name="pro_pdf_description_ads_free">Programa be reklamų</string>
    <string name="rotate">Pasukti</string>
    <string name="split_pages_in_two">Išskaidyti puslapį</string>
    <string name="save_changes">Išsaugoti pakeitimus?</string>
@@ -388,7 +385,6 @@
    <string name="banner_slogan_PDF_READER">Patogiausia PDF dokumentų skaityklė</string>
    <string name="books">Knygos</string>
    <string name="reading_out_loud">Skaitoma balsu</string>
-   <string name="librera_pro_no_ads_leading_book_reader_and_pdf">"Librera PRO" (be skelbimų) "Leader Book Reader" ir PDF</string>
    <string name="custom_text">Tinkintas tekstas</string>
    <string name="cd_search_books_in_the_library">Paieškos knygos bibliotekoje</string>
    <string name="cd_clear_search_reasult">Išvalyti paiešką surasti</string>
@@ -438,7 +434,6 @@
    <string name="link_color">Nuorodos spalva</string>
    <string name="show_battery_percentage">Rodyti akumuliatoriaus procentą</string>
    <string name="show_current_time">Rodyti dabartinį laiką</string>
-   <string name="telegram_channel">Telegram kanalas</string>
    <string name="zoom_in_out_using_the_volume_keys">Padidinkite / išjunkite garsumo mygtukus</string>
    <string name="tag">Žyma</string>
    <string name="no_tag">Nr žyma</string>
@@ -465,7 +460,6 @@
    <string name="crop_borders_symmetrically">Sumažinti sienas simetriškai</string>
    <string name="displaying_the_author_and_title_of_the_pdf_book_from_the_meta_tags">Rodoma autoriaus ir PDF knygos pavadinimo iš meta žymeles</string>
    <string name="meta_tags">Meta žymeles</string>
-   <string name="librera_pro">Įsigykite „Librera PRO“ — be reklamų, ir ji pašalina reklamas ir šioje programoje</string>
    <string name="annotation">Anotacija</string>
    <string name="book">Knyga</string>
    <string name="information">Informacija</string>
@@ -693,6 +687,5 @@
    <string name="text_and_background_color">Teksto ir fono spalva</string>
    <string name="library_folders">Bibliotekos aplankai</string>
    <string name="watch">Žiūrėti</string>
-   <string name="librerax_not_installed">LibreraX neįdiegta. Atsisiųskite ir įdiekite ją, tada vėl atidarykite knygą.</string>
    <string name="remove_library_folder">Pašalinti šį aplanką iš bibliotekos? Jame esantys failai nebus ištrinti.</string>
 </resources>

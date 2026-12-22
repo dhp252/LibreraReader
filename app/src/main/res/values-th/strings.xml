@@ -60,7 +60,6 @@
    <string name="autor_ivan_ivanenko">ผู้เขียน: Ivan Ivanenko</string>
    <string name="support">สนับสนุน</string>
    <string name="web">เว็บ</string>
-   <string name="beta_version">รุ่นเบต้า</string>
    <string name="archive">เอกสารเก่า</string>
    <string name="rate_pdf_reader1">โปรดเขียนความคิดเห็นและให้คะแนนเราใน Google Play ความเห็นของคุณสำคัญมากในการพัฒนาแอพลิเคชั่นให้ดีขึ้น</string>
    <string name="___PREFERENCES___SECTION___"></string>
@@ -229,7 +228,6 @@
    <string name="apply_a_new_screen_orientation_">ใช้การวางแนวหน้าจอใหม่หรือไม่?</string>
    <string name="send_mail">ส่งอีเมล์</string>
    <string name="do_you_want_to_clear_everything_">คุณต้องการล้างทุกอย่างหรือไม่?</string>
-   <string name="new_beta_version_available">มีเวอร์ชันเบต้าใหม่แล้ว</string>
    <string name="___NOTIFICATION___SECTION___"></string>
    <string name="fail">ล้มเหลว</string>
    <string name="success">สำเร็จ</string>
@@ -357,7 +355,6 @@
    <string name="on">บน</string>
    <string name="open_in_browser">เปิดในเบราว์เซอร์</string>
    <string name="press_color_to_apply">เลือกสี</string>
-   <string name="pro_pdf_description_ads_free">แอพพลิเคชันที่ไม่มีโฆษณา</string>
    <string name="rotate">หมุน</string>
    <string name="split_pages_in_two">แบ่งหน้า</string>
    <string name="save_changes">บันทึกการเปลี่ยนแปลง?</string>
@@ -388,7 +385,6 @@
    <string name="banner_slogan_PDF_READER">"PDF Reader" ที่สะดวกที่สุดในการอ่านเอกสารอิเล็กทรอนิกส์</string>
    <string name="books">หนังสือ</string>
    <string name="reading_out_loud">อ่านออกเสียง</string>
-   <string name="librera_pro_no_ads_leading_book_reader_and_pdf">Librera PRO (ไม่มีโฆษณา) เครื่องอ่านหนังสือและ PDF ชั้นนำ</string>
    <string name="custom_text">ข้อความที่กำหนดเอง</string>
    <string name="cd_search_books_in_the_library">ค้นหาหนังสือในห้องสมุด</string>
    <string name="cd_clear_search_reasult">ล้างการค้นหาเพิ่มเติม</string>
@@ -438,7 +434,6 @@
    <string name="link_color">สีลิงก์</string>
    <string name="show_battery_percentage">แสดงเปอร์เซ็นต์ของแบตเตอรี่</string>
    <string name="show_current_time">แสดงเวลาปัจจุบัน</string>
-   <string name="telegram_channel">ช่อง Telegram</string>
    <string name="zoom_in_out_using_the_volume_keys">ซูมเข้า / ออกโดยใช้ปุ่มปรับระดับเสียง</string>
    <string name="tag">แท็ก</string>
    <string name="no_tag">ไม่มีแท็ก</string>
@@ -465,7 +460,6 @@
    <string name="crop_borders_symmetrically">ครอบตัดขอบสมมาตร</string>
    <string name="displaying_the_author_and_title_of_the_pdf_book_from_the_meta_tags">แสดงชื่อผู้แต่งและชื่อหนังสือ PDF จากเมตาแท็ก</string>
    <string name="meta_tags">แท็ก meta</string>
-   <string name="librera_pro">รับ Librera PRO — ไม่มีโฆษณา และยังลบโฆษณาในแอปนี้ด้วย</string>
    <string name="annotation">คำอธิบายประกอบ</string>
    <string name="book">หนังสือ</string>
    <string name="information">ข้อมูล</string>
@@ -693,6 +687,5 @@
    <string name="text_and_background_color">สีข้อความและสีพื้นหลัง</string>
    <string name="library_folders">โฟลเดอร์ห้องสมุด</string>
    <string name="watch">ดู</string>
-   <string name="librerax_not_installed">ยังไม่ได้ติดตั้ง LibreraX ดาวน์โหลดและติดตั้ง แล้วเปิดหนังสืออีกครั้ง</string>
    <string name="remove_library_folder">นำโฟลเดอร์นี้ออกจากห้องสมุดหรือไม่ ไฟล์ในโฟลเดอร์จะไม่ถูกลบ</string>
 </resources>

@@ -60,7 +60,6 @@
    <string name="autor_ivan_ivanenko">Penulis: Ivan Ivanenko</string>
    <string name="support">Mendukung</string>
    <string name="web">Web</string>
-   <string name="beta_version">Versi beta</string>
    <string name="archive">Arsipkan</string>
    <string name="rate_pdf_reader1">Harap tulis umpan balik Anda dan beri nilai kami di Google Play sangat penting bagi kami</string>
    <string name="___PREFERENCES___SECTION___"></string>
@@ -229,7 +228,6 @@
    <string name="apply_a_new_screen_orientation_">Terapkan orientasi layar baru?</string>
    <string name="send_mail">Kirim surat</string>
    <string name="do_you_want_to_clear_everything_">Apakah Anda ingin menghapus semuanya?</string>
-   <string name="new_beta_version_available">Versi beta baru tersedia</string>
    <string name="___NOTIFICATION___SECTION___"></string>
    <string name="fail">Gagal</string>
    <string name="success">Keberhasilan</string>
@@ -357,7 +355,6 @@
    <string name="on">Di</string>
    <string name="open_in_browser">Buka di browser</string>
    <string name="press_color_to_apply">Tekan Warna untuk melamar</string>
-   <string name="pro_pdf_description_ads_free">Aplikasi tanpa iklan</string>
    <string name="rotate">Memutar</string>
    <string name="split_pages_in_two">Halaman split</string>
    <string name="save_changes">Simpan perubahan?</string>
@@ -388,7 +385,6 @@
    <string name="banner_slogan_PDF_READER">Yang paling mudah "PDF Reader" untuk membaca dokumen elektronik</string>
    <string name="books">Buku</string>
    <string name="reading_out_loud">Membaca dengan suara keras</string>
-   <string name="librera_pro_no_ads_leading_book_reader_and_pdf">Librera PRO (no ads) Memimpin pembaca buku dan PDF</string>
    <string name="custom_text">Teks khusus</string>
    <string name="cd_search_books_in_the_library">Cari buku di perpustakaan</string>
    <string name="cd_clear_search_reasult">Hapus pencarian ulang</string>
@@ -438,7 +434,6 @@
    <string name="link_color">Warna link</string>
    <string name="show_battery_percentage">Tunjukkan persentase baterai</string>
    <string name="show_current_time">Tampilkan waktu sekarang</string>
-   <string name="telegram_channel">Saluran telegram</string>
    <string name="zoom_in_out_using_the_volume_keys">Zoom in / out dengan menggunakan tombol volume</string>
    <string name="tag">Menandai</string>
    <string name="no_tag">Tidak ada tag</string>
@@ -465,7 +460,6 @@
    <string name="crop_borders_symmetrically">Perbatasan tanaman simetris</string>
    <string name="displaying_the_author_and_title_of_the_pdf_book_from_the_meta_tags">Menampilkan penulis dan judul buku PDF dari meta tag</string>
    <string name="meta_tags">Meta tag</string>
-   <string name="librera_pro">Dapatkan Librera PRO — tanpa iklan, dan juga menghapus iklan di aplikasi ini</string>
    <string name="annotation">Anotasi</string>
    <string name="book">Buku</string>
    <string name="information">Informasi</string>
@@ -693,6 +687,5 @@
    <string name="text_and_background_color">Warna teks dan latar belakang</string>
    <string name="library_folders">Folder pustaka</string>
    <string name="watch">Tonton</string>
-   <string name="librerax_not_installed">LibreraX belum terpasang. Unduh dan pasang, lalu buka buku lagi.</string>
    <string name="remove_library_folder">Hapus folder ini dari pustaka? File di dalamnya tidak akan dihapus.</string>
 </resources>

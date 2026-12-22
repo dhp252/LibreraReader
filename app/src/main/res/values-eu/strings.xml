@@ -60,7 +60,6 @@
    <string name="autor_ivan_ivanenko">Autorea: Ivan Ivanenko</string>
    <string name="support">Laguntza</string>
    <string name="web">Webgunea</string>
-   <string name="beta_version">Beta bertsioa</string>
    <string name="archive">Fitxategia</string>
    <string name="rate_pdf_reader1">Mesedez, idatzi zure iruzkinak eta baloratu iezaguzu Google Play-n; Guretzat oso garrantzitsua da</string>
    <string name="___PREFERENCES___SECTION___"></string>
@@ -229,7 +228,6 @@
    <string name="apply_a_new_screen_orientation_">Aplikatu pantailaren orientazio berria?</string>
    <string name="send_mail">Bidali posta</string>
    <string name="do_you_want_to_clear_everything_">Nahi duzu guztia ezabatu?</string>
-   <string name="new_beta_version_available">Beta bertsio berria eskuragarri</string>
    <string name="___NOTIFICATION___SECTION___"></string>
    <string name="fail">Errorea</string>
    <string name="success">Burutua</string>
@@ -357,7 +355,6 @@
    <string name="on">Aktibatuta</string>
    <string name="open_in_browser">Irekin nabigatzailean</string>
    <string name="press_color_to_apply">Hautatu kolorea</string>
-   <string name="pro_pdf_description_ads_free">Librera iragarkirik gabe</string>
    <string name="rotate">Biratu</string>
    <string name="split_pages_in_two">Zatitu orria</string>
    <string name="save_changes">¿Aldaketak gorde?</string>
@@ -388,7 +385,6 @@
    <string name="banner_slogan_PDF_READER">PDF eta DjVu dokumentuak irakurgailurik erosoena</string>
    <string name="books">Liburuak</string>
    <string name="reading_out_loud">Testutik ahotsera</string>
-   <string name="librera_pro_no_ads_leading_book_reader_and_pdf">Librera PRO (iragarkirik gabe) ePUB eta PDF irakurgailu nagusia</string>
    <string name="custom_text">Izenburua</string>
    <string name="cd_search_books_in_the_library">Bilatu liburuak liburutegian</string>
    <string name="cd_clear_search_reasult">Ezabatu bilaketaren emaitzak</string>
@@ -438,7 +434,6 @@
    <string name="link_color">Estekaren kolorea</string>
    <string name="show_battery_percentage">Erakutsi bateria-ehunekoa</string>
    <string name="show_current_time">Erakutsi ordua</string>
-   <string name="telegram_channel">Telegram kanalea</string>
    <string name="zoom_in_out_using_the_volume_keys">Hurbildu/urrundu bolumen teklen bidez</string>
    <string name="tag">Etiketa</string>
    <string name="no_tag">Etiketarik gabe</string>
@@ -465,7 +460,6 @@
    <string name="crop_borders_symmetrically">Moztu ertzak simetrikoki</string>
    <string name="displaying_the_author_and_title_of_the_pdf_book_from_the_meta_tags">Erakutsi egilea eta liburuaren izenburua meta-etiketetatik</string>
    <string name="meta_tags">Metaetiketak</string>
-   <string name="librera_pro">Eskuratu Librera PRO — iragarkirik gabe, eta aplikazio honetako iragarkiak ere kentzen ditu</string>
    <string name="annotation">Oharra</string>
    <string name="book">Liburua</string>
    <string name="information">Informazioa</string>
@@ -693,6 +687,5 @@
    <string name="text_and_background_color">Testua eta atzeko planoaren kolorea</string>
    <string name="library_folders">Liburutegiko karpetak</string>
    <string name="watch">Ikusi</string>
-   <string name="librerax_not_installed">LibreraX ez dago instalatuta. Deskargatu eta instalatu, eta ireki liburua berriro.</string>
    <string name="remove_library_folder">Karpeta hau liburutegitik kendu? Bertako fitxategiak ez dira ezabatuko.</string>
 </resources>

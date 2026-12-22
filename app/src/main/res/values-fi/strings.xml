@@ -60,7 +60,6 @@
    <string name="autor_ivan_ivanenko">Kehittäjä: Ivan Ivanenko</string>
    <string name="support">Tuki</string>
    <string name="web">Sivusto</string>
-   <string name="beta_version">Beta-versio</string>
    <string name="archive">Arkisto</string>
    <string name="rate_pdf_reader1">Kirjoita palautetta ja arvioi Google Playssa, se on meille erittäin tärkeätä</string>
    <string name="___PREFERENCES___SECTION___"></string>
@@ -229,7 +228,6 @@
    <string name="apply_a_new_screen_orientation_">Otetaanko uusi näytön kierto käyttöön?</string>
    <string name="send_mail">Lähetä sähköpostia</string>
    <string name="do_you_want_to_clear_everything_">Haluatko tyhjentää kaiken?</string>
-   <string name="new_beta_version_available">Uusi beta-versio saatavilla</string>
    <string name="___NOTIFICATION___SECTION___"></string>
    <string name="fail">Virhe</string>
    <string name="success">Valmis</string>
@@ -357,7 +355,6 @@
    <string name="on">Päällä</string>
    <string name="open_in_browser">Avaa selaimessa</string>
    <string name="press_color_to_apply">Valitse väri</string>
-   <string name="pro_pdf_description_ads_free">Sovellus ilman mainoksia</string>
    <string name="rotate">Kierrä</string>
    <string name="split_pages_in_two">Jaa sivu</string>
    <string name="save_changes">Tallennataanko muutokset?</string>
@@ -388,7 +385,6 @@
    <string name="banner_slogan_PDF_READER">Helppokäyttöisin PDF- ja DjVu-asiakirjojen lukija</string>
    <string name="books">Kirjat</string>
    <string name="reading_out_loud">TTS-lukeminen</string>
-   <string name="librera_pro_no_ads_leading_book_reader_and_pdf">Librera PRO (ei mainoksia): Johtava ePUB- ja PDF-lukija</string>
    <string name="custom_text">Otsikko</string>
    <string name="cd_search_books_in_the_library">Hae kirjoja kirjastosta</string>
    <string name="cd_clear_search_reasult">Tyhjennä hakutulokset</string>
@@ -438,7 +434,6 @@
    <string name="link_color">Linkin väri</string>
    <string name="show_battery_percentage">Näytä akku prosentteina</string>
    <string name="show_current_time">Näytä kello</string>
-   <string name="telegram_channel">Telegram-kanava</string>
    <string name="zoom_in_out_using_the_volume_keys">Suurenna / pienennä äänenvoimakkuusnäppäimillä</string>
    <string name="tag">Tunniste</string>
    <string name="no_tag">Ei tunnisteita</string>
@@ -465,7 +460,6 @@
    <string name="crop_borders_symmetrically">Rajaa reunukset symmetrisesti</string>
    <string name="displaying_the_author_and_title_of_the_pdf_book_from_the_meta_tags">Hae tekijöiden tiedot ja kirjan otsikot PDF-tiedoston metatiedoista</string>
    <string name="meta_tags">Metatunnisteet</string>
-   <string name="librera_pro">Hanki Librera PRO — mainokseton, ja se poistaa mainokset myös tästä sovelluksesta</string>
    <string name="annotation">Huomautus</string>
    <string name="book">Kirja</string>
    <string name="information">Tiedoston tiedot</string>
@@ -693,6 +687,5 @@
    <string name="text_and_background_color">Tekstin ja taustan väri</string>
    <string name="library_folders">Kirjaston kansiot</string>
    <string name="watch">Katso</string>
-   <string name="librerax_not_installed">LibreraX ei ole asennettu. Lataa ja asenna se ja avaa kirja sitten uudelleen.</string>
    <string name="remove_library_folder">Poistetaanko tämä kansio kirjastosta? Sen tiedostoja ei poisteta.</string>
 </resources>

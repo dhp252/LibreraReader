@@ -60,7 +60,6 @@
    <string name="autor_ivan_ivanenko">Autor: איוון Ivanenko</string>
    <string name="support">תמיכה</string>
    <string name="web">אינטרנט</string>
-   <string name="beta_version">גירסת בטא</string>
    <string name="archive">ארכיון</string>
    <string name="rate_pdf_reader1">אנא כתוב את המשוב שלך לדרג אותנו ב-גוגל פליי חשוב מאוד בשבילנו</string>
    <string name="___PREFERENCES___SECTION___"></string>
@@ -229,7 +228,6 @@
    <string name="apply_a_new_screen_orientation_">החלת כיוון מסך חדש?</string>
    <string name="send_mail">שלח מייל</string>
    <string name="do_you_want_to_clear_everything_">אתה רוצה לנקות הכל?</string>
-   <string name="new_beta_version_available">גרסת ביתא חדשה זמינה</string>
    <string name="___NOTIFICATION___SECTION___"></string>
    <string name="fail">נכשל</string>
    <string name="success">הצליח</string>
@@ -357,7 +355,6 @@
    <string name="on">עַל</string>
    <string name="open_in_browser">פתוח בדפדפן</string>
    <string name="press_color_to_apply">לחץ על צבע כדי להחיל</string>
-   <string name="pro_pdf_description_ads_free">יישום ללא מודעות</string>
    <string name="rotate">סובב</string>
    <string name="split_pages_in_two">דף פיצול</string>
    <string name="save_changes">לשמור שינויים?</string>
@@ -388,7 +385,6 @@
    <string name="banner_slogan_PDF_READER">את "קורא PDF" הנוח ביותר עבור קריאת מסמכים אלקטרוניים</string>
    <string name="books">ספרים</string>
    <string name="reading_out_loud">קורא בקול רם</string>
-   <string name="librera_pro_no_ads_leading_book_reader_and_pdf">Librera PRO (ללא מודעות) קורא ספרים מובילים PDF</string>
    <string name="custom_text">טקסט מותאם אישית</string>
    <string name="cd_search_books_in_the_library">חיפוש בספריה</string>
    <string name="cd_clear_search_reasult">נקה חיפוש חוזר</string>
@@ -438,7 +434,6 @@
    <string name="link_color">צבע קישור</string>
    <string name="show_battery_percentage">הצג את אחוז הסוללה</string>
    <string name="show_current_time">הצג את השעה הנוכחית</string>
-   <string name="telegram_channel">ערוץ טלגרם</string>
    <string name="zoom_in_out_using_the_volume_keys">התקרב / הקטן באמצעות מקשי עוצמת הקול</string>
    <string name="tag">תג</string>
    <string name="no_tag">אין תג</string>
@@ -465,7 +460,6 @@
    <string name="crop_borders_symmetrically">חתוך גבולות באופן סימטרי</string>
    <string name="displaying_the_author_and_title_of_the_pdf_book_from_the_meta_tags">הצגת המחבר והכותרת של ספר ה- PDF מתוך המטא-תגים</string>
    <string name="meta_tags">מטא תגים</string>
-   <string name="librera_pro">קבלו את Librera PRO — ללא פרסומות, והיא מסירה את הפרסומות גם מהאפליקציה הזו</string>
    <string name="annotation">ביאור</string>
    <string name="book">ספר</string>
    <string name="information">מידע</string>
@@ -693,6 +687,5 @@
    <string name="text_and_background_color">צבע טקסט ורקע</string>
    <string name="library_folders">תיקיות הספרייה</string>
    <string name="watch">צפה</string>
-   <string name="librerax_not_installed">LibreraX אינו מותקן. הורידו והתקינו אותו ואז פתחו את הספר שוב.</string>
    <string name="remove_library_folder">להסיר את התיקייה הזו מהספרייה? הקבצים שבה לא יימחקו.</string>
 </resources>

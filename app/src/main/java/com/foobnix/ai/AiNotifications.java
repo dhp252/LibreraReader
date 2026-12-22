@@ -14,7 +14,7 @@ import androidx.core.app.NotificationCompat;
 import androidx.work.ForegroundInfo;
 
 import com.foobnix.android.utils.LOG;
-import com.foobnix.librerax.LibreraX;
+import com.foobnix.pdf.info.ExtUtils;
 import com.foobnix.pdf.info.R;
 
 import java.io.File;
@@ -153,7 +153,7 @@ public final class AiNotifications {
     /** A tap opens the book in the reader, as a recent book of the widget does. */
     private static PendingIntent openBook(Context c, AiTask task) {
         final Intent open = new Intent(Intent.ACTION_VIEW, Uri.fromFile(new File(task.path)));
-        open.setClassName(c, LibreraX.readerClass().getName());
+        open.setClassName(c, ExtUtils.readerClass().getName());
         open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         return PendingIntent.getActivity(c, task.key().hashCode(), open,
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);

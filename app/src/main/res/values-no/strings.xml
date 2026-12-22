@@ -60,7 +60,6 @@
    <string name="autor_ivan_ivanenko">Forfatter: Ivan Ivanenko</string>
    <string name="support">Brukerstøtte</string>
    <string name="web">Web</string>
-   <string name="beta_version">Beta-versjon</string>
    <string name="archive">Arkiv</string>
    <string name="rate_pdf_reader1">Vennligst skriv din tilbakemelding og vurder oss på Google Play. Det er veldig viktig for oss</string>
    <string name="___PREFERENCES___SECTION___"></string>
@@ -229,7 +228,6 @@
    <string name="apply_a_new_screen_orientation_">Bruk en ny skjermretning?</string>
    <string name="send_mail">Send e-post</string>
    <string name="do_you_want_to_clear_everything_">Vil du fjerne alt?</string>
-   <string name="new_beta_version_available">Ny betaversjon tilgjengelig</string>
    <string name="___NOTIFICATION___SECTION___"></string>
    <string name="fail">Fail</string>
    <string name="success">Suksess</string>
@@ -357,7 +355,6 @@
    <string name="on">På</string>
    <string name="open_in_browser">Åpne i nettleser</string>
    <string name="press_color_to_apply">Trykk på Farge for å søke</string>
-   <string name="pro_pdf_description_ads_free">Søknad uten annonser</string>
    <string name="rotate">Rotere</string>
    <string name="split_pages_in_two">Split side</string>
    <string name="save_changes">Lagre endringer?</string>
@@ -388,7 +385,6 @@
    <string name="banner_slogan_PDF_READER">Den mest praktiske "PDF Reader" for å lese elektroniske dokumenter</string>
    <string name="books">Bøker</string>
    <string name="reading_out_loud">Leser høyt</string>
-   <string name="librera_pro_no_ads_leading_book_reader_and_pdf">Librera PRO (ingen annonser) Ledende bokleser og PDF</string>
    <string name="custom_text">Egendefinert tekst</string>
    <string name="cd_search_books_in_the_library">Søk bøker i biblioteket</string>
    <string name="cd_clear_search_reasult">Slett søkeforespørsel</string>
@@ -438,7 +434,6 @@
    <string name="link_color">Link farge</string>
    <string name="show_battery_percentage">Vis batteriprosentrasjon</string>
    <string name="show_current_time">Vis nåværende tid</string>
-   <string name="telegram_channel">Telegramkanal</string>
    <string name="zoom_in_out_using_the_volume_keys">Zoom inn / ut med volumtastene</string>
    <string name="tag">Stikkord</string>
    <string name="no_tag">Ingen tagger</string>
@@ -465,7 +460,6 @@
    <string name="crop_borders_symmetrically">Beskjær kantene symmetrisk</string>
    <string name="displaying_the_author_and_title_of_the_pdf_book_from_the_meta_tags">Viser forfatteren og tittelen til PDF-boken fra metatagsene</string>
    <string name="meta_tags">Metatagger</string>
-   <string name="librera_pro">Skaff Librera PRO — uten annonser, og det fjerner annonsene i denne appen også</string>
    <string name="annotation">Merknad</string>
    <string name="book">Bok</string>
    <string name="information">Informasjon</string>
@@ -693,6 +687,5 @@
    <string name="text_and_background_color">Tekst- og bakgrunnsfarge</string>
    <string name="library_folders">Bibliotekmapper</string>
    <string name="watch">Se</string>
-   <string name="librerax_not_installed">LibreraX er ikke installert. Last ned og installer den, og åpne boken på nytt.</string>
    <string name="remove_library_folder">Fjerne denne mappen fra biblioteket? Filene i den blir ikke slettet.</string>
 </resources>

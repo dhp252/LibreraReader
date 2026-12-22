@@ -60,7 +60,6 @@
    <string name="autor_ivan_ivanenko">نویسنده: ایوان Ivanenko</string>
    <string name="support">حمایت کردن</string>
    <string name="web">وب</string>
-   <string name="beta_version">نسخه بتا</string>
    <string name="archive">بایگانی</string>
    <string name="rate_pdf_reader1">لطفا انتقادات و پیشنهادات خود را ارسال و امتیاز دادن به ما در گوگل بازی آن را برای ما بسیار مهم است</string>
    <string name="___PREFERENCES___SECTION___"></string>
@@ -229,7 +228,6 @@
    <string name="apply_a_new_screen_orientation_">درخواست یک جهت گیری روی صفحه نمایش جدید؟</string>
    <string name="send_mail">ارسال ایمیل</string>
    <string name="do_you_want_to_clear_everything_">آیا می خواهید همه چیز را پاک کنید؟</string>
-   <string name="new_beta_version_available">نسخه بتا جدید موجود است</string>
    <string name="___NOTIFICATION___SECTION___"></string>
    <string name="fail">شکست</string>
    <string name="success">موفقیت</string>
@@ -357,7 +355,6 @@
    <string name="on">بر</string>
    <string name="open_in_browser">در مرور گر باز کنید</string>
    <string name="press_color_to_apply">مطبوعات در رنگ به درخواست</string>
-   <string name="pro_pdf_description_ads_free">برنامه بدون تبلیغات</string>
    <string name="rotate">چرخش</string>
    <string name="split_pages_in_two">صفحه اسپلیت</string>
    <string name="save_changes">ذخیره تغییرات؟</string>
@@ -388,7 +385,6 @@
    <string name="banner_slogan_PDF_READER">راحت ترین "PDF خوان" برای خواندن اسناد الکترونیکی</string>
    <string name="books">کتاب ها</string>
    <string name="reading_out_loud">خواندن با صدای بلند</string>
-   <string name="librera_pro_no_ads_leading_book_reader_and_pdf">Librera PRO (بدون تبلیغات) خواننده کتاب پیشرو و PDF</string>
    <string name="custom_text">متن سفارشی</string>
    <string name="cd_search_books_in_the_library">کتابهای جستجو در کتابخانه</string>
    <string name="cd_clear_search_reasult">پاک کردن جستجوی جستجو</string>
@@ -438,7 +434,6 @@
    <string name="link_color">رنگ لینک</string>
    <string name="show_battery_percentage">نمایش درصد باتری</string>
    <string name="show_current_time">نمایش زمان فعلی</string>
-   <string name="telegram_channel">کانال Telegram</string>
    <string name="zoom_in_out_using_the_volume_keys">با استفاده از کلیدهای حجمی، زوم / خارج کنید</string>
    <string name="tag">برچسب</string>
    <string name="no_tag">بدون برچسب</string>
@@ -465,7 +460,6 @@
    <string name="crop_borders_symmetrically">میانه های محصول به طور متقارن</string>
    <string name="displaying_the_author_and_title_of_the_pdf_book_from_the_meta_tags">نمایش نویسنده و عنوان کتاب PDF از برچسب های متا</string>
    <string name="meta_tags">برچسب های متا</string>
-   <string name="librera_pro">Librera PRO را بگیرید — بدون تبلیغات، و تبلیغات این برنامه را هم حذف می‌کند</string>
    <string name="annotation">حاشیه نویسی</string>
    <string name="book">کتاب</string>
    <string name="information">اطلاعات</string>
@@ -693,6 +687,5 @@
    <string name="text_and_background_color">رنگ متن و پس زمینه</string>
    <string name="library_folders">پوشه‌های کتابخانه</string>
    <string name="watch">تماشا</string>
-   <string name="librerax_not_installed">LibreraX نصب نشده است. آن را دانلود و نصب کنید، سپس کتاب را دوباره باز کنید.</string>
    <string name="remove_library_folder">این پوشه از کتابخانه حذف شود؟ فایل‌های داخل آن پاک نمی‌شوند.</string>
 </resources>

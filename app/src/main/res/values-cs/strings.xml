@@ -60,7 +60,6 @@
    <string name="autor_ivan_ivanenko">Autor Ivan Ivanenko</string>
    <string name="support">Podpora</string>
    <string name="web">Domovská stránka</string>
-   <string name="beta_version">Beta verze</string>
    <string name="archive">Archiv</string>
    <string name="rate_pdf_reader1">Prosím ohodnoťte nás na Google Play: Vaše zpětná vazba je velmi důležitá pro další vývoj aplikace</string>
    <string name="___PREFERENCES___SECTION___"></string>
@@ -229,7 +228,6 @@
    <string name="apply_a_new_screen_orientation_">Použít novou orientaci obrazovky?</string>
    <string name="send_mail">Odeslat e-mail</string>
    <string name="do_you_want_to_clear_everything_">Vymazat vše?</string>
-   <string name="new_beta_version_available">Nová verze beta je k dispozici</string>
    <string name="___NOTIFICATION___SECTION___"></string>
    <string name="fail">Chyba</string>
    <string name="success">Úspěch</string>
@@ -357,7 +355,6 @@
    <string name="on">Zapnuto</string>
    <string name="open_in_browser">Otevřít v prohlížeči</string>
    <string name="press_color_to_apply">Vybrat barvu</string>
-   <string name="pro_pdf_description_ads_free">Librera bez reklam</string>
    <string name="rotate">Otočit</string>
    <string name="split_pages_in_two">Rozdělit stránku</string>
    <string name="save_changes">Uložit změny?</string>
@@ -388,7 +385,6 @@
    <string name="banner_slogan_PDF_READER">Nejvíce přizpůsobitelná čtečka PDF a DjVu dokumentů</string>
    <string name="books">Knihy</string>
    <string name="reading_out_loud">Čtení TTS (převod textu na řeč)</string>
-   <string name="librera_pro_no_ads_leading_book_reader_and_pdf">Librera PRO (bez reklam): Přední čtečka ePUB a PDF</string>
    <string name="custom_text">Název</string>
    <string name="cd_search_books_in_the_library">Vyhledávání knih v knihovně</string>
    <string name="cd_clear_search_reasult">Vymazat výsledky vyhledávání</string>
@@ -438,7 +434,6 @@
    <string name="link_color">Barva odkazu</string>
    <string name="show_battery_percentage">Zobrazit procento baterie</string>
    <string name="show_current_time">Zobrazit hodiny</string>
-   <string name="telegram_channel">Telegramový kanál</string>
    <string name="zoom_in_out_using_the_volume_keys">Přiblížení / oddálení pomocí tlačítek hlasitosti</string>
    <string name="tag">Štítek</string>
    <string name="no_tag">Žádný štítek</string>
@@ -465,7 +460,6 @@
    <string name="crop_borders_symmetrically">Zrcadlové oříznutí</string>
    <string name="displaying_the_author_and_title_of_the_pdf_book_from_the_meta_tags">Extrahovat jména autorů a názvy knih z metadat (PDF)</string>
    <string name="meta_tags">Meta tagy</string>
-   <string name="librera_pro">Pořiďte si Librera PRO — bez reklam, a odstraní reklamy i v této aplikaci</string>
    <string name="annotation">Poznámka</string>
    <string name="book">Kniha</string>
    <string name="information">Informace o souboru</string>
@@ -693,6 +687,5 @@
    <string name="text_and_background_color">Barva textu a pozadí</string>
    <string name="library_folders">Složky knihovny</string>
    <string name="watch">Přehrát</string>
-   <string name="librerax_not_installed">LibreraX není nainstalován. Stáhněte a nainstalujte jej a poté knihu otevřete znovu.</string>
    <string name="remove_library_folder">Odebrat tuto složku z knihovny? Soubory v ní nebudou smazány.</string>
 </resources>

@@ -60,7 +60,6 @@
    <string name="autor_ivan_ivanenko">Автор: Иван Иваненко</string>
    <string name="support">Техническая поддержка:</string>
    <string name="web">Веб-ссылка:</string>
-   <string name="beta_version">Бета-версия:</string>
    <string name="archive">Архив версий:</string>
    <string name="rate_pdf_reader1">Пожалуйста, напишите свой отзыв и оцените нас в Google Play. Это очень важно для развития приложения.</string>
    <string name="___PREFERENCES___SECTION___"></string>
@@ -229,7 +228,6 @@
    <string name="apply_a_new_screen_orientation_">Переориентировать экран?</string>
    <string name="send_mail">Отправить письмо</string>
    <string name="do_you_want_to_clear_everything_">Уверены, что хотите всё очистить?</string>
-   <string name="new_beta_version_available">Доступна новая бета-версия</string>
    <string name="___NOTIFICATION___SECTION___"></string>
    <string name="fail">Сбой</string>
    <string name="success">Успешно</string>
@@ -357,7 +355,6 @@
    <string name="on">Вкл</string>
    <string name="open_in_browser">Открыть в браузере</string>
    <string name="press_color_to_apply">Выберите цвет</string>
-   <string name="pro_pdf_description_ads_free">Приложение без рекламы</string>
    <string name="rotate">Повернуть</string>
    <string name="split_pages_in_two">Разрезать страницы</string>
    <string name="save_changes">Сохранить изменения?</string>
@@ -388,7 +385,6 @@
    <string name="banner_slogan_PDF_READER">Самый удобный "PDF Reader" для чтения электронных документов</string>
    <string name="books">Книги</string>
    <string name="reading_out_loud">Чтение вслух</string>
-   <string name="librera_pro_no_ads_leading_book_reader_and_pdf">Librera PRO (без рекламы) — ведущая читалка книг и PDF</string>
    <string name="custom_text">Своя надпись в углу</string>
    <string name="cd_search_books_in_the_library">Поиск книг в библиотеке</string>
    <string name="cd_clear_search_reasult">Очистить результаты поиска</string>
@@ -438,7 +434,6 @@
    <string name="link_color">Цвет ссылок</string>
    <string name="show_battery_percentage">Отображать процент заряда аккумулятора</string>
    <string name="show_current_time">Показывать текущее время</string>
-   <string name="telegram_channel">Telegram-канал</string>
    <string name="zoom_in_out_using_the_volume_keys">Увеличивать/уменьшать масштаб страниц клавишами регулировки громкости</string>
    <string name="tag">Тег</string>
    <string name="no_tag">Без тегов</string>
@@ -465,7 +460,6 @@
    <string name="crop_borders_symmetrically">Симметричная обрезка полей</string>
    <string name="displaying_the_author_and_title_of_the_pdf_book_from_the_meta_tags">Отображать имена авторов и названия PDF-книг, используя информацию метаданных</string>
    <string name="meta_tags">Метаданные</string>
-   <string name="librera_pro">Установите Librera PRO — без рекламы, и она убирает рекламу и в этом приложении</string>
    <string name="annotation">Аннотация</string>
    <string name="book">Книга</string>
    <string name="information">Дата/формат/размер файла</string>
@@ -693,6 +687,5 @@
    <string name="text_and_background_color">Цвет текста и фона</string>
    <string name="library_folders">Папки библиотеки</string>
    <string name="watch">Смотреть</string>
-   <string name="librerax_not_installed">LibreraX не установлена. Скачайте и установите её, затем откройте книгу снова.</string>
    <string name="remove_library_folder">Убрать эту папку из библиотеки? Файлы в ней не будут удалены.</string>
 </resources>

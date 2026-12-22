@@ -60,7 +60,6 @@
    <string name="autor_ivan_ivanenko">Mwandishi: Ivan Ivanenko</string>
    <string name="support">Usaidizi</string>
    <string name="web">Mtandao</string>
-   <string name="beta_version">Toleo la beta</string>
    <string name="archive">Kumbukumbu</string>
    <string name="rate_pdf_reader1">Tafadhali kuandika maoni yako na kiwango sisi juu ya Google kucheza ni muhimu sana kwa ajili yetu</string>
    <string name="___PREFERENCES___SECTION___"></string>
@@ -229,7 +228,6 @@
    <string name="apply_a_new_screen_orientation_">Weka mpya screen Mwelekeo?</string>
    <string name="send_mail">Kutuma barua</string>
    <string name="do_you_want_to_clear_everything_">Je, unataka kufuta kila kitu?</string>
-   <string name="new_beta_version_available">Toleo jipya la beta linapatikana</string>
    <string name="___NOTIFICATION___SECTION___"></string>
    <string name="fail">Kushindwa</string>
    <string name="success">Mafanikio</string>
@@ -357,7 +355,6 @@
    <string name="on">Imewashwa</string>
    <string name="open_in_browser">Open katika Browser</string>
    <string name="press_color_to_apply">Vyombo vya habari juu Color kuomba</string>
-   <string name="pro_pdf_description_ads_free">Maombi bila matangazo</string>
    <string name="rotate">Kilimo cha kubadilishana</string>
    <string name="split_pages_in_two">Split ukurasa</string>
    <string name="save_changes">Hifadhi mabadiliko?</string>
@@ -388,7 +385,6 @@
    <string name="banner_slogan_PDF_READER">Rahisi zaidi "PDF Reader" kwa kusoma hati za elektroniki</string>
    <string name="books">Vitabu</string>
    <string name="reading_out_loud">Kusoma kwa sauti kubwa</string>
-   <string name="librera_pro_no_ads_leading_book_reader_and_pdf">Librera PRO (hakuna matangazo) Msomaji wa kitabu cha kuongoza na PDF</string>
    <string name="custom_text">Maandishi maalum</string>
    <string name="cd_search_books_in_the_library">Tafuta vitabu kwenye maktaba</string>
    <string name="cd_clear_search_reasult">Futa utafutaji upya</string>
@@ -438,7 +434,6 @@
    <string name="link_color">Weka rangi</string>
    <string name="show_battery_percentage">Onyesha asilimia ya betri</string>
    <string name="show_current_time">Onyesha wakati wa sasa</string>
-   <string name="telegram_channel">Kituo cha Telegramu</string>
    <string name="zoom_in_out_using_the_volume_keys">Ondoa ndani / nje kwa kutumia funguo za kiasi</string>
    <string name="tag">Andika</string>
    <string name="no_tag">Hakuna lebo</string>
@@ -465,7 +460,6 @@
    <string name="crop_borders_symmetrically">Mipaka ya mimea ya usawa</string>
    <string name="displaying_the_author_and_title_of_the_pdf_book_from_the_meta_tags">Inaonyesha mwandishi na kichwa cha kitabu cha PDF kutoka kwa meta tags</string>
    <string name="meta_tags">Lebo za meta</string>
-   <string name="librera_pro">Pata Librera PRO — bila matangazo, na huondoa matangazo katika programu hii pia</string>
    <string name="annotation">Maelezo</string>
    <string name="book">Kitabu</string>
    <string name="information">Taarifa</string>
@@ -693,6 +687,5 @@
    <string name="text_and_background_color">Maandishi na rangi ya usuli</string>
    <string name="library_folders">Folda za maktaba</string>
    <string name="watch">Tazama</string>
-   <string name="librerax_not_installed">LibreraX haijasakinishwa. Ipakue na uisakinishe, kisha ufungue kitabu tena.</string>
    <string name="remove_library_folder">Ondoa folda hii kwenye maktaba? Faili zilizomo hazitafutwa.</string>
 </resources>

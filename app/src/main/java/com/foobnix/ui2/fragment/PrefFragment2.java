@@ -55,7 +55,6 @@ import androidx.localbroadcastmanager.content.LocalBroadcastManager;
 
 import com.buzzingandroid.ui.HSVColorPickerDialog;
 import com.buzzingandroid.ui.HSVColorPickerDialog.OnColorSelectedListener;
-import com.foobnix.librerax.LibreraX;
 import com.foobnix.LibreraBuildConfig;
 import com.foobnix.StringResponse;
 import com.foobnix.android.utils.Apps;
@@ -76,7 +75,6 @@ import com.foobnix.ext.CacheZipUtils;
 import com.foobnix.model.AppProfile;
 import com.foobnix.model.AppSP;
 import com.foobnix.model.AppState;
-import com.foobnix.pdf.info.AndroidWhatsNew;
 import com.foobnix.pdf.info.AppsConfig;
 import com.foobnix.pdf.info.BookmarksData;
 import com.foobnix.pdf.info.Clouds;
@@ -138,8 +136,6 @@ public class PrefFragment2 extends UIFragment {
     public static final Pair<Integer, Integer> PAIR =
             new Pair<>(R.string.preferences, R.drawable.glyphicons_5_settings);
 
-    private static final String WWW_BETA_SITE = "http://beta.librera.mobi";
-    private static final String WWW_WIKI_SITE = "https://librera.mobi/faq";
     View section1, section2, section3, section4, section5, section6, section7, section8, section9, panelRecent, overlay,
             statusBarHack;
     TextView singIn, syncInfo, syncInfo2, syncHeader, syncNow;
@@ -1143,19 +1139,6 @@ public class PrefFragment2 extends UIFragment {
                                                     }
                                                 });
 
-        final TextView onMail = inflate.findViewById(R.id.onMailSupport);
-        asButton(onMail, getString(R.string.my_email));
-
-        onMail.setOnClickListener(new
-
-                                          OnClickListener() {
-                                              @Override
-
-                                              public void onClick(final View v) {
-                                                  onEmail();
-                                              }
-                                          });
-
         ((ConfLineView) inflate.findViewById(R.id.configLongClick)).init(//
                 () -> AppState.get().defaultLongClick,//
                 value -> AppState.get().defaultLongClick = value,//
@@ -1167,15 +1150,11 @@ public class PrefFragment2 extends UIFragment {
                 () -> AppState.get().isRememberMode ? AppSP.get().readingMode:AppState.READING_MODE_SELECT_MODE,//
                 value -> {
                     AppState.get().isRememberMode = value != AppState.READING_MODE_SELECT_MODE;
-                    if (value == AppState.READING_MODE_LIBRERAX) {
-                        LibreraX.rememberView();
-                    }
                     AppSP.get().readingMode = value;
                 },//
                 of(getString(R.string.select_mode), AppState.READING_MODE_SELECT_MODE),//
                 of(AppState.get().nameVerticalMode, AppState.READING_MODE_SCROLL),//
                 of(AppState.get().nameHorizontalMode, AppState.READING_MODE_BOOK),//
-                of(getString(R.string.librerax), AppState.READING_MODE_LIBRERAX),//
                 of(AppState.get().nameMusicianMode, AppState.READING_MODE_MUSICIAN),//
                 of(getString(R.string.tag_manager), AppState.READING_MODE_TAG_MANAGER),//
                 of(getString(R.string.open_with), AppState.READING_MODE_OPEN_WITH)//
@@ -1810,8 +1789,7 @@ public class PrefFragment2 extends UIFragment {
         whatIsNew.setOnClickListener(new View.OnClickListener() {
 
             @Override public void onClick(View v) {
-                AndroidWhatsNew.show2(getActivity());
-
+                Urls.open(getActivity(), getString(R.string.yggdrasil_home_url) + "/releases");
             }
         });
 
@@ -2515,44 +2493,6 @@ public class PrefFragment2 extends UIFragment {
             }
         });
 
-        asButton(inflate.findViewById(R.id.openBeta)).
-
-                                                              setOnClickListener(new OnClickListener() {
-
-            @Override public void onClick(final View v) {
-                Urls.open(getActivity(), WWW_BETA_SITE);
-            }
-        });
-
-        asButton(inflate.findViewById(R.id.openWiki)).
-
-                                                              setOnClickListener(new OnClickListener() {
-
-            @Override public void onClick(final View v) {
-                Urls.open(getActivity(), WWW_WIKI_SITE);
-            }
-        });
-
-        asButton(inflate.findViewById(R.id.onTelegram)).
-
-                                                                setOnClickListener(new OnClickListener() {
-
-            @Override public void onClick(final View v) {
-                Urls.open(getActivity(), "https://t.me/LibreraReader");
-            }
-        });
-
-        TextView proText = inflate.findViewById(R.id.downloadPRO);
-        asButton(proText);
-        ((View) proText.getParent()).
-
-                                            setOnClickListener(new OnClickListener() {
-
-            @Override public void onClick(final View v) {
-                Urls.openPdfPro(getActivity());
-            }
-        });
-
         inflate.findViewById(R.id.cleanRecent)
                .
 
@@ -3144,27 +3084,6 @@ public class PrefFragment2 extends UIFragment {
 
     @Override public void onCreate(final Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-    }
-
-    public void onEmail() {
-        final Intent emailIntent = new Intent(android.content.Intent.ACTION_SEND);
-
-        String string = getResources().getString(R.string.my_email)
-                                      .replace("<u>", "")
-                                      .replace("</u>", "");
-        final String[] aEmailList = {string};
-        emailIntent.putExtra(android.content.Intent.EXTRA_EMAIL, aEmailList);
-        emailIntent.putExtra(android.content.Intent.EXTRA_SUBJECT,
-                Apps.getApplicationName(getContext()) + " " + Apps.getVersionName(getContext()));
-        emailIntent.setType("plain/text");
-        emailIntent.putExtra(android.content.Intent.EXTRA_TEXT, "Hi Support, ");
-
-        try {
-            startActivity(Intent.createChooser(emailIntent, getActivity().getString(R.string.send_mail)));
-        } catch (android.content.ActivityNotFoundException ex) {
-            Toast.makeText(getContext(), R.string.there_are_no_email_applications_installed_, Toast.LENGTH_SHORT)
-                 .show();
-        }
     }
 
     public String getFullDeviceInfo() {

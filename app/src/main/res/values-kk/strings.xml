@@ -60,7 +60,6 @@
    <string name="autor_ivan_ivanenko">Әзірлеуші: Иван Иваненко</string>
    <string name="support">Қолдау</string>
    <string name="web">Басты бет</string>
-   <string name="beta_version">Бета нұсқасы</string>
    <string name="archive">Мұрағат</string>
    <string name="rate_pdf_reader1">Пікір қалдырыңыз және Google Play-те бағалаңыз: әрі қарай даму үшін өте маңызды</string>
    <string name="___PREFERENCES___SECTION___"></string>
@@ -229,7 +228,6 @@
    <string name="apply_a_new_screen_orientation_">Жаңа экран бағдарын қолдану керек пе?</string>
    <string name="send_mail">Электрондық поштаны жіберу</string>
    <string name="do_you_want_to_clear_everything_">Барлығын тазалау керек пе?</string>
-   <string name="new_beta_version_available">Жаңа Beta нұсқасы қол жетімді</string>
    <string name="___NOTIFICATION___SECTION___"></string>
    <string name="fail">Қате</string>
    <string name="success">Жетістік</string>
@@ -357,7 +355,6 @@
    <string name="on">Қосулы</string>
    <string name="open_in_browser">Браузерде ашу</string>
    <string name="press_color_to_apply">Түсті таңдаңыз</string>
-   <string name="pro_pdf_description_ads_free">Жарнамалар жоқ</string>
    <string name="rotate">Айналдырыңыз</string>
    <string name="split_pages_in_two">Бөлімді бөлу</string>
    <string name="save_changes">Өзгерістерді сақтау?</string>
@@ -388,7 +385,6 @@
    <string name="banner_slogan_PDF_READER">PDF және DjVu құжаттары үшін ең қолайлы оқырман</string>
    <string name="books">Кітаптар</string>
    <string name="reading_out_loud">TTS оқу</string>
-   <string name="librera_pro_no_ads_leading_book_reader_and_pdf">Librera PRO (жарнамасыз): жетекші ePUB және PDF Reader</string>
    <string name="custom_text">Таңдамалы мәтін</string>
    <string name="cd_search_books_in_the_library">Кітапханадағы кітаптарды іздеу</string>
    <string name="cd_clear_search_reasult">Іздеу нәтижелерін тазалау</string>
@@ -438,7 +434,6 @@
    <string name="link_color">Сілтеме түсі</string>
    <string name="show_battery_percentage">Батарея пайызын көрсетіңіз</string>
    <string name="show_current_time">Сағатты көрсету</string>
-   <string name="telegram_channel">Телеграмма арнасы</string>
    <string name="zoom_in_out_using_the_volume_keys">Дыбыс деңгейі пернелерімен масштабтау / кішірейту</string>
    <string name="tag">Тег</string>
    <string name="no_tag">Тегтер жоқ</string>
@@ -465,7 +460,6 @@
    <string name="crop_borders_symmetrically">Айналдырылған дақыл</string>
    <string name="displaying_the_author_and_title_of_the_pdf_book_from_the_meta_tags">Авторлардың атауын және метадеректерден кітаптың атауын шығарып алу (PDF)</string>
    <string name="meta_tags">Мета тегтері</string>
-   <string name="librera_pro">Librera PRO алыңыз — жарнамасыз, әрі осы қолданбадағы жарнаманы да жояды</string>
    <string name="annotation">Аннотация</string>
    <string name="book">Кітап</string>
    <string name="information">Файл туралы ақпарат</string>
@@ -693,6 +687,5 @@
    <string name="text_and_background_color">Мәтін және фон түсі</string>
    <string name="library_folders">Кітапхана қалталары</string>
    <string name="watch">Көру</string>
-   <string name="librerax_not_installed">LibreraX орнатылмаған. Оны жүктеп алып орнатыңыз, содан кейін кітапты қайта ашыңыз.</string>
    <string name="remove_library_folder">Бұл қалтаны кітапханадан алып тастау керек пе? Ондағы файлдар жойылмайды.</string>
 </resources>

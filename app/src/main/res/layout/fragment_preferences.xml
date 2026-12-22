@@ -1862,35 +1862,6 @@
                 android:background="@drawable/bg_search_second"
                 android:text="Product: Lirbi Free" />
 
-            <LinearLayout
-
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:gravity="left|center_vertical"
-                android:orientation="horizontal"
-                android:padding="4dip"
-                android:visibility="visible">
-
-                <ImageView
-                    android:id="@+id/imageView1"
-                    android:layout_width="@dimen/wh_button"
-                    android:layout_height="@dimen/wh_button"
-                    android:layout_margin="4dip"
-                    android:src="@drawable/icon_pro_square"
-                    android:tag="@string/no_tint" />
-
-                <TextView
-                    android:id="@+id/downloadPRO"
-                    style="@style/textLink"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:gravity="center"
-                    android:padding="2dp"
-                    android:singleLine="false"
-                    android:text="@string/librera_pro" />
-            </LinearLayout>
-
-
             <TextView
                 android:id="@+id/pVersion"
                 android:layout_width="wrap_content"
@@ -1934,38 +1905,6 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="7dip">
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/based_on_librera" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="7dip"
-                android:gravity="center_vertical"
-                android:visibility="gone">
-
-                <TextView
-                    android:layout_width="100dip"
-                    android:layout_height="wrap_content"
-                    android:paddingLeft="5dip"
-                    android:text="@string/support" />
-
-                <TextView
-                    android:id="@+id/onMailSupport"
-                    style="@style/textLink"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/my_email" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
                 android:gravity="center_vertical">
 
                 <TextView
@@ -1981,55 +1920,6 @@
                     android:layout_height="wrap_content"
                     android:text="@string/yggdrasil_home_url" />
             </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:visibility="gone">
-
-                <TextView
-                    android:layout_width="100dip"
-                    android:layout_height="wrap_content"
-                    android:paddingLeft="5dip"
-                    android:text="@string/beta_version" />
-
-                <TextView
-                    android:id="@+id/openBeta"
-                    style="@style/textLink"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="http://beta.librera.mobi" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:visibility="gone">
-
-                <TextView
-                    android:layout_width="100dip"
-                    android:layout_height="wrap_content"
-                    android:paddingLeft="5dip"
-                    android:text="FAQ" />
-
-                <TextView
-                    android:id="@+id/openWiki"
-                    style="@style/textLink"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="http://librera.mobi/faq" />
-            </LinearLayout>
-
-            <TextView
-                android:id="@+id/onTelegram"
-                style="@style/textLink"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/telegram_channel"
-                android:visibility="gone" />
-
 
             <LinearLayout
 

@@ -60,7 +60,6 @@
    <string name="autor_ivan_ivanenko">作者: Ivan Ivanenko</string>
    <string name="support">郵箱</string>
    <string name="web">官網</string>
-   <string name="beta_version">測試版</string>
    <string name="archive">檔案</string>
    <string name="rate_pdf_reader1">請回饋，並在google play store評價，這對後續開發非常重要</string>
    <string name="___PREFERENCES___SECTION___">偏好</string>
@@ -229,7 +228,6 @@
    <string name="apply_a_new_screen_orientation_">應用新的螢幕方向？</string>
    <string name="send_mail">發送郵件</string>
    <string name="do_you_want_to_clear_everything_">確認全部清空？</string>
-   <string name="new_beta_version_available">新測試版可用</string>
    <string name="___NOTIFICATION___SECTION___">通知欄</string>
    <string name="fail">失敗</string>
    <string name="success">成功</string>
@@ -357,7 +355,6 @@
    <string name="on">啟用</string>
    <string name="open_in_browser">下載</string>
    <string name="press_color_to_apply">按下顏色進行應用</string>
-   <string name="pro_pdf_description_ads_free">專業版無廣告</string>
    <string name="rotate">旋轉</string>
    <string name="split_pages_in_two">雙頁分割</string>
    <string name="save_changes">保存更改</string>
@@ -388,7 +385,6 @@
    <string name="banner_slogan_PDF_READER">方便閱讀PDF文檔</string>
    <string name="books">書籍</string>
    <string name="reading_out_loud">大聲朗讀</string>
-   <string name="librera_pro_no_ads_leading_book_reader_and_pdf">Librera PRO專業領先無廣告的電子書及PDF閱讀器</string>
    <string name="custom_text">自定義標題</string>
    <string name="cd_search_books_in_the_library">書架搜索</string>
    <string name="cd_clear_search_reasult">清除記錄</string>
@@ -438,7 +434,6 @@
    <string name="link_color">鏈接顏色</string>
    <string name="show_battery_percentage">顯示電量資訊</string>
    <string name="show_current_time">顯示當前時間</string>
-   <string name="telegram_channel">交流群</string>
    <string name="zoom_in_out_using_the_volume_keys">用音量鍵縮放</string>
    <string name="tag">標籤名稱</string>
    <string name="no_tag">無標籤</string>
@@ -465,7 +460,6 @@
    <string name="crop_borders_symmetrically">裁剪邊界對稱</string>
    <string name="displaying_the_author_and_title_of_the_pdf_book_from_the_meta_tags">從PDF元標籤顯示作者和書名</string>
    <string name="meta_tags">元標籤</string>
-   <string name="librera_pro">取得 Librera PRO — 無廣告，並且也會移除本應用程式中的廣告</string>
    <string name="annotation">簡介</string>
    <string name="book">書名</string>
    <string name="information">資訊</string>
@@ -693,6 +687,5 @@
    <string name="text_and_background_color">文字和背景顏色</string>
    <string name="library_folders">書庫資料夾</string>
    <string name="watch">觀看</string>
-   <string name="librerax_not_installed">尚未安裝 LibreraX。請下載並安裝，然後重新開啟這本書。</string>
    <string name="remove_library_folder">要從書庫中移除此資料夾嗎？其中的檔案不會被刪除。</string>
 </resources>

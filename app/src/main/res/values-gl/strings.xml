@@ -60,7 +60,6 @@
    <string name="autor_ivan_ivanenko">Desenvolvedor: Ivan Ivanenko</string>
    <string name="support">Soporte</string>
    <string name="web">Páxina web</string>
-   <string name="beta_version">Versión beta</string>
    <string name="archive">Arquivo</string>
    <string name="rate_pdf_reader1">Déixanos a túa opinión e valóranos en Google Play: é moi importante para seguir mellorando</string>
    <string name="___PREFERENCES___SECTION___"></string>
@@ -229,7 +228,6 @@
    <string name="apply_a_new_screen_orientation_">Aplicar nova orientación da pantalla?</string>
    <string name="send_mail">Enviar correo</string>
    <string name="do_you_want_to_clear_everything_">Limpar todo?</string>
-   <string name="new_beta_version_available">Hai dispoñible unha nova versión beta</string>
    <string name="___NOTIFICATION___SECTION___"></string>
    <string name="fail">Erro</string>
    <string name="success">Correcto</string>
@@ -357,7 +355,6 @@
    <string name="on">Activado</string>
    <string name="open_in_browser">Abrir no navegador</string>
    <string name="press_color_to_apply">Seleccionar cor</string>
-   <string name="pro_pdf_description_ads_free">Librera sen anuncios</string>
    <string name="rotate">Xirar</string>
    <string name="split_pages_in_two">Dividir páxina</string>
    <string name="save_changes">Gardar cambios?</string>
@@ -388,7 +385,6 @@
    <string name="banner_slogan_PDF_READER">O lector máis cómodo para documentos PDF e DjVu</string>
    <string name="books">Libros</string>
    <string name="reading_out_loud">Lectura en voz alta</string>
-   <string name="librera_pro_no_ads_leading_book_reader_and_pdf">Librera PRO (sen anuncios): lector líder de ePUB e PDF</string>
    <string name="custom_text">Título</string>
    <string name="cd_search_books_in_the_library">Buscar libros na biblioteca</string>
    <string name="cd_clear_search_reasult">Limpar resultados da busca</string>
@@ -438,7 +434,6 @@
    <string name="link_color">Cor das ligazóns</string>
    <string name="show_battery_percentage">Amosar porcentaxe de batería</string>
    <string name="show_current_time">Amosar reloxo</string>
-   <string name="telegram_channel">Canle de Telegram</string>
    <string name="zoom_in_out_using_the_volume_keys">Achegar/Afastar cos botóns de volume</string>
    <string name="tag">Etiqueta</string>
    <string name="no_tag">Sen etiquetas</string>
@@ -465,7 +460,6 @@
    <string name="crop_borders_symmetrically">Recorte simétrico</string>
    <string name="displaying_the_author_and_title_of_the_pdf_book_from_the_meta_tags">Extraer autores e títulos dos metadatos (PDF)</string>
    <string name="meta_tags">Metadatos</string>
-   <string name="librera_pro">Consegue Librera PRO — sen anuncios, e tamén elimina os anuncios desta aplicación</string>
    <string name="annotation">Anotación</string>
    <string name="book">Libro</string>
    <string name="information">Información do ficheiro</string>
@@ -693,6 +687,5 @@
    <string name="text_and_background_color">Texto e cor de fondo</string>
    <string name="library_folders">Cartafoles da biblioteca</string>
    <string name="watch">Ver</string>
-   <string name="librerax_not_installed">LibreraX non está instalado. Descárgao e instálao e volve abrir o libro.</string>
    <string name="remove_library_folder">Quitar este cartafol da biblioteca? Os ficheiros que contén non se eliminarán.</string>
 </resources>

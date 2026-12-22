@@ -60,7 +60,6 @@
    <string name="autor_ivan_ivanenko">Autor: Ivan Ivanenko</string>
    <string name="support">サポート</string>
    <string name="web">ウェブ</string>
-   <string name="beta_version">ベータ版</string>
    <string name="archive">アーカイブ</string>
    <string name="rate_pdf_reader1">Google Playでフィードバックと評価をお願いします：今後の開発のために非常に重要なことです</string>
    <string name="___PREFERENCES___SECTION___"></string>
@@ -229,7 +228,6 @@
    <string name="apply_a_new_screen_orientation_">新しい画面の向きを適用しますか？</string>
    <string name="send_mail">メールを送信</string>
    <string name="do_you_want_to_clear_everything_">すべてをクリアしますか？</string>
-   <string name="new_beta_version_available">利用可能な新しいベータ版</string>
    <string name="___NOTIFICATION___SECTION___"></string>
    <string name="fail">失敗しました</string>
    <string name="success">成功しました</string>
@@ -357,7 +355,6 @@
    <string name="on">オン</string>
    <string name="open_in_browser">ブラウザで開く</string>
    <string name="press_color_to_apply">色の選択</string>
-   <string name="pro_pdf_description_ads_free">広告なしのアプリ</string>
    <string name="rotate">回転</string>
    <string name="split_pages_in_two">ページ分割</string>
    <string name="save_changes">変更を保存</string>
@@ -388,7 +385,6 @@
    <string name="banner_slogan_PDF_READER">電子文書を読み取るための最も便利な「PDFリーダー」</string>
    <string name="books">書籍</string>
    <string name="reading_out_loud">TTSで読む</string>
-   <string name="librera_pro_no_ads_leading_book_reader_and_pdf">Librera PRO（広告なし）：先進的なePub/PDFリーダー</string>
    <string name="custom_text">カスタムテキスト</string>
    <string name="cd_search_books_in_the_library">ライブラリで書籍を検索する</string>
    <string name="cd_clear_search_reasult">検索結果をクリア</string>
@@ -438,7 +434,6 @@
    <string name="link_color">リンクの色</string>
    <string name="show_battery_percentage">電池の割合を表示する</string>
    <string name="show_current_time">現在の時間を表示する</string>
-   <string name="telegram_channel">テレグラムチャンネル</string>
    <string name="zoom_in_out_using_the_volume_keys">音量ボタンで拡大/縮小する</string>
    <string name="tag">タグ</string>
    <string name="no_tag">タグなし</string>
@@ -465,7 +460,6 @@
    <string name="crop_borders_symmetrically">余白を左右対称に切り取る</string>
    <string name="displaying_the_author_and_title_of_the_pdf_book_from_the_meta_tags">メタタグから著者名とタイトル名を抽出する（PDF）</string>
    <string name="meta_tags">メタタグ</string>
-   <string name="librera_pro">Librera PRO を入手 — 広告なし。このアプリの広告も消えます</string>
    <string name="annotation">注釈</string>
    <string name="book">本</string>
    <string name="information">情報</string>
@@ -693,6 +687,5 @@
    <string name="text_and_background_color">テキストと背景色</string>
    <string name="library_folders">ライブラリのフォルダ</string>
    <string name="watch">見る</string>
-   <string name="librerax_not_installed">LibreraX がインストールされていません。ダウンロードしてインストールしてから、もう一度本を開いてください。</string>
    <string name="remove_library_folder">このフォルダをライブラリから外しますか？フォルダ内のファイルは削除されません。</string>
 </resources>

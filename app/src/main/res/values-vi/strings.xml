@@ -60,7 +60,6 @@
    <string name="autor_ivan_ivanenko">Autor: Ivan Ivanenko</string>
    <string name="support">Ủng hộ</string>
    <string name="web">Web</string>
-   <string name="beta_version">Bản thử nghiệm</string>
    <string name="archive">Lưu trữ</string>
    <string name="rate_pdf_reader1">Hãy viết thư phản hồi của bạn và đánh giá chúng tôi trên Google Play đó là rất quan trọng đối với chúng tôi</string>
    <string name="___PREFERENCES___SECTION___"></string>
@@ -229,7 +228,6 @@
    <string name="apply_a_new_screen_orientation_">Áp dụng một hướng màn hình mới?</string>
    <string name="send_mail">Gửi thư</string>
    <string name="do_you_want_to_clear_everything_">Bạn có muốn làm rõ mọi thứ không?</string>
-   <string name="new_beta_version_available">Phiên bản beta mới có sẵn</string>
    <string name="___NOTIFICATION___SECTION___"></string>
    <string name="fail">Thất bại</string>
    <string name="success">Sự thành công</string>
@@ -357,7 +355,6 @@
    <string name="on">Trên</string>
    <string name="open_in_browser">Mở trong trình duyệt</string>
    <string name="press_color_to_apply">Nhấn vào màu để áp dụng</string>
-   <string name="pro_pdf_description_ads_free">Ứng dụng mà không cần quảng cáo</string>
    <string name="rotate">Quay</string>
    <string name="split_pages_in_two">Trang chia</string>
    <string name="save_changes">Lưu thay đổi?</string>
@@ -388,7 +385,6 @@
    <string name="banner_slogan_PDF_READER">Thuận tiện nhất "PDF Reader" để đọc tài liệu điện tử</string>
    <string name="books">Sách</string>
    <string name="reading_out_loud">Đọc to</string>
-   <string name="librera_pro_no_ads_leading_book_reader_and_pdf">Librera PRO (không có quảng cáo) Trình đọc sách hàng đầu và PDF</string>
    <string name="custom_text">Văn bản tùy chỉnh</string>
    <string name="cd_search_books_in_the_library">Tìm sách trong thư viện</string>
    <string name="cd_clear_search_reasult">Xóa tìm kiếm reasult</string>
@@ -438,7 +434,6 @@
    <string name="link_color">Màu sắc liên kết</string>
    <string name="show_battery_percentage">Hiển thị tỷ lệ pin</string>
    <string name="show_current_time">Hiển thị thời gian hiện tại</string>
-   <string name="telegram_channel">Kênh điện tín</string>
    <string name="zoom_in_out_using_the_volume_keys">Phóng to / thu nhỏ bằng phím âm lượng</string>
    <string name="tag">Nhãn</string>
    <string name="no_tag">Không có thẻ</string>
@@ -465,7 +460,6 @@
    <string name="crop_borders_symmetrically">Cắt biên giới đối xứng</string>
    <string name="displaying_the_author_and_title_of_the_pdf_book_from_the_meta_tags">Hiển thị tác giả và tựa đề của cuốn sách PDF từ các thẻ meta</string>
    <string name="meta_tags">Thẻ meta</string>
-   <string name="librera_pro">Tải Librera PRO — không quảng cáo, và cũng gỡ quảng cáo trong ứng dụng này</string>
    <string name="annotation">Chú thích</string>
    <string name="book">Sách</string>
    <string name="information">Thông tin</string>
@@ -693,6 +687,5 @@
    <string name="text_and_background_color">Màu chữ và màu nền</string>
    <string name="library_folders">Thư mục thư viện</string>
    <string name="watch">Xem</string>
-   <string name="librerax_not_installed">LibreraX chưa được cài đặt. Hãy tải xuống và cài đặt, sau đó mở lại sách.</string>
    <string name="remove_library_folder">Xóa thư mục này khỏi thư viện? Các tệp bên trong sẽ không bị xóa.</string>
 </resources>

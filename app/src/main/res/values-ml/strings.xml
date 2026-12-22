@@ -60,7 +60,6 @@
    <string name="autor_ivan_ivanenko">ഡവലപ്പർ: ഇവാൻ ഇവാനെങ്കോ</string>
    <string name="support">പിന്തുണ</string>
    <string name="web">ഹോം പേജ്</string>
-   <string name="beta_version">ബീറ്റ പതിപ്പ്</string>
    <string name="archive">ശേഖരം</string>
    <string name="rate_pdf_reader1">ദയവായി ഫീഡ്‌ബാക്ക് നൽകി ഞങ്ങളെ ഗൂഗിൾ പ്ലേയിൽ റേറ്റുചെയ്യുക: കൂടുതൽ വികസനത്തിന് ഇത് വളരെ പ്രധാനമാണ്</string>
    <string name="___PREFERENCES___SECTION___"></string>
@@ -229,7 +228,6 @@
    <string name="apply_a_new_screen_orientation_">പുതിയ സ്‌ക്രീൻ ഓറിയന്റേഷൻ പ്രയോഗിക്കണോ?</string>
    <string name="send_mail">ഇമെയിൽ അയയ്ക്കുക</string>
    <string name="do_you_want_to_clear_everything_">എല്ലാം മായ്‌ക്കണോ?</string>
-   <string name="new_beta_version_available">പുതിയ ബീറ്റ പതിപ്പ് ലഭ്യമാണ്</string>
    <string name="___NOTIFICATION___SECTION___"></string>
    <string name="fail">പിശക്</string>
    <string name="success">വിജയം</string>
@@ -357,7 +355,6 @@
    <string name="on">ഓണാണ്</string>
    <string name="open_in_browser">ബ്രൗസറിൽ തുറക്കുക</string>
    <string name="press_color_to_apply">നിറം തിരഞ്ഞെടുക്കുക</string>
-   <string name="pro_pdf_description_ads_free">പരസ്യങ്ങളില്ലാത്ത ലിബ്രെറ</string>
    <string name="rotate">തിരിക്കുക</string>
    <string name="split_pages_in_two">സ്പ്ലിറ്റ് പേജ്</string>
    <string name="save_changes">മാറ്റങ്ങൾ സൂക്ഷിക്കുക?</string>
@@ -388,7 +385,6 @@
    <string name="banner_slogan_PDF_READER">പി‌ഡി‌എഫ്, ഡി‌ജെ‌വി പ്രമാണങ്ങൾ‌ക്കായുള്ള ഏറ്റവും സുഖപ്രദമായ റീഡർ‌</string>
    <string name="books">പുസ്തകങ്ങൾ</string>
    <string name="reading_out_loud">Tts വായന</string>
-   <string name="librera_pro_no_ads_leading_book_reader_and_pdf">ലിബ്രെറ പ്രോ (പരസ്യരഹിതം): ഒരു പ്രമുഖ എപ്പബും പിഡിഎഫ് റീഡറും</string>
    <string name="custom_text">ശീർഷകം</string>
    <string name="cd_search_books_in_the_library">ലൈബ്രറിയിൽ പുസ്തകങ്ങൾ തിരയുക</string>
    <string name="cd_clear_search_reasult">തിരയൽ ഫലങ്ങൾ മായ്‌ക്കുക</string>
@@ -438,7 +434,6 @@
    <string name="link_color">ലിങ്ക് നിറം</string>
    <string name="show_battery_percentage">ബാറ്ററി ശതമാനം കാണിക്കുക</string>
    <string name="show_current_time">ക്ലോക്ക് കാണിക്കുക</string>
-   <string name="telegram_channel">ടെലിഗ്രാം ചാനൽ</string>
    <string name="zoom_in_out_using_the_volume_keys">വോളിയം കീകൾ ഉപയോഗിച്ച് സൂം ഇൻ / out ട്ട് ചെയ്യുക</string>
    <string name="tag">ടാഗ്</string>
    <string name="no_tag">ടാഗുകളൊന്നുമില്ല</string>
@@ -465,7 +460,6 @@
    <string name="crop_borders_symmetrically">മിറർ ചെയ്ത വിള</string>
    <string name="displaying_the_author_and_title_of_the_pdf_book_from_the_meta_tags">മെറ്റാ ഡാറ്റയിൽ നിന്ന് (പി‌ഡി‌എഫ്) രചയിതാക്കളുടെ പേരുകളും പുസ്തക ശീർഷകങ്ങളും എക്‌സ്‌ട്രാക്റ്റുചെയ്യുക.</string>
    <string name="meta_tags">മെറ്റാ ടാഗുകൾ</string>
-   <string name="librera_pro">Librera PRO നേടൂ — പരസ്യങ്ങളില്ല, ഈ ആപ്പിലെ പരസ്യങ്ങളും നീക്കും</string>
    <string name="annotation">വ്യാഖ്യാനം</string>
    <string name="book">പുസ്തകം</string>
    <string name="information">ഫയൽ വിവരം</string>
@@ -693,6 +687,5 @@
    <string name="text_and_background_color">വാചകത്തിന്റെയും പശ്ചാത്തലത്തിന്റെയും നിറം</string>
    <string name="library_folders">ലൈബ്രറി ഫോള്‍ഡറുകള്‍</string>
    <string name="watch">കാണുക</string>
-   <string name="librerax_not_installed">LibreraX ഇൻസ്റ്റാൾ ചെയ്തിട്ടില്ല. ഇത് ഡൗൺലോഡ് ചെയ്ത് ഇൻസ്റ്റാൾ ചെയ്യുക, തുടർന്ന് പുസ്തകം വീണ്ടും തുറക്കുക.</string>
    <string name="remove_library_folder">ഈ ഫോൾഡർ ലൈബ്രറിയിൽ നിന്ന് നീക്കം ചെയ്യണോ? അതിലെ ഫയലുകൾ ഇല്ലാതാക്കില്ല.</string>
 </resources>

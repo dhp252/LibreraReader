@@ -60,7 +60,6 @@
    <string name="autor_ivan_ivanenko">Προγραμματιστής: ivan ivanenko</string>
    <string name="support">Υποστήριξη</string>
    <string name="web">Αρχική σελίδα</string>
-   <string name="beta_version">Δοκιμαστική έκδοση</string>
    <string name="archive">Αρχείο</string>
    <string name="rate_pdf_reader1">Παρακαλώ αφήστε τα σχόλιά σας και αξιολογήστε μας στο google play: είναι πολύ σημαντικό για περαιτέρω ανάπτυξη</string>
    <string name="___PREFERENCES___SECTION___"></string>
@@ -229,7 +228,6 @@
    <string name="apply_a_new_screen_orientation_">Εφαρμογή νέου προσανατολισμού οθόνης;</string>
    <string name="send_mail">Να στείλετε e-mail</string>
    <string name="do_you_want_to_clear_everything_">Καθαρίστε τα πάντα;</string>
-   <string name="new_beta_version_available">Νέα έκδοση beta είναι διαθέσιμη</string>
    <string name="___NOTIFICATION___SECTION___"></string>
    <string name="fail">Λάθος</string>
    <string name="success">Επιτυχία</string>
@@ -357,7 +355,6 @@
    <string name="on">Επί</string>
    <string name="open_in_browser">Άνοιγμα σε πρόγραμμα περιήγησης</string>
    <string name="press_color_to_apply">Επιλέξτε χρώμα</string>
-   <string name="pro_pdf_description_ads_free">Βιβλιοθήκη χωρίς διαφημίσεις</string>
    <string name="rotate">Γυρίζω</string>
    <string name="split_pages_in_two">Χωρισμένη σελίδα</string>
    <string name="save_changes">Αποθήκευσε τις αλλαγές?</string>
@@ -388,7 +385,6 @@
    <string name="banner_slogan_PDF_READER">Ο πιο άνετος αναγνώστης για έγγραφα pdf και djvu</string>
    <string name="books">Βιβλία</string>
    <string name="reading_out_loud">Ανάγνωση</string>
-   <string name="librera_pro_no_ads_leading_book_reader_and_pdf">Librera pro (χωρίς διαφημίσεις): ένας κορυφαίος αναγνώστης epub και pdf</string>
    <string name="custom_text">Τίτλος</string>
    <string name="cd_search_books_in_the_library">Αναζήτηση βιβλίων στη βιβλιοθήκη</string>
    <string name="cd_clear_search_reasult">Διαγραφή αποτελεσμάτων αναζήτησης</string>
@@ -438,7 +434,6 @@
    <string name="link_color">Χρώμα συνδέσμου</string>
    <string name="show_battery_percentage">Εμφάνιση ποσοστού μπαταρίας</string>
    <string name="show_current_time">Εμφάνιση ρολογιού</string>
-   <string name="telegram_channel">Κανάλι τηλεγραφήματος</string>
    <string name="zoom_in_out_using_the_volume_keys">Μεγέθυνση / σμίκρυνση με πλήκτρα έντασης</string>
    <string name="tag">Ετικέτα</string>
    <string name="no_tag">Χωρίς ετικέτες</string>
@@ -465,7 +460,6 @@
    <string name="crop_borders_symmetrically">Είδωλο καλλιέργειας</string>
    <string name="displaying_the_author_and_title_of_the_pdf_book_from_the_meta_tags">Εξαγωγή ονομάτων συγγραφέων και τίτλων βιβλίων από μετα-δεδομένα (pdf)</string>
    <string name="meta_tags">Μετα-ετικέτες</string>
-   <string name="librera_pro">Αποκτήστε το Librera PRO — χωρίς διαφημίσεις, και αφαιρεί τις διαφημίσεις και από αυτή την εφαρμογή</string>
    <string name="annotation">Σχόλιο</string>
    <string name="book">Βιβλίο</string>
    <string name="information">Πληροφορίες αρχείου</string>
@@ -693,6 +687,5 @@
    <string name="text_and_background_color">Κείμενο και χρώμα φόντου</string>
    <string name="library_folders">Φάκελοι βιβλιοθήκης</string>
    <string name="watch">Παρακολούθηση</string>
-   <string name="librerax_not_installed">Το LibreraX δεν είναι εγκατεστημένο. Κατεβάστε και εγκαταστήστε το και, στη συνέχεια, ανοίξτε ξανά το βιβλίο.</string>
    <string name="remove_library_folder">Αφαίρεση αυτού του φακέλου από τη βιβλιοθήκη; Τα αρχεία του δεν θα διαγραφούν.</string>
 </resources>

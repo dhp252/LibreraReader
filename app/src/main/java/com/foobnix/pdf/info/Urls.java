@@ -107,15 +107,6 @@ public class Urls {
 
     }
 
-    public static void openPdfPro(Context a) {
-        try {
-            open(a, "market://details?id=com.foobnix.pro.pdf.reader");
-        } catch (Exception e) {
-            // android 1.6
-            open(a, "https://play.google.com/store/apps/details?id=com.foobnix.pro.pdf.reader");
-        }
-    }
-
     public static void openTTS(Context a) {
         try {
             open(a, "market://details?id=com.google.android.tts");

@@ -60,7 +60,6 @@
    <string name="autor_ivan_ivanenko">Entwickler: Ivan Ivanenko</string>
    <string name="support">Unterstützen</string>
    <string name="web">Internet</string>
-   <string name="beta_version">Betaversion</string>
    <string name="archive">Archivieren</string>
    <string name="rate_pdf_reader1">Bitte schreiben Sie Ihre Meinung und bewerten Sie uns auf Google Play. Es ist für die weitere Entwicklung der App sehr wichtig!</string>
    <string name="___PREFERENCES___SECTION___"></string>
@@ -229,7 +228,6 @@
    <string name="apply_a_new_screen_orientation_">Neue Bildschirmausrichtung verwenden?</string>
    <string name="send_mail">E-Mail senden</string>
    <string name="do_you_want_to_clear_everything_">Alles löschen?</string>
-   <string name="new_beta_version_available">Neue Beta-Version verfügbar</string>
    <string name="___NOTIFICATION___SECTION___"></string>
    <string name="fail">Fehlgeschlagen</string>
    <string name="success">Erfolg</string>
@@ -357,7 +355,6 @@
    <string name="on">An</string>
    <string name="open_in_browser">Im Browser öffnen</string>
    <string name="press_color_to_apply">Farbe auswählen</string>
-   <string name="pro_pdf_description_ads_free">Pro-Version ohne Werbung</string>
    <string name="rotate">Drehen</string>
    <string name="split_pages_in_two">Seite aufteilen</string>
    <string name="save_changes">Änderungen speichern?</string>
@@ -388,7 +385,6 @@
    <string name="banner_slogan_PDF_READER">Bequemster PDF-Reader</string>
    <string name="books">Bücher</string>
    <string name="reading_out_loud">Text-zu-Sprache-Vorlesen</string>
-   <string name="librera_pro_no_ads_leading_book_reader_and_pdf">Librera PRO (ohne Werbung): Führende App für eBooks und PDF</string>
    <string name="custom_text">Kundenspezifischer Text</string>
    <string name="cd_search_books_in_the_library">Dokumente in der Bibliothek suchen</string>
    <string name="cd_clear_search_reasult">Suchergebnisse löschen</string>
@@ -438,7 +434,6 @@
    <string name="link_color">Linkfarbe</string>
    <string name="show_battery_percentage">Batterie-Prozentsatz anzeigen</string>
    <string name="show_current_time">Uhrzeit anzeigen</string>
-   <string name="telegram_channel">Telegram-Kanal</string>
    <string name="zoom_in_out_using_the_volume_keys">Vergrößern / Verkleinern mit den Lautstärketasten</string>
    <string name="tag">Tag</string>
    <string name="no_tag">Keine Tags</string>
@@ -465,7 +460,6 @@
    <string name="crop_borders_symmetrically">Ränder symmetrisch beschneiden</string>
    <string name="displaying_the_author_and_title_of_the_pdf_book_from_the_meta_tags">Autors und Titel aus den Dokument-Metadaten extrahieren (PDF)</string>
    <string name="meta_tags">Meta-Tags</string>
-   <string name="librera_pro">Hol dir Librera PRO — werbefrei, und es entfernt auch die Werbung in dieser App</string>
    <string name="annotation">Anmerkung</string>
    <string name="book">Buch</string>
    <string name="information">Dateiinformation</string>
@@ -693,6 +687,5 @@
    <string name="text_and_background_color">Text- und Hintergrundfarbe</string>
    <string name="library_folders">Bibliotheksordner</string>
    <string name="watch">Ansehen</string>
-   <string name="librerax_not_installed">LibreraX ist nicht installiert. Lade es herunter, installiere es und öffne das Buch dann erneut.</string>
    <string name="remove_library_folder">Diesen Ordner aus der Bibliothek entfernen? Die Dateien darin werden nicht gelöscht.</string>
 </resources>

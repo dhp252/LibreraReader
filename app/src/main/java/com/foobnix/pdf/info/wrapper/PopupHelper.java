@@ -82,28 +82,6 @@ public class PopupHelper {
 
     }
 
-    public static void addPROIcon(final MyPopupMenu menu, final Context c) {
-        if (true) {
-            // templorary hide this;
-            return;
-
-        }
-        if (AppsConfig.isShowAdsInApp(c)) {
-            menu
-                    .getMenu()
-                    .add(R.string.app_name_pro)
-                    .setIcon(R.mipmap.icon_pdf_pro)
-                    .setOnMenuItemClickListener(new OnMenuItemClickListener() {
-
-                        @Override
-                        public boolean onMenuItemClick(MenuItem item) {
-                            Urls.openPdfPro(c);
-                            return false;
-                        }
-                    });
-        }
-    }
-
     public static void initIcons(final PopupMenu menu, int color) {
 
         try {

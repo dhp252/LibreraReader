@@ -61,7 +61,6 @@
    <string name="autor_ivan_ivanenko">Developer: Ivan Ivanenko</string>
    <string name="support">Support</string>
    <string name="web">Home page</string>
-   <string name="beta_version">Beta version</string>
    <string name="archive">Archive</string>
    <string name="rate_pdf_reader1">Please leave feedback and rate us on Google Play: it\'s very important for further development</string>
    <string name="___PREFERENCES___SECTION___"></string>
@@ -230,7 +229,6 @@
    <string name="apply_a_new_screen_orientation_">Apply new screen orientation?</string>
    <string name="send_mail">Send email</string>
    <string name="do_you_want_to_clear_everything_">Clear everything?</string>
-   <string name="new_beta_version_available">New Beta version is available</string>
    <string name="___NOTIFICATION___SECTION___"></string>
    <string name="fail">Error</string>
    <string name="success">Success</string>
@@ -358,7 +356,6 @@
    <string name="on">On</string>
    <string name="open_in_browser">Open in browser</string>
    <string name="press_color_to_apply">Select color</string>
-   <string name="pro_pdf_description_ads_free">No-ads Librera</string>
    <string name="rotate">Rotate</string>
    <string name="split_pages_in_two">Split page</string>
    <string name="save_changes">Save changes?</string>
@@ -389,7 +386,6 @@
    <string name="banner_slogan_PDF_READER">The most comfortable reader for PDF and DjVu documents</string>
    <string name="books">Books</string>
    <string name="reading_out_loud">TTS Reading</string>
-   <string name="librera_pro_no_ads_leading_book_reader_and_pdf">Librera PRO (ad-free): A Leading ePUB and PDF Reader</string>
    <string name="custom_text">Title</string>
    <string name="cd_search_books_in_the_library">Search books in Library</string>
    <string name="cd_clear_search_reasult">Clear search results</string>
@@ -439,7 +435,6 @@
    <string name="link_color">Link Color</string>
    <string name="show_battery_percentage">Show battery percentage</string>
    <string name="show_current_time">Show clock</string>
-   <string name="telegram_channel">Telegram channel</string>
    <string name="zoom_in_out_using_the_volume_keys">Zoom in/out with volume buttons</string>
    <string name="tag">Tag</string>
    <string name="no_tag">No tags</string>
@@ -466,7 +461,6 @@
    <string name="crop_borders_symmetrically">Mirrored crop</string>
    <string name="displaying_the_author_and_title_of_the_pdf_book_from_the_meta_tags">Extract authors\' names and book titles from meta-data (PDF)</string>
    <string name="meta_tags">Meta tags</string>
-   <string name="librera_pro">Get Librera PRO \u2014 ad-free, and it removes the ads from this app too</string>
    <string name="annotation">Annotation</string>
    <string name="book">Book</string>
    <string name="information">File Info</string>
@@ -693,6 +687,5 @@
    <string name="scan_for_new_books_at_launch">Scan for new books at launch</string>
    <string name="show_contrast_and_brightness_button">Show Contrast and Brightness button</string>
    <string name="text_and_background_color">Text and Background Color</string>
-   <string name="librerax_not_installed">LibreraX is not installed. Download and install it, then open the book again.</string>
    <string name="remove_library_folder">Remove this folder from the library? The files in it will not be deleted.</string>
 </resources>

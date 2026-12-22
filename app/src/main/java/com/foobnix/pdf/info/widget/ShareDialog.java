@@ -14,7 +14,6 @@ import android.widget.Toast;
 
 import androidx.core.util.Pair;
 
-import com.foobnix.librerax.LibreraX;
 import com.foobnix.StringResponse;
 import com.foobnix.android.utils.BaseItemLayoutAdapter;
 import com.foobnix.android.utils.IO;
@@ -299,9 +298,6 @@ public class ShareDialog {
                 icons.add(R.drawable.glyphicons_159_thumbnails_list);
             }
 
-            items.add("Ⓧ " + a.getString(R.string.librerax));
-            icons.add(R.drawable.glyphicons_588_book_open_text);
-
             if (dc.isMusicianMode() == false) {
                 items.add("Ⓜ "+AppState.get().nameMusicianMode);
                 icons.add(R.drawable.glyphicons_157_thumbnails);
@@ -489,16 +485,6 @@ public class ShareDialog {
                             }
                         });
                     }
-                }
-                if (dc != null && which == i++) {
-                    dc.onCloseActivityFinal(new Runnable() {
-
-                        @Override public void run() {
-                            LibreraX.rememberView();
-                            AppSP.get().readingMode = AppState.READING_MODE_LIBRERAX;
-                            ExtUtils.showDocumentWithoutDialog(a, file, null);
-                        }
-                    });
                 }
                 if (dc != null && dc.isMusicianMode() == false && which == i++) {
                     dc.onCloseActivityFinal(new Runnable() {

@@ -60,7 +60,6 @@
    <string name="autor_ivan_ivanenko">Creator: Ivan Ivanenco\nInterpres: Constantine Vorobyov\nAnimadversiones: extreemator@gmail.com</string>
    <string name="support">Auxilium artificialis</string>
    <string name="web">Situs</string>
-   <string name="beta_version">Versicula beta</string>
    <string name="archive">Praeterita</string>
    <string name="rate_pdf_reader1">Sis, cense apllicationem in google mercatu</string>
    <string name="___PREFERENCES___SECTION___"></string>
@@ -229,7 +228,6 @@
    <string name="apply_a_new_screen_orientation_">Novam orientationem scrinii adhibere?</string>
    <string name="send_mail">Mittere epistulam</string>
    <string name="do_you_want_to_clear_everything_">Vacuefacere?</string>
-   <string name="new_beta_version_available">Calda versicula beta emissa</string>
    <string name="___NOTIFICATION___SECTION___"></string>
    <string name="fail">Error</string>
    <string name="success">Successus</string>
@@ -357,7 +355,6 @@
    <string name="on">Accendere</string>
    <string name="open_in_browser">Aperire cum interretis provisero</string>
    <string name="press_color_to_apply">Press on Color to apply</string>
-   <string name="pro_pdf_description_ads_free">Application without Ads</string>
    <string name="rotate">Invertere</string>
    <string name="split_pages_in_two">Diffindere paginas</string>
    <string name="save_changes">Conservaveris mutationes?</string>
@@ -388,7 +385,6 @@
    <string name="banner_slogan_PDF_READER">The most convenient PDF Reader for reading electronic documents</string>
    <string name="books">Libri</string>
    <string name="reading_out_loud">Recitatio</string>
-   <string name="librera_pro_no_ads_leading_book_reader_and_pdf">Librera PRO (no ads) Leading Book and PDF Reader</string>
    <string name="custom_text">Custom text</string>
    <string name="cd_search_books_in_the_library">Search books in the library</string>
    <string name="cd_clear_search_reasult">Clear search result</string>
@@ -438,7 +434,6 @@
    <string name="link_color">Color Link</string>
    <string name="show_battery_percentage">Ostendere per centum accumulatri</string>
    <string name="show_current_time">Ostendere horlogium</string>
-   <string name="telegram_channel">Telegram</string>
    <string name="zoom_in_out_using_the_volume_keys">Bullabus sonorum usare per ampliare/deminuere paginas</string>
    <string name="tag">Tag →</string>
    <string name="no_tag">Non tag</string>
@@ -465,7 +460,6 @@
    <string name="crop_borders_symmetrically">Seges oras aequabiliter intortum</string>
    <string name="displaying_the_author_and_title_of_the_pdf_book_from_the_meta_tags">Author imaginatio demonstrans appetibile, et in titulum libri de PDF tags meta</string>
    <string name="meta_tags">Metanotae</string>
-   <string name="librera_pro">Librera PRO cape — sine nuntiis, et nuntios etiam ex hac applicatione tollit</string>
    <string name="annotation">Description</string>
    <string name="book">Liber</string>
    <string name="information">Information</string>
@@ -693,6 +687,5 @@
    <string name="text_and_background_color">Color textus et fundi</string>
    <string name="library_folders">Directoria bibliothecae</string>
    <string name="watch">Specta</string>
-   <string name="librerax_not_installed">LibreraX non est installata. Depone et installa eam, deinde librum iterum aperi.</string>
    <string name="remove_library_folder">Hoc directorium ex bibliotheca removere? Fasciculi in eo non delebuntur.</string>
 </resources>

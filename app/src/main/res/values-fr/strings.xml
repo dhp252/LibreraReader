@@ -60,7 +60,6 @@
    <string name="autor_ivan_ivanenko">Auteur : Ivan Ivanenko</string>
    <string name="support">Soutien</string>
    <string name="web">Toile</string>
-   <string name="beta_version">Version bêta</string>
    <string name="archive">Archiver</string>
    <string name="rate_pdf_reader1">S\'il vous plaît écrivez vos commentaires et votez pour nous sur Google Play, c\'est très important pour nous</string>
    <string name="___PREFERENCES___SECTION___"></string>
@@ -229,7 +228,6 @@
    <string name="apply_a_new_screen_orientation_">Appliquer une nouvelle orientation de l\'écran?</string>
    <string name="send_mail">Envoyer un mail</string>
    <string name="do_you_want_to_clear_everything_">Voulez-vous tout effacer?</string>
-   <string name="new_beta_version_available">Nouvelle version bêta disponible</string>
    <string name="___NOTIFICATION___SECTION___"></string>
    <string name="fail">Échec</string>
    <string name="success">Succès</string>
@@ -357,7 +355,6 @@
    <string name="on">Activé</string>
    <string name="open_in_browser">Ouvrir dans le navigateur</string>
    <string name="press_color_to_apply">Appuyer sur la couleur pour l\'appliquer</string>
-   <string name="pro_pdf_description_ads_free">Programme sans annonces</string>
    <string name="rotate">Pivoter</string>
    <string name="split_pages_in_two">Diviser les pages en 2</string>
    <string name="save_changes">Enregistrer</string>
@@ -388,7 +385,6 @@
    <string name="banner_slogan_PDF_READER">Le lecteur PDF le plus pratique pour lire les documents électroniques</string>
    <string name="books">Livres</string>
    <string name="reading_out_loud">Lecture à haute voix</string>
-   <string name="librera_pro_no_ads_leading_book_reader_and_pdf">Librera PRO (aucune publicité) Lecteur de livres et PDF</string>
    <string name="custom_text">Texte personnalisé</string>
    <string name="cd_search_books_in_the_library">Rechercher des livres dans la bibliothèque</string>
    <string name="cd_clear_search_reasult">Effacer les résultats de recherche</string>
@@ -438,7 +434,6 @@
    <string name="link_color">Couleur du lien</string>
    <string name="show_battery_percentage">Afficher le pourcentage de la batterie</string>
    <string name="show_current_time">Afficher l\'heure actuelle</string>
-   <string name="telegram_channel">Chaîne de télégrammes</string>
    <string name="zoom_in_out_using_the_volume_keys">Zoom avant / arrière en utilisant les touches de volume</string>
    <string name="tag">Mot-clé</string>
    <string name="no_tag">Aucun mot-clé</string>
@@ -465,7 +460,6 @@
    <string name="crop_borders_symmetrically">Rogner les bordures symétriquement</string>
    <string name="displaying_the_author_and_title_of_the_pdf_book_from_the_meta_tags">Affichage de l\'auteur et du titre du livre PDF à partir des meta balises</string>
    <string name="meta_tags">Meta balises</string>
-   <string name="librera_pro">Obtenez Librera PRO — sans publicité, et il supprime aussi les publicités de cette application</string>
    <string name="annotation">Annotation</string>
    <string name="book">Livre</string>
    <string name="information">Information</string>
@@ -693,6 +687,5 @@
    <string name="text_and_background_color">Couleur du texte et de l\'arrière-plan</string>
    <string name="library_folders">Dossiers de la bibliothèque</string>
    <string name="watch">Regarder</string>
-   <string name="librerax_not_installed">LibreraX n\'est pas installé. Téléchargez-le et installez-le, puis rouvrez le livre.</string>
    <string name="remove_library_folder">Retirer ce dossier de la bibliothèque ? Les fichiers qu\'il contient ne seront pas supprimés.</string>
 </resources>

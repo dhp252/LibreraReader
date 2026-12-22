@@ -60,7 +60,6 @@
    <string name="autor_ivan_ivanenko">டெவலப்பர்: இவான் இவானென்கோ</string>
    <string name="support">ஆதரவு</string>
    <string name="web">முகப்பு பக்கம்</string>
-   <string name="beta_version">சோதனை பதிப்பு</string>
    <string name="archive">காப்பகம்</string>
    <string name="rate_pdf_reader1">தயவுசெய்து கருத்துரைகளை விட்டுவிட்டு எங்களை கூகிள் விளையாட்டு இல் மதிப்பிடுங்கள்: மேலும் மேம்பாட்டுக்கு இது மிகவும் முக்கியமானது</string>
    <string name="___PREFERENCES___SECTION___"></string>
@@ -229,7 +228,6 @@
    <string name="apply_a_new_screen_orientation_">புதிய திரை நோக்குநிலையைப் பயன்படுத்தவா?</string>
    <string name="send_mail">மின்னஞ்சல் அனுப்பு</string>
    <string name="do_you_want_to_clear_everything_">எல்லாவற்றையும் அழிக்கவா?</string>
-   <string name="new_beta_version_available">புதிய பீட்டா பதிப்பு கிடைக்கிறது</string>
    <string name="___NOTIFICATION___SECTION___"></string>
    <string name="fail">பிழை</string>
    <string name="success">வெற்றி</string>
@@ -357,7 +355,6 @@
    <string name="on">இயக்கு</string>
    <string name="open_in_browser">உலாவியில் திறக்கவும்</string>
    <string name="press_color_to_apply">வண்ணத்தைத் தேர்ந்தெடுக்கவும்</string>
-   <string name="pro_pdf_description_ads_free">விளம்பரங்கள் இல்லை லிப்ரெரா</string>
    <string name="rotate">சுழற்று</string>
    <string name="split_pages_in_two">பிளவு பக்கம்</string>
    <string name="save_changes">மாற்றங்களை சேமியுங்கள்?</string>
@@ -388,7 +385,6 @@
    <string name="banner_slogan_PDF_READER">பி.டி.எஃப் (PDF) மற்றும் DjVu ஆவணங்களுக்கு மிகவும் வசதியான வாசகர்</string>
    <string name="books">புத்தகங்கள்</string>
    <string name="reading_out_loud">உரை முதல் பேச்சு வாசிப்பு</string>
-   <string name="librera_pro_no_ads_leading_book_reader_and_pdf">லிப்ரெரா புரோ (விளம்பரம் இல்லாதது): ஒரு முன்னணி ஈபப் மற்றும் PDF ரீடர்</string>
    <string name="custom_text">தலைப்பு</string>
    <string name="cd_search_books_in_the_library">நூலகத்தில் புத்தகங்களைத் தேடுங்கள்</string>
    <string name="cd_clear_search_reasult">தேடல் முடிவுகளை அழிக்கவும்</string>
@@ -438,7 +434,6 @@
    <string name="link_color">இணைப்பு வண்ணம்</string>
    <string name="show_battery_percentage">பேட்டரி சதவீதத்தைக் காட்டு</string>
    <string name="show_current_time">கடிகாரத்தைக் காட்டு</string>
-   <string name="telegram_channel">தந்தி சேனல்</string>
    <string name="zoom_in_out_using_the_volume_keys">தொகுதி விசைகளுடன் பெரிதாக்கு/சிறியதாக்கு</string>
    <string name="tag">குறிச்சொல்</string>
    <string name="no_tag">குறிச்சொற்கள் இல்லை</string>
@@ -465,7 +460,6 @@
    <string name="crop_borders_symmetrically">பிரதிபலித்த வெட்டு</string>
    <string name="displaying_the_author_and_title_of_the_pdf_book_from_the_meta_tags">மெட்டாடேட்டா (PDF) இலிருந்து ஆசிரியர்களின் பெயர்கள் மற்றும் புத்தக தலைப்புகளை பிரித்தெடுக்கவும்</string>
    <string name="meta_tags">மெட்டா குறிச்சொற்கள்</string>
-   <string name="librera_pro">Librera PRO பெறுங்கள் — விளம்பரம் இல்லை, இந்த ஆப்பின் விளம்பரங்களையும் நீக்கும்</string>
    <string name="annotation">சிறுகுறிப்பு</string>
    <string name="book">நூல்</string>
    <string name="information">கோப்பு தகவல்</string>
@@ -693,6 +687,5 @@
    <string name="text_and_background_color">உரை மற்றும் பின்னணி நிறம்</string>
    <string name="library_folders">நூலக கோப்புறைகள்</string>
    <string name="watch">பார்க்க</string>
-   <string name="librerax_not_installed">LibreraX நிறுவப்படவில்லை. அதைப் பதிவிறக்கி நிறுவி, பின்னர் புத்தகத்தை மீண்டும் திறக்கவும்.</string>
    <string name="remove_library_folder">இந்தக் கோப்புறையை நூலகத்திலிருந்து அகற்றவா? அதிலுள்ள கோப்புகள் நீக்கப்படாது.</string>
 </resources>
