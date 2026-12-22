@@ -139,6 +139,26 @@ public class AiSkillFormatTest {
         assertNull(find(assist, "\"picture:"));
     }
 
+    /** The chapters the skill says to skip are those the app writes nothing for (SideMatter, D-174), no others. */
+    @Test
+    public void chaptersToSkip() throws Exception {
+        final String doc = doc("chapters.md");
+        final String section = doc.substring(doc.indexOf("## Side matter"), doc.indexOf("## Parts"));
+        final String skip = section.substring(section.indexOf('(') + 1, section.indexOf(')'));
+        for (String title : skip.split(",\\s*")) {
+            if (!"ads".equals(title)) {
+                assertTrue(title, SideMatter.isSideTitle(title));
+            }
+        }
+        for (String title : new String[]{"prefaces", "introductions", "appendices", "notes"}) {
+            assertFalse(title, SideMatter.isSideTitle(title));
+            assertTrue("chapters.md does not say " + title + " are the book's text", section.contains(title));
+            assertFalse(title, skip.contains(title));
+        }
+        assertFalse(skip.contains(BookChapters.FRONT));
+        named("chapters.md", BookChapters.FRONT, "emptyKeys");
+    }
+
     private static String find(String text, String what) {
         return text.contains(what) ? what : null;
     }

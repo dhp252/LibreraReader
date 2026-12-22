@@ -31,8 +31,13 @@ The whole book is `@book` (book summary).
 
 ## Side matter
 
-Skip chapters that are side matter (contents, copyright, index, acknowledgments, about the
-author, bibliography, notes, glossary, ads) and `@front`: the app writes nothing for them.
+Skip chapters whose title says they are side matter (contents, copyright, index, acknowledgments,
+about the author, bibliography, glossary, ads): the app writes nothing for them.
+
+Everything else is the book's text to the app: prefaces, introductions, appendices, notes, and the
+pages before the first chapter (`@front`). Write results for them when they say something. When they
+hold nothing worth marking (a title page, a bare list of sources), write no summary and add the key
+to `emptyKeys`. Keys starting with `@` get no pre-questions.
 
 ## Parts (skeleton only)
 
