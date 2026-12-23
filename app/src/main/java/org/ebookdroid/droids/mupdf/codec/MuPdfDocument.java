@@ -294,7 +294,8 @@ public class MuPdfDocument extends AbstractCodecDocument {
             return -1;
         }
         try {
-            return isRecycled() || !hasBookmarkNatives ? -1 : findBookmarkPageInternal(documentHandle, page, text, pageText, 10);
+            return isRecycled() || !hasBookmarkNatives ? -1 : findBookmarkPageInternal(documentHandle, page, text, pageText,
+                    PlaceSearch.range(isEpub, isEpub ? getPageCount() : 0));
         } catch (UnsatisfiedLinkError e) {
             hasBookmarkNatives = false;
             LOG.e(e);

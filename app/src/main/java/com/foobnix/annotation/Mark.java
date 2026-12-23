@@ -140,6 +140,16 @@ public final class Mark {
         return first == Integer.MAX_VALUE ? 0 : first;
     }
 
+    /**
+     * The first page it is on in a layout of {@code pages} pages. A mark in a reflowing book keeps
+     * the page of the layout it was made in: on another device, or after a change of the font
+     * size, that number belongs to another chapter, so it is scaled ({@link TextAnchor#expectedPage}).
+     * Near enough to tell the chapter; {@link TextAnchor#findPage} finds the exact page by the words.
+     */
+    public int firstPage(int pages) {
+        return anchor != null && parts.isEmpty() && ink.isEmpty() ? TextAnchor.expectedPage(anchor, pages) : firstPage();
+    }
+
     /** The top of the mark on its first page (page-relative), to order marks of one page. */
     public float firstTop() {
         final int page = firstPage();

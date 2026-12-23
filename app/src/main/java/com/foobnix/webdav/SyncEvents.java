@@ -58,6 +58,20 @@ public final class SyncEvents {
         schedule();
     }
 
+    /** The other devices' note a pull that starts now answers, for {@link #pulled}. */
+    static String noteNow() {
+        synchronized (plan) {
+            return plan.note();
+        }
+    }
+
+    /** The files of a book came whole: {@code note} is not asked about again for it. */
+    static void pulled(String note, String book) {
+        synchronized (plan) {
+            plan.pulled(note, book);
+        }
+    }
+
     public static void settingsChanged() {
         synchronized (plan) {
             plan.settingsChanged(System.currentTimeMillis());
@@ -147,16 +161,12 @@ public final class SyncEvents {
             return;
         }
         run(() -> {
-            if (!WebDav.mayRunAuto(app) || !WebDav.markerChanged(app)) {
+            final String note = WebDav.mayRunAuto(app) ? WebDav.newMarker(app) : null;
+            if (note == null) {
                 return;
             }
-            final String book = shownBook;
             synchronized (plan) {
-                if (book != null) {
-                    plan.pull(book);
-                } else {
-                    plan.fullNow();
-                }
+                plan.changedElsewhere(note, shownBook);
             }
             schedule();
         });

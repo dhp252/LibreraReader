@@ -262,7 +262,7 @@ public final class StudyJobs {
 
                 final AiStore.Book ai = AiStore.get().load(target.name);
                 final String goal = ai.goal == null ? "" : ai.goal;
-                final List<String> marks = marks(target.name, from, to);
+                final List<String> marks = marks(target.name, from, to, pages);
                 final List<String> passages = new ArrayList<>();
                 final List<String> ideas = new ArrayList<>();
                 for (AiStore.Chapter chapter : ai.highlights) {
@@ -381,14 +381,14 @@ public final class StudyJobs {
             return false;
         }
 
-        /** The reader's marks in the chapter for the request: "quote" and its note. */
-        private static List<String> marks(String bookName, int from, int to) {
+        /** The reader's marks in the chapter (pages {@code from..to} of {@code pages}) for the request: "quote" and its note. */
+        private static List<String> marks(String bookName, int from, int to, int pages) {
             final List<String> out = new ArrayList<>();
             for (com.foobnix.annotation.Mark m : com.foobnix.annotation.MarksStore.get().load(bookName).values()) {
                 if (m.isInk() || out.size() >= 30) {
                     continue;
                 }
-                final int page = m.firstPage();
+                final int page = m.firstPage(pages);
                 if (page < from || page >= to) {
                     continue;
                 }

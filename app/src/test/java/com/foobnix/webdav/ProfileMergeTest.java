@@ -251,4 +251,25 @@ public class ProfileMergeTest {
                 "{\"recap:last\":{\"t\":7,\"text\":\"earlier\"}}"));
         assertEquals("later", merged.getJSONObject("recap:last").getString("text"));
     }
+
+    @Test
+    public void onlyAPlaceListThatShrankAtOnceCountsAsLost() throws Exception {
+        final String[] many = new String[40 * 3];
+        for (int i = 0; i < 40; i++) {
+            many[i * 3] = "b" + i;
+            many[i * 3 + 1] = "0.5";
+            many[i * 3 + 2] = "1";
+        }
+        final String base = progress(many);
+        assertTrue(ProfileMerge.lostMost("app-Progress.json", base, "{}"));
+        assertTrue(ProfileMerge.lostMost("profile.x/app-Progress.json", base, progress("b1", "0.5", "1", "b2", "0.5", "1")));
+        assertFalse(ProfileMerge.lostMost("app-Progress.json", base, progress(java.util.Arrays.copyOf(many, 8 * 3))));
+        // blank or cut off: refused elsewhere, never joined
+        assertFalse(ProfileMerge.lostMost("app-Progress.json", base, ""));
+        // a short list, a first sync, and lists the reader can clear with one tap
+        assertFalse(ProfileMerge.lostMost("app-Progress.json", progress("b1", "0.5", "1"), "{}"));
+        assertFalse(ProfileMerge.lostMost("app-Progress.json", null, "{}"));
+        assertFalse(ProfileMerge.lostMost("app-Bookmarks.json", base, "{}"));
+        assertFalse(ProfileMerge.lostMost("app-Recent.json", base, "[]"));
+    }
 }

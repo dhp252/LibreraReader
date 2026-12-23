@@ -1,5 +1,6 @@
 package com.foobnix.webdav;
 
+import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
@@ -70,11 +71,6 @@ final class SyncPlan {
         }
     }
 
-    /** Another device changed something: everything, now. */
-    void fullNow() {
-        full = true;
-    }
-
     /** A full sync was queued (by anyone): it sends whatever was waiting. */
     void fullQueued(long now) {
         lastFull = now;
@@ -86,6 +82,38 @@ final class SyncPlan {
     /** The files of this book, now (opened, shown again, or changed by another device). */
     void pull(String book) {
         books.add(book);
+    }
+
+    /**
+     * Another device's note that it sent something, as last read, and the books whose files came
+     * whole since. The note itself counts as seen only after a full sync (it says nothing about
+     * which files changed), so an open book used to be pulled again every minute until then.
+     */
+    private String note;
+    private final Set<String> pulledSince = new HashSet<>();
+
+    /** The note {@code tag} was read and no full sync saw it; {@code book} is the one shown, null when none is. */
+    void changedElsewhere(String tag, String book) {
+        if (!tag.equals(note)) {
+            note = tag;
+            pulledSince.clear();
+        }
+        if (book == null) {
+            full = true;
+        } else if (!pulledSince.contains(book)) {
+            books.add(book);
+        }
+    }
+
+    String note() {
+        return note;
+    }
+
+    /** The files of this book came whole, by a pull begun when {@code tag} was the note. */
+    void pulled(String tag, String book) {
+        if (tag != null && tag.equals(note)) {
+            pulledSince.add(book);
+        }
     }
 
     /** The app is leaving: true when changes were still waiting, which are then handed over. */

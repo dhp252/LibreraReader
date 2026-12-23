@@ -172,6 +172,7 @@ public final class Recap {
             return;
         }
         final int bookPage = ReadingTracker.realPages(dc, page + 1)[0] - 1;
+        final int bookPages = ReadingTracker.realPageCount(dc);
         final long now = System.currentTimeMillis();
         today = RecapLogic.day(now, TimeZone.getDefault().getOffset(now));
         final android.content.Context app = owner.getApplicationContext();
@@ -180,7 +181,7 @@ public final class Recap {
             String title = "";
             boolean ready = false;
             try {
-                m = RecapLogic.pickMark(marks(name), bookPage);
+                m = RecapLogic.pickMark(marks(name, bookPages), bookPage);
                 final BookChapters.Range at = AiJobs.chapterAt(target);
                 title = at == null || at.title == null ? "" : at.title.trim();
                 ready = AiSettings.load(app).isReady();
@@ -208,12 +209,12 @@ public final class Recap {
         }, "@T Recap").start();
     }
 
-    /** The reader's marks before the page, as far as the recap needs them. */
-    private static List<RecapLogic.MarkInfo> marks(String name) {
+    /** The reader's marks before the page, as far as the recap needs them, by their page among {@code pages}. */
+    private static List<RecapLogic.MarkInfo> marks(String name, int pages) {
         final List<RecapLogic.MarkInfo> out = new ArrayList<>();
         for (Mark m : MarksStore.get().load(name).values()) {
             if (!m.isInk()) {
-                out.add(new RecapLogic.MarkInfo(m.firstPage(), Math.max(m.created, m.time), m.quote, m.note));
+                out.add(new RecapLogic.MarkInfo(m.firstPage(pages), Math.max(m.created, m.time), m.quote, m.note));
             }
         }
         return out;

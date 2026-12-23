@@ -97,6 +97,17 @@ public class FolderSync {
         default boolean clearable(String relativePath) {
             return false;
         }
+
+        /**
+         * Whether {@code text}, a whole file of its kind, lacks most of what the file held at the
+         * last sync, though nothing in the app removes that much at once: a fault of the program
+         * that wrote it. Then nothing counts as deleted, and what both sides hold is joined.
+         *
+         * @param base the file after the last sync, null when there is no copy
+         */
+        default boolean lostMost(String relativePath, String base, String text) {
+            return false;
+        }
     }
 
     /**
@@ -608,7 +619,12 @@ public class FolderSync {
                     upload(path, local, remoteEntry, state, result);
                 }
             } else if (localChanged) {
-                upload(path, local, remoteEntry, state, result);
+                if (merges(path) && merger.lostMost(path, baseText(path), read(local))) {
+                    // sent as it is, it would delete those items on every device
+                    merge(path, local, remoteEntry, state, result);
+                } else {
+                    upload(path, local, remoteEntry, state, result);
+                }
             } else if (remoteChanged) {
                 download(path, remoteEntry, state, result);
             }
@@ -708,10 +724,11 @@ public class FolderSync {
                 final boolean writtenMeanwhile = target.isFile() && (last == null
                         || target.lastModified() != last.localModified || target.length() != last.localSize);
                 String merged = null;
-                if (writtenMeanwhile) {
-                    final File base = baseOf(path);
+                final String base = baseText(path);
+                final boolean lostThere = merger.lostMost(path, base, remoteText);
+                if (writtenMeanwhile || lostThere && target.isFile()) {
                     try {
-                        merged = merger.merge(path, base.isFile() ? read(base) : null, read(target), remoteText);
+                        merged = merger.merge(path, lostThere ? null : base, read(target), remoteText);
                     } catch (Exception e) {
                         // damaged here: the server's copy is taken
                         merged = null;
@@ -843,6 +860,12 @@ public class FolderSync {
         return tag(a).equals(tag(b));
     }
 
+    /** The file as both sides had it after the last sync, null when there is no copy. */
+    private String baseText(String path) throws IOException {
+        final File base = baseOf(path);
+        return base.isFile() ? read(base) : null;
+    }
+
     private boolean merges(String path) {
         return merger != null && merger.handles(path);
     }
@@ -858,7 +881,13 @@ public class FolderSync {
         boolean merged = false;
         try {
             remote.download(remotePath(path), theirs);
-            final File base = baseOf(path);
+        } catch (IOException e) {
+            // not a damaged file: sending ours now would drop what the other side changed. Next sync
+            theirs.delete();
+            throw e;
+        }
+        try {
+            final String base = baseText(path);
             // read and written in one go: a mark erased in between is not undone by the merge
             synchronized (LOCAL_FILES) {
                 final String mine = read(local);
@@ -881,7 +910,8 @@ public class FolderSync {
                     }
                     // theirs is the damaged one: this device's copy goes up below
                 } else {
-                    final String both = merger.merge(path, base.isFile() ? read(base) : null, mine, their);
+                    final boolean lost = merger.lostMost(path, base, mine) || merger.lostMost(path, base, their);
+                    final String both = merger.merge(path, lost ? null : base, mine, their);
                     if (both == null) {
                         throw new IOException("not merged");
                     }
