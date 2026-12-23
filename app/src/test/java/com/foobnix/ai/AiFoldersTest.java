@@ -45,7 +45,7 @@ public class AiFoldersTest {
 
     @Test
     public void theOldFoldersMoveUnderAiAndAreRemoved() throws Exception {
-        final File profile = tmp.newFolder("profile.Librera");
+        final File profile = tmp.newFolder("profile.Yggdrasil");
         write(profile, "ai/Dune.epub.json", "{\"updated\":1}", 10_000);
         write(profile, "assist/Dune.epub.json", "{\"recap:last\":{\"t\":1}}", 20_000);
         write(profile, "assist/@library.json", "{\"review:index:Dune.epub\":{\"t\":2}}", 20_000);
@@ -76,7 +76,7 @@ public class AiFoldersTest {
 
     @Test
     public void aFileInBothPlacesIsMergedItemByItem() throws Exception {
-        final File profile = tmp.newFolder("profile.Librera");
+        final File profile = tmp.newFolder("profile.Yggdrasil");
         // an older version on another device wrote the old file again after this one moved
         write(profile, "ai/assist/Dune.epub.json", "{\"recap:last\":{\"t\":5,\"text\":\"here\"},\"a\":{\"t\":1}}", 10_000);
         write(profile, "assist/Dune.epub.json", "{\"recap:last\":{\"t\":3,\"text\":\"old\"},\"b\":{\"t\":9}}", 20_000);
@@ -92,7 +92,7 @@ public class AiFoldersTest {
 
     @Test
     public void anOldCopyThatAddsNothingLeavesTheNewFileUntouched() throws Exception {
-        final File profile = tmp.newFolder("profile.Librera");
+        final File profile = tmp.newFolder("profile.Yggdrasil");
         write(profile, "ai/map/Dune.epub.json", "{\"b\":{\"t\":2},\"a\":{\"t\":1}}", 10_000);
         write(profile, "map/Dune.epub.json", "{\"a\":{\"t\":1}}", 20_000);
 
@@ -106,7 +106,7 @@ public class AiFoldersTest {
 
     @Test
     public void aDamagedFileDoesNotStopTheOthersAndTheNewerCopyStands() throws Exception {
-        final File profile = tmp.newFolder("profile.Librera");
+        final File profile = tmp.newFolder("profile.Yggdrasil");
         write(profile, "ai/study/Bad.json", "{\"c1\":{\"t\":1}}", 10_000);
         write(profile, "study/Bad.json", "{\"c1\":{\"t\":1", 20_000);
         write(profile, "study/Good.json", "{\"c1\":{\"t\":1}}", 20_000);

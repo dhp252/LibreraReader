@@ -32,7 +32,6 @@
    <string name="display_all_file_types_in_folders">Адлюстроўваць усе тыпы файлаў</string>
    <string name="show_the_dialog_what_is_new_for_updates">Паказаць, што новага пасля абнаўленняў</string>
    <string name="what_is_new_in">Што новага ў</string>
-   <string name="full_list_of_changes_with_images_web_pdf_">Спампаваць поўны спіс змяненняў (pdf файл).</string>
    <string name="search_for_text_in_multiple_documents">Пошук тэксту ў некалькіх дакументах</string>
    <string name="search_in_the_subfolders">Уключыць укладзеныя папкі</string>
    <string name="stop">Спыніцца</string>
@@ -57,12 +56,8 @@
    <string name="version">Версія</string>
    <string name="licence_gnu_gpl_v3_0">Ліцэнзія: gnu gpl v3.0</string>
    <string name="licenses_for_libraries">Ліцэнзіі бібліятэк</string>
-   <string name="autor_ivan_ivanenko">Распрацоўшчык: іван іваненка</string>
-   <string name="support">Падтрымка</string>
    <string name="web">Хатняя старонка</string>
-   <string name="beta_version">Бэта-версія</string>
    <string name="archive">Архіў</string>
-   <string name="rate_pdf_reader1">Калі ласка, пакіньце водгук і ацаніце нас у Google Play: гэта вельмі важна для далейшага развіцця</string>
    <string name="___PREFERENCES___SECTION___"></string>
    <string name="formatted_text">Фарматаваны тэкст (псеўдаграфіка)</string>
    <string name="continuous_text">Суцэльны тэкст (без разрываў радкоў)</string>
@@ -227,9 +222,7 @@
    <string name="restore_defaults_full">Аднавіць стандартныя налады?</string>
    <string name="send_file_to">Адправіць файл</string>
    <string name="apply_a_new_screen_orientation_">Прымяніць новую арыентацыю экрана?</string>
-   <string name="send_mail">Адправіць электронную пошту</string>
    <string name="do_you_want_to_clear_everything_">Ясна ўсё?</string>
-   <string name="new_beta_version_available">Даступная новая бэта-версія</string>
    <string name="___NOTIFICATION___SECTION___"></string>
    <string name="fail">Памылка</string>
    <string name="success">Поспех</string>
@@ -238,7 +231,6 @@
    <string name="this_directory_is_already_in_the_list">Гэты каталог ужо ёсць у спісе</string>
    <string name="you_neet_to_apply_the_new_settings">Прымяніце новыя налады</string>
    <string name="block_page_movement_horizontally">Заблакіравана: перацягванне старонак адключана</string>
-   <string name="there_are_no_email_applications_installed_">Паштовы кліент не ўсталяваны</string>
    <string name="file_not_found">Файл не знойдзены</string>
    <string name="you_need_grant_permission5">Праграме патрабуецца ваш дазвол, каб знайсці і паказаць усе вашы кнігі.</string>
    <string name="remind_msg">Час зрабіць перапынак!</string>
@@ -357,7 +349,6 @@
    <string name="on">На</string>
    <string name="open_in_browser">Адкрыць у браўзэры</string>
    <string name="press_color_to_apply">Выбраць колер</string>
-   <string name="pro_pdf_description_ads_free">Бясплатная праграма без рэкламы</string>
    <string name="rotate">Круціцца</string>
    <string name="split_pages_in_two">Падзяліць старонку</string>
    <string name="save_changes">Захаваць змены?</string>
@@ -378,17 +369,13 @@
    <string name="enable_vibration_for_some_actions">Уключыць вібрацыю для выбраных дзеянняў</string>
    <string name="image">Малюнак</string>
    <string name="transparency">Празрыстасць</string>
-   <string name="write_feedback">Зваротная сувязь</string>
    <string name="clear_all_marked">Ачысціць усе адзначаныя</string>
    <string name="application_cannot_open_the_book">Немагчыма адкрыць кнігу</string>
    <string name="musician">Музыканта</string>
-   <string name="banner_slogan_LIRBI_READER">Надзейнае і шматфункцыянальнае прыкладанне для чытання ўсіх фарматаў электронных кніг</string>
-   <string name="banner_slogan_PRO_LIRBI_READER_1">Платная версія лепшай праграмы для чытання электронных кніг для прылад Android</string>
    <string name="banner_slogan_EPUB_READER">Самая наладжвальная і універсальная праграма для чытання электронных кніг</string>
    <string name="banner_slogan_PDF_READER">Самая зручная праграма для чытання дакументаў pdf і djvu</string>
    <string name="books">Кнігі</string>
    <string name="reading_out_loud">Tts чытанне</string>
-   <string name="librera_pro_no_ads_leading_book_reader_and_pdf">Librera pro (без рэкламы): вядучая праграма для чытання epub і pdf</string>
    <string name="custom_text">Назва</string>
    <string name="cd_search_books_in_the_library">Пошук кніг у бібліятэцы</string>
    <string name="cd_clear_search_reasult">Выразныя вынікі пошуку</string>
@@ -438,7 +425,6 @@
    <string name="link_color">Колер спасылкі</string>
    <string name="show_battery_percentage">Паказаць працэнт батарэі</string>
    <string name="show_current_time">Паказаць гадзіннік</string>
-   <string name="telegram_channel">Тэлеграм канал</string>
    <string name="zoom_in_out_using_the_volume_keys">Павелічэнне/памяншэнне з дапамогай кнопак гучнасці</string>
    <string name="tag">Тэг</string>
    <string name="no_tag">Няма тэгаў</string>
@@ -465,7 +451,6 @@
    <string name="crop_borders_symmetrically">Люстраны кадр</string>
    <string name="displaying_the_author_and_title_of_the_pdf_book_from_the_meta_tags">Атрымаць імёны аўтараў і назвы кніг з мета-дадзеных (pdf)</string>
    <string name="meta_tags">Мета-тэгі</string>
-   <string name="librera_pro">Атрымайце Librera PRO — без рэкламы, і яна прыбірае рэкламу і ў гэтай праграме</string>
    <string name="annotation">Анатацыя</string>
    <string name="book">Кніга</string>
    <string name="information">Інфармацыя аб файле</string>
@@ -478,7 +463,7 @@
    <string name="cloud_not_connected">Воблака не падключана</string>
    <string name="cloud_sync_folder">Тэчка воблачнай сінхранізацыі</string>
    <string name="clouds">Аблокі</string>
-   <string name="librera_cloud">Воблака Yggdrasil</string>
+   <string name="yggdrasil_cloud">Воблака Yggdrasil</string>
    <string name="hide_search_bar">Схаваць радок пошуку</string>
    <string name="show_search_bar">Паказаць радок пошуку</string>
    <string name="never">Ніколі</string>
@@ -498,14 +483,11 @@
    <string name="slider_scale">Паўзунок шкалы</string>
    <string name="chapter_format">Легенда</string>
    <string name="play_a_music_file">Прайграць аўдыёфайл</string>
-   <string name="rate_app">Ацэнка прыкладання</string>
    <string name="reset">Скід</string>
    <string name="status_bar_location">Становішча</string>
    <string name="add_to_bookmark">Закладка</string>
    <string name="fast_reading">Хуткае чытанне (rsvp)</string>
    <string name="minimum_line_length">Мінімальная даўжыня радка (cpl)</string>
-   <string name="ask_rate_us1">Калі вам падабаецца гэта дадатак, калі ласка, ацаніце і разгледзьце нас. Дзякуй!</string>
-   <string name="message">Паведамленне</string>
    <string name="exit_application">Выхад</string>
    <string name="exit_application_question">Выйсці з прыкладання?</string>
    <string name="open_folder_as_a_book">Звязаць выявы як кнігу</string>
@@ -685,14 +667,13 @@
    <string name="single_tap">Адным націскам</string>
    <string name="long_tap">Доўгі націск</string>
    <string name="select_mode">Выбраць рэжым</string>
-   <string name="msg_migration">Перанясіце каталог [Librera] на іншую прыладу, каб перанесці свае дадзеныя.</string>
-   <string name="msg_sync">Сінхранізуйце тэчку [Librera] з іншымі прыладамі праз Google Drive або праграмы іншых вытворцаў.</string>
+   <string name="msg_migration">Перанясіце каталог [Yggdrasil] на іншую прыладу, каб перанесці свае дадзеныя.</string>
+   <string name="msg_sync">Сінхранізуйце тэчку [Yggdrasil] з іншымі прыладамі праз Google Drive або праграмы іншых вытворцаў.</string>
    <string name="display_alert_if_cropping_is_on">Паказваць папярэджанне, калі ўключана абрэзка</string>
    <string name="scan_for_new_books_at_launch">Сканаваць новыя кнігі на прэзентацыі</string>
    <string name="show_contrast_and_brightness_button">Паказаць кнопку кантраснасці і яркасці</string>
    <string name="text_and_background_color">Колер тэксту і фону</string>
    <string name="library_folders">Папкі бібліятэкі</string>
    <string name="watch">Глядзець</string>
-   <string name="librerax_not_installed">LibreraX не ўсталяваны. Спампуйце і ўсталюйце яго, потым адкрыйце кнігу зноў.</string>
    <string name="remove_library_folder">Выдаліць гэтую папку з бібліятэкі? Файлы ў ёй не будуць выдалены.</string>
 </resources>

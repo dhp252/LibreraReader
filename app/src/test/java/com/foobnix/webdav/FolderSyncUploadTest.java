@@ -89,7 +89,7 @@ public class FolderSyncUploadTest {
     }
 
     private FolderSync books() {
-        return new FolderSync(line, local, "Librera", stateFile, FolderSync.Mode.ON_DEMAND, null);
+        return new FolderSync(line, local, "Yggdrasil", stateFile, FolderSync.Mode.ON_DEMAND, null);
     }
 
     private static InputStream content(String text) {
@@ -114,7 +114,7 @@ public class FolderSyncUploadTest {
 
         assertEquals(new File(local, "Books/Papers/new.pdf"), copy);
         assertEquals("PDF", read("Books/Papers/new.pdf"));
-        assertEquals("PDF", server.get("Librera/Books/Papers/new.pdf"));
+        assertEquals("PDF", server.get("Yggdrasil/Books/Papers/new.pdf"));
         // nothing but the file itself is left in the folder
         assertArrayEquals(new String[]{"new.pdf"}, inFolder("Books/Papers"));
     }
@@ -131,14 +131,14 @@ public class FolderSyncUploadTest {
 
     @Test
     public void aNameTheServerHoldsIsNotOverwrittenUnasked() throws IOException {
-        server.put("Librera/Books/dune.epub", "OLD");
+        server.put("Yggdrasil/Books/dune.epub", "OLD");
         try {
             books().uploadOnDemand("Books/dune.epub", content("NEW"), false, null);
             fail("the name is taken");
         } catch (FolderSync.NameTaken expected) {
             // nothing was touched, here or there
         }
-        assertEquals("OLD", server.get("Librera/Books/dune.epub"));
+        assertEquals("OLD", server.get("Yggdrasil/Books/dune.epub"));
         assertArrayEquals(new String[0], inFolder("Books"));
     }
 
@@ -154,30 +154,30 @@ public class FolderSyncUploadTest {
             // kept
         }
         assertEquals("MINE", read("Books/dune.epub"));
-        assertEquals(null, server.get("Librera/Books/dune.epub"));
+        assertEquals(null, server.get("Yggdrasil/Books/dune.epub"));
     }
 
     @Test
     public void replaceTakesThePlaceOfADownloadedBookOnBothSides() throws IOException {
-        server.put("Librera/Books/dune.epub", "OLD");
-        books().downloadOnDemand(server.stat("Librera/Books/dune.epub"));
+        server.put("Yggdrasil/Books/dune.epub", "OLD");
+        books().downloadOnDemand(server.stat("Yggdrasil/Books/dune.epub"));
 
         books().uploadOnDemand("Books/dune.epub", content("NEW"), true, null);
 
         assertEquals("NEW", read("Books/dune.epub"));
-        assertEquals("NEW", server.get("Librera/Books/dune.epub"));
+        assertEquals("NEW", server.get("Yggdrasil/Books/dune.epub"));
         assertEquals(0, books().sync().uploaded + books().sync().downloaded);
     }
 
     @Test
     public void replaceTakesThePlaceOfABookOnlyOnTheServer() throws IOException {
         // the same size: a first sync would take the two for one file and send nothing
-        server.put("Librera/Books/dune.epub", "OLD");
+        server.put("Yggdrasil/Books/dune.epub", "OLD");
 
         books().uploadOnDemand("Books/dune.epub", content("NEW"), true, null);
 
         assertEquals("NEW", read("Books/dune.epub"));
-        assertEquals("NEW", server.get("Librera/Books/dune.epub"));
+        assertEquals("NEW", server.get("Yggdrasil/Books/dune.epub"));
     }
 
     @Test
@@ -190,11 +190,11 @@ public class FolderSyncUploadTest {
             assertFalse(expected instanceof FolderSync.NameTaken);
         }
         assertEquals("PDF", read("Books/new.pdf"));
-        assertEquals(null, server.get("Librera/Books/new.pdf"));
+        assertEquals(null, server.get("Yggdrasil/Books/new.pdf"));
 
         line.noUploads = false;
         assertEquals(1, books().sync().uploaded);
-        assertEquals("PDF", server.get("Librera/Books/new.pdf"));
+        assertEquals("PDF", server.get("Yggdrasil/Books/new.pdf"));
     }
 
     @Test
@@ -212,14 +212,14 @@ public class FolderSyncUploadTest {
     @Test
     public void aFileAnotherDevicePutThereMeanwhileIsKept() throws IOException {
         // between this device's look at the server and its upload
-        server.beforeUpload = () -> server.put("Librera/Books/new.pdf", "THEIRS");
+        server.beforeUpload = () -> server.put("Yggdrasil/Books/new.pdf", "THEIRS");
         try {
             books().uploadOnDemand("Books/new.pdf", content("MINE"), false, null);
             fail("the name was taken meanwhile");
         } catch (FolderSync.NameTaken expected) {
             // ours is taken back: left here, the next sync would send it over theirs
         }
-        assertEquals("THEIRS", server.get("Librera/Books/new.pdf"));
+        assertEquals("THEIRS", server.get("Yggdrasil/Books/new.pdf"));
         assertArrayEquals(new String[0], inFolder("Books"));
     }
 
@@ -232,17 +232,17 @@ public class FolderSyncUploadTest {
             // stopped before the file was whole
         }
         assertArrayEquals(new String[0], inFolder("Books"));
-        assertEquals(null, server.get("Librera/Books/new.pdf"));
+        assertEquals(null, server.get("Yggdrasil/Books/new.pdf"));
     }
 
     @Test
     public void aServerPathIsFoundOnTheDevice() {
         // the WebDAV tab knows folders by their server path
-        assertEquals("Books/Papers/new.pdf", books().relativeToRoot("Librera/Books/Papers/new.pdf"));
-        assertEquals("", books().relativeToRoot("/Librera/"));
+        assertEquals("Books/Papers/new.pdf", books().relativeToRoot("Yggdrasil/Books/Papers/new.pdf"));
+        assertEquals("", books().relativeToRoot("/Yggdrasil/"));
         assertEquals(null, books().relativeToRoot("Elsewhere/new.pdf"));
-        assertEquals(new File(local, "Books/Papers"), books().localFileOf("Librera/Books/Papers"));
-        assertEquals(local, books().localFileOf("Librera"));
+        assertEquals(new File(local, "Books/Papers"), books().localFileOf("Yggdrasil/Books/Papers"));
+        assertEquals(local, books().localFileOf("Yggdrasil"));
     }
 
     @Test

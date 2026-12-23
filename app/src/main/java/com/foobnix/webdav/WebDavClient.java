@@ -108,7 +108,7 @@ public class WebDavClient implements FolderSync.Remote {
 
     /**
      * @param url      the folder all paths are relative to, e.g.
-     *                 https://cloud.example.com/remote.php/dav/files/me/Librera
+     *                 https://cloud.example.com/remote.php/dav/files/me/Yggdrasil
      * @param user     empty for servers without authentication
      */
     public WebDavClient(String url, String user, String password) {

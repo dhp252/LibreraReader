@@ -60,7 +60,7 @@ public class ProfileMergeTest {
     @Test
     public void handlesOnlyTheItemFiles() {
         assertTrue(ProfileMerge.handles("app-Progress.json"));
-        assertTrue(ProfileMerge.handles("profile.Librera/app-Bookmarks.json"));
+        assertTrue(ProfileMerge.handles("profile.Yggdrasil/app-Bookmarks.json"));
         assertTrue(ProfileMerge.handles("app-Tags2.json"));
         assertFalse(ProfileMerge.handles("ai/book.pdf.json"));
         assertFalse(ProfileMerge.handles("playlists/a.playlist"));

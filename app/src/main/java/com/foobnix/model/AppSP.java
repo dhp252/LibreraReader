@@ -31,8 +31,6 @@ public class AppSP {
     public boolean isFirstTimeHorizontal = true;
 
     public int readingMode = AppState.READING_MODE_BOOK;
-    // the scroll, book or musician mode in use before LibreraX was chosen, see LibreraX.view
-    public int libreraXView = AppState.READING_MODE_BOOK;
     public long syncTime;
     public int syncTimeStatus;
     public String hypenLang = null;
@@ -48,7 +46,7 @@ public class AppSP {
 
     public String currentProfile = "";
     public String rootPath1 = getRootDir();
-    /** The old default folders (Librera) were looked at once: renamed, or kept (StorageSetup). */
+    /** The old default folders ({@link OldNames#FOLDER}) were looked at once: renamed, or kept (StorageSetup). */
     public boolean storageMigrated = false;
     /**
      * The current profile was picked by the app (a first run, a reinstall) and held no data then,
@@ -97,6 +95,10 @@ public class AppSP {
     public void init(Context c) {
         sp = c.getSharedPreferences("AppTemp", Context.MODE_PRIVATE);
         load(c);
+        if (readingMode > AppState.READING_MODE_SELECT_MODE) {
+            // 7 handed the book to another app, a mode that is gone: back to the one before it
+            readingMode = sp.getInt(OldNames.MODE_BEFORE_7, AppState.READING_MODE_BOOK);
+        }
         if (!currentProfile.isEmpty() && !sp.contains("rootPath1")) {
             // saved before the root was: it was the old default folder, renamed by migrateOnce
             rootPath1 = StorageSetup.oldRoot().getPath();

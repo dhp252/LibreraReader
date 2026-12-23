@@ -32,7 +32,6 @@
    <string name="display_all_file_types_in_folders">எல்லா கோப்பு வகைகளையும் காண்பி</string>
    <string name="show_the_dialog_what_is_new_for_updates">புதுப்பிப்புகளுக்குப் பிறகு புதியது என்ன என்பதைக் காட்டு</string>
    <string name="what_is_new_in">புதியது என்ன</string>
-   <string name="full_list_of_changes_with_images_web_pdf_">மாற்றங்களின் முழு பட்டியலையும் பதிவிறக்கவும் (PDF கோப்பு)</string>
    <string name="search_for_text_in_multiple_documents">பல ஆவணங்களில் உரையைத் தேடுங்கள்</string>
    <string name="search_in_the_subfolders">துணை கோப்புறைகளைச் சேர்க்கவும்</string>
    <string name="stop">நிறுத்து</string>
@@ -57,12 +56,8 @@
    <string name="version">பதிப்பு</string>
    <string name="licence_gnu_gpl_v3_0">உரிமம்: குனு ஜிபிஎல் வி 3.0</string>
    <string name="licenses_for_libraries">நூலகங்கள் \\ உரிமங்கள்</string>
-   <string name="autor_ivan_ivanenko">டெவலப்பர்: இவான் இவானென்கோ</string>
-   <string name="support">ஆதரவு</string>
    <string name="web">முகப்பு பக்கம்</string>
-   <string name="beta_version">சோதனை பதிப்பு</string>
    <string name="archive">காப்பகம்</string>
-   <string name="rate_pdf_reader1">தயவுசெய்து கருத்துரைகளை விட்டுவிட்டு எங்களை கூகிள் விளையாட்டு இல் மதிப்பிடுங்கள்: மேலும் மேம்பாட்டுக்கு இது மிகவும் முக்கியமானது</string>
    <string name="___PREFERENCES___SECTION___"></string>
    <string name="formatted_text">வடிவமைக்கப்பட்ட உரை (போலி-கிராபிக்ஸ்)</string>
    <string name="continuous_text">தொடர்ச்சியான உரை (வரி முறிவுகள் இல்லை)</string>
@@ -227,9 +222,7 @@
    <string name="restore_defaults_full">இயல்புநிலை அமைப்புகளை மீட்டமைக்கவா?</string>
    <string name="send_file_to">கோப்பை அனுப்பவும்</string>
    <string name="apply_a_new_screen_orientation_">புதிய திரை நோக்குநிலையைப் பயன்படுத்தவா?</string>
-   <string name="send_mail">மின்னஞ்சல் அனுப்பு</string>
    <string name="do_you_want_to_clear_everything_">எல்லாவற்றையும் அழிக்கவா?</string>
-   <string name="new_beta_version_available">புதிய பீட்டா பதிப்பு கிடைக்கிறது</string>
    <string name="___NOTIFICATION___SECTION___"></string>
    <string name="fail">பிழை</string>
    <string name="success">வெற்றி</string>
@@ -238,7 +231,6 @@
    <string name="this_directory_is_already_in_the_list">இந்த பட்டியல் ஏற்கனவே பட்டியலிடப்பட்டுள்ளது</string>
    <string name="you_neet_to_apply_the_new_settings">உங்கள் புதிய அமைப்புகளைப் பயன்படுத்தவும்</string>
    <string name="block_page_movement_horizontally">பூட்டப்பட்டது: பக்க-இழுத்தல் முடக்கப்பட்டுள்ளது</string>
-   <string name="there_are_no_email_applications_installed_">மின்னஞ்சல் கிளையன்ட் எதுவும் நிறுவப்படவில்லை</string>
    <string name="file_not_found">கோப்பு கிடைக்கவில்லை</string>
    <string name="you_need_grant_permission5">உங்கள் புத்தகங்கள் அனைத்தையும் கண்டறிந்து காண்பிக்க, இந்தச் செயலிக்கு உங்கள் அனுமதி தேவை.</string>
    <string name="remind_msg">ஓய்வு எடுக்க நேரம்!</string>
@@ -357,7 +349,6 @@
    <string name="on">இயக்கு</string>
    <string name="open_in_browser">உலாவியில் திறக்கவும்</string>
    <string name="press_color_to_apply">வண்ணத்தைத் தேர்ந்தெடுக்கவும்</string>
-   <string name="pro_pdf_description_ads_free">விளம்பரங்கள் இல்லை லிப்ரெரா</string>
    <string name="rotate">சுழற்று</string>
    <string name="split_pages_in_two">பிளவு பக்கம்</string>
    <string name="save_changes">மாற்றங்களை சேமியுங்கள்?</string>
@@ -378,17 +369,13 @@
    <string name="enable_vibration_for_some_actions">தேர்ந்தெடுக்கப்பட்ட செயல்களுக்கு அதிர்வுகளை இயக்கவும்</string>
    <string name="image">படம்</string>
    <string name="transparency">வெளிப்படைத்தன்மை</string>
-   <string name="write_feedback">பின்னூட்டம்</string>
    <string name="clear_all_marked">குறிக்கப்பட்ட அனைத்தையும் அழிக்கவும்</string>
    <string name="application_cannot_open_the_book">புத்தகத்தைத் திறக்க முடியவில்லை</string>
    <string name="musician">இசைக்கலைஞரின்</string>
-   <string name="banner_slogan_LIRBI_READER">அனைத்து மின் புத்தக வடிவங்களையும் படிக்க நம்பகமான மற்றும் அம்சம் நிறைந்த பயன்பாடு</string>
-   <string name="banner_slogan_PRO_LIRBI_READER_1">அன்றொஇட் சாதனங்களுக்கான சிறந்த மின்-புத்தக வாசகரின் கட்டண பதிப்பு</string>
    <string name="banner_slogan_EPUB_READER">மின் புத்தகங்களுக்கான மிகவும் தனிப்பயனாக்கக்கூடிய மற்றும் பல்துறை வாசகர்</string>
    <string name="banner_slogan_PDF_READER">பி.டி.எஃப் (PDF) மற்றும் DjVu ஆவணங்களுக்கு மிகவும் வசதியான வாசகர்</string>
    <string name="books">புத்தகங்கள்</string>
    <string name="reading_out_loud">உரை முதல் பேச்சு வாசிப்பு</string>
-   <string name="librera_pro_no_ads_leading_book_reader_and_pdf">லிப்ரெரா புரோ (விளம்பரம் இல்லாதது): ஒரு முன்னணி ஈபப் மற்றும் PDF ரீடர்</string>
    <string name="custom_text">தலைப்பு</string>
    <string name="cd_search_books_in_the_library">நூலகத்தில் புத்தகங்களைத் தேடுங்கள்</string>
    <string name="cd_clear_search_reasult">தேடல் முடிவுகளை அழிக்கவும்</string>
@@ -438,7 +425,6 @@
    <string name="link_color">இணைப்பு வண்ணம்</string>
    <string name="show_battery_percentage">பேட்டரி சதவீதத்தைக் காட்டு</string>
    <string name="show_current_time">கடிகாரத்தைக் காட்டு</string>
-   <string name="telegram_channel">தந்தி சேனல்</string>
    <string name="zoom_in_out_using_the_volume_keys">தொகுதி விசைகளுடன் பெரிதாக்கு/சிறியதாக்கு</string>
    <string name="tag">குறிச்சொல்</string>
    <string name="no_tag">குறிச்சொற்கள் இல்லை</string>
@@ -465,7 +451,6 @@
    <string name="crop_borders_symmetrically">பிரதிபலித்த வெட்டு</string>
    <string name="displaying_the_author_and_title_of_the_pdf_book_from_the_meta_tags">மெட்டாடேட்டா (PDF) இலிருந்து ஆசிரியர்களின் பெயர்கள் மற்றும் புத்தக தலைப்புகளை பிரித்தெடுக்கவும்</string>
    <string name="meta_tags">மெட்டா குறிச்சொற்கள்</string>
-   <string name="librera_pro">Librera PRO பெறுங்கள் — விளம்பரம் இல்லை, இந்த ஆப்பின் விளம்பரங்களையும் நீக்கும்</string>
    <string name="annotation">சிறுகுறிப்பு</string>
    <string name="book">நூல்</string>
    <string name="information">கோப்பு தகவல்</string>
@@ -478,7 +463,7 @@
    <string name="cloud_not_connected">மேககணி இணைக்கப்படவில்லை</string>
    <string name="cloud_sync_folder">மேகக்கணி ஒத்திசைவு கோப்புறை</string>
    <string name="clouds">மேகக்கணி</string>
-   <string name="librera_cloud">Yggdrasil மேகக்கணி</string>
+   <string name="yggdrasil_cloud">Yggdrasil மேகக்கணி</string>
    <string name="hide_search_bar">தேடல் பட்டியை மறைக்க</string>
    <string name="show_search_bar">தேடல் பட்டியைக் காட்டு</string>
    <string name="never">ஒருபோதும்</string>
@@ -498,14 +483,11 @@
    <string name="slider_scale">ஸ்லைடர் அளவு</string>
    <string name="chapter_format">புராண</string>
    <string name="play_a_music_file">ஆடியோ கோப்பை இயக்கு</string>
-   <string name="rate_app">விகிதம் பயன்பாடு</string>
    <string name="reset">மீட்டமை</string>
    <string name="status_bar_location">நிலை</string>
    <string name="add_to_bookmark">புத்தககுறி</string>
    <string name="fast_reading">வேக வாசிப்பு (RSVP)</string>
    <string name="minimum_line_length">குறைந்தபட்ச வரி நீளம் (சிபிஎல்)</string>
-   <string name="ask_rate_us1">இந்த பயன்பாட்டை நீங்கள் விரும்பினால், தயவுசெய்து எங்களை கூகிள் விளையாட்டு இல் மதிப்பிட்டு மதிப்பாய்வு செய்யவும். நன்றி!</string>
-   <string name="message">செய்தி</string>
    <string name="exit_application">வெளியேறு</string>
    <string name="exit_application_question">பயன்பாட்டிலிருந்து வெளியேறவா?</string>
    <string name="open_folder_as_a_book">ஒரு புத்தகத்தில் பிணைக்கவும்</string>
@@ -685,14 +667,13 @@
    <string name="single_tap">ஒற்றை குழாய்</string>
    <string name="long_tap">நீண்ட தட்டு</string>
    <string name="select_mode">பயன்முறையைத் தேர்ந்தெடு</string>
-   <string name="msg_migration">உங்கள் தரவை நகர்த்த [Librera] கோப்பகத்தை வேறொரு சாதனத்திற்கு மாற்றவும்.</string>
-   <string name="msg_sync">கூகிள் டிரைவ் அல்லது மூன்றாம் தரப்பு பயன்பாடுகள் வழியாக [லிப்ரேரா] கோப்புறையை பிற சாதனங்களுடன் ஒத்திசைக்கவும்.</string>
+   <string name="msg_migration">உங்கள் தரவை நகர்த்த [Yggdrasil] கோப்பகத்தை வேறொரு சாதனத்திற்கு மாற்றவும்.</string>
+   <string name="msg_sync">கூகிள் டிரைவ் அல்லது மூன்றாம் தரப்பு பயன்பாடுகள் வழியாக [Yggdrasil] கோப்புறையை பிற சாதனங்களுடன் ஒத்திசைக்கவும்.</string>
    <string name="display_alert_if_cropping_is_on">செதுக்குதல் இயக்கத்தில் இருந்தால் எச்சரிக்கையைக் காட்டு.</string>
    <string name="scan_for_new_books_at_launch">வெளியீட்டின் போது புதிய புத்தகங்களை ஸ்கேன் செய்யவும்.</string>
    <string name="show_contrast_and_brightness_button">மாறுபாடு மற்றும் பிரகாசத்தைக் காட்டு பொத்தான்</string>
    <string name="text_and_background_color">உரை மற்றும் பின்னணி நிறம்</string>
    <string name="library_folders">நூலக கோப்புறைகள்</string>
    <string name="watch">பார்க்க</string>
-   <string name="librerax_not_installed">LibreraX நிறுவப்படவில்லை. அதைப் பதிவிறக்கி நிறுவி, பின்னர் புத்தகத்தை மீண்டும் திறக்கவும்.</string>
    <string name="remove_library_folder">இந்தக் கோப்புறையை நூலகத்திலிருந்து அகற்றவா? அதிலுள்ள கோப்புகள் நீக்கப்படாது.</string>
 </resources>

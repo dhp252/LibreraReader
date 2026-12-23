@@ -17,7 +17,7 @@ public class Process {
 
         System.out.println("hello");
 
-        final String DB = LocalPaths.property("librera_dicts_dir", "sample.db");
+        final String DB = LocalPaths.property("yggdrasil_dicts_dir", "sample.db");
         File file = new File(DB);
         file.delete();
 
@@ -30,7 +30,7 @@ public class Process {
             statement.executeUpdate("drop table if exists DICT_META");
             statement.executeUpdate("create table DICT_META (key string, value string, PRIMARY KEY(`key`))");
 
-            String in = LocalPaths.property("librera_dicts_dir", "polnaya_akceptuirovannaya_paradigma.dict");
+            String in = LocalPaths.property("yggdrasil_dicts_dir", "polnaya_akceptuirovannaya_paradigma.dict");
             String res = new String(Files.readAllBytes(Paths.get(in)), StandardCharsets.UTF_8);
 
             String slit[] = res.split(",");

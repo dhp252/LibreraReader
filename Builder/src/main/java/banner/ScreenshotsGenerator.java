@@ -29,10 +29,10 @@ public class ScreenshotsGenerator {
     public static void main(String[] args) throws Exception {
         System.out.println("Start banners");
 
-        String bg = LocalPaths.property("librera_projects_dir", "Librera/pdf-v2.0-screenshots/Projects/Чистые фоны/Монтажная область ");
-        String phone = LocalPaths.property("librera_projects_dir", "Librera/Screenshots/6p.png");
-        String screenshot = LocalPaths.property("librera_projects_dir", "Librera/Screenshots/Source/");
-        String out = LocalPaths.property("librera_projects_dir", "Librera/Screenshots/gen/");
+        String bg = LocalPaths.property("yggdrasil_projects_dir", "Yggdrasil/pdf-v2.0-screenshots/Projects/Чистые фоны/Монтажная область ");
+        String phone = LocalPaths.property("yggdrasil_projects_dir", "Yggdrasil/Screenshots/6p.png");
+        String screenshot = LocalPaths.property("yggdrasil_projects_dir", "Yggdrasil/Screenshots/Source/");
+        String out = LocalPaths.property("yggdrasil_projects_dir", "Yggdrasil/Screenshots/gen/");
 
         for (File file : new File(out).listFiles()) {
             if (file.isFile()) {

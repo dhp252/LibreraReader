@@ -107,34 +107,12 @@ public class Urls {
 
     }
 
-    public static void openPdfPro(Context a) {
-        try {
-            open(a, "market://details?id=com.foobnix.pro.pdf.reader");
-        } catch (Exception e) {
-            // android 1.6
-            open(a, "https://play.google.com/store/apps/details?id=com.foobnix.pro.pdf.reader");
-        }
-    }
-
     public static void openTTS(Context a) {
         try {
             open(a, "market://details?id=com.google.android.tts");
         } catch (Exception e) {
             // android 1.6
             open(a, "https://play.google.com/store/apps/details?id=com.google.android.tts");
-        }
-    }
-
-    public static void rateIT(Context a) {
-        try {
-            if (AppsConfig.IS_FDROID) {
-                Urls.open(a, a.getString(R.string.yggdrasil_home_url));
-            } else {
-                Urls.open(a, "market://details?id=" + a.getPackageName());
-            }
-        } catch (Exception e) {
-            Urls.open(a, "https://play.google.com/store/apps/details?id=" + a.getPackageName());
-            LOG.e(e);
         }
     }
 

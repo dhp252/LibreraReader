@@ -32,7 +32,6 @@
    <string name="display_all_file_types_in_folders">Erakutsi karpetetako fitxategi mota guztiak</string>
    <string name="show_the_dialog_what_is_new_for_updates">Erakutsi \'¿Zer berri?\' eguneraketa baten ondoren</string>
    <string name="what_is_new_in">¿Zer berri?</string>
-   <string name="full_list_of_changes_with_images_web_pdf_">Aldaketen zerrenda osoa irudiekin (web, PDF)</string>
    <string name="search_for_text_in_multiple_documents">Bilatu testua hainbat dokumentutan</string>
    <string name="search_in_the_subfolders">Bilatu azpikarpetetan</string>
    <string name="stop">Gelditu</string>
@@ -57,12 +56,8 @@
    <string name="version">Bertsioa</string>
    <string name="licence_gnu_gpl_v3_0">Lizentzia: GNU GPL v3.0</string>
    <string name="licenses_for_libraries">Biblioteketarako lizentziak</string>
-   <string name="autor_ivan_ivanenko">Autorea: Ivan Ivanenko</string>
-   <string name="support">Laguntza</string>
    <string name="web">Webgunea</string>
-   <string name="beta_version">Beta bertsioa</string>
    <string name="archive">Fitxategia</string>
-   <string name="rate_pdf_reader1">Mesedez, idatzi zure iruzkinak eta baloratu iezaguzu Google Play-n; Guretzat oso garrantzitsua da</string>
    <string name="___PREFERENCES___SECTION___"></string>
    <string name="formatted_text">Formatua duen testua (pseudo grafikoak)</string>
    <string name="continuous_text">Testu jarraia (lerro jauzirik gabe)</string>
@@ -227,9 +222,7 @@
    <string name="restore_defaults_full">Nahi duzu balio lehenetsiak leheneratu?</string>
    <string name="send_file_to">Bidali fitxategia</string>
    <string name="apply_a_new_screen_orientation_">Aplikatu pantailaren orientazio berria?</string>
-   <string name="send_mail">Bidali posta</string>
    <string name="do_you_want_to_clear_everything_">Nahi duzu guztia ezabatu?</string>
-   <string name="new_beta_version_available">Beta bertsio berria eskuragarri</string>
    <string name="___NOTIFICATION___SECTION___"></string>
    <string name="fail">Errorea</string>
    <string name="success">Burutua</string>
@@ -238,7 +231,6 @@
    <string name="this_directory_is_already_in_the_list">Katalogo hau dagoeneko zerrendan dago</string>
    <string name="you_neet_to_apply_the_new_settings">Ezarpen berria aplikatu behar duzu</string>
    <string name="block_page_movement_horizontally">Blokeatua: Orria korritzea desgaituta dago</string>
-   <string name="there_are_no_email_applications_installed_">Ez dago posta-aplikaziorik instalatuta.</string>
    <string name="file_not_found">Fitxategia ez da aurkitu</string>
    <string name="you_need_grant_permission5">Aplikazioak zure baimena behar du zure liburu guztiak aurkitu eta bistaratzeko.</string>
    <string name="remind_msg">Hartu arnasa eta eman atsedena begiei.</string>
@@ -357,7 +349,6 @@
    <string name="on">Aktibatuta</string>
    <string name="open_in_browser">Irekin nabigatzailean</string>
    <string name="press_color_to_apply">Hautatu kolorea</string>
-   <string name="pro_pdf_description_ads_free">Librera iragarkirik gabe</string>
    <string name="rotate">Biratu</string>
    <string name="split_pages_in_two">Zatitu orria</string>
    <string name="save_changes">¿Aldaketak gorde?</string>
@@ -378,17 +369,13 @@
    <string name="enable_vibration_for_some_actions">Aktibatu dardara ekintza batzuetarako</string>
    <string name="image">Irudia</string>
    <string name="transparency">Gardentasuna</string>
-   <string name="write_feedback">Iruzkinak</string>
    <string name="clear_all_marked">Ezabatu markatutako guztiak</string>
    <string name="application_cannot_open_the_book">Ezin da liburua ireki</string>
    <string name="musician">Musikaria</string>
-   <string name="banner_slogan_LIRBI_READER">Era guztietako liburuak irakurtzeko programa fidagarria eta profesionala</string>
-   <string name="banner_slogan_PRO_LIRBI_READER_1">Liburu elektronikoen irakurgailu onenaren ordainpeko bertsioa</string>
    <string name="banner_slogan_EPUB_READER">Liburu elektronikoak irakurgailurik erosoena</string>
    <string name="banner_slogan_PDF_READER">PDF eta DjVu dokumentuak irakurgailurik erosoena</string>
    <string name="books">Liburuak</string>
    <string name="reading_out_loud">Testutik ahotsera</string>
-   <string name="librera_pro_no_ads_leading_book_reader_and_pdf">Librera PRO (iragarkirik gabe) ePUB eta PDF irakurgailu nagusia</string>
    <string name="custom_text">Izenburua</string>
    <string name="cd_search_books_in_the_library">Bilatu liburuak liburutegian</string>
    <string name="cd_clear_search_reasult">Ezabatu bilaketaren emaitzak</string>
@@ -438,7 +425,6 @@
    <string name="link_color">Estekaren kolorea</string>
    <string name="show_battery_percentage">Erakutsi bateria-ehunekoa</string>
    <string name="show_current_time">Erakutsi ordua</string>
-   <string name="telegram_channel">Telegram kanalea</string>
    <string name="zoom_in_out_using_the_volume_keys">Hurbildu/urrundu bolumen teklen bidez</string>
    <string name="tag">Etiketa</string>
    <string name="no_tag">Etiketarik gabe</string>
@@ -465,7 +451,6 @@
    <string name="crop_borders_symmetrically">Moztu ertzak simetrikoki</string>
    <string name="displaying_the_author_and_title_of_the_pdf_book_from_the_meta_tags">Erakutsi egilea eta liburuaren izenburua meta-etiketetatik</string>
    <string name="meta_tags">Metaetiketak</string>
-   <string name="librera_pro">Eskuratu Librera PRO — iragarkirik gabe, eta aplikazio honetako iragarkiak ere kentzen ditu</string>
    <string name="annotation">Oharra</string>
    <string name="book">Liburua</string>
    <string name="information">Informazioa</string>
@@ -478,7 +463,7 @@
    <string name="cloud_not_connected">Hodeia ez dago konektatuta</string>
    <string name="cloud_sync_folder">Hodeia sinkronizatzeko karpeta</string>
    <string name="clouds">Hodeiak</string>
-   <string name="librera_cloud">Yggdrasilren hodeia</string>
+   <string name="yggdrasil_cloud">Yggdrasilren hodeia</string>
    <string name="hide_search_bar">Ezkutatu bilaketa barra</string>
    <string name="show_search_bar">Erakutsi bilaketa barra</string>
    <string name="never">Inoiz ez</string>
@@ -498,14 +483,11 @@
    <string name="slider_scale">Graduatzaileen eskala</string>
    <string name="chapter_format">Kapituluaren formatua</string>
    <string name="play_a_music_file">Erreproduzitu musika fitxategia</string>
-   <string name="rate_app">Kalifikatu aplikazioa</string>
    <string name="reset">Berrabiarazi</string>
    <string name="status_bar_location">Kokapena</string>
    <string name="add_to_bookmark">Gehitu laster-markak</string>
    <string name="fast_reading">Irakurketa azkarra (RSVP)</string>
    <string name="minimum_line_length">Gutxieneko lerroaren luzera (CPL)</string>
-   <string name="ask_rate_us1">Aplikazio hau gustatzen bazaizu, baloratu eta iruzkindu Google Play-n. Eskerrik asko!</string>
-   <string name="message">Mezua</string>
    <string name="exit_application">Irten</string>
    <string name="exit_application_question">Irten?</string>
    <string name="open_folder_as_a_book">Ireki karpeta liburu gisa</string>
@@ -685,14 +667,13 @@
    <string name="single_tap">Ukitu bakarra</string>
    <string name="long_tap">Ukitu luzea</string>
    <string name="select_mode">Hautatu modua</string>
-   <string name="msg_migration">Transferitu [Librera] direktorioa beste gailu batera zure datuak migratzeko.</string>
-   <string name="msg_sync">Sinkronizatu [Librera] karpeta beste gailu batzuekin Google Drive edo hirugarrenen aplikazioen bidez.</string>
+   <string name="msg_migration">Transferitu [Yggdrasil] direktorioa beste gailu batera zure datuak migratzeko.</string>
+   <string name="msg_sync">Sinkronizatu [Yggdrasil] karpeta beste gailu batzuekin Google Drive edo hirugarrenen aplikazioen bidez.</string>
    <string name="display_alert_if_cropping_is_on">Erakutsi alerta mozketa aktibatuta badago</string>
    <string name="scan_for_new_books_at_launch">Eskaneatu liburu berriak abiaraztean</string>
    <string name="show_contrast_and_brightness_button">Kontrastea eta distira erakusteko botoia</string>
    <string name="text_and_background_color">Testua eta atzeko planoaren kolorea</string>
    <string name="library_folders">Liburutegiko karpetak</string>
    <string name="watch">Ikusi</string>
-   <string name="librerax_not_installed">LibreraX ez dago instalatuta. Deskargatu eta instalatu, eta ireki liburua berriro.</string>
    <string name="remove_library_folder">Karpeta hau liburutegitik kendu? Bertako fitxategiak ez dira ezabatuko.</string>
 </resources>

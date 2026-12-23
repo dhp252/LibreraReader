@@ -11,7 +11,7 @@ import java.io.InputStreamReader;
 public class HypenGenerator {
 
     public static void main(String[] args) throws IOException {
-        String path = LocalPaths.property("librera_hyphenator_dir", "patterns/");
+        String path = LocalPaths.property("yggdrasil_hyphenator_dir", "patterns/");
         StringBuilder out = new StringBuilder();
 
         for (String name : new File(path).list()) {

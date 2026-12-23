@@ -14,7 +14,7 @@ import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.TemporaryFolder;
-import org.librera.LinkedJSONObject;
+import org.yggdrasil.LinkedJSONObject;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 

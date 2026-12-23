@@ -5,7 +5,7 @@ import android.content.Context;
 
 import com.foobnix.sys.VerticalModeController;
 
-import com.foobnix.LibreraApp;
+import com.foobnix.YggdrasilApp;
 import org.ebookdroid.core.DecodeService;
 import org.ebookdroid.core.ViewState;
 import org.ebookdroid.core.models.DocumentModel;
@@ -32,7 +32,7 @@ public class ActivityControllerStub extends ActionController<VerticalViewActivit
 
     @Override
     public Context getContext() {
-        return LibreraApp.context;
+        return YggdrasilApp.context;
     }
 
     @Override

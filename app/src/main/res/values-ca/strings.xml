@@ -32,7 +32,6 @@
    <string name="display_all_file_types_in_folders">Mostra tots els tipus de fitxers</string>
    <string name="show_the_dialog_what_is_new_for_updates">Mostra les novetats després d\'actualitzar l\'aplicació</string>
    <string name="what_is_new_in">Què hi ha de nou en</string>
-   <string name="full_list_of_changes_with_images_web_pdf_">Baixa la llista completa de canvis (fitxer PDF).</string>
    <string name="search_for_text_in_multiple_documents">Cerca de text en múltiples documents</string>
    <string name="search_in_the_subfolders">Inclou les subcarpetes</string>
    <string name="stop">Atura</string>
@@ -57,12 +56,8 @@
    <string name="version">Versió</string>
    <string name="licence_gnu_gpl_v3_0">Llicència: GNU GPL v3.0</string>
    <string name="licenses_for_libraries">Llicències de les biblioteques</string>
-   <string name="autor_ivan_ivanenko">Desenvolupador: Ivan Ivanenko</string>
-   <string name="support">Suport</string>
    <string name="web">Pàgina web</string>
-   <string name="beta_version">Versió beta</string>
    <string name="archive">Arxiu</string>
-   <string name="rate_pdf_reader1">Si us plau, doneu-nos la vostra opinió i valoure-nos a Google Play: és molt important per el futur desenvolupament</string>
    <string name="___PREFERENCES___SECTION___"></string>
    <string name="formatted_text">Text formatat (pseudo-gràfics)</string>
    <string name="continuous_text">Text continu (sense salts de línia)</string>
@@ -227,9 +222,7 @@
    <string name="restore_defaults_full">Voleu restaurar la configuració per defecte?</string>
    <string name="send_file_to">Envia el fitxer a</string>
    <string name="apply_a_new_screen_orientation_">Voleu aplicar la nova orientació de pantalla?</string>
-   <string name="send_mail">Envia un correu electrònic</string>
    <string name="do_you_want_to_clear_everything_">Voleu esborrar-ho tot?</string>
-   <string name="new_beta_version_available">Hi ha una nova versió beta disponible</string>
    <string name="___NOTIFICATION___SECTION___"></string>
    <string name="fail">Error</string>
    <string name="success">Èxit</string>
@@ -238,7 +231,6 @@
    <string name="this_directory_is_already_in_the_list">Aquest catàleg ja està llistat</string>
    <string name="you_neet_to_apply_the_new_settings">Apliqueu la nova configuració</string>
    <string name="block_page_movement_horizontally">Bloquejat: l\'arrossegament de pàgina està desactivat</string>
-   <string name="there_are_no_email_applications_installed_">No hi ha cap client de correu instal·lat</string>
    <string name="file_not_found">No s\'ha trobat el fitxer</string>
    <string name="you_need_grant_permission5">L\'aplicació necessita el teu permís per trobar i mostrar tots els teus llibres.</string>
    <string name="remind_msg">És hora de fer una pausa.</string>
@@ -357,7 +349,6 @@
    <string name="on">Encén</string>
    <string name="open_in_browser">Obre al navegador</string>
    <string name="press_color_to_apply">Selecciona el color</string>
-   <string name="pro_pdf_description_ads_free">Librera sense anuncis</string>
    <string name="rotate">Gira</string>
    <string name="split_pages_in_two">Divideix la pàgina</string>
    <string name="save_changes">Voleu desar els canvis?</string>
@@ -378,17 +369,13 @@
    <string name="enable_vibration_for_some_actions">Activa la vibració per a accions seleccionades</string>
    <string name="image">Imatge</string>
    <string name="transparency">Transparència</string>
-   <string name="write_feedback">Comentaris</string>
    <string name="clear_all_marked">Neteja tots els marcats</string>
    <string name="application_cannot_open_the_book">No s\'ha pogut obrir el llibre</string>
    <string name="musician">Músic</string>
-   <string name="banner_slogan_LIRBI_READER">Una aplicació fiable i rica en funcionalitats per llegir tots els formats d\'e-book</string>
-   <string name="banner_slogan_PRO_LIRBI_READER_1">Una versió de pagament del millor lector d\'e-books per a dispositius Android</string>
    <string name="banner_slogan_EPUB_READER">El lector més personalitzable i versàtil per a e-books</string>
    <string name="banner_slogan_PDF_READER">El lector més còmode per a documents PDF i DjVu</string>
    <string name="books">Llibres</string>
    <string name="reading_out_loud">Lectura TTS</string>
-   <string name="librera_pro_no_ads_leading_book_reader_and_pdf">Librera PRO (sense anuncis): Un dels principals lectors d\'ePUB i PDF</string>
    <string name="custom_text">Títol</string>
    <string name="cd_search_books_in_the_library">Cerca llibres a la Biblioteca</string>
    <string name="cd_clear_search_reasult">Esborra els resultats de la cerca</string>
@@ -438,7 +425,6 @@
    <string name="link_color">Color de l\'enllaç</string>
    <string name="show_battery_percentage">Mostra el percentatge de bateria</string>
    <string name="show_current_time">Mostra el rellotge</string>
-   <string name="telegram_channel">Canal de Telegram</string>
    <string name="zoom_in_out_using_the_volume_keys">Amplia/redueix amb els botons del volum</string>
    <string name="tag">Etiqueta</string>
    <string name="no_tag">Sense etiquetes</string>
@@ -465,7 +451,6 @@
    <string name="crop_borders_symmetrically">Retall simètric</string>
    <string name="displaying_the_author_and_title_of_the_pdf_book_from_the_meta_tags">Extreu els noms dels autors i els títols dels llibres de les meta-dades (PDF)</string>
    <string name="meta_tags">Meta etiquetes</string>
-   <string name="librera_pro">Obtén Librera PRO — sense anuncis, i també elimina els anuncis d\'aquesta aplicació</string>
    <string name="annotation">Anotació</string>
    <string name="book">Llibre</string>
    <string name="information">Informació del fitxer</string>
@@ -478,7 +463,7 @@
    <string name="cloud_not_connected">No connectat al núvol</string>
    <string name="cloud_sync_folder">Carpeta de sincronització del núvol</string>
    <string name="clouds">Núvols</string>
-   <string name="librera_cloud">Yggdrasil Cloud</string>
+   <string name="yggdrasil_cloud">Yggdrasil Cloud</string>
    <string name="hide_search_bar">Amaga la barra de cerca</string>
    <string name="show_search_bar">Mostra la barra de cerca</string>
    <string name="never">Mai</string>
@@ -498,14 +483,11 @@
    <string name="slider_scale">Escala del lliscador</string>
    <string name="chapter_format">Llegenda</string>
    <string name="play_a_music_file">Reprodueix un fitxer d\'àudio</string>
-   <string name="rate_app">Valoreu l\'aplicació</string>
    <string name="reset">Restableix</string>
    <string name="status_bar_location">Posició</string>
    <string name="add_to_bookmark">Afegeix als marcadors</string>
    <string name="fast_reading">Lectura ràpida (RSVP)</string>
    <string name="minimum_line_length">Longitud mínima de la línia (CPL)</string>
-   <string name="ask_rate_us1">Si us agrada aquesta aplicació, si us plau, valoreu-nos i deixeu-nos una ressenya. Gràcies!</string>
-   <string name="message">Missatge</string>
    <string name="exit_application">Surt</string>
    <string name="exit_application_question">Voleu sortir de l\'aplicació?</string>
    <string name="open_folder_as_a_book">Ajunta les imatges com un llibre</string>
@@ -685,14 +667,13 @@
    <string name="single_tap">Un sol toc</string>
    <string name="long_tap">Toc llarg</string>
    <string name="select_mode">Seleccionar mode</string>
-   <string name="msg_migration">Transfereix el directori [Librera] a un altre dispositiu per migrar les teves dades.</string>
-   <string name="msg_sync">Sincronitza la carpeta [Librera] amb altres dispositius mitjançant Google Drive o aplicacions de tercers.</string>
+   <string name="msg_migration">Transfereix el directori [Yggdrasil] a un altre dispositiu per migrar les teves dades.</string>
+   <string name="msg_sync">Sincronitza la carpeta [Yggdrasil] amb altres dispositius mitjançant Google Drive o aplicacions de tercers.</string>
    <string name="display_alert_if_cropping_is_on">Mostra l\'alerta si el retall està activat</string>
    <string name="scan_for_new_books_at_launch">Escaneja per trobar nous llibres al llançament</string>
    <string name="show_contrast_and_brightness_button">Botó per mostrar contrast i brillantor</string>
    <string name="text_and_background_color">Text i color de fons</string>
    <string name="library_folders">Carpetes de la biblioteca</string>
    <string name="watch">Mira</string>
-   <string name="librerax_not_installed">LibreraX no està instal·lat. Baixeu-lo i instal·leu-lo i torneu a obrir el llibre.</string>
    <string name="remove_library_folder">Voleu treure aquesta carpeta de la biblioteca? Els fitxers que conté no se suprimiran.</string>
 </resources>

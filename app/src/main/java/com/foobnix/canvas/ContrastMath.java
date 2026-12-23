@@ -4,7 +4,7 @@ package com.foobnix.canvas;
  * Whether a mark can be seen on the surface under it, by the WCAG contrast ratio. Pure maths, no
  * Android, so the rules are tested on the JVM (ContrastMathTest).
  * <p>
- * Why (DHP 2026-12-02): the old Librera code drew icons white because its panels and bars were
+ * Why (DHP 2026-12-02): the older code drew icons white because its panels and bars were
  * dark; on the canvas look's light paper those icons vanished (the text-selection panel, the
  * page lock). {@link ContrastGuard} uses this to catch every such mark, not one at a time.
  */

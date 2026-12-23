@@ -10,16 +10,11 @@ import android.view.LayoutInflater;
 import android.view.MenuItem;
 import android.view.MenuItem.OnMenuItemClickListener;
 import android.view.View;
-import android.widget.ImageView;
-import android.widget.TextView;
 
 import com.foobnix.android.utils.Apps;
-import com.foobnix.android.utils.TxtUtils;
 import com.foobnix.model.AppState;
 import com.foobnix.pdf.info.IMG;
 import com.foobnix.pdf.info.R;
-import com.foobnix.pdf.info.TintUtil;
-import com.foobnix.pdf.info.Urls;
 import com.foobnix.pdf.info.view.MyPopupMenu;
 import com.foobnix.pdf.info.wrapper.DocumentController;
 import com.foobnix.pdf.info.wrapper.UITab;
@@ -29,7 +24,6 @@ import com.foobnix.ui2.MainTabs2;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.TimeUnit;
 
 public class CloseAppDialog {
 
@@ -61,47 +55,6 @@ public class CloseAppDialog {
         AlertDialog.Builder dialog = new AlertDialog.Builder(c);
 
         View inflate = LayoutInflater.from(c).inflate(R.layout.dialog_exit, null, false);
-
-        final TextView onAsk = (TextView) inflate.findViewById(R.id.onAsk);
-        final TextView onRateUs = (TextView) inflate.findViewById(R.id.onRateUs);
-        final View topLayout = inflate.findViewById(R.id.topLayout);
-        final ImageView onClose = (ImageView) inflate.findViewById(R.id.onClose);
-        final TextView dialogTitle = (TextView) inflate.findViewById(R.id.dialogTitle);
-
-        long delta = System.currentTimeMillis() - AppState.get().installationDate;
-
-        topLayout.setBackgroundColor(TintUtil.color);
-
-        onRateUs.setText(onRateUs.getText());
-        onAsk.setText(onAsk.getText() + " ★★★★★");
-
-        topLayout.setVisibility(TxtUtils.visibleIf(AppState.get().isShowRateUsOnExit && TimeUnit.MILLISECONDS.toDays(delta) > 1));
-        // topLayout.setVisibility(View.VISIBLE);
-        onAsk.setOnClickListener(new View.OnClickListener() {
-
-            @Override
-            public void onClick(View v) {
-                Urls.rateIT(c);
-            }
-        });
-
-        onRateUs.setOnClickListener(new View.OnClickListener() {
-
-            @Override
-            public void onClick(View v) {
-                Urls.rateIT(c);
-            }
-        });
-        TxtUtils.underlineTextView(onRateUs);
-
-        onClose.setOnClickListener(new View.OnClickListener() {
-
-            @Override
-            public void onClick(View v) {
-                topLayout.setVisibility(View.GONE);
-                AppState.get().isShowRateUsOnExit = false;
-            }
-        });
 
         dialog.setView(inflate);
 

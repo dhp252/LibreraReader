@@ -1,6 +1,6 @@
 ---
 name: yggdrasil-ai-runner
-description: Update the AI features of the user's Yggdrasil (Librera fork) reading app - the AI results stored on its Koofr WebDAV folder - with one agent per book. Use whenever the user says anything like "update ai feature cho yggdrasil", "cập nhật AI cho sách", "chạy những file thiếu", "chạy lại hết", "chạy cho 1 sách", "chạy 1 số features", "fill missing AI data", "redo X-ray for book X", "pause / resume the AI run". Covers chapter and book summaries, key passages, skeleton, pre-questions, X-ray ratings and "the book, updated" notes; plans the queue with scripts (no tokens spent on complete books), runs N agents in parallel lanes, pauses and resumes.
+description: Update the AI features of the user's Yggdrasil reading app - the AI results stored on its Koofr WebDAV folder - with one agent per book. Use whenever the user says anything like "update ai feature cho yggdrasil", "cập nhật AI cho sách", "chạy những file thiếu", "chạy lại hết", "chạy cho 1 sách", "chạy 1 số features", "fill missing AI data", "redo X-ray for book X", "pause / resume the AI run". Covers chapter and book summaries, key passages, skeleton, pre-questions, X-ray ratings and "the book, updated" notes; plans the queue with scripts (no tokens spent on complete books), runs N agents in parallel lanes, pauses and resumes.
 ---
 
 # Yggdrasil AI runner

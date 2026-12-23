@@ -32,7 +32,6 @@
    <string name="display_all_file_types_in_folders">फ़ोल्डर्स में सभी फ़ाइल प्रकार प्रदर्शित करें</string>
    <string name="show_the_dialog_what_is_new_for_updates">संवाद क्या अपडेट के लिए नया है दिखाएँ</string>
    <string name="what_is_new_in">नया क्या है</string>
-   <string name="full_list_of_changes_with_images_web_pdf_">छवियों के साथ परिवर्तनों की पूरी सूची (वेब, पीडीएफ)</string>
    <string name="search_for_text_in_multiple_documents">एकाधिक दस्तावेज़ों में टेक्स्ट खोजें</string>
    <string name="search_in_the_subfolders">सबफ़ोल्डर्स में खोजें</string>
    <string name="stop">रुकें</string>
@@ -57,12 +56,8 @@
    <string name="version">संस्करण</string>
    <string name="licence_gnu_gpl_v3_0">लाइसेंस: जीएनयू जीपीएल v3.0</string>
    <string name="licenses_for_libraries">पुस्तकालयों के लिए लाइसेंस</string>
-   <string name="autor_ivan_ivanenko">लेखक: इवान Ivanenko</string>
-   <string name="support">समर्थन</string>
    <string name="web">वेब</string>
-   <string name="beta_version">बीटा संस्करण</string>
    <string name="archive">संग्रह</string>
-   <string name="rate_pdf_reader1">आपकी प्रतिक्रिया के बारे में है और यह हमारे लिए बहुत महत्वपूर्ण है गूगल प्ले पर हमें कृपया दर</string>
    <string name="___PREFERENCES___SECTION___"></string>
    <string name="formatted_text">प्रारूपित पाठ (छद्म ग्राफिक्स)</string>
    <string name="continuous_text">निरंतर पाठ (कोई लाइन ब्रेक नहीं)</string>
@@ -227,9 +222,7 @@
    <string name="restore_defaults_full">क्या आप डिफ़ॉल्ट मान को पुनर्स्थापित करना चाहते हैं?</string>
    <string name="send_file_to">करने के लिए फ़ाइल भेजें</string>
    <string name="apply_a_new_screen_orientation_">एक नए स्क्रीन अभिविन्यास लागू करें?</string>
-   <string name="send_mail">मेल भेजे</string>
    <string name="do_you_want_to_clear_everything_">क्या आप सब कुछ साफ़ करना चाहते हैं?</string>
-   <string name="new_beta_version_available">नया बीटा संस्करण उपलब्ध है</string>
    <string name="___NOTIFICATION___SECTION___"></string>
    <string name="fail">असफल</string>
    <string name="success">सफलता</string>
@@ -238,7 +231,6 @@
    <string name="this_directory_is_already_in_the_list">इस निर्देशिका में सूची में पहले से ही है</string>
    <string name="you_neet_to_apply_the_new_settings">आपको नई सेटिंग लागू करने की आवश्यकता है</string>
    <string name="block_page_movement_horizontally">ब्लॉक पृष्ठ आंदोलन क्षैतिज रूप से</string>
-   <string name="there_are_no_email_applications_installed_">ईमेल आवेदन स्थापित नहीं।</string>
    <string name="file_not_found">फाइल नहीं मिली</string>
    <string name="you_need_grant_permission5">इस ऐप को आपकी सभी पुस्तकों को खोजने और प्रदर्शित करने के लिए आपकी अनुमति की आवश्यकता है।</string>
    <string name="remind_msg">कृपया अपनी आँखों के लिए एक ब्रेक ले लो और थोड़ा आराम करो।</string>
@@ -357,7 +349,6 @@
    <string name="on">पर</string>
    <string name="open_in_browser">ब्राउज़र में खोलें</string>
    <string name="press_color_to_apply">लागू करने के लिए रंग पर प्रेस</string>
-   <string name="pro_pdf_description_ads_free">विज्ञापन के बिना कार्यक्रम</string>
    <string name="rotate">घुमाएँ</string>
    <string name="split_pages_in_two">विभाजन पेज</string>
    <string name="save_changes">परिवर्तनों को सुरक्षित करें?</string>
@@ -378,17 +369,13 @@
    <string name="enable_vibration_for_some_actions">कुछ कार्यों के लिए कंपन सक्षम करें</string>
    <string name="image">छवि</string>
    <string name="transparency">ट्रांसपेरेंसी</string>
-   <string name="write_feedback">प्रतिक्रिया लिखें</string>
    <string name="clear_all_marked">स्पष्ट सभी चिह्नित</string>
    <string name="application_cannot_open_the_book">आवेदन किताब नहीं खोल सकता</string>
    <string name="musician">संगीतकार</string>
-   <string name="banner_slogan_LIRBI_READER">सभी पुस्तकों को पढ़ने के लिए विश्वसनीय और पेशेवर कार्यक्रम</string>
-   <string name="banner_slogan_PRO_LIRBI_READER_1">सबसे अच्छा पाठक कार्यक्रम का भुगतान किया संस्करण</string>
    <string name="banner_slogan_EPUB_READER">इलेक्ट्रॉनिक किताबें पढ़ने के लिए सबसे सुविधाजनक पाठक</string>
    <string name="banner_slogan_PDF_READER">इलेक्ट्रॉनिक दस्तावेजों को पढ़ने के लिए सबसे सुविधाजनक "पीडीएफ रीडर"</string>
    <string name="books">पुस्तकें</string>
    <string name="reading_out_loud">ज़ोर से पढ़ना</string>
-   <string name="librera_pro_no_ads_leading_book_reader_and_pdf">लिब्रेरा प्रो (कोई विज्ञापन नहीं) प्रमुख पुस्तक रीडर और पीडीएफ</string>
    <string name="custom_text">प्रचलित पाठ</string>
    <string name="cd_search_books_in_the_library">लाइब्रेरी में पुस्तकें खोजें</string>
    <string name="cd_clear_search_reasult">खोज रिसाल्ट साफ़ करें</string>
@@ -438,7 +425,6 @@
    <string name="link_color">लिंक रंग</string>
    <string name="show_battery_percentage">बैटरी का प्रतिशत दिखाएं</string>
    <string name="show_current_time">वर्तमान समय दिखाएं</string>
-   <string name="telegram_channel">टेलीग्राम चैनल</string>
    <string name="zoom_in_out_using_the_volume_keys">वॉल्यूम कुंजियों का उपयोग करके ज़ूम इन / आउट करें</string>
    <string name="tag">टैग</string>
    <string name="no_tag">कोई टैग नहीं</string>
@@ -465,7 +451,6 @@
    <string name="crop_borders_symmetrically">सीमाओं को सममित रूप से क्रॉप करें</string>
    <string name="displaying_the_author_and_title_of_the_pdf_book_from_the_meta_tags">मेटा टैग से पीडीएफ पुस्तक के लेखक और शीर्षक को प्रदर्शित करना</string>
    <string name="meta_tags">मेटा टैग</string>
-   <string name="librera_pro">Librera PRO लें — बिना विज्ञापन, और यह इस ऐप के विज्ञापन भी हटा देता है</string>
    <string name="annotation">टिप्पणी</string>
    <string name="book">किताब</string>
    <string name="information">जानकारी</string>
@@ -478,7 +463,7 @@
    <string name="cloud_not_connected">क्लाउड कनेक्ट नहीं है</string>
    <string name="cloud_sync_folder">क्लाउड सिंक फ़ोल्डर</string>
    <string name="clouds">बादल</string>
-   <string name="librera_cloud">Yggdrasil बादल</string>
+   <string name="yggdrasil_cloud">Yggdrasil बादल</string>
    <string name="hide_search_bar">खोज बार छुपाएं</string>
    <string name="show_search_bar">खोज बार दिखाएं</string>
    <string name="never">कभी नहीँ</string>
@@ -498,14 +483,11 @@
    <string name="slider_scale">स्लाइडर पैमाने</string>
    <string name="chapter_format">अध्याय प्रारूप</string>
    <string name="play_a_music_file">एक संगीत फ़ाइल चलाएं</string>
-   <string name="rate_app">एप्प का मूल्यांकन</string>
    <string name="reset">रीसेट</string>
    <string name="status_bar_location">स्टेटस बार स्थान</string>
    <string name="add_to_bookmark">बुकमार्क्स में जोड़ें</string>
    <string name="fast_reading">फास्ट रीडिंग (आरएसवीपी)</string>
    <string name="minimum_line_length">न्यूनतम लाइन लंबाई (सीपीएल)</string>
-   <string name="ask_rate_us1">अगर आपको यह एप्लिकेशन पसंद है, तो कृपया Google Play पर हमें रेट करें और समीक्षा करें। धन्यवाद!</string>
-   <string name="message">संदेश</string>
    <string name="exit_application">छोड़ने के लिए प्रार्थनापत्र</string>
    <string name="exit_application_question">छोड़ने के लिए प्रार्थनापत्र?</string>
    <string name="open_folder_as_a_book">एक पुस्तक के रूप में फ़ोल्डर खोलें</string>
@@ -685,14 +667,13 @@
    <string name="single_tap">सिंगल टैप</string>
    <string name="long_tap">लंबा टैप</string>
    <string name="select_mode">मोड का चयन करें</string>
-   <string name="msg_migration">अपने डेटा को माइग्रेट करने के लिए [Librera] डायरेक्टरी को किसी अन्य डिवाइस पर स्थानांतरित करें।</string>
-   <string name="msg_sync">गूगल ड्राइव या तृतीय-पक्ष ऐप्स के माध्यम से [Librera] फ़ोल्डर को अन्य उपकरणों के साथ सिंक्रनाइज़ करें।</string>
+   <string name="msg_migration">अपने डेटा को माइग्रेट करने के लिए [Yggdrasil] डायरेक्टरी को किसी अन्य डिवाइस पर स्थानांतरित करें।</string>
+   <string name="msg_sync">गूगल ड्राइव या तृतीय-पक्ष ऐप्स के माध्यम से [Yggdrasil] फ़ोल्डर को अन्य उपकरणों के साथ सिंक्रनाइज़ करें।</string>
    <string name="display_alert_if_cropping_is_on">क्रॉपिंग चालू होने पर अलर्ट प्रदर्शित करें</string>
    <string name="scan_for_new_books_at_launch">लॉन्च के समय नई किताबों की तलाश करें</string>
    <string name="show_contrast_and_brightness_button">कंट्रास्ट और ब्राइटनेस बटन दिखाएँ</string>
    <string name="text_and_background_color">पाठ और पृष्ठभूमि का रंग</string>
    <string name="library_folders">लाइब्रेरी फ़ोल्डर</string>
    <string name="watch">देखें</string>
-   <string name="librerax_not_installed">LibreraX इंस्टॉल नहीं है। इसे डाउनलोड और इंस्टॉल करें, फिर किताब दोबारा खोलें।</string>
    <string name="remove_library_folder">इस फ़ोल्डर को लाइब्रेरी से हटाएँ? इसमें मौजूद फ़ाइलें डिलीट नहीं होंगी।</string>
 </resources>

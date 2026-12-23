@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-    namespace = "mobi.librera.libReflow"
+    namespace = "mobi.yggdrasil.libReflow"
 
     compileSdk = libs.versions.compileSdk.get().toInt()
 

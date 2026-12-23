@@ -21,7 +21,7 @@ import com.foobnix.pdf.info.model.AnnotationType;
 import com.foobnix.pdf.info.view.MyProgressDialog;
 import com.foobnix.pdf.info.wrapper.DocumentController;
 import com.foobnix.sys.ImageExtractor;
-import com.foobnix.sys.LibreraAppGlideModule;
+import com.foobnix.sys.YggdrasilAppGlideModule;
 
 import org.ebookdroid.BookType;
 import org.ebookdroid.core.codec.Annotation;
@@ -175,7 +175,7 @@ public final class RemoveHighlights {
                 Toast.makeText(a, a.getString(R.string.remove_highlights_done, removed), Toast.LENGTH_LONG).show();
                 if (removed > 0 && !a.isFinishing()) {
                     // a page already made would show the old marks (see F-002, "Redrawing a page")
-                    LibreraAppGlideModule.forgetLastPage();
+                    YggdrasilAppGlideModule.forgetLastPage();
                     IMG.clearMemoryCache();
                     dc.restartActivity();
                 }

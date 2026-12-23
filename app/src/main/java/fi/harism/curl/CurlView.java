@@ -1,6 +1,6 @@
 /*
    Copyright 2012 Harri Smatt
-   Modified 2026 for Librera: one-page mode only, driven by calls from the reader instead of its
+   Modified 2026 for Yggdrasil: one-page mode only, driven by calls from the reader instead of its
    own touch listener, all mesh work on the GL thread, hosted in a TextureView.
 
    Licensed under the Apache License, Version 2.0 (the "License");

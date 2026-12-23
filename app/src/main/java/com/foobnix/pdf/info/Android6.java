@@ -100,9 +100,6 @@ public class Android6 {
             }
         } else {
             //hide dialog for all apps
-//            if (checkWhatIsNew && !AppsConfig.IS_FDROID) {
-//                AndroidWhatsNew.checkWhatsNew(a);
-//            }
             AppProfile.init(a);
            //FontExtractor.extractFonts(a);
 

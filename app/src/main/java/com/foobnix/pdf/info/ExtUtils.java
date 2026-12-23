@@ -44,7 +44,7 @@ import androidx.fragment.app.FragmentActivity;
 import com.bumptech.glide.Glide;
 import com.bumptech.glide.request.target.CustomTarget;
 import com.bumptech.glide.request.transition.Transition;
-import com.foobnix.LibreraApp;
+import com.foobnix.YggdrasilApp;
 import com.foobnix.android.utils.Apps;
 import com.foobnix.android.utils.Dips;
 import com.foobnix.android.utils.Intents;
@@ -58,7 +58,6 @@ import com.foobnix.dao2.FileMeta;
 import com.foobnix.ext.CacheZipUtils;
 import com.foobnix.ext.CbzCbrExtractor;
 import com.foobnix.ext.Fb2Extractor;
-import com.foobnix.librerax.LibreraX;
 import com.foobnix.model.AppBookmark;
 import com.foobnix.model.AppProfile;
 import com.foobnix.model.AppSP;
@@ -733,7 +732,7 @@ public class ExtUtils {
 
     public static String readableFileSize(long size) {
         if (true) {
-            return Formatter.formatFileSize(LibreraApp.context, size).replace(" ", "");
+            return Formatter.formatFileSize(YggdrasilApp.context, size).replace(" ", "");
         }
         if (size <= 0) {
             return "0";
@@ -799,8 +798,6 @@ public class ExtUtils {
         final TextView vertical = (TextView) view.findViewById(R.id.vertical);
         final TextView horizontal = (TextView) view.findViewById(R.id.horizontal);
         final TextView music = (TextView) view.findViewById(R.id.music);
-        final TextView librerax = (TextView) view.findViewById(R.id.librerax);
-        librerax.setText("Ⓧ " + c.getString(R.string.librerax));
 
         final EditText verticalEdit = (EditText) view.findViewById(R.id.verticalEdit);
         final EditText horizontalEdit = (EditText) view.findViewById(R.id.horizontalEdit);
@@ -929,15 +926,6 @@ public class ExtUtils {
             }
         });
 
-        librerax.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) {
-                dialog.dismiss();
-                LibreraX.rememberView();
-                AppSP.get().readingMode = AppState.READING_MODE_LIBRERAX;
-                showDocumentWithoutDialog(c, file, null);
-            }
-        });
-
         if (Dips.isEInk()) {
             view.findViewById(R.id.music).setVisibility(View.GONE);
         }
@@ -956,6 +944,11 @@ public class ExtUtils {
         });
 
         return true;
+    }
+
+    /** The screen the reading mode in use opens a book in. */
+    public static Class<?> readerClass() {
+        return AppSP.get().readingMode == AppState.READING_MODE_BOOK ? HorizontalViewActivity.class : VerticalViewActivity.class;
     }
 
     public static void showDocumentWithoutDialog(final Context c, final File file, String playlist) {
@@ -990,12 +983,6 @@ public class ExtUtils {
             return;
         }
         LOG.d("showDocumentWithoutDialog2", uri.getPath(), percent, playlist);
-
-        if (AppSP.get().readingMode == AppState.READING_MODE_LIBRERAX && TxtUtils.isEmpty(playlist)
-                && !uri.getPath().endsWith(Playlists.L_PLAYLIST)) {
-            LibreraX.open(c, uri, percent, TxtUtils.isNotEmpty(bookmarkPageText) ? bookmarkPageText : bookmarkText);
-            return;
-        }
 
         if (AppSP.get().readingMode == AppState.READING_MODE_BOOK) {
             openHorizontalView(c, uri, percent, playlist, bookmarkText, bookmarkPageText);
@@ -1206,7 +1193,7 @@ public class ExtUtils {
         }
         // Bitmap imageBitmap = ImageLoader.getInstance().loadImageSync(pageUrl, IMG.ExportOptions);
 
-        Glide.with(LibreraApp.context).asBitmap().load(pageUrl).into(new CustomTarget<Bitmap>() {
+        Glide.with(YggdrasilApp.context).asBitmap().load(pageUrl).into(new CustomTarget<Bitmap>() {
             @Override
             public void onResourceReady(@NonNull Bitmap imageBitmap, @Nullable Transition<? super Bitmap> transition) {
                 try {

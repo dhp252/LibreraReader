@@ -35,7 +35,7 @@ public class MarkdownExportTest {
                 + "author: \"Daniel Kahneman\"\n"
                 + "file: \"tfs.epub\"\n"
                 + "exported: 2026-10-18\n"
-                + "tags: [book, librera]\n"
+                + "tags: [book, yggdrasil]\n"
                 + "---\n"
                 + "# Thinking, Fast and Slow\n"
                 + "Daniel Kahneman\n"

@@ -5,20 +5,17 @@ import java.util.List;
 
 /**
  * Pure rules of the app's folders on the device (no Android types, tested on the JVM):
- * the rename of the default folders from "Librera" to "Yggdrasil" and the path rewriting that
+ * the rename of the default folders from their old name to "Yggdrasil" and the path rewriting that
  * goes with it, the choice of a profile on a first run, the device-only paths no sync carries,
  * and the names of cover thumbnails.
  * <p>
- * The folders: the root ({@code <storage>/Yggdrasil}, before {@code <storage>/Librera}) holds
+ * The folders ({@link OldNames#FOLDER} before): the root ({@code <storage>/Yggdrasil}) holds
  * {@code profile.<name>/}, {@code Books/}, {@code Fonts/}, {@code thumbnails/}; the downloads
- * folder ({@code Download/Yggdrasil}, before {@code Download/Librera}) holds Cache, TTS, Backup,
- * the books downloaded from catalogues and the {@code Librera.Cloud-*} folders (those keep their
- * names: Dropbox and Google Drive sync use them).
+ * folder ({@code Download/Yggdrasil}) holds Cache, TTS, Backup, the books downloaded from
+ * catalogues and the {@code Yggdrasil.Cloud-*} folders.
  */
 public final class StoragePaths {
 
-    /** The default folder name before the rebrand. */
-    public static final String OLD_NAME = "Librera";
     /** The default folder name, for root and downloads. */
     public static final String NEW_NAME = "Yggdrasil";
     /** In a profile folder: files of this device only (secrets), never synced or zipped. */
@@ -48,7 +45,7 @@ public final class StoragePaths {
 
     /**
      * The path moved from {@code oldRoot} to {@code newRoot}, when it is that folder or below it;
-     * any other path (one the user chose elsewhere, "/x/LibreraBooks") as it is.
+     * any other path (one the user chose elsewhere, "/x/YggdrasilBooks") as it is.
      */
     public static String rewrite(String path, String oldRoot, String newRoot) {
         if (path == null || oldRoot == null || newRoot == null || oldRoot.isEmpty()) {
@@ -65,7 +62,7 @@ public final class StoragePaths {
 
     /**
      * Every path inside a text (a settings or list JSON file) that is {@code oldRoot} or below it,
-     * moved to {@code newRoot}. A path only starting like it ("/x/Librera2", "/x/Librera.txt")
+     * moved to {@code newRoot}. A path only starting like it ("/x/Old2", "/x/Old.txt")
      * stays. JSON may write "/" as "\/": both spellings are found.
      */
     public static String rewriteText(String text, String oldRoot, String newRoot) {
@@ -165,7 +162,7 @@ public final class StoragePaths {
      * The profile to offer in place of the one in use, once a sync brought other profiles to the
      * device: the one that holds the most data, when that is more than the profile in use holds.
      * A new device starts in an empty default profile ("Yggdrasil") while the reader's AI results,
-     * positions and bookmarks arrive in the profile the other devices use ("Librera"); when this
+     * positions and bookmarks arrive in the profile the other devices use; when this
      * device last used a profile says nothing then (it only ever used the one it started in), so
      * unlike {@link #pick} only the data counts. Null when the profile in use holds as much as
      * any other, or there is no other.

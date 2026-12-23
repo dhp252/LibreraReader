@@ -7,7 +7,7 @@ import android.util.Base64;
 import com.BaseExtractor;
 import com.bumptech.glide.Glide;
 import com.bumptech.glide.load.engine.DiskCacheStrategy;
-import com.foobnix.LibreraApp;
+import com.foobnix.YggdrasilApp;
 import com.foobnix.android.utils.LOG;
 import com.foobnix.android.utils.TxtUtils;
 import com.foobnix.hypen.HypenUtils;
@@ -332,8 +332,8 @@ public class Fb2Extractor extends BaseExtractor {
                 String uri = line.substring(i1 + imgScr.length(), i2);
                 LOG.d("remote-image-url", uri);
 
-                Glide.with(LibreraApp.context).asFile().load(uri).diskCacheStrategy(DiskCacheStrategy.AUTOMATIC).submit().get();
-                Bitmap submit = Glide.with(LibreraApp.context).asBitmap().diskCacheStrategy(DiskCacheStrategy.AUTOMATIC).load(uri).submit().get();
+                Glide.with(YggdrasilApp.context).asFile().load(uri).diskCacheStrategy(DiskCacheStrategy.AUTOMATIC).submit().get();
+                Bitmap submit = Glide.with(YggdrasilApp.context).asBitmap().diskCacheStrategy(DiskCacheStrategy.AUTOMATIC).load(uri).submit().get();
 
 
                 ByteArrayOutputStream stream = new ByteArrayOutputStream();
@@ -725,7 +725,7 @@ public class Fb2Extractor extends BaseExtractor {
         }
         try {
             {
-                InputStream xmlStream = LibreraApp.context.getAssets().open("union_genres_ru_1.xml");
+                InputStream xmlStream = YggdrasilApp.context.getAssets().open("union_genres_ru_1.xml");
                 XmlPullParser xpp = XmlParser.buildPullParser();
                 xpp.setInput(xmlStream, "UTF-8");
 
@@ -744,7 +744,7 @@ public class Fb2Extractor extends BaseExtractor {
                 xmlStream.close();
             }
             {
-                InputStream xmlStream = LibreraApp.context.getAssets().open("union_genres_ru_2.xml");
+                InputStream xmlStream = YggdrasilApp.context.getAssets().open("union_genres_ru_2.xml");
                 XmlPullParser xpp = XmlParser.buildPullParser();
                 xpp.setInput(xmlStream, "UTF-8");
 

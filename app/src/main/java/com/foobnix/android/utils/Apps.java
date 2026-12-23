@@ -98,28 +98,6 @@ public class Apps {
         c.startActivity(startMain);
     }
 
-    public static void onCrashEmail(Context c, String msg, String title) {
-        final Intent emailIntent = new Intent(android.content.Intent.ACTION_SEND);
-
-        String string = c.getResources()
-                         .getString(R.string.my_email)
-                         .replace("<u>", "")
-                         .replace("</u>", "");
-        final String aEmailList[] = {string};
-        emailIntent.putExtra(android.content.Intent.EXTRA_EMAIL, aEmailList);
-        emailIntent.putExtra(android.content.Intent.EXTRA_SUBJECT,
-                getApplicationName(c) + " " + Apps.getVersionName(c) + " Crash report");
-        emailIntent.setType("plain/text");
-        emailIntent.putExtra(android.content.Intent.EXTRA_TEXT, msg);
-
-        try {
-            c.startActivity(Intent.createChooser(emailIntent, title));
-        } catch (android.content.ActivityNotFoundException ex) {
-            Toast.makeText(c, R.string.there_are_no_email_applications_installed_, Toast.LENGTH_SHORT)
-                 .show();
-        }
-    }
-
     public static String getMetaData(Context context, String name) {
         try {
             if (context == null || context.getPackageName() == null || //

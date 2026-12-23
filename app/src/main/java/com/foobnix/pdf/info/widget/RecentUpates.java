@@ -20,7 +20,7 @@ import com.bumptech.glide.request.transition.Transition;
 import com.foobnix.android.utils.LOG;
 import com.foobnix.android.utils.TxtUtils;
 import com.foobnix.dao2.FileMeta;
-import com.foobnix.librerax.LibreraX;
+import com.foobnix.pdf.info.ExtUtils;
 import com.foobnix.model.AppProfile;
 import com.foobnix.model.AppSP;
 import com.foobnix.model.AppState;
@@ -31,7 +31,7 @@ import com.foobnix.sys.ImageExtractor;
 import com.foobnix.tts.TTSActivity;
 import com.foobnix.ui2.AppDB;
 
-import com.foobnix.LibreraApp;
+import com.foobnix.YggdrasilApp;
 import org.ebookdroid.ui.viewer.VerticalViewActivity;
 
 import java.io.File;
@@ -41,7 +41,7 @@ public class RecentUpates {
 
     @TargetApi(25)
     public static void updateAll() {
-        Context c = LibreraApp.context;
+        Context c = YggdrasilApp.context;
         if (c == null) {
             return;
         }
@@ -86,7 +86,7 @@ public class RecentUpates {
                         public void onResourceReady(@NonNull Bitmap image, @Nullable Transition<? super Bitmap> transition) {
 
 
-                            Intent lastBookIntent = new Intent(c, LibreraX.readerClass());
+                            Intent lastBookIntent = new Intent(c, ExtUtils.readerClass());
                             lastBookIntent.setAction(Intent.ACTION_VIEW);
 
                             lastBookIntent.setData(Uri.fromFile(bookFile));

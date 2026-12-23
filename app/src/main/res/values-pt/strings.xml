@@ -32,7 +32,6 @@
    <string name="display_all_file_types_in_folders">Mostrar todos os tipos de arquivos</string>
    <string name="show_the_dialog_what_is_new_for_updates">Mostrar novidades após atualização</string>
    <string name="what_is_new_in">O que há de novo em</string>
-   <string name="full_list_of_changes_with_images_web_pdf_">Baixar a lista completa de modificações com imagens (web, PDF)</string>
    <string name="search_for_text_in_multiple_documents">Buscar texto em vários documentos</string>
    <string name="search_in_the_subfolders">Buscar nas subpastas</string>
    <string name="stop">Parar</string>
@@ -57,12 +56,8 @@
    <string name="version">Versão</string>
    <string name="licence_gnu_gpl_v3_0">Licença: GNU GPL v3.0</string>
    <string name="licenses_for_libraries">Licenças de bibliotecas</string>
-   <string name="autor_ivan_ivanenko">Autor: Ivan Ivanenko</string>
-   <string name="support">Apoie este app</string>
    <string name="web">Página inicial</string>
-   <string name="beta_version">Versão beta</string>
    <string name="archive">Arquivo</string>
-   <string name="rate_pdf_reader1">Por favor, envie seu feedback e avalie nosso app no Google Play: isso é muito importante para futuro desenvolvimento</string>
    <string name="___PREFERENCES___SECTION___"></string>
    <string name="formatted_text">Texto formatado (pseudo-gráficos)</string>
    <string name="continuous_text">Texto contínuo (sem intervalo de linha)</string>
@@ -227,9 +222,7 @@
    <string name="restore_defaults_full">Deseja restaurar os valores padrão?</string>
    <string name="send_file_to">Enviar arquivo para</string>
    <string name="apply_a_new_screen_orientation_">Aplicar uma nova orientação da tela?</string>
-   <string name="send_mail">Enviar email</string>
    <string name="do_you_want_to_clear_everything_">Você quer limpar tudo?</string>
-   <string name="new_beta_version_available">Nova versão beta disponível</string>
    <string name="___NOTIFICATION___SECTION___"></string>
    <string name="fail">Erro</string>
    <string name="success">Sucesso</string>
@@ -238,7 +231,6 @@
    <string name="this_directory_is_already_in_the_list">Esta pasta já está na lista</string>
    <string name="you_neet_to_apply_the_new_settings">Você quer aplicar as novas configurações?</string>
    <string name="block_page_movement_horizontally">Não é permitido deslizar horizontalmente</string>
-   <string name="there_are_no_email_applications_installed_">Nenhum app de e-mail está instalado.</string>
    <string name="file_not_found">Arquivo não encontrado</string>
    <string name="you_need_grant_permission5">O aplicativo precisa da sua permissão para encontrar e exibir todos os seus livros.</string>
    <string name="remind_msg">Por favor, faça uma pausa para que seus olhos podem descansar um pouco.</string>
@@ -357,7 +349,6 @@
    <string name="on">Ligado</string>
    <string name="open_in_browser">Abrir no navegador</string>
    <string name="press_color_to_apply">Clique na cor para aplicar</string>
-   <string name="pro_pdf_description_ads_free">App sem anúncios</string>
    <string name="rotate">Girar</string>
    <string name="split_pages_in_two">Dividir página</string>
    <string name="save_changes">Salvar alterações?</string>
@@ -378,17 +369,13 @@
    <string name="enable_vibration_for_some_actions">Ativar vibração para algumas ações</string>
    <string name="image">Imagem</string>
    <string name="transparency">Transparência</string>
-   <string name="write_feedback">Avaliar</string>
    <string name="clear_all_marked">Limpar marcados</string>
    <string name="application_cannot_open_the_book">O app não pode abrir este livro</string>
    <string name="musician">Músico</string>
-   <string name="banner_slogan_LIRBI_READER">O app estável e profissional para a leitura de todos os livros</string>
-   <string name="banner_slogan_PRO_LIRBI_READER_1">A versão paga do melhor app de leitura de ebook</string>
    <string name="banner_slogan_EPUB_READER">O leitor mais conveniente para ler livros eletrônicos</string>
    <string name="banner_slogan_PDF_READER">O mais conveniente leitor de PDF e documentos electrónicos</string>
    <string name="books">Livros</string>
    <string name="reading_out_loud">Leitura em voz alta</string>
-   <string name="librera_pro_no_ads_leading_book_reader_and_pdf">Librera PRO (sem anúncios): Leitor de livros e PDF</string>
    <string name="custom_text">Título personalizado</string>
    <string name="cd_search_books_in_the_library">Buscar livros na biblioteca</string>
    <string name="cd_clear_search_reasult">Limpar resultados da busca</string>
@@ -438,7 +425,6 @@
    <string name="link_color">Cor do link</string>
    <string name="show_battery_percentage">Mostrar porcentagem da bateria</string>
    <string name="show_current_time">Mostrar hora atual</string>
-   <string name="telegram_channel">Canal no Telegram</string>
    <string name="zoom_in_out_using_the_volume_keys">Aumentar ou diminuir zoom via botões de volume</string>
    <string name="tag">Etiquetar</string>
    <string name="no_tag">Nenhuma etiqueta</string>
@@ -465,7 +451,6 @@
    <string name="crop_borders_symmetrically">Cortar bordas simetricamente</string>
    <string name="displaying_the_author_and_title_of_the_pdf_book_from_the_meta_tags">Mostrar autor e título de metadados (PDF)</string>
    <string name="meta_tags">Metadados</string>
-   <string name="librera_pro">Obtenha o Librera PRO — sem anúncios, e também remove os anúncios deste aplicativo</string>
    <string name="annotation">Anotação</string>
    <string name="book">Livro</string>
    <string name="information">Informação</string>
@@ -478,7 +463,7 @@
    <string name="cloud_not_connected">Nuvem não conectada</string>
    <string name="cloud_sync_folder">Pasta de sincronização na nuvem</string>
    <string name="clouds">Nuvens</string>
-   <string name="librera_cloud">Nuvem de Yggdrasil</string>
+   <string name="yggdrasil_cloud">Nuvem de Yggdrasil</string>
    <string name="hide_search_bar">Ocultar barra de busca</string>
    <string name="show_search_bar">Mostrar barra de busca</string>
    <string name="never">Nunca</string>
@@ -498,14 +483,11 @@
    <string name="slider_scale">Escala deslizante</string>
    <string name="chapter_format">Formato de capítulo</string>
    <string name="play_a_music_file">Tocar um arquivo de música</string>
-   <string name="rate_app">Avaliar o app</string>
    <string name="reset">Restaurar</string>
    <string name="status_bar_location">Localização da barra de status</string>
    <string name="add_to_bookmark">Adicionar aos marcadores</string>
    <string name="fast_reading">Leitura rápida (RSVP)</string>
    <string name="minimum_line_length">Comprimento mínimo da linha (CPL)</string>
-   <string name="ask_rate_us1">Se você gosta deste app, por favor, avalie e deixa um comentário no Google Play. Obrigado!</string>
-   <string name="message">Mensagem</string>
    <string name="exit_application">Sair do app</string>
    <string name="exit_application_question">Sair do app?</string>
    <string name="open_folder_as_a_book">Abra a pasta como um livro</string>
@@ -685,14 +667,13 @@
    <string name="single_tap">Toque único</string>
    <string name="long_tap">Toque longo</string>
    <string name="select_mode">Selecionar modo</string>
-   <string name="msg_migration">Transfira o diretório [Librera] para outro dispositivo para migrar seus dados.</string>
-   <string name="msg_sync">Sincronize a pasta [Librera] com outros dispositivos via Google Drive ou aplicativos de terceiros.</string>
+   <string name="msg_migration">Transfira o diretório [Yggdrasil] para outro dispositivo para migrar seus dados.</string>
+   <string name="msg_sync">Sincronize a pasta [Yggdrasil] com outros dispositivos via Google Drive ou aplicativos de terceiros.</string>
    <string name="display_alert_if_cropping_is_on">Exibir alerta se o recorte estiver ativado</string>
    <string name="scan_for_new_books_at_launch">Procure por novos livros no lançamento.</string>
    <string name="show_contrast_and_brightness_button">Botão de exibição de contraste e brilho</string>
    <string name="text_and_background_color">Cor do texto e do fundo</string>
    <string name="library_folders">Pastas da biblioteca</string>
    <string name="watch">Assistir</string>
-   <string name="librerax_not_installed">O LibreraX não está instalado. Baixe e instale-o e abra o livro novamente.</string>
    <string name="remove_library_folder">Remover esta pasta da biblioteca? Os arquivos nela não serão excluídos.</string>
 </resources>

@@ -32,7 +32,6 @@
    <string name="display_all_file_types_in_folders">Näytä kaikki tiedostot</string>
    <string name="show_the_dialog_what_is_new_for_updates">Näytä päivitysten jälkeen tieto päivitetyistä ominaisuuksista</string>
    <string name="what_is_new_in">Mitä uutta</string>
-   <string name="full_list_of_changes_with_images_web_pdf_">Täydellinen luettelo muutoksista (PDF-tiedostona)</string>
    <string name="search_for_text_in_multiple_documents">Etsi tekstiä useista asiakirjoista</string>
    <string name="search_in_the_subfolders">Hae myös alikansioista</string>
    <string name="stop">Pysäytä</string>
@@ -57,12 +56,8 @@
    <string name="version">Versio</string>
    <string name="licence_gnu_gpl_v3_0">Lisenssi: GNU GPL v3.0</string>
    <string name="licenses_for_libraries">Kirjastojen lisenssit</string>
-   <string name="autor_ivan_ivanenko">Kehittäjä: Ivan Ivanenko</string>
-   <string name="support">Tuki</string>
    <string name="web">Sivusto</string>
-   <string name="beta_version">Beta-versio</string>
    <string name="archive">Arkisto</string>
-   <string name="rate_pdf_reader1">Kirjoita palautetta ja arvioi Google Playssa, se on meille erittäin tärkeätä</string>
    <string name="___PREFERENCES___SECTION___"></string>
    <string name="formatted_text">Muotoiltu teksti (pseudografiikka)</string>
    <string name="continuous_text">Jatkuva teksti (ei rivinvaihtoja)</string>
@@ -227,9 +222,7 @@
    <string name="restore_defaults_full">Palautetaanko oletusasetukset?</string>
    <string name="send_file_to">Lähetä tiedosto...</string>
    <string name="apply_a_new_screen_orientation_">Otetaanko uusi näytön kierto käyttöön?</string>
-   <string name="send_mail">Lähetä sähköpostia</string>
    <string name="do_you_want_to_clear_everything_">Haluatko tyhjentää kaiken?</string>
-   <string name="new_beta_version_available">Uusi beta-versio saatavilla</string>
    <string name="___NOTIFICATION___SECTION___"></string>
    <string name="fail">Virhe</string>
    <string name="success">Valmis</string>
@@ -238,7 +231,6 @@
    <string name="this_directory_is_already_in_the_list">Tämä luettelo on jo listattuna</string>
    <string name="you_neet_to_apply_the_new_settings">Ota uudet asetukset vielä käyttöön</string>
    <string name="block_page_movement_horizontally">Lukittu: sivun raahaaminen on pois käytöstä</string>
-   <string name="there_are_no_email_applications_installed_">Sähköpostisovellusta ei ole asennettuna.</string>
    <string name="file_not_found">Tiedostoa ei löytynyt</string>
    <string name="you_need_grant_permission5">Sovellus tarvitsee lupasi kaikkien kirjojen löytämiseen ja näyttämiseen.</string>
    <string name="remind_msg">Pidä tauko ja lepuuta hetki silmiäsi!</string>
@@ -357,7 +349,6 @@
    <string name="on">Päällä</string>
    <string name="open_in_browser">Avaa selaimessa</string>
    <string name="press_color_to_apply">Valitse väri</string>
-   <string name="pro_pdf_description_ads_free">Sovellus ilman mainoksia</string>
    <string name="rotate">Kierrä</string>
    <string name="split_pages_in_two">Jaa sivu</string>
    <string name="save_changes">Tallennataanko muutokset?</string>
@@ -378,17 +369,13 @@
    <string name="enable_vibration_for_some_actions">Käytä värinää osassa toimintoja</string>
    <string name="image">Kuva</string>
    <string name="transparency">Läpinäkyvyys</string>
-   <string name="write_feedback">Palaute</string>
    <string name="clear_all_marked">Tyhjennä kaikki merkityt</string>
    <string name="application_cannot_open_the_book">Kirjaa ei voida avata</string>
    <string name="musician">Muusikko</string>
-   <string name="banner_slogan_LIRBI_READER">Luotettava sovellus täynnä toimintoja, kaikkien e-kirjojen lukuun</string>
-   <string name="banner_slogan_PRO_LIRBI_READER_1">Maksettu versio parhaimmasta Android-laitteiden e-kirjojen lukuohjelmasta</string>
    <string name="banner_slogan_EPUB_READER">Kätevin ja mukautettavin e-kirjojen lukusovellus</string>
    <string name="banner_slogan_PDF_READER">Helppokäyttöisin PDF- ja DjVu-asiakirjojen lukija</string>
    <string name="books">Kirjat</string>
    <string name="reading_out_loud">TTS-lukeminen</string>
-   <string name="librera_pro_no_ads_leading_book_reader_and_pdf">Librera PRO (ei mainoksia): Johtava ePUB- ja PDF-lukija</string>
    <string name="custom_text">Otsikko</string>
    <string name="cd_search_books_in_the_library">Hae kirjoja kirjastosta</string>
    <string name="cd_clear_search_reasult">Tyhjennä hakutulokset</string>
@@ -438,7 +425,6 @@
    <string name="link_color">Linkin väri</string>
    <string name="show_battery_percentage">Näytä akku prosentteina</string>
    <string name="show_current_time">Näytä kello</string>
-   <string name="telegram_channel">Telegram-kanava</string>
    <string name="zoom_in_out_using_the_volume_keys">Suurenna / pienennä äänenvoimakkuusnäppäimillä</string>
    <string name="tag">Tunniste</string>
    <string name="no_tag">Ei tunnisteita</string>
@@ -465,7 +451,6 @@
    <string name="crop_borders_symmetrically">Rajaa reunukset symmetrisesti</string>
    <string name="displaying_the_author_and_title_of_the_pdf_book_from_the_meta_tags">Hae tekijöiden tiedot ja kirjan otsikot PDF-tiedoston metatiedoista</string>
    <string name="meta_tags">Metatunnisteet</string>
-   <string name="librera_pro">Hanki Librera PRO — mainokseton, ja se poistaa mainokset myös tästä sovelluksesta</string>
    <string name="annotation">Huomautus</string>
    <string name="book">Kirja</string>
    <string name="information">Tiedoston tiedot</string>
@@ -478,7 +463,7 @@
    <string name="cloud_not_connected">Cloud ei ole käytössä</string>
    <string name="cloud_sync_folder">Cloud synkronointikansio</string>
    <string name="clouds">Pilvipalvelut</string>
-   <string name="librera_cloud">Yggdrasil Cloud</string>
+   <string name="yggdrasil_cloud">Yggdrasil Cloud</string>
    <string name="hide_search_bar">Piilota hakupalkki</string>
    <string name="show_search_bar">Näytä hakupalkki</string>
    <string name="never">Ei koskaan</string>
@@ -498,14 +483,11 @@
    <string name="slider_scale">Slider-asteikko</string>
    <string name="chapter_format">Lukuformaatti</string>
    <string name="play_a_music_file">Toista musiikkitiedosto</string>
-   <string name="rate_app">Arvostele sovellus</string>
    <string name="reset">Nollaa</string>
    <string name="status_bar_location">Sijainti</string>
    <string name="add_to_bookmark">Kirjanmerkki</string>
    <string name="fast_reading">Pikaluku (Rapid Serial Visual Presentation)</string>
    <string name="minimum_line_length">Rivin vähimmäispituus (merkkiä/rivi)</string>
-   <string name="ask_rate_us1">Jos pidät tästä sovelluksesta, arvioithan meidät Google Playssa. Kiitos!</string>
-   <string name="message">Viesti</string>
    <string name="exit_application">Sulje</string>
    <string name="exit_application_question">Suljetaanko sovellus?</string>
    <string name="open_folder_as_a_book">Avaa kansio kirjana</string>
@@ -685,14 +667,13 @@
    <string name="single_tap">Yhdellä napautuksella</string>
    <string name="long_tap">Pitkä napautus</string>
    <string name="select_mode">Valitse tila</string>
-   <string name="msg_migration">Siirrä [Librera]-hakemisto toiselle laitteelle tietojesi siirtämiseksi.</string>
-   <string name="msg_sync">Synkronoi [Librera]-kansio muiden laitteiden kanssa Google Driven tai kolmannen osapuolen sovellusten kautta.</string>
+   <string name="msg_migration">Siirrä [Yggdrasil]-hakemisto toiselle laitteelle tietojesi siirtämiseksi.</string>
+   <string name="msg_sync">Synkronoi [Yggdrasil]-kansio muiden laitteiden kanssa Google Driven tai kolmannen osapuolen sovellusten kautta.</string>
    <string name="display_alert_if_cropping_is_on">Näytä hälytys, jos rajaus on käytössä</string>
    <string name="scan_for_new_books_at_launch">Skannaa uudet kirjat julkaisun yhteydessä</string>
    <string name="show_contrast_and_brightness_button">Näytä kontrasti ja kirkkaus -painike</string>
    <string name="text_and_background_color">Tekstin ja taustan väri</string>
    <string name="library_folders">Kirjaston kansiot</string>
    <string name="watch">Katso</string>
-   <string name="librerax_not_installed">LibreraX ei ole asennettu. Lataa ja asenna se ja avaa kirja sitten uudelleen.</string>
    <string name="remove_library_folder">Poistetaanko tämä kansio kirjastosta? Sen tiedostoja ei poisteta.</string>
 </resources>

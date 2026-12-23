@@ -32,7 +32,6 @@
    <string name="display_all_file_types_in_folders">Visa alla filtyper i mappar</string>
    <string name="show_the_dialog_what_is_new_for_updates">Visa dialogrutan Vad är nytt för uppdateringar</string>
    <string name="what_is_new_in">Vad är nytt i</string>
-   <string name="full_list_of_changes_with_images_web_pdf_">Full lista över ändringar med bilder (web, PDF)</string>
    <string name="search_for_text_in_multiple_documents">Söka efter text i flera dokument</string>
    <string name="search_in_the_subfolders">Sök i undermapparna</string>
    <string name="stop">Sluta</string>
@@ -57,12 +56,8 @@
    <string name="version">Version</string>
    <string name="licence_gnu_gpl_v3_0">Licens: GNU GPL v3.0</string>
    <string name="licenses_for_libraries">Licenser för bibliotek</string>
-   <string name="autor_ivan_ivanenko">Författare: Ivan Ivanenko</string>
-   <string name="support">Stöd</string>
    <string name="web">Webb</string>
-   <string name="beta_version">Betaversion</string>
    <string name="archive">Arkiv</string>
-   <string name="rate_pdf_reader1">Skriv din feedback och betygsätta oss på Google Play är det mycket viktigt för oss</string>
    <string name="___PREFERENCES___SECTION___"></string>
    <string name="formatted_text">Formaterad text (pseudo grafik)</string>
    <string name="continuous_text">Kontinuerlig text (ingen radbrytning)</string>
@@ -227,9 +222,7 @@
    <string name="restore_defaults_full">Vill du återställa standardvärdena?</string>
    <string name="send_file_to">Skicka fil till</string>
    <string name="apply_a_new_screen_orientation_">Applicera en ny skärm läggning?</string>
-   <string name="send_mail">Skicka brev</string>
    <string name="do_you_want_to_clear_everything_">Vill du rensa allt?</string>
-   <string name="new_beta_version_available">Ny betaversion tillgänglig</string>
    <string name="___NOTIFICATION___SECTION___"></string>
    <string name="fail">Misslyckas</string>
    <string name="success">Framgång</string>
@@ -238,7 +231,6 @@
    <string name="this_directory_is_already_in_the_list">Denna katalog är redan i listan</string>
    <string name="you_neet_to_apply_the_new_settings">Du måste ange de nya inställningarna</string>
    <string name="block_page_movement_horizontally">Blockera sidrörelsen horisontellt</string>
-   <string name="there_are_no_email_applications_installed_">E-postprogram inte är installerad.</string>
    <string name="file_not_found">Filen hittades inte</string>
    <string name="you_need_grant_permission5">Appen behöver din tillåtelse för att hitta och visa alla dina böcker.</string>
    <string name="remind_msg">Ta en paus för dina ögon och vila lite.</string>
@@ -357,7 +349,6 @@
    <string name="on">På</string>
    <string name="open_in_browser">Öppna i webbläsaren</string>
    <string name="press_color_to_apply">Tryck på Färg för att tillämpa</string>
-   <string name="pro_pdf_description_ads_free">Program utan annonser</string>
    <string name="rotate">Rotera</string>
    <string name="split_pages_in_two">Split sida</string>
    <string name="save_changes">Spara ändringar?</string>
@@ -378,17 +369,13 @@
    <string name="enable_vibration_for_some_actions">Aktivera vibrationer för vissa åtgärder</string>
    <string name="image">Bild</string>
    <string name="transparency">Genomskinlighet</string>
-   <string name="write_feedback">Skriv återkoppling</string>
    <string name="clear_all_marked">Rensa alla märkta</string>
    <string name="application_cannot_open_the_book">Ansökan kan inte öppna boken</string>
    <string name="musician">Musiker</string>
-   <string name="banner_slogan_LIRBI_READER">Pålitlig och professionell program för att läsa alla böcker</string>
-   <string name="banner_slogan_PRO_LIRBI_READER_1">Den betalda versionen av den bästa eboksläsare program</string>
    <string name="banner_slogan_EPUB_READER">Det mest bekväma läsare för att läsa elektroniska böcker</string>
    <string name="banner_slogan_PDF_READER">Det mest bekväma "PDF Reader" för att läsa elektroniska dokument</string>
    <string name="books">Böcker</string>
    <string name="reading_out_loud">Läser högt</string>
-   <string name="librera_pro_no_ads_leading_book_reader_and_pdf">Librera PRO (inga annonser) Ledande bokläsare och PDF</string>
    <string name="custom_text">Anpassad text</string>
    <string name="cd_search_books_in_the_library">Sök böcker i biblioteket</string>
    <string name="cd_clear_search_reasult">Rensa sökreparation</string>
@@ -438,7 +425,6 @@
    <string name="link_color">Länkfärg</string>
    <string name="show_battery_percentage">Visa batteriprocent</string>
    <string name="show_current_time">Visa aktuell tid</string>
-   <string name="telegram_channel">Telegramkanal</string>
    <string name="zoom_in_out_using_the_volume_keys">Zooma in / ut med volymknapparna</string>
    <string name="tag">Märka</string>
    <string name="no_tag">Ingen tagg</string>
@@ -465,7 +451,6 @@
    <string name="crop_borders_symmetrically">Beskär gränserna symmetriskt</string>
    <string name="displaying_the_author_and_title_of_the_pdf_book_from_the_meta_tags">Visar författaren och titeln på PDF-boken från metataggarna</string>
    <string name="meta_tags">Metataggar</string>
-   <string name="librera_pro">Skaffa Librera PRO — utan annonser, och det tar bort annonserna i den här appen också</string>
    <string name="annotation">Anteckning</string>
    <string name="book">Bok</string>
    <string name="information">Information</string>
@@ -478,7 +463,7 @@
    <string name="cloud_not_connected">Cloud inte anslutet</string>
    <string name="cloud_sync_folder">Cloud synkroniseringsmapp</string>
    <string name="clouds">Moln</string>
-   <string name="librera_cloud">Yggdrasil moln</string>
+   <string name="yggdrasil_cloud">Yggdrasil moln</string>
    <string name="hide_search_bar">Dölj sökfältet</string>
    <string name="show_search_bar">Visa sökfältet</string>
    <string name="never">Aldrig</string>
@@ -498,14 +483,11 @@
    <string name="slider_scale">Skjutreglaget</string>
    <string name="chapter_format">Kapitelformat</string>
    <string name="play_a_music_file">Spela en musikfil</string>
-   <string name="rate_app">Betygsätt app</string>
    <string name="reset">Återställa</string>
    <string name="status_bar_location">Statusbar plats</string>
    <string name="add_to_bookmark">Lägg till i bokmärken</string>
    <string name="fast_reading">Snabb läsning (RSVP)</string>
    <string name="minimum_line_length">Minsta linjelängd (CPL)</string>
-   <string name="ask_rate_us1">Om du gillar den här applikationen kan du betygsätta och granska oss på Google Play. Tack!</string>
-   <string name="message">Meddelande</string>
    <string name="exit_application">Avsluta ansökan</string>
    <string name="exit_application_question">Avsluta ansökan?</string>
    <string name="open_folder_as_a_book">Öppna mappen som en bok</string>
@@ -685,14 +667,13 @@
    <string name="single_tap">Enda tryckning</string>
    <string name="long_tap">Lång tryckning</string>
    <string name="select_mode">Välj läge</string>
-   <string name="msg_migration">Överför [Librera]-katalogen till en annan enhet för att migrera dina data.</string>
-   <string name="msg_sync">Synkronisera mappen [Librera] med andra enheter via Google Drive eller tredjepartsappar.</string>
+   <string name="msg_migration">Överför [Yggdrasil]-katalogen till en annan enhet för att migrera dina data.</string>
+   <string name="msg_sync">Synkronisera mappen [Yggdrasil] med andra enheter via Google Drive eller tredjepartsappar.</string>
    <string name="display_alert_if_cropping_is_on">Visa varning om beskärning är på</string>
    <string name="scan_for_new_books_at_launch">Skanna efter nya böcker vid lansering</string>
    <string name="show_contrast_and_brightness_button">Visa kontrast- och ljusstyrkeknappen</string>
    <string name="text_and_background_color">Text- och bakgrundsfärg</string>
    <string name="library_folders">Bibliotekets mappar</string>
    <string name="watch">Titta</string>
-   <string name="librerax_not_installed">LibreraX är inte installerat. Ladda ner och installera det och öppna sedan boken igen.</string>
    <string name="remove_library_folder">Ta bort den här mappen från biblioteket? Filerna i den raderas inte.</string>
 </resources>

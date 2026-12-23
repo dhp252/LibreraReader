@@ -1,6 +1,6 @@
 package org.emdev.utils;
 
-import org.librera.JSONArray;
+import org.yggdrasil.JSONArray;
 
 import java.util.Collection;
 import java.util.Map;

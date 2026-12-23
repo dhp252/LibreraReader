@@ -1447,7 +1447,7 @@ import java.util.Map;
         AlertDialogs.showOkDialog(a, getString(R.string.delete_the_directory_all_the_files_in_the_directory_),
                 new Runnable() {
                     @Override public void run() {
-                        if (Clouds.isLibreraSyncRootFolder(path)) {
+                        if (Clouds.isYggdrasilSyncRootFolder(path)) {
 
                             new AsyncProgressResultToastTask(a) {
 
@@ -1487,7 +1487,6 @@ import java.util.Map;
 
     private void popupMenu(final ImageView onGridList) {
         MyPopupMenu p = new MyPopupMenu(getActivity(), onGridList);
-        PopupHelper.addPROIcon(p, getActivity());
 
         List<Integer> names = Arrays.asList(R.string.list, R.string.compact, R.string.grid);
         final List<Integer> icons = Arrays.asList(R.drawable.my_glyphicons_114_paragraph_justify,

@@ -142,7 +142,7 @@ public class DocumentWrapperUI {
         @Override
         public void onClick(final View arg0) {
             //ImageLoader.getInstance().clearAllTasks();
-            //Glide.with(LibreraApp.context).
+            //Glide.with(YggdrasilApp.context).
             closeDialogs();
             closeAndRunList();
         }
@@ -199,7 +199,7 @@ public class DocumentWrapperUI {
     String bookTitle;
     View showRewardVideo;
     TextView toastBrightnessText, floatingBookmarkTextView, pagesCountIndicator, currentSeek, maxSeek,
-            currentTime, bookName, nextTypeBootom, batteryLevel, lirbiLogo, reverseKeysIndicator, onSaveAnnotation;
+            currentTime, bookName, nextTypeBootom, batteryLevel, musicLabel, reverseKeysIndicator, onSaveAnnotation;
     public View.OnClickListener onModeChangeClick = new View.OnClickListener() {
 
         @Override
@@ -1229,9 +1229,9 @@ public class DocumentWrapperUI {
 
         onSaveAnnotation = (TextView) a.findViewById(R.id.onSaveAnnotation);
 
-        lirbiLogo = (TextView) a.findViewById(R.id.lirbiLogo);
-        lirbiLogo.setText(AppState.get().musicText);
-        lirbiLogo.setOnClickListener(onLirbiLogoClick);
+        musicLabel = (TextView) a.findViewById(R.id.musicLabel);
+        musicLabel.setText(AppState.get().musicText);
+        musicLabel.setOnClickListener(onMusicLabelClick);
 
         editTop2 = (ImageView) a.findViewById(R.id.editTop2);
         editTop2.setOnClickListener(onShowHideEditPanel);
@@ -1475,10 +1475,10 @@ public class DocumentWrapperUI {
 
         ReaderChrome.paintBar(a.findViewById(R.id.menuLayout), AppState.get().transparencyUI, true);
         ReaderChrome.paintBar(a.findViewById(R.id.bottomBar1), AppState.get().transparencyUI, false);
-        TintUtil.setBackgroundFillColorBottomRight(lirbiLogo, ColorUtils.setAlphaComponent(ReaderChrome.bg(), AppState.get().transparencyUI));
+        TintUtil.setBackgroundFillColorBottomRight(musicLabel, ColorUtils.setAlphaComponent(ReaderChrome.bg(), AppState.get().transparencyUI));
         // The name of the mode is set in the colour the book's own title beside it is, rather
         // than in a white of its own.
-        lirbiLogo.setTextColor(MagicHelper.getTextOrIconColor());
+        musicLabel.setTextColor(MagicHelper.getTextOrIconColor());
         tintSpeed();
 
         pageshelper = (LinearLayout) a.findViewById(R.id.pageshelper);
@@ -1543,7 +1543,7 @@ public class DocumentWrapperUI {
     }
 
     public void updateSeekBarColorAndSize() {
-        lirbiLogo.setText(AppState.get().musicText);
+        musicLabel.setText(AppState.get().musicText);
         // TintUtil.setBackgroundFillColorBottomRight(ttsActive,
         // ColorUtils.setAlphaComponent(TintUtil.color, 230));
 
@@ -1588,7 +1588,7 @@ public class DocumentWrapperUI {
         currentTime.setTextSize(AppState.get().statusBarTextSizeAdv);
         batteryLevel.setTextSize(AppState.get().statusBarTextSizeAdv);
         reverseKeysIndicator.setTextSize(AppState.get().statusBarTextSizeAdv);
-        lirbiLogo.setTextSize(AppState.get().statusBarTextSizeAdv);
+        musicLabel.setTextSize(AppState.get().statusBarTextSizeAdv);
 
         int iconSize = Dips.spToPx(AppState.get().statusBarTextSizeAdv);
 
@@ -1602,7 +1602,7 @@ public class DocumentWrapperUI {
         clockIcon.getLayoutParams().height = clockIcon.getLayoutParams().width = iconSize;
         batteryIcon.getLayoutParams().height = batteryIcon.getLayoutParams().width = iconSize;
 
-        // lirbiLogo.getLayoutParams().height = panelSize;
+        // musicLabel.getLayoutParams().height = panelSize;
 
         com.foobnix.canvas.reader.ReaderLook.guardBars(a);
     }
@@ -1947,9 +1947,9 @@ public class DocumentWrapperUI {
         }
 
         if (dc.isMusicianMode()) {
-            lirbiLogo.setVisibility(View.VISIBLE);
+            musicLabel.setVisibility(View.VISIBLE);
         } else {
-            lirbiLogo.setVisibility(View.GONE);
+            musicLabel.setVisibility(View.GONE);
         }
 
         // hideSeekBarInReadMode();
@@ -2446,7 +2446,7 @@ public class DocumentWrapperUI {
         }
     };
 
-    View.OnClickListener onLirbiLogoClick = new View.OnClickListener() {
+    View.OnClickListener onMusicLabelClick = new View.OnClickListener() {
 
         @Override
         public void onClick(final View v) {

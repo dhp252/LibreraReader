@@ -34,9 +34,9 @@ static fz_font *load_noto(fz_context *ctx, const char *a, const char *b, const c
 	{
 		fz_snprintf(buf, sizeof buf, "/system/fonts/%s%s%s.ttf", a, b, c);
 		if (!fz_file_exists(ctx, buf))
-			fz_snprintf(buf, sizeof buf, "/storage/emulated/0/Librera/Fonts/%s%s%s.ttf", a, b, c);
+			fz_snprintf(buf, sizeof buf, "/storage/emulated/0/Yggdrasil/Fonts/%s%s%s.ttf", a, b, c);
 		if (!fz_file_exists(ctx, buf))
-			fz_snprintf(buf, sizeof buf, "/storage/sdcard/Librera/Fonts/%s%s%s.ttf", a, b, c);
+			fz_snprintf(buf, sizeof buf, "/storage/sdcard/Yggdrasil/Fonts/%s%s%s.ttf", a, b, c);
 
 		if (fz_file_exists(ctx, buf)){
 			font = fz_new_font_from_file(ctx, NULL, buf, idx, 0);

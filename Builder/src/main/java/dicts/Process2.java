@@ -13,8 +13,8 @@ public class Process2 {
     public static void main(final String[] args) throws Exception {
 
         System.out.println("hello");
-        String file = LocalPaths.property("librera_dicts_dir", "odict/zalizniak.txt");
-        String outFile = LocalPaths.property("librera_dicts_dir", "odict/Librera_Словарь_Ударений_[odict.ru].txt");
+        String file = LocalPaths.property("yggdrasil_dicts_dir", "odict/zalizniak.txt");
+        String outFile = LocalPaths.property("yggdrasil_dicts_dir", "odict/Yggdrasil_Словарь_Ударений_[odict.ru].txt");
 
 
         BufferedReader input = new BufferedReader(new InputStreamReader(new FileInputStream(file), "Windows-1251"));

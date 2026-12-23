@@ -19,6 +19,7 @@ import com.foobnix.android.utils.LOG;
 import com.foobnix.android.utils.Objects;
 import com.foobnix.android.utils.TxtUtils;
 import com.foobnix.ext.CacheZipUtils;
+import com.foobnix.model.OldNames;
 import com.foobnix.model.AppBook;
 import com.foobnix.model.AppProfile;
 import com.foobnix.pdf.info.model.BookCSS;
@@ -41,7 +42,7 @@ import java.util.List;
 public class Clouds {
 
     private static final String TOKEN_EMPTY = "[{}]";
-    public static final String LIBRERA_SYNC_ONLINE_FOLDER = "/Librera.Cloud";
+    public static final String YGGDRASIL_SYNC_ONLINE_FOLDER = "/Yggdrasil.Cloud";
     public static final String PREFIX_CLOUD = "cloud-";
     public static final String PREFIX_CLOUD_DROPBOX = PREFIX_CLOUD + "dropbox:";
     public static final String PREFIX_CLOUD_GDRIVE = PREFIX_CLOUD + "gdrive:";
@@ -98,7 +99,7 @@ public class Clouds {
     }
 
     public static boolean isCloudImage(String path) {
-        return path.contains("Librera.Cloud");
+        return path.contains(YGGDRASIL_SYNC_ONLINE_FOLDER) || path.contains("/" + OldNames.CLOUD);
     }
 
     public static void runSync(Activity a) {
@@ -253,14 +254,14 @@ public class Clouds {
             Objects.loadFromSp(this, sp);
 
             // https://www.dropbox.com/developers/apps
-            dropbox = new Dropbox(c, "wp5uvfelqbdnwkg", "e7hfer9dh5r18tz", "https://auth.cloudrail.com/Librera", "");
+            dropbox = new Dropbox(c, "wp5uvfelqbdnwkg", "e7hfer9dh5r18tz", "https://auth.cloudrail.com/Yggdrasil", "");
             ((Dropbox) dropbox).useAdvancedAuthentication();
 
-            googleDrive = new GoogleDrive(c, Apps.getMetaData(c, "librera.GOOGLE_DRIVE_KEY"), "", Apps.getPackageName(c) + ":/auth", "");
+            googleDrive = new GoogleDrive(c, Apps.getMetaData(c, "yggdrasil.GOOGLE_DRIVE_KEY"), "", Apps.getPackageName(c) + ":/auth", "");
             ((GoogleDrive) googleDrive).useAdvancedAuthentication();
 
             // https://apps.dev.microsoft.com/#/application
-            oneDrive = new OneDrive(c, "e5017cc6-0a84-4007-92ae-cfb9509d40db", "imhVPQO635[{xqdrPUN26[%", "https://auth.cloudrail.com/Librera", "");
+            oneDrive = new OneDrive(c, "e5017cc6-0a84-4007-92ae-cfb9509d40db", "imhVPQO635[{xqdrPUN26[%", "https://auth.cloudrail.com/Yggdrasil", "");
             ((OneDrive) oneDrive).useAdvancedAuthentication();
 
             try {
@@ -330,7 +331,7 @@ public class Clouds {
 
         try {
 
-            if (!storage.exists(LIBRERA_SYNC_ONLINE_FOLDER)) {
+            if (!storage.exists(YGGDRASIL_SYNC_ONLINE_FOLDER)) {
                 LOG.d("syncronize No sync folder");
                 return;
             }
@@ -338,7 +339,7 @@ public class Clouds {
             File root = new File(syncPath);
             root.mkdirs();
 
-            List<CloudMetaData> childs = storage.getChildren(LIBRERA_SYNC_ONLINE_FOLDER);
+            List<CloudMetaData> childs = storage.getChildren(YGGDRASIL_SYNC_ONLINE_FOLDER);
             for (CloudMetaData ch : childs) {
 
                 LOG.d("get-cloud", ch.getName(), ch.getModifiedAt(), ch.getSize());
@@ -438,9 +439,9 @@ public class Clouds {
                         CacheZipUtils.copyFile(file, dest);
                     }
 
-                    String extSyncFile = LIBRERA_SYNC_ONLINE_FOLDER + "/" + file.getName();
+                    String extSyncFile = YGGDRASIL_SYNC_ONLINE_FOLDER + "/" + file.getName();
 
-                    createLibreraCloudFolder(cloud);
+                    createYggdrasilCloudFolder(cloud);
 
                     FileInputStream outStream = new FileInputStream(file);
                     cloud.upload(extSyncFile, outStream, file.length(), true);
@@ -469,13 +470,13 @@ public class Clouds {
 
     }
 
-    private void createLibreraCloudFolder(final CloudStorage cloud) {
+    private void createYggdrasilCloudFolder(final CloudStorage cloud) {
         if (cloud == null) {
             LOG.d("CloudStorage NULL");
             return;
         }
 
-        String extSyncFolder = LIBRERA_SYNC_ONLINE_FOLDER;
+        String extSyncFolder = YGGDRASIL_SYNC_ONLINE_FOLDER;
         if (!cloud.exists(extSyncFolder)) {
             cloud.createFolder(extSyncFolder);
             LOG.d("Create folder" + extSyncFolder);
@@ -522,7 +523,7 @@ public class Clouds {
                         Clouds.get().dropboxInfo = Clouds.get().dropbox.getUserLogin();
 
                         Clouds.get().save();
-                        createLibreraCloudFolder(Clouds.get().dropbox);
+                        createYggdrasilCloudFolder(Clouds.get().dropbox);
                         Clouds.runSync(a);
                     }
 
@@ -565,7 +566,7 @@ public class Clouds {
                         Clouds.get().oneDriveToken = Clouds.get().oneDrive.saveAsString();
                         Clouds.get().oneDriveInfo = Clouds.get().oneDrive.getUserLogin();
                         Clouds.get().save();
-                        createLibreraCloudFolder(Clouds.get().oneDrive);
+                        createYggdrasilCloudFolder(Clouds.get().oneDrive);
                         Clouds.runSync(a);
                     }
 
@@ -606,7 +607,7 @@ public class Clouds {
                         Clouds.get().googleDriveToken = Clouds.get().googleDrive.saveAsString();
                         Clouds.get().googleDriveInfo = Clouds.get().googleDrive.getUserLogin();
                         Clouds.get().save();
-                        createLibreraCloudFolder(Clouds.get().googleDrive);
+                        createYggdrasilCloudFolder(Clouds.get().googleDrive);
                         Clouds.runSync(a);
                     }
 
@@ -635,18 +636,18 @@ public class Clouds {
         }.start();
     }
 
-    public static boolean isLibreraSyncFile(File path) {
-        return isLibreraSyncFile(path.getPath());
+    public static boolean isYggdrasilSyncFile(File path) {
+        return isYggdrasilSyncFile(path.getPath());
     }
 
-    public static boolean isLibreraSyncFile(String path) {
+    public static boolean isYggdrasilSyncFile(String path) {
         if (TxtUtils.isEmpty(path)) {
             return false;
         }
         return path.startsWith(AppProfile.SYNC_FOLDER_BOOKS.getPath()) || new File(AppProfile.SYNC_FOLDER_BOOKS, ExtUtils.getFileName(path)).exists();
     }
 
-    public static boolean isLibreraSyncRootFolder(String path) {
+    public static boolean isYggdrasilSyncRootFolder(String path) {
         if (TxtUtils.isEmpty(path)) {
             return false;
         }
@@ -665,7 +666,7 @@ public class Clouds {
             return false;
         }
 
-        if (isLibreraSyncFile(path)) {
+        if (isYggdrasilSyncFile(path)) {
             // a book in the synced Books folder: no sync mark on its tile, it only looked like a
             // refresh button that does nothing (DHP 2026-12-02)
             img.setVisibility(View.GONE);
@@ -682,13 +683,13 @@ public class Clouds {
             return false;
         }
 
-        if (path.contains(Clouds.LIBRERA_SYNC_ONLINE_FOLDER)) {
+        if (path.contains(Clouds.YGGDRASIL_SYNC_ONLINE_FOLDER)) {
             img.setVisibility(View.VISIBLE);
-            if (path.contains(BookCSS.LIBRERA_CLOUD_DROPBOX) || path.startsWith(Clouds.PREFIX_CLOUD_DROPBOX)) {
+            if (path.contains(BookCSS.YGGDRASIL_CLOUD_DROPBOX) || path.startsWith(Clouds.PREFIX_CLOUD_DROPBOX)) {
                 img.setImageResource(R.drawable.dropbox);
-            } else if (path.contains(BookCSS.LIBRERA_CLOUD_GOOGLEDRIVE) || path.startsWith(Clouds.PREFIX_CLOUD_GDRIVE)) {
+            } else if (path.contains(BookCSS.YGGDRASIL_CLOUD_GOOGLEDRIVE) || path.startsWith(Clouds.PREFIX_CLOUD_GDRIVE)) {
                 img.setImageResource(R.drawable.gdrive);
-            } else if (path.contains(BookCSS.LIBRERA_CLOUD_ONEDRIVE) || path.startsWith(Clouds.PREFIX_CLOUD_ONEDRIVE)) {
+            } else if (path.contains(BookCSS.YGGDRASIL_CLOUD_ONEDRIVE) || path.startsWith(Clouds.PREFIX_CLOUD_ONEDRIVE)) {
                 img.setImageResource(R.drawable.onedrive);
             } else {
                 // img.setImageResource(R.drawable.star_1);

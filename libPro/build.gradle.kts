@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-    namespace = "mobi.librera.libPro"
+    namespace = "mobi.yggdrasil.libPro"
     compileSdk =libs.versions.compileSdk.get().toInt()
 
 

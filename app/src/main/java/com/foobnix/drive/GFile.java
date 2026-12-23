@@ -10,10 +10,11 @@ import androidx.work.WorkManager;
 
 import com.foobnix.android.utils.Apps;
 import com.foobnix.android.utils.IO;
-import com.foobnix.LibreraApp;
+import com.foobnix.YggdrasilApp;
 import com.foobnix.android.utils.LOG;
 import com.foobnix.android.utils.TxtUtils;
 import com.foobnix.dao2.FileMeta;
+import com.foobnix.model.OldNames;
 import com.foobnix.model.AppProfile;
 import com.foobnix.model.StoragePaths;
 import com.foobnix.model.AppSP;
@@ -268,15 +269,17 @@ public class GFile {
         return withTrashed ? exeQ("") : exeQ("trashed = false");
     }
 
-    public static File findLibreraSync() throws Exception {
+    public static File findYggdrasilSync() throws Exception {
 
-        final List<File> files = exeQF("name = 'Librera' and 'root' in parents and mimeType = '%s' and trashed = false", MIME_FOLDER);
-        debugPrint(files);
-        if (files.size() > 0) {
-            return files.get(0);
-        } else {
-            return null;
+        // the folder made before the app was renamed goes on being used where there is no new one
+        for (String name : new String[]{StoragePaths.NEW_NAME, OldNames.FOLDER}) {
+            final List<File> files = exeQF("name = '%s' and 'root' in parents and mimeType = '%s' and trashed = false", name, MIME_FOLDER);
+            debugPrint(files);
+            if (files.size() > 0) {
+                return files.get(0);
+            }
         }
+        return null;
     }
 
     public static void debugPrint(List<File> list) {
@@ -456,7 +459,7 @@ public class GFile {
      * FileMeta and the greenDAO session are shared state that is not written for concurrent use.
      */
     private static void afterDownload(java.io.File file) {
-        if (!Clouds.isLibreraSyncFile(file.getPath())) {
+        if (!Clouds.isYggdrasilSyncFile(file.getPath())) {
             return;
         }
         try {
@@ -614,7 +617,7 @@ public class GFile {
      * Deliberately used only to answer "did anything change at all?", not to drive an
      * incremental tree cache. The token lives in app-private preferences and never on Drive:
      * getFilesAll() pulls everything and syncUpload() uploads everything it sees, so a cache
-     * file inside the Librera folder would be downloaded by older builds, shown in the library
+     * file inside the Yggdrasil folder would be downloaded by older builds, shown in the library
      * and synced between devices.
      *
      * When anything has changed the code falls through to exactly the same full listing as
@@ -748,11 +751,11 @@ public class GFile {
                 return;
             }
             if (TxtUtils.isEmpty(AppSP.get().syncRootID)) {
-                File syncRoot = GFile.findLibreraSync();
-                LOG.d(TAG, "findLibreraSync finded", syncRoot);
+                File syncRoot = GFile.findYggdrasilSync();
+                LOG.d(TAG, "findYggdrasilSync finded", syncRoot);
                 if (syncRoot == null || syncRoot.getTrashed() == true) {
-                    syncRoot = GFile.createFolder("root", "Librera");
-                    debug("\n Create remote [Librera]");
+                    syncRoot = GFile.createFolder("root", StoragePaths.NEW_NAME);
+                    debug("\n Create remote [Yggdrasil]");
                 }
                 AppSP.get().syncRootID = syncRoot.getId();
                 AppProfile.save(c);
@@ -760,16 +763,16 @@ public class GFile {
 //                try {
 //                    final File execute = GFile.googleDriveService.files().get(AppSP.get().syncRootID).execute();
 //                    if (execute.getTrashed() == true) {
-//                        File syncRoot = GFile.createFolder("root", "Librera");
-//                        debug("\n Create remote [Librera]");
+//                        File syncRoot = GFile.createFolder("root", "Yggdrasil");
+//                        debug("\n Create remote [Yggdrasil]");
 //                        AppSP.get().syncRootID = syncRoot.getId();
 //                        AppProfile.save(c);
 //                    }
 //                } catch (GoogleJsonResponseException e) {
 //                    LOG.e(e);
 //                    if (e.getDetails().getCode() == 404) {
-//                        File syncRoot = GFile.createFolder("root", "Librera");
-//                        debug("\n Create remote [Librera]");
+//                        File syncRoot = GFile.createFolder("root", "Yggdrasil");
+//                        debug("\n Create remote [Yggdrasil]");
 //                        AppSP.get().syncRootID = syncRoot.getId();
 //                        AppProfile.save(c);
 //                    }
@@ -786,7 +789,7 @@ public class GFile {
                 sp.edit().clear().commit();
                 invalidateLastModifiedIndex();
                 AppProfile.SYNC_FOLDER_ROOT.mkdirs();
-                debug("\n Create local [Librera]");
+                debug("\n Create local [Yggdrasil]");
             }
 
 
@@ -897,13 +900,13 @@ public class GFile {
 
     public static boolean deleteRemoteFile(final java.io.File ioFile) {
         // Record first: if anything below fails, the next sync still removes the remote copy.
-        markDeletedLocally(LibreraApp.context, ioFile);
+        markDeletedLocally(YggdrasilApp.context, ioFile);
         try {
             final File file = map2.get(ioFile);
             if (file != null) {
                 deleteFile(file, System.currentTimeMillis());
                 file.setTrashed(true);
-                clearDeletion(LibreraApp.context, ioFile.getPath());
+                clearDeletion(YggdrasilApp.context, ioFile.getPath());
                 return true;
             }
         } catch (Exception e) {
@@ -946,7 +949,7 @@ public class GFile {
 
         // Propagate deletions made on this device first, so a file that is pending removal is
         // not downloaded again by the pass below.
-        applyPendingDeletions(LibreraApp.context, map2);
+        applyPendingDeletions(YggdrasilApp.context, map2);
 
         for (java.io.File local : map2.keySet()) {
             File remote = map2.get(local);

@@ -12,7 +12,7 @@ import android.text.TextPaint;
 
 import androidx.core.graphics.ColorUtils;
 
-import com.foobnix.LibreraApp;
+import com.foobnix.YggdrasilApp;
 import com.foobnix.android.utils.Dips;
 import com.foobnix.android.utils.LOG;
 import com.foobnix.model.AppSP;
@@ -311,7 +311,7 @@ public class EventDraw implements IEvent {
         textPaint.setTextSize(Dips.spToPx(16));
         textPaint.setColor(MagicHelper.getTextColor());
 
-        final String text = LibreraApp.context.getString(R.string.page) + " " + (page.index.viewIndex + 1);
+        final String text = YggdrasilApp.context.getString(R.string.page) + " " + (page.index.viewIndex + 1);
         canvas.drawText(text, fixedPageBounds.centerX(), fixedPageBounds.centerY(), textPaint);
 
     }

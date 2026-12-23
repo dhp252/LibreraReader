@@ -46,7 +46,7 @@ public class FolderSyncClearedTest {
     }
 
     private FolderSync plain(File device) {
-        return new FolderSync(remote, device, "profile.Librera", new File(device.getPath() + ".state"),
+        return new FolderSync(remote, device, "profile.Yggdrasil", new File(device.getPath() + ".state"),
                 FolderSync.Mode.MIRROR, null).withMerger(ProfileMerge.MERGER);
     }
 
@@ -109,8 +109,8 @@ public class FolderSyncClearedTest {
         library();
         clearAllOnPhone();
         for (int i = 0; i < 15; i++) {
-            assertNull(remote.get("profile.Librera/" + ai(i)));
-            assertNull(remote.get("profile.Librera/" + assist(i)));
+            assertNull(remote.get("profile.Yggdrasil/" + ai(i)));
+            assertNull(remote.get("profile.Yggdrasil/" + assist(i)));
         }
         // the tablet would have taken 30 missing files for a server that lost them and sent them back
         final FolderSync.Result tablet1 = fullSync(tablet);
@@ -118,10 +118,10 @@ public class FolderSyncClearedTest {
         for (int i = 0; i < 15; i++) {
             assertFalse(has(tablet, ai(i)));
             assertFalse(has(tablet, assist(i)));
-            assertNull(remote.get("profile.Librera/" + ai(i)));
+            assertNull(remote.get("profile.Yggdrasil/" + ai(i)));
         }
         assertTrue("the reader's own marks stay", has(tablet, "marks/Book0.epub.json"));
-        assertTrue(remote.get("profile.Librera/marks/Book0.epub.json") != null);
+        assertTrue(remote.get("profile.Yggdrasil/marks/Book0.epub.json") != null);
         assertTrue(has(tablet, "app-Progress.json"));
         // and nothing comes back later either
         assertEquals(0, fullSync(tablet).uploaded);
@@ -151,7 +151,7 @@ public class FolderSyncClearedTest {
         // away during the clear, the tablet added an item to a cleared book's file
         write(tablet, assist(4), "{\"xray:1\":{\"t\":" + OLD + "},\"xray:2\":{\"t\":" + (CLEAR + 9000) + "}}", CLEAR + 9000);
         fullSync(tablet);
-        final JSONObject server = new JSONObject(remote.get("profile.Librera/" + assist(4)));
+        final JSONObject server = new JSONObject(remote.get("profile.Yggdrasil/" + assist(4)));
         assertFalse("the old item stays cleared", server.has("xray:1"));
         assertTrue(server.has("xray:2"));
         assertFalse(new JSONObject(read(tablet, assist(4))).has("xray:1"));
@@ -163,13 +163,13 @@ public class FolderSyncClearedTest {
         clearAllOnPhone();
         fullSync(tablet);
         // a device on an older version (no list of clears) sends its old copy after the clear
-        remote.put("profile.Librera/" + ai(6), "{\"updated\":" + OLD + "}");
-        remote.put("profile.Librera/" + assist(6), "{\"xray:1\":{\"t\":" + OLD + "}}");
+        remote.put("profile.Yggdrasil/" + ai(6), "{\"updated\":" + OLD + "}");
+        remote.put("profile.Yggdrasil/" + assist(6), "{\"xray:1\":{\"t\":" + OLD + "}}");
         final FolderSync.Result result = fullSync(tablet);
         assertEquals(0, result.downloaded);
         assertFalse(has(tablet, ai(6)));
-        assertNull(remote.get("profile.Librera/" + ai(6)));
-        assertNull(remote.get("profile.Librera/" + assist(6)));
+        assertNull(remote.get("profile.Yggdrasil/" + ai(6)));
+        assertNull(remote.get("profile.Yggdrasil/" + assist(6)));
     }
 
     @Test
@@ -186,9 +186,9 @@ public class FolderSyncClearedTest {
         write(tablet, ai(1), "{\"updated\":" + (OLD + 5) + ",\"goal\":\"x\"}", OLD + 99_000);
         fullSync(tablet);
         assertFalse(has(tablet, ai(1)));
-        assertNull(remote.get("profile.Librera/" + ai(1)));
+        assertNull(remote.get("profile.Yggdrasil/" + ai(1)));
         assertTrue(has(tablet, ai(2)));
-        assertTrue(remote.get("profile.Librera/" + ai(2)) != null);
+        assertTrue(remote.get("profile.Yggdrasil/" + ai(2)) != null);
     }
 
     @Test
@@ -201,7 +201,7 @@ public class FolderSyncClearedTest {
                 + "},{\"key\":\"c2\",\"time\":" + (CLEAR + 7000) + "}]}", CLEAR + 7000);
         fullSync(tablet);
         fullSync(phone);
-        for (String text : new String[]{read(tablet, ai(5)), read(phone, ai(5)), remote.get("profile.Librera/" + ai(5))}) {
+        for (String text : new String[]{read(tablet, ai(5)), read(phone, ai(5)), remote.get("profile.Yggdrasil/" + ai(5))}) {
             final JSONObject o = new JSONObject(text);
             assertEquals(1, o.getJSONArray("summaries").length());
             assertEquals("c2", o.getJSONArray("summaries").getJSONObject(0).getString("key"));
@@ -234,13 +234,13 @@ public class FolderSyncClearedTest {
         plain(tablet).syncPaths(Collections.singletonList(assist(3)));
         fullSync(phone);
         fullSync(tablet);
-        for (String text : new String[]{read(phone, assist(3)), read(tablet, assist(3)), remote.get("profile.Librera/" + assist(3))}) {
+        for (String text : new String[]{read(phone, assist(3)), read(tablet, assist(3)), remote.get("profile.Yggdrasil/" + assist(3))}) {
             final JSONObject o = new JSONObject(text);
             assertTrue(o.has("xray:7"));
             assertFalse(o.has("xray:1"));
         }
         assertFalse(has(phone, ai(3)));
-        assertNull(remote.get("profile.Librera/" + ai(3)));
+        assertNull(remote.get("profile.Yggdrasil/" + ai(3)));
     }
 
     @Test
@@ -276,7 +276,7 @@ public class FolderSyncClearedTest {
         remote.clock = CLEAR + 1000;
         fullSync(phone);
         fullSync(tablet);
-        for (String text : new String[]{read(tablet, library), remote.get("profile.Librera/" + library)}) {
+        for (String text : new String[]{read(tablet, library), remote.get("profile.Yggdrasil/" + library)}) {
             final JSONObject o = new JSONObject(text);
             assertTrue(o.has("lens:profile"));
             assertFalse(o.has("review:link:a"));

@@ -41,7 +41,7 @@
                         android:layout_width="86dip"
                         android:layout_height="wrap_content"
                         android:adjustViewBounds="true"
-                        android:src="@mipmap/icon_pdf_pro" />
+                        android:src="@mipmap/ic_yggdrasil" />
 
                     <ImageView
                         android:id="@+id/cloudImage"

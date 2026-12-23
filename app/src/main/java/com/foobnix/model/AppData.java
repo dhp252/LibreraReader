@@ -4,7 +4,7 @@ import static com.foobnix.model.AppProfile.SYNC_FOLDER_DEVICE_PROFILE;
 
 import android.net.Uri;
 
-import com.foobnix.LibreraApp;
+import com.foobnix.YggdrasilApp;
 import com.foobnix.android.utils.Apps;
 import com.foobnix.android.utils.IO;
 import com.foobnix.android.utils.LOG;
@@ -23,9 +23,9 @@ import com.foobnix.ui2.adapter.FileMetaAdapter;
 
 import org.ebookdroid.common.settings.books.SharedBooks;
 import org.greenrobot.eventbus.EventBus;
-import org.librera.JSONArray;
-import org.librera.JSONException;
-import org.librera.LinkedJSONObject;
+import org.yggdrasil.JSONArray;
+import org.yggdrasil.JSONException;
+import org.yggdrasil.LinkedJSONObject;
 
 import java.io.BufferedReader;
 import java.io.File;
@@ -128,7 +128,7 @@ public class AppData {
 
         File
                 logFile =
-                new File(AppProfile.syncTestFolder, Apps.getApplicationName(LibreraApp.context) + "_" + Apps.getVersionName(LibreraApp.context) + "_" + AppsConfig.MUPDF_FZ_VERSION + "t+_" + System.currentTimeMillis() + ".txt");
+                new File(AppProfile.syncTestFolder, Apps.getApplicationName(YggdrasilApp.context) + "_" + Apps.getVersionName(YggdrasilApp.context) + "_" + AppsConfig.MUPDF_FZ_VERSION + "t+_" + System.currentTimeMillis() + ".txt");
         return logFile;
 
     }

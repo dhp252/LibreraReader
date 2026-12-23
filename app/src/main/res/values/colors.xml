@@ -19,7 +19,6 @@
     
     <color name="transparent">#00000000</color>
     
-   <color name="grey_800">#424242</color>
    <color name="lt_grey">#acacac</color>
    <color name="lt_grey_alpha">#33acacac</color>
    <color name="lt_grey_alpha2">#88acacac</color>

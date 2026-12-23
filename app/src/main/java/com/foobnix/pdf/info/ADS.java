@@ -11,7 +11,7 @@ import android.widget.FrameLayout;
 
 import androidx.annotation.NonNull;
 
-import com.foobnix.LibreraApp;
+import com.foobnix.YggdrasilApp;
 import com.foobnix.android.utils.Apps;
 import com.foobnix.android.utils.Dips;
 import com.foobnix.android.utils.LOG;
@@ -138,7 +138,7 @@ public class ADS {
         }
         LOG.d("ADS1", "RewardedAd load started...");
 
-        String adUnitId = Apps.getMetaData(LibreraApp.context, "librera.ADMOB_REWARD");
+        String adUnitId = Apps.getMetaData(YggdrasilApp.context, "yggdrasil.ADMOB_REWARD");
         if(adUnitId==null){
             return;
         }
@@ -187,11 +187,11 @@ public class ADS {
                 LOG.e(e);
             }
 
-            String adUnitId = Apps.getMetaData(LibreraApp.context, "librera.ADMOB_FULLSCREEN_ID");
+            String adUnitId = Apps.getMetaData(YggdrasilApp.context, "yggdrasil.ADMOB_FULLSCREEN_ID");
             if(adUnitId==null){
                 return;
             }
-            InterstitialAd.load(LibreraApp.context, adUnitId, ADS.getAdRequest(a), new InterstitialAdLoadCallback() {
+            InterstitialAd.load(YggdrasilApp.context, adUnitId, ADS.getAdRequest(a), new InterstitialAdLoadCallback() {
                 @Override public void onAdFailedToLoad(@NonNull LoadAdError loadAdError) {
                     super.onAdFailedToLoad(loadAdError);
                     LOG.d("ADS1", "Interstitial LoadAdError", loadAdError);
@@ -255,7 +255,7 @@ public class ADS {
 
             adView.setAdSize(size);
 
-            String metaData = Apps.getMetaData(a, "librera.ADMOB_BANNER_ID");
+            String metaData = Apps.getMetaData(a, "yggdrasil.ADMOB_BANNER_ID");
             if(metaData==null){
                 return;
             }

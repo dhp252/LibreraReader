@@ -6,7 +6,7 @@ import com.foobnix.model.AppSP;
 import com.foobnix.model.AppState;
 import com.foobnix.pdf.info.wrapper.MagicHelper;
 
-import org.librera.LinkedJSONObject;
+import org.yggdrasil.LinkedJSONObject;
 
 public class PageUrl {
 

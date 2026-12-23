@@ -36,7 +36,6 @@ public class TabsAdapter2 extends FragmentStatePagerAdapter {
     public CharSequence getPageTitle(int position) {
         CharSequence text = a.getText((Integer) tabFragments.get(position).getNameAndIconRes().first);
         if (position == 0) {
-            // text = "Lirbi " + text;
         }
         return text;
     }

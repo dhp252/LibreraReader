@@ -13,7 +13,7 @@ public class WebDavBookMetaTest {
     public void metadataLivesBesideTheCover() {
         assertEquals("Books/.covers/Dune.epub.json", WebDavBookMeta.metaOf("Books/Sci-fi/Dune.epub"));
         assertEquals("Dune.epub.json", WebDavBookMeta.metaNameOf("Dune.epub"));
-        assertNull(WebDavBookMeta.metaOf("profile.Librera/app-State.json"));
+        assertNull(WebDavBookMeta.metaOf("profile.Yggdrasil/app-State.json"));
         assertEquals("Dune.epub", WebDavCovers.bookOfMeta("Books/.covers/Dune.epub.json"));
         assertNull(WebDavCovers.bookOfMeta("Books/.covers/Dune.epub.jpg"));
         assertNull(WebDavCovers.bookOfCover("Books/.covers/Dune.epub.json"));
@@ -21,7 +21,7 @@ public class WebDavBookMetaTest {
 
     @Test
     public void whatOneDeviceReadsAnotherShows() throws Exception {
-        final FileMeta read = new FileMeta("/sdcard/Librera/Books/Dune.epub");
+        final FileMeta read = new FileMeta("/sdcard/Yggdrasil/Books/Dune.epub");
         read.setTitle("Dune");
         read.setAuthor("Frank Herbert");
         read.setSequence("Dune Chronicles");

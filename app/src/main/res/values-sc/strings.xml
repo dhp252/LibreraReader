@@ -32,7 +32,6 @@
    <string name="display_all_file_types_in_folders">Ammustra totu sas castas de documentu</string>
    <string name="show_the_dialog_what_is_new_for_updates">Ammustra ite b\'at de nou a pustis de sas atualizatziones</string>
    <string name="what_is_new_in">Ite b\'at de nou in</string>
-   <string name="full_list_of_changes_with_images_web_pdf_">Iscàrriga una lista intrea de sas modìficas (documentu PDF)</string>
    <string name="search_for_text_in_multiple_documents">Chirca testu in documentos mùltiplos</string>
    <string name="search_in_the_subfolders">Include sas suta-cartellas</string>
    <string name="stop">Firma</string>
@@ -57,12 +56,8 @@
    <string name="version">Versione</string>
    <string name="licence_gnu_gpl_v3_0">Litzèntzia: GNU GPL v3.0</string>
    <string name="licenses_for_libraries">Litzèntzias pro sas bibliotecas</string>
-   <string name="autor_ivan_ivanenko">Isvilupadore: Ivan Ivanenko</string>
-   <string name="support">Suportu</string>
    <string name="web">Pàgina printzipale</string>
-   <string name="beta_version">Versione beta</string>
    <string name="archive">Archìviu</string>
-   <string name="rate_pdf_reader1">Pro praghere lassa·nos unu cummentu e vota·nos in Google Play: est de importu mannu pro s\'isvilupu benidore</string>
    <string name="___PREFERENCES___SECTION___"></string>
    <string name="formatted_text">Testu formatadu (psèudo-gràficas)</string>
    <string name="continuous_text">Testu sighidu (chene interrutziones de lìnia)</string>
@@ -227,9 +222,7 @@
    <string name="restore_defaults_full">Ripristinare sas impostatziones predefinidas?</string>
    <string name="send_file_to">Imbia su documentu a</string>
    <string name="apply_a_new_screen_orientation_">Aplicare s\'orientamentu nou de s\'ischermu?</string>
-   <string name="send_mail">Imbia una lìtera eletrònica</string>
    <string name="do_you_want_to_clear_everything_">Isboidare totu?</string>
-   <string name="new_beta_version_available">B\'at una versione beta noa a disponimentu</string>
    <string name="___NOTIFICATION___SECTION___"></string>
    <string name="fail">Faddina</string>
    <string name="success">Sutzessu</string>
@@ -238,7 +231,6 @@
    <string name="this_directory_is_already_in_the_list">Custu catàlogu est giai allistadu</string>
    <string name="you_neet_to_apply_the_new_settings">Àplica sas impostatziones noas tuas</string>
    <string name="block_page_movement_horizontally">Blocadu: su trìsinu de pàginas est disabilitadu</string>
-   <string name="there_are_no_email_applications_installed_">Perunu cliente de posta eletrònica installadu</string>
    <string name="file_not_found">Documentu no agatadu</string>
    <string name="you_need_grant_permission5">S\'aplicatzione tenet bisòngiu de su permissu tuo pro atzapare e ammustrare totu sos libros tuos.</string>
    <string name="remind_msg">Tempus de ti pasare!</string>
@@ -357,7 +349,6 @@
    <string name="on">Allutu</string>
    <string name="open_in_browser">Aberi in su navigadore</string>
    <string name="press_color_to_apply">Seletziona su colore</string>
-   <string name="pro_pdf_description_ads_free">Librera chene publitzidade</string>
    <string name="rotate">Gira</string>
    <string name="split_pages_in_two">Partzi in duos sa pàgina</string>
    <string name="save_changes">Sarvare sas modìficas?</string>
@@ -378,17 +369,13 @@
    <string name="enable_vibration_for_some_actions">Abìlita sa vibratzione pro unas cantas atziones</string>
    <string name="image">Immàgine</string>
    <string name="transparency">Trasparèntzia</string>
-   <string name="write_feedback">Cummentos</string>
    <string name="clear_all_marked">Isboida totu sos marcados</string>
    <string name="application_cannot_open_the_book">Non faghet a abèrrere su libru</string>
    <string name="musician">Musitzista</string>
-   <string name="banner_slogan_LIRBI_READER">Un\'aplicatzione afidàbile e rica de funtzionalidades pro lèghere totu sos formados de libros eletrònicos</string>
-   <string name="banner_slogan_PRO_LIRBI_READER_1">Una versione a pagamentu de su mègius leghidore de libros eletrònicos pro sos dispositivos Android</string>
    <string name="banner_slogan_EPUB_READER">Su leghidore de libros eletrònicos prus personalizàbile e versàtile</string>
    <string name="banner_slogan_PDF_READER">Su leghidore prus discansosu pro sos documentos PDF e DjVu</string>
    <string name="books">Libros</string>
    <string name="reading_out_loud">Leghidura vocale TTS</string>
-   <string name="librera_pro_no_ads_leading_book_reader_and_pdf">Librera PRO (chene publitzidade): unu leghidore de ePUB e PDF innovativu</string>
    <string name="custom_text">Tìtulu</string>
    <string name="cd_search_books_in_the_library">Chirca libros in sa biblioteca</string>
    <string name="cd_clear_search_reasult">Isbòida sos resurtados de chirca</string>
@@ -438,7 +425,6 @@
    <string name="link_color">Colore de su ligàmene</string>
    <string name="show_battery_percentage">Ammustra sa pertzentuale de sa bateria</string>
    <string name="show_current_time">Ammustra su rellògiu</string>
-   <string name="telegram_channel">Canale de Telegram</string>
    <string name="zoom_in_out_using_the_volume_keys">Ismànnia/mìnima s\'immàgine cun sos butones de su volume</string>
    <string name="tag">Eticheta</string>
    <string name="no_tag">Peruna eticheta</string>
@@ -465,7 +451,6 @@
    <string name="crop_borders_symmetrically">Mutzinadura de oros simmètrica</string>
    <string name="displaying_the_author_and_title_of_the_pdf_book_from_the_meta_tags">Estrai sos nùmenes de sos autores e sos tìtulos de sos libros dae sos metadatos (PDF)</string>
    <string name="meta_tags">Etichetas meta</string>
-   <string name="librera_pro">Otene Librera PRO \\2014 chene publitzidade, e bogat sa publitzidade fintzas dae custa aplicatzione</string>
    <string name="annotation">Annotatzione</string>
    <string name="book">Libru</string>
    <string name="information">Informatziones de su documentu</string>
@@ -478,7 +463,7 @@
    <string name="cloud_not_connected">Sa nue no est connessa</string>
    <string name="cloud_sync_folder">Cartella de sincronizatzione in sa nue</string>
    <string name="clouds">Nues</string>
-   <string name="librera_cloud">Nue de Yggdrasil</string>
+   <string name="yggdrasil_cloud">Nue de Yggdrasil</string>
    <string name="hide_search_bar">Cua sa barra de chirca</string>
    <string name="show_search_bar">Ammustra s\'istanga de chirca</string>
    <string name="never">Mai</string>
@@ -498,14 +483,11 @@
    <string name="slider_scale">Iscala de su dispositivu de iscurrimentu</string>
    <string name="chapter_format">Legenda</string>
    <string name="play_a_music_file">Riprodui unu documentu àudio</string>
-   <string name="rate_app">Vàluta s\'aplicatzione</string>
    <string name="reset">Reseta</string>
    <string name="status_bar_location">Positzione</string>
    <string name="add_to_bookmark">Annanghe a sos sinnalibros</string>
    <string name="fast_reading">Leghidura lestra (RSVP)</string>
    <string name="minimum_line_length">Longària mìnima de sa lìnia (CPL)</string>
-   <string name="ask_rate_us1">Si custa aplicatzione t\'agradat pro praghere vota·nos e faghe una retzensione in Google Play. Gràtzias!</string>
-   <string name="message">Messàgiu</string>
    <string name="exit_application">Essi</string>
    <string name="exit_application_question">Essire dae s\'aplicatzione?</string>
    <string name="open_folder_as_a_book">Rilega in unu libru</string>
@@ -685,14 +667,13 @@
    <string name="single_tap">Tocu sìngulu</string>
    <string name="long_tap">Tocu longu</string>
    <string name="select_mode">Seletziona sa modalidade</string>
-   <string name="msg_migration">Tràmuda sa cartella [Librera] a un\'àteru dispositivu pro migrare sos datos tuos.</string>
-   <string name="msg_sync">Sincroniza sa cartella [Librera] cun àteros dispositivos pro mèdiu de Google Drive o de aplicatziones de tertzos.</string>
+   <string name="msg_migration">Tràmuda sa cartella [Yggdrasil] a un\'àteru dispositivu pro migrare sos datos tuos.</string>
+   <string name="msg_sync">Sincroniza sa cartella [Yggdrasil] cun àteros dispositivos pro mèdiu de Google Drive o de aplicatziones de tertzos.</string>
    <string name="display_alert_if_cropping_is_on">Ammustra un\'avisu si sa mutzinadura est alluta</string>
    <string name="scan_for_new_books_at_launch">Iscansi pro libros noos a s\'aviu</string>
    <string name="show_contrast_and_brightness_button">Ammustra sos butones de cuntrastu e lughentesa</string>
    <string name="text_and_background_color">Text and background color</string>
    <string name="library_folders">Cartellas de sa biblioteca</string>
    <string name="watch">Pòmpia</string>
-   <string name="librerax_not_installed">LibreraX no est installadu. Iscàrriga·lu e installa·lu, e a pustis torra a abèrrere su libru.</string>
    <string name="remove_library_folder">Bogare custa cartella dae sa biblioteca? Sos archìvios chi bi sunt no ant a èssere cantzellados.</string>   
 </resources>

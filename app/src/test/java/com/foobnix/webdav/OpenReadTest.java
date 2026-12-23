@@ -7,7 +7,7 @@ import static org.junit.Assert.assertTrue;
 import org.ebookdroid.common.settings.books.SharedBooks;
 import org.json.JSONObject;
 import org.junit.Test;
-import org.librera.LinkedJSONObject;
+import org.yggdrasil.LinkedJSONObject;
 
 /**
  * A book opens at once, at the page known here, and goes to the page another device read last when

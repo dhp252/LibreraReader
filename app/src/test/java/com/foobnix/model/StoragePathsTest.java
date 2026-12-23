@@ -16,7 +16,7 @@ import static org.junit.Assert.assertTrue;
 
 public class StoragePathsTest {
 
-    private static final String OLD = "/storage/emulated/0/Librera";
+    private static final String OLD = "/storage/emulated/0/" + OldNames.FOLDER;
     private static final String NEW = "/storage/emulated/0/Yggdrasil";
 
     @Test
@@ -38,7 +38,7 @@ public class StoragePathsTest {
     public void rewriteLeavesPathsTheUserChoseElsewhere() {
         assertEquals("/storage/emulated/0/Books", StoragePaths.rewrite("/storage/emulated/0/Books", OLD, NEW));
         assertEquals(OLD + "Books/x", StoragePaths.rewrite(OLD + "Books/x", OLD, NEW));
-        assertEquals("/sdcard/Librera/x", StoragePaths.rewrite("/sdcard/Librera/x", OLD, NEW));
+        assertEquals("/sdcard/" + OldNames.FOLDER + "/x", StoragePaths.rewrite("/sdcard/" + OldNames.FOLDER + "/x", OLD, NEW));
         assertEquals("", StoragePaths.rewrite("", OLD, NEW));
         assertNull(StoragePaths.rewrite(null, OLD, NEW));
     }
@@ -60,28 +60,28 @@ public class StoragePathsTest {
 
     @Test
     public void rewriteTextFindsEscapedSlashes() {
-        final String json = "{\"p\":\"\\/storage\\/emulated\\/0\\/Librera\\/Books\\/a.pdf\"}";
+        final String json = "{\"p\":\"\\/storage\\/emulated\\/0\\/" + OldNames.FOLDER + "\\/Books\\/a.pdf\"}";
         assertEquals("{\"p\":\"\\/storage\\/emulated\\/0\\/Yggdrasil\\/Books\\/a.pdf\"}",
                 StoragePaths.rewriteText(json, OLD, NEW));
     }
 
     @Test
     public void rewriteTextHandlesRelativeStoragePaths() {
-        final String line = "internal-storage:/Librera/Books/a.epub\ninternal-storage:/Download/Librera/b.epub\n"
-                + "internal-storage:/LibreraX/c.epub";
-        final String out = StoragePaths.rewriteText(line, "internal-storage:/Librera", "internal-storage:/Yggdrasil");
-        assertEquals("internal-storage:/Yggdrasil/Books/a.epub\ninternal-storage:/Download/Librera/b.epub\n"
-                + "internal-storage:/LibreraX/c.epub", out);
-        final String downloads = StoragePaths.rewriteText(out, "internal-storage:/Download/Librera",
+        final String line = "internal-storage:/" + OldNames.FOLDER + "/Books/a.epub\ninternal-storage:/Download/" + OldNames.FOLDER + "/b.epub\n"
+                + "internal-storage:/" + OldNames.FOLDER + "X/c.epub";
+        final String out = StoragePaths.rewriteText(line, "internal-storage:/" + OldNames.FOLDER, "internal-storage:/Yggdrasil");
+        assertEquals("internal-storage:/Yggdrasil/Books/a.epub\ninternal-storage:/Download/" + OldNames.FOLDER + "/b.epub\n"
+                + "internal-storage:/" + OldNames.FOLDER + "X/c.epub", out);
+        final String downloads = StoragePaths.rewriteText(out, "internal-storage:/Download/" + OldNames.FOLDER,
                 "internal-storage:/Download/Yggdrasil");
         assertTrue(downloads.contains("internal-storage:/Download/Yggdrasil/b.epub"));
     }
 
     @Test
     public void rewriteTextKeepsTheCloudFolderNames() {
-        final String dl = "/storage/emulated/0/Download/Librera";
-        final String json = "{\"syncDropboxPath\":\"" + dl + "/Librera.Cloud-Dropbox\"}";
-        assertEquals("{\"syncDropboxPath\":\"/storage/emulated/0/Download/Yggdrasil/Librera.Cloud-Dropbox\"}",
+        final String dl = "/storage/emulated/0/Download/" + OldNames.FOLDER;
+        final String json = "{\"syncDropboxPath\":\"" + dl + "/Books-Dropbox\"}";
+        assertEquals("{\"syncDropboxPath\":\"/storage/emulated/0/Download/Yggdrasil/Books-Dropbox\"}",
                 StoragePaths.rewriteText(json, dl, "/storage/emulated/0/Download/Yggdrasil"));
     }
 
@@ -99,28 +99,28 @@ public class StoragePathsTest {
     @Test
     public void pickTakesTheOneUsedLast() {
         assertEquals("Work", StoragePaths.pick(Arrays.asList(
-                found(NEW, "Librera", 10, 1), found(NEW, "Work", 30, 1), found(NEW, "Kids", 20, 1))).name);
+                found(NEW, "Main", 10, 1), found(NEW, "Work", 30, 1), found(NEW, "Kids", 20, 1))).name);
     }
 
     @Test
     public void pickPrefersAProfileWithDataOverAnEmptyNewerOne() {
-        // a reinstall made an empty "Yggdrasil" profile; the AI results sit in the old Librera one
+        // a reinstall made an empty "Yggdrasil" profile; the AI results sit in the old folder's one
         final StoragePaths.Found pick = StoragePaths.pick(Arrays.asList(
-                found(NEW, "Yggdrasil", 500, 0), found(OLD, "Librera", 100, 12)));
-        assertEquals("Librera", pick.name);
+                found(NEW, "Yggdrasil", 500, 0), found(OLD, "Main", 100, 12)));
+        assertEquals("Main", pick.name);
         assertEquals(OLD, pick.root);
         // the same when the profile with data came from the server and this device never used it
-        assertEquals("Librera", StoragePaths.pick(Arrays.asList(
-                found(NEW, "Yggdrasil", 500, 0), found(NEW, "Librera", 0, 3))).name);
+        assertEquals("Main", StoragePaths.pick(Arrays.asList(
+                found(NEW, "Yggdrasil", 500, 0), found(NEW, "Main", 0, 3))).name);
     }
 
     @Test
     public void fullerIsTheOtherProfileWithMoreDataThanTheOneInUse() {
-        // a new device: it used only "Yggdrasil", the sync brought "Librera" with the reader's data
-        assertEquals("Librera", StoragePaths.fuller(Arrays.asList(found(NEW, "Yggdrasil", 9, 0), found(NEW, "Librera", 0, 40)),
+        // a new device: it used only "Yggdrasil", the sync brought "Main" with the reader's data
+        assertEquals("Main", StoragePaths.fuller(Arrays.asList(found(NEW, "Yggdrasil", 9, 0), found(NEW, "Main", 0, 40)),
                 "Yggdrasil").name);
         // a page read here, or a little data under the same name on the server, changes nothing
-        assertEquals("Librera", StoragePaths.fuller(Arrays.asList(found(NEW, "Yggdrasil", 9, 3), found(NEW, "Librera", 0, 40)),
+        assertEquals("Main", StoragePaths.fuller(Arrays.asList(found(NEW, "Yggdrasil", 9, 3), found(NEW, "Main", 0, 40)),
                 "Yggdrasil").name);
         // of several, the fullest
         assertEquals("C", StoragePaths.fuller(Arrays.asList(found(NEW, "A", 9, 1), found(NEW, "B", 0, 5), found(NEW, "C", 0, 7)),
@@ -131,7 +131,7 @@ public class StoragePathsTest {
 
     @Test
     public void fullerIsNullWhenTheProfileInUseHoldsAsMuchAsAnyOther() {
-        assertNull(StoragePaths.fuller(Arrays.asList(found(NEW, "Librera", 9, 40), found(NEW, "Yggdrasil", 0, 3)), "Librera"));
+        assertNull(StoragePaths.fuller(Arrays.asList(found(NEW, "Main", 9, 40), found(NEW, "Yggdrasil", 0, 3)), "Main"));
         assertNull(StoragePaths.fuller(Arrays.asList(found(NEW, "A", 9, 5), found(NEW, "B", 0, 5)), "A"));
         assertNull(StoragePaths.fuller(Arrays.asList(found(NEW, "A", 9, 0), found(NEW, "B", 0, 0)), "A"));
         assertNull(StoragePaths.fuller(Arrays.asList(found(NEW, "A", 9, 0)), "A"));
@@ -141,20 +141,20 @@ public class StoragePathsTest {
     @Test
     public void offerIsTheFullerProfileUnlessTheReaderChoseTheOneInUseOrSaidNo() {
         final java.util.List<StoragePaths.Found> found =
-                Arrays.asList(found(NEW, "Yggdrasil", 9, 0), found(NEW, "Librera", 0, 40));
+                Arrays.asList(found(NEW, "Yggdrasil", 9, 0), found(NEW, "Main", 0, 40));
         // the app picked "Yggdrasil" on a new device: offered
-        assertEquals("Librera", StoragePaths.offer(found, "Yggdrasil", "", "").name);
+        assertEquals("Main", StoragePaths.offer(found, "Yggdrasil", "", "").name);
         // an earlier choice of another profile does not count for this one
-        assertEquals("Librera", StoragePaths.offer(found, "Yggdrasil", "Other", "").name);
+        assertEquals("Main", StoragePaths.offer(found, "Yggdrasil", "Other", "").name);
         // the reader made "Yggdrasil" and switched to it: an emptier profile on purpose
         assertNull(StoragePaths.offer(found, "Yggdrasil", "Yggdrasil", ""));
         // offered before and kept away from
-        assertNull(StoragePaths.offer(found, "Yggdrasil", "", "Librera"));
+        assertNull(StoragePaths.offer(found, "Yggdrasil", "", "Main"));
         // nothing fuller, nothing in use
-        assertNull(StoragePaths.offer(found, "Librera", "", ""));
+        assertNull(StoragePaths.offer(found, "Main", "", ""));
         assertNull(StoragePaths.offer(found, "", "", ""));
         assertNull(StoragePaths.offer(found, null, "", ""));
-        assertEquals("Librera", StoragePaths.offer(found, "Yggdrasil", null, null).name);
+        assertEquals("Main", StoragePaths.offer(found, "Yggdrasil", null, null).name);
     }
 
     @Test
@@ -166,7 +166,7 @@ public class StoragePathsTest {
     public void pickOnATieTakesMoreDataThenTheFirstRootThenTheFirstByName() {
         assertEquals("B", StoragePaths.pick(Arrays.asList(found(NEW, "A", 0, 1), found(NEW, "B", 0, 5))).name);
         assertEquals(NEW, StoragePaths.pick(Arrays.asList(found(NEW, "A", 0, 1), found(OLD, "A", 0, 1))).root);
-        assertEquals("kids", StoragePaths.pick(Arrays.asList(found(NEW, "Librera", 0, 0), found(NEW, "kids", 0, 0))).name);
+        assertEquals("kids", StoragePaths.pick(Arrays.asList(found(NEW, "Main", 0, 0), found(NEW, "kids", 0, 0))).name);
         assertEquals("Only", StoragePaths.pick(Collections.singletonList(found(NEW, "Only", 0, 0))).name);
         assertNull(StoragePaths.pick(Collections.<StoragePaths.Found>emptyList()));
     }
@@ -245,5 +245,13 @@ public class StoragePathsTest {
         assertTrue(one.length() < 200);
         assertTrue(one.endsWith(".jpg"));
         assertFalse(one.equals(two));
+    }
+
+    @Test
+    public void onlyTheTwoBuiltInStylesAreRenamed() {
+        assertEquals("app-Yggdrasil.css", OldNames.css("app-Librera.css"));
+        assertEquals("app-Yggdrasil-Tables.css", OldNames.css("app-Librera-Tables.css"));
+        assertEquals("app-Librera-2.css", OldNames.css("app-Librera-2.css"));
+        assertEquals("mine.css", OldNames.css("mine.css"));
     }
 }

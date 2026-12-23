@@ -32,7 +32,6 @@
    <string name="display_all_file_types_in_folders">Zobraziť všetky typy súborov v priečinkoch</string>
    <string name="show_the_dialog_what_is_new_for_updates">Po aktualizácii zobraziť Čo je nové</string>
    <string name="what_is_new_in">Čo je nové v</string>
-   <string name="full_list_of_changes_with_images_web_pdf_">Zobraziť celý zoznam zmien (súbor PDF).</string>
    <string name="search_for_text_in_multiple_documents">Hľadať text vo viacerých dokumentoch</string>
    <string name="search_in_the_subfolders">Vrátane podpriečinkov</string>
    <string name="stop">Zastaviť</string>
@@ -57,12 +56,8 @@
    <string name="version">Verzia</string>
    <string name="licence_gnu_gpl_v3_0">Licencia: GNU GPL v3.0</string>
    <string name="licenses_for_libraries">Licencie knižníc</string>
-   <string name="autor_ivan_ivanenko">Autor: Ivan Ivanenko</string>
-   <string name="support">Podpora</string>
    <string name="web">Domovská stránka</string>
-   <string name="beta_version">Beta verzie</string>
    <string name="archive">Archív</string>
-   <string name="rate_pdf_reader1">Zanechajte spätnú väzbu a ohodnoťte nás na Google Play? je to veľmi dôležité pre budúci vývoj</string>
    <string name="___PREFERENCES___SECTION___"></string>
    <string name="formatted_text">Formátovaný text (pseudografika)</string>
    <string name="continuous_text">Nepretržitý text (bez prerušenia riadku)</string>
@@ -227,9 +222,7 @@
    <string name="restore_defaults_full">Obnoviť predvolené hodnoty?</string>
    <string name="send_file_to">Odoslať súbor</string>
    <string name="apply_a_new_screen_orientation_">Použiť novú orientáciu obrazovky?</string>
-   <string name="send_mail">Odoslať e-mail</string>
    <string name="do_you_want_to_clear_everything_">Vyčistiť všetko?</string>
-   <string name="new_beta_version_available">Nová beta verzia je k dispozícii</string>
    <string name="___NOTIFICATION___SECTION___"></string>
    <string name="fail">Chyba</string>
    <string name="success">Úspech</string>
@@ -238,7 +231,6 @@
    <string name="this_directory_is_already_in_the_list">Tento priečinok je už v zozname</string>
    <string name="you_neet_to_apply_the_new_settings">Použite nové nastavenia</string>
    <string name="block_page_movement_horizontally">Zamknuté: posúvanie strán je zakázané</string>
-   <string name="there_are_no_email_applications_installed_">E-mailový klient nie je nainštalovaný</string>
    <string name="file_not_found">Súbor sa nenašiel</string>
    <string name="you_need_grant_permission5">Aplikácia potrebuje vaše povolenie na vyhľadanie a zobrazenie všetkých vašich kníh.</string>
    <string name="remind_msg">Dajte si prestávku!</string>
@@ -357,7 +349,6 @@
    <string name="on">Zap.</string>
    <string name="open_in_browser">Otvoriť v prehliadači</string>
    <string name="press_color_to_apply">Vybrať farbu</string>
-   <string name="pro_pdf_description_ads_free">Librera bez reklám</string>
    <string name="rotate">Otočiť</string>
    <string name="split_pages_in_two">Rozdeliť stranu</string>
    <string name="save_changes">Uložiť zmeny?</string>
@@ -378,17 +369,13 @@
    <string name="enable_vibration_for_some_actions">Povoliť vibrácie pre akcie výberu</string>
    <string name="image">Obrázok</string>
    <string name="transparency">Priehľadnosť</string>
-   <string name="write_feedback">Zanechajte spätnú väzbu</string>
    <string name="clear_all_marked">Vymazať všetko označené</string>
    <string name="application_cannot_open_the_book">Knihu nie je možné otvoriť</string>
    <string name="musician">Hudobník</string>
-   <string name="banner_slogan_LIRBI_READER">Spoľahlivá a funkčne bohatá aplikácia na čítanie všetkých formátov e-kníh</string>
-   <string name="banner_slogan_PRO_LIRBI_READER_1">Platená verzia najlepšej čítačky elektronických kníh pre zariadenia s Androidom</string>
    <string name="banner_slogan_EPUB_READER">Najviac prispôsobiteľná a všestranná čítačka elektronických kníh</string>
    <string name="banner_slogan_PDF_READER">Najpohodlnejšia čítačka dokumentov PDF a DjVu</string>
    <string name="books">Knihy</string>
    <string name="reading_out_loud">Čítanie nahlas</string>
-   <string name="librera_pro_no_ads_leading_book_reader_and_pdf">Librera PRO (bez reklamy): Popredná čítačka ePUB a PDF</string>
    <string name="custom_text">Nadpis</string>
    <string name="cd_search_books_in_the_library">Vyhľadať knihy v knižnici</string>
    <string name="cd_clear_search_reasult">Vymazať výsledky vyhľadávania</string>
@@ -438,7 +425,6 @@
    <string name="link_color">Farba odkazu</string>
    <string name="show_battery_percentage">Zobraziť stav batérie v %</string>
    <string name="show_current_time">Zobraziť hodiny</string>
-   <string name="telegram_channel">Telegramový kanál</string>
    <string name="zoom_in_out_using_the_volume_keys">Priblížiť/oddialiť pomocou tlačidiel na ovládanie hlasitosti</string>
    <string name="tag">Značka</string>
    <string name="no_tag">Žiadne značky</string>
@@ -465,7 +451,6 @@
    <string name="crop_borders_symmetrically">Zrkadlové orezanie</string>
    <string name="displaying_the_author_and_title_of_the_pdf_book_from_the_meta_tags">Získať mená autorov a názvy kníh z metaúdajov PDF</string>
    <string name="meta_tags">Metaznačky</string>
-   <string name="librera_pro">Získajte Librera PRO — bez reklám, a odstráni reklamy aj v tejto aplikácii</string>
    <string name="annotation">Anotácia</string>
    <string name="book">Kniha</string>
    <string name="information">Informácie o súbore</string>
@@ -478,7 +463,7 @@
    <string name="cloud_not_connected">Cloud nie je pripojený</string>
    <string name="cloud_sync_folder">Priečinok na synchronizáciu s cloudom</string>
    <string name="clouds">Cloudy</string>
-   <string name="librera_cloud">Yggdrasil Cloud</string>
+   <string name="yggdrasil_cloud">Yggdrasil Cloud</string>
    <string name="hide_search_bar">Skryť panel vyhľadávania</string>
    <string name="show_search_bar">Zobraziť panel vyhľadávania</string>
    <string name="never">Nikdy</string>
@@ -498,14 +483,11 @@
    <string name="slider_scale">Stupnica posúvača</string>
    <string name="chapter_format">Legenda</string>
    <string name="play_a_music_file">Prehrať zvukový súbor</string>
-   <string name="rate_app">Ohodnotiť aplikáciu</string>
    <string name="reset">Resetovať</string>
    <string name="status_bar_location">Pozícia</string>
    <string name="add_to_bookmark">Záložka</string>
    <string name="fast_reading">Rýchle čítanie (RSVP)</string>
    <string name="minimum_line_length">Minimálna dĺžka riadka (CPL)</string>
-   <string name="ask_rate_us1">Ak sa vám táto aplikácia páči, ohodnoťte ju a napíšte recenziu na Google Play. Ďakujem!</string>
-   <string name="message">Správa</string>
    <string name="exit_application">Ukončiť</string>
    <string name="exit_application_question">Ukončiť aplikáciu?</string>
    <string name="open_folder_as_a_book">Otvoriť obrázky ako knihu</string>
@@ -685,14 +667,13 @@
    <string name="single_tap">Jedným klepnutím</string>
    <string name="long_tap">Dlhé podržanie</string>
    <string name="select_mode">Vybrať režim</string>
-   <string name="msg_migration">Pre migráciu údajov preneste adresár [Librera] do iného zariadenia.</string>
-   <string name="msg_sync">Synchronizujte priečinok [Librera] s inými zariadeniami prostredníctvom Disku Google alebo aplikácií tretích strán.</string>
+   <string name="msg_migration">Pre migráciu údajov preneste adresár [Yggdrasil] do iného zariadenia.</string>
+   <string name="msg_sync">Synchronizujte priečinok [Yggdrasil] s inými zariadeniami prostredníctvom Disku Google alebo aplikácií tretích strán.</string>
    <string name="display_alert_if_cropping_is_on">Zobraziť upozornenie, ak je zapnuté orezanie</string>
    <string name="scan_for_new_books_at_launch">Skenovať nové knihy pri vydaní</string>
    <string name="show_contrast_and_brightness_button">Zobraziť tlačidlo kontrastu a jasu</string>
    <string name="text_and_background_color">Farba textu a pozadia</string>
    <string name="library_folders">Priečinky knižnice</string>
    <string name="watch">Pozrieť</string>
-   <string name="librerax_not_installed">LibreraX nie je nainštalovaný. Stiahnite a nainštalujte ho a potom knihu otvorte znova.</string>
    <string name="remove_library_folder">Odstrániť tento priečinok z knižnice? Súbory v ňom nebudú vymazané.</string>
 </resources>

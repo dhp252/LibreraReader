@@ -1,6 +1,6 @@
 /*
    Copyright 2012 Harri Smatt
-   Modified 2026 for Librera: see the "Librera:" comments.
+   Modified 2026 for Yggdrasil: see the "Yggdrasil:" comments.
 
    Licensed under the Apache License, Version 2.0 (the "License");
    you may not use this file except in compliance with the License.
@@ -611,7 +611,7 @@ public class CurlMesh {
 				// Set texture attributes.
 				gl.glBindTexture(GL10.GL_TEXTURE_2D, textureId);
 				gl.glTexParameterf(GL10.GL_TEXTURE_2D,
-						GL10.GL_TEXTURE_MIN_FILTER, GL10.GL_LINEAR); // Librera: pages are drawn stretched
+						GL10.GL_TEXTURE_MIN_FILTER, GL10.GL_LINEAR); // Yggdrasil: pages are drawn stretched
 				gl.glTexParameterf(GL10.GL_TEXTURE_2D,
 						GL10.GL_TEXTURE_MAG_FILTER, GL10.GL_LINEAR);
 				gl.glTexParameterf(GL10.GL_TEXTURE_2D, GL10.GL_TEXTURE_WRAP_S,

@@ -3,8 +3,8 @@ package org.ebookdroid.core;
 import com.foobnix.model.AppBook;
 
 import org.ebookdroid.core.models.DocumentModel;
-import org.librera.JSONException;
-import org.librera.LinkedJSONObject;
+import org.yggdrasil.JSONException;
+import org.yggdrasil.LinkedJSONObject;
 
 public class PageIndex {
 

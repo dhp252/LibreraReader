@@ -9,7 +9,6 @@
 /.idea*
 /Builder/mupdf-*
 /Builder/build
-/docs/.jekyll-cache/
 /Builder/bin/
 /smartreflow/bin/
 /pro/bin/
@@ -17,8 +16,6 @@
 /bin
 /Builder/.vscode/
 /Builder/mupdf*
-/docs/Gemfile
-/docs/Gemfile.lock
 /app2
 /Builder/Gemfile
 /Builder/Gemfile.lock

@@ -23,7 +23,7 @@ import com.bumptech.glide.load.engine.GlideException;
 import com.bumptech.glide.request.RequestListener;
 import com.bumptech.glide.request.target.Target;
 import com.bumptech.glide.signature.ObjectKey;
-import com.foobnix.LibreraApp;
+import com.foobnix.YggdrasilApp;
 import com.foobnix.android.utils.Dips;
 import com.foobnix.android.utils.LOG;
 import com.foobnix.model.AppState;
@@ -106,9 +106,9 @@ public class IMG {
     }
 
     public static void clearMemoryCache() {
-        if (LibreraApp.context != null) {
+        if (YggdrasilApp.context != null) {
             LOG.d("clearMemoryCache", "Bitmap-test-2 clearMemoryCache");
-            Glide.get(LibreraApp.context)
+            Glide.get(YggdrasilApp.context)
                  .clearMemory();
         }
     }
@@ -121,7 +121,7 @@ public class IMG {
         } else if (a instanceof MainTabs2) {
             return Glide.with((MainTabs2) a);
         } else {
-            return Glide.with(LibreraApp.context);
+            return Glide.with(YggdrasilApp.context);
         }
     }
 
@@ -162,8 +162,8 @@ public class IMG {
         AppsConfig.executorService.execute(new Runnable() {
             @Override public void run() {
                 try {
-                    if (LibreraApp.context != null) {
-                        Glide.get(LibreraApp.context)
+                    if (YggdrasilApp.context != null) {
+                        Glide.get(YggdrasilApp.context)
                              .clearDiskCache();
                     }
                 } catch (Exception e) {

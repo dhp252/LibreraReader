@@ -1,7 +1,7 @@
 package com.foobnix.pdf.info.model;
 
-import org.librera.JSONException;
-import org.librera.LinkedJSONObject;
+import org.yggdrasil.JSONException;
+import org.yggdrasil.LinkedJSONObject;
 
 import java.io.Serializable;
 

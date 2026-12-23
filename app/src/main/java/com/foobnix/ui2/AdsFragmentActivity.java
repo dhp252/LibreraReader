@@ -32,7 +32,7 @@ public abstract class AdsFragmentActivity extends FragmentActivity {
 
     /**
      * Set by a reader when back closes the book: back always leads to the library. A reader
-     * opened from another app (file manager, Zotero) or at app start has nothing of Librera
+     * opened from another app (file manager, Zotero) or at app start has nothing of Yggdrasil
      * under it, so the library is started as it finishes.
      */
     protected boolean backToLibrary;

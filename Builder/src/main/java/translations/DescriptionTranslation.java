@@ -32,7 +32,6 @@ public class DescriptionTranslation {
             if (translateDescription) {
                 translation = GoogleTranslation.translate(aboutEN, ex);
 
-                translation = translation.replace("Libri", "Lirbi");
                 translation = translation.replace("_ ", "\n");
                 translation = translation.replace("_", "\n");
                 // translation = translation.replace(")", "\n)");
@@ -44,7 +43,6 @@ public class DescriptionTranslation {
             if (translateRecent) {
                 String recentTR = GoogleTranslation.translate(recentEN, ex);
                 translation = translation.replace("___", "");
-                translation = translation.replace("Libri", "Lirbi");
                 recentTR = recentTR.replace("_ ", "\n");
                 recentTR = recentTR.replace("_", "\n");
                 recentTR = recentTR.replace("&#39;", "’");

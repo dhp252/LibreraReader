@@ -20,7 +20,7 @@ import androidx.core.app.NotificationCompat;
 
 import com.bumptech.glide.request.target.CustomTarget;
 import com.bumptech.glide.request.transition.Transition;
-import com.foobnix.LibreraApp;
+import com.foobnix.YggdrasilApp;
 import com.foobnix.android.utils.Apps;
 import com.foobnix.android.utils.LOG;
 import com.foobnix.android.utils.TxtUtils;
@@ -167,7 +167,7 @@ public class TTSNotification {
                     TTSService.updateMediaMetadata(fileMetaBookName, pageNumberText, cover);
 
                     builder.setContentIntent(contentIntent) //
-                            .setSmallIcon(R.drawable.ic_notification_librera) //
+                            .setSmallIcon(R.drawable.ic_notification_yggdrasil) //
                             .setColor(color)
                             .setOngoing(true)//
                             .setPriority(NotificationCompat.PRIORITY_HIGH) //
@@ -188,7 +188,7 @@ public class TTSNotification {
 
             publish.accept(null);
 
-            IMG.getCoverPageWithEffect(LibreraApp.context, bookPath, null).into(new CustomTarget<Bitmap>() {
+            IMG.getCoverPageWithEffect(YggdrasilApp.context, bookPath, null).into(new CustomTarget<Bitmap>() {
                 @Override
                 public void onResourceReady(@NonNull Bitmap resource, @Nullable Transition<? super Bitmap> transition) {
                     publish.accept(resource);
@@ -206,11 +206,11 @@ public class TTSNotification {
             });
 
 
-            Intent update = new Intent(LibreraApp.context, TTSWidget.class);
+            Intent update = new Intent(YggdrasilApp.context, TTSWidget.class);
             update.setAction("android.appwidget.action.APPWIDGET_UPDATE");
             update.putExtra(Intent.EXTRA_TEXT, extraText);
             update.putExtra("bookPath", bookPath);
-            LibreraApp.context.sendBroadcast(update);
+            YggdrasilApp.context.sendBroadcast(update);
         } catch (Exception e) {
             LOG.e(e);
         }
@@ -220,7 +220,7 @@ public class TTSNotification {
     public static void hideNotification() {
         try {
             LOG.d("Notification hideNotification");
-            NotificationManager nm = (NotificationManager) LibreraApp.context.getSystemService(Context.NOTIFICATION_SERVICE);
+            NotificationManager nm = (NotificationManager) YggdrasilApp.context.getSystemService(Context.NOTIFICATION_SERVICE);
             nm.cancel(NOT_ID);
         } catch (Exception e) {
             LOG.e(e);

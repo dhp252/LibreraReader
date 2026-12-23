@@ -6,7 +6,7 @@ import android.view.GestureDetector.SimpleOnGestureListener;
 import android.view.MotionEvent;
 import android.widget.Toast;
 
-import com.foobnix.LibreraApp;
+import com.foobnix.YggdrasilApp;
 import com.foobnix.android.utils.Dips;
 import com.foobnix.android.utils.LOG;
 import com.foobnix.android.utils.TxtUtils;
@@ -343,7 +343,7 @@ public class AdvGuestureDetector extends SimpleOnGestureListener implements IMul
     public void onLongPress(final MotionEvent e) {
         LOG.d("ADV-onLongPress");
         if (!AppState.get().isAllowTextSelection) {
-            Toast.makeText(LibreraApp.context, R.string.text_highlight_mode_is_disable, Toast.LENGTH_LONG).show();
+            Toast.makeText(YggdrasilApp.context, R.string.text_highlight_mode_is_disable, Toast.LENGTH_LONG).show();
             return;
         }
         if(AppState.get().isCropNotification) {
@@ -354,7 +354,7 @@ public class AdvGuestureDetector extends SimpleOnGestureListener implements IMul
         // mapping, so it stays unsupported.
         if (AppSP.get().isCut) {
             if(AppState.get().isCropNotification) {
-                Toast.makeText(LibreraApp.context, R.string.the_page_is_clipped_the_text_selection_does_not_work,
+                Toast.makeText(YggdrasilApp.context, R.string.the_page_is_clipped_the_text_selection_does_not_work,
                              Toast.LENGTH_LONG)
                      .show();
             }

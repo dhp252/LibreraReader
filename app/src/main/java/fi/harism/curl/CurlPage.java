@@ -1,6 +1,6 @@
 /*
    Copyright 2012 Harri Smatt
-   Modified 2026 for Librera: see the "Librera:" comments.
+   Modified 2026 for Yggdrasil: see the "Yggdrasil:" comments.
 
    Licensed under the Apache License, Version 2.0 (the "License");
    you may not use this file except in compliance with the License.
@@ -88,7 +88,7 @@ public class CurlPage {
 		int newW = getNextHighestPO2(w);
 		int newH = getNextHighestPO2(h);
 
-		// Librera: page snapshots are already drawn at power-of-two sizes; uploading them as they
+		// Yggdrasil: page snapshots are already drawn at power-of-two sizes; uploading them as they
 		// are saves a copy of up to 16 MB. The caller recycles the returned bitmap, and this
 		// page recycles its own after the upload, so handing out the same one is safe.
 		if (newW == w && newH == h) {

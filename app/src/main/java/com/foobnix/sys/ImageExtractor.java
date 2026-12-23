@@ -23,7 +23,7 @@ import android.util.Pair;
 import androidx.annotation.RequiresApi;
 
 import com.BaseExtractor;
-import com.foobnix.LibreraApp;
+import com.foobnix.YggdrasilApp;
 import com.foobnix.android.utils.Dips;
 import com.foobnix.android.utils.LOG;
 import com.foobnix.android.utils.Safe;
@@ -81,8 +81,8 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 
-import mobi.librera.smartreflow.AndroidPlatformImage;
-import mobi.librera.smartreflow.SmartReflow1;
+import mobi.yggdrasil.smartreflow.AndroidPlatformImage;
+import mobi.yggdrasil.smartreflow.SmartReflow1;
 
 public class ImageExtractor {
 
@@ -420,7 +420,7 @@ public class ImageExtractor {
             cover = BaseExtractor.getBookCoverWithTitle("font", "", true);
             pageUrl.tempWithWatermakr = true;
         } else if (unZipPath.endsWith(MdContext.SUMMARY_MD)) {
-            cover = BitmapFactory.decodeResource(LibreraApp.context.getResources(), R.drawable.gitbook);
+            cover = BitmapFactory.decodeResource(YggdrasilApp.context.getResources(), R.drawable.gitbook);
             LOG.d("SUMMARY_MD", unZipPath);
         }
 
@@ -440,7 +440,7 @@ public class ImageExtractor {
 
     private static Bitmap folderBitmap() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-            Drawable drawable = LibreraApp.context.getDrawable(R.drawable.glyphicons_145_folder_open);
+            Drawable drawable = YggdrasilApp.context.getDrawable(R.drawable.glyphicons_145_folder_open);
             drawable.setTint(TintUtil.getColorInDayNighth());
             Bitmap bitmap = Bitmap.createBitmap(drawable.getIntrinsicWidth(),
                     drawable.getIntrinsicHeight(), AppsConfig.CURRENT_BITMAP_ARGB);
@@ -449,7 +449,7 @@ public class ImageExtractor {
             drawable.draw(canvas);
             return bitmap;
         } else {
-            return BitmapFactory.decodeResource(LibreraApp.context.getResources(), R.drawable.gitbook);
+            return BitmapFactory.decodeResource(YggdrasilApp.context.getResources(), R.drawable.gitbook);
         }
     }
 
@@ -714,7 +714,7 @@ public class ImageExtractor {
 
         if (imageUri.startsWith(Safe.TXT_SAFE_RUN)) {
             LOG.d("MUPDF!", Safe.TXT_SAFE_RUN, "begin", imageUri);
-            //return LibreraApp.context.getResources().getAssets().open("opds/web.png");
+            //return YggdrasilApp.context.getResources().getAssets().open("opds/web.png");
             return messageFile("safe run", "stub");
 
         }
@@ -731,7 +731,7 @@ public class ImageExtractor {
             return new ByteArrayInputStream(Base64.decode(uri, Base64.DEFAULT));
         }
         if (imageUri.startsWith("assets:")) {
-            return LibreraApp.context.getResources().getAssets().open(imageUri.replace("assets://", ""));
+            return YggdrasilApp.context.getResources().getAssets().open(imageUri.replace("assets://", ""));
         }
 
         final PageUrl pageUrl = PageUrl.fromString(imageUri);

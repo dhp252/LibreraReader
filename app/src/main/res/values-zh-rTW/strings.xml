@@ -32,7 +32,6 @@
    <string name="display_all_file_types_in_folders">顯示隱藏文件</string>
    <string name="show_the_dialog_what_is_new_for_updates">顯示更新記錄</string>
    <string name="what_is_new_in">關于</string>
-   <string name="full_list_of_changes_with_images_web_pdf_">下載官網PDF格式更新記錄...</string>
    <string name="search_for_text_in_multiple_documents">在多個文檔中搜索文本</string>
    <string name="search_in_the_subfolders">子文件夾</string>
    <string name="stop">停止</string>
@@ -57,12 +56,8 @@
    <string name="version">當前版本</string>
    <string name="licence_gnu_gpl_v3_0">授權方式: GNU GPL v3.0</string>
    <string name="licenses_for_libraries">授權許可</string>
-   <string name="autor_ivan_ivanenko">作者: Ivan Ivanenko</string>
-   <string name="support">郵箱</string>
    <string name="web">官網</string>
-   <string name="beta_version">測試版</string>
    <string name="archive">檔案</string>
-   <string name="rate_pdf_reader1">請回饋，並在google play store評價，這對後續開發非常重要</string>
    <string name="___PREFERENCES___SECTION___">偏好</string>
    <string name="formatted_text">格式文本（偽圖形）</string>
    <string name="continuous_text">連續文本（不換行）</string>
@@ -227,9 +222,7 @@
    <string name="restore_defaults_full">恢復默認？</string>
    <string name="send_file_to">發送文件</string>
    <string name="apply_a_new_screen_orientation_">應用新的螢幕方向？</string>
-   <string name="send_mail">發送郵件</string>
    <string name="do_you_want_to_clear_everything_">確認全部清空？</string>
-   <string name="new_beta_version_available">新測試版可用</string>
    <string name="___NOTIFICATION___SECTION___">通知欄</string>
    <string name="fail">失敗</string>
    <string name="success">成功</string>
@@ -238,7 +231,6 @@
    <string name="this_directory_is_already_in_the_list">列表中已有此路徑</string>
    <string name="you_neet_to_apply_the_new_settings">需要應用此新設置？</string>
    <string name="block_page_movement_horizontally">禁用頁面移動</string>
-   <string name="there_are_no_email_applications_installed_">沒有安裝電子郵件!</string>
    <string name="file_not_found">無結果</string>
    <string name="you_need_grant_permission5">該應用程式需要您的許可才能找到和顯示您的所有書籍。</string>
    <string name="remind_msg">請注意休息以保護視力</string>
@@ -357,7 +349,6 @@
    <string name="on">啟用</string>
    <string name="open_in_browser">下載</string>
    <string name="press_color_to_apply">按下顏色進行應用</string>
-   <string name="pro_pdf_description_ads_free">專業版無廣告</string>
    <string name="rotate">旋轉</string>
    <string name="split_pages_in_two">雙頁分割</string>
    <string name="save_changes">保存更改</string>
@@ -378,17 +369,13 @@
    <string name="enable_vibration_for_some_actions">某些操作振動</string>
    <string name="image">圖片</string>
    <string name="transparency">透明度</string>
-   <string name="write_feedback">回饋</string>
    <string name="clear_all_marked">清空標記</string>
    <string name="application_cannot_open_the_book">打開失敗</string>
    <string name="musician">演奏樂譜</string>
-   <string name="banner_slogan_LIRBI_READER">專業先進的多格式閱讀器</string>
-   <string name="banner_slogan_PRO_LIRBI_READER_1">專業電子書閱讀器</string>
    <string name="banner_slogan_EPUB_READER">方便閱讀EPUB電子書</string>
    <string name="banner_slogan_PDF_READER">方便閱讀PDF文檔</string>
    <string name="books">書籍</string>
    <string name="reading_out_loud">大聲朗讀</string>
-   <string name="librera_pro_no_ads_leading_book_reader_and_pdf">Librera PRO專業領先無廣告的電子書及PDF閱讀器</string>
    <string name="custom_text">自定義標題</string>
    <string name="cd_search_books_in_the_library">書架搜索</string>
    <string name="cd_clear_search_reasult">清除記錄</string>
@@ -438,7 +425,6 @@
    <string name="link_color">鏈接顏色</string>
    <string name="show_battery_percentage">顯示電量資訊</string>
    <string name="show_current_time">顯示當前時間</string>
-   <string name="telegram_channel">交流群</string>
    <string name="zoom_in_out_using_the_volume_keys">用音量鍵縮放</string>
    <string name="tag">標籤名稱</string>
    <string name="no_tag">無標籤</string>
@@ -465,7 +451,6 @@
    <string name="crop_borders_symmetrically">裁剪邊界對稱</string>
    <string name="displaying_the_author_and_title_of_the_pdf_book_from_the_meta_tags">從PDF元標籤顯示作者和書名</string>
    <string name="meta_tags">元標籤</string>
-   <string name="librera_pro">取得 Librera PRO — 無廣告，並且也會移除本應用程式中的廣告</string>
    <string name="annotation">簡介</string>
    <string name="book">書名</string>
    <string name="information">資訊</string>
@@ -478,7 +463,7 @@
    <string name="cloud_not_connected">雲未連接</string>
    <string name="cloud_sync_folder">雲同步檔夾</string>
    <string name="clouds">雲盤</string>
-   <string name="librera_cloud">Yggdrasil雲</string>
+   <string name="yggdrasil_cloud">Yggdrasil雲</string>
    <string name="hide_search_bar">隱藏搜索欄</string>
    <string name="show_search_bar">顯示搜索欄</string>
    <string name="never">從不</string>
@@ -498,14 +483,11 @@
    <string name="slider_scale">滑塊刻度</string>
    <string name="chapter_format">章節格式</string>
    <string name="play_a_music_file">播放音頻文件</string>
-   <string name="rate_app">評價應用</string>
    <string name="reset">重置</string>
    <string name="status_bar_location">狀態位置</string>
    <string name="add_to_bookmark">加入書簽</string>
    <string name="fast_reading">快速閱讀（RSVP）</string>
    <string name="minimum_line_length">最小線長（CPL）</string>
-   <string name="ask_rate_us1">如果喜歡此應用程式，請到Google Play評分並關注，謝謝！</string>
-   <string name="message">資訊</string>
    <string name="exit_application">退出程式</string>
    <string name="exit_application_question">退出程式？</string>
    <string name="open_folder_as_a_book">書籍方式打開檔夾</string>
@@ -685,14 +667,13 @@
    <string name="single_tap">點選</string>
    <string name="long_tap">長按</string>
    <string name="select_mode">選擇模式</string>
-   <string name="msg_migration">將 [Librera] 目錄傳輸到另一台裝置以遷移您的資料。</string>
-   <string name="msg_sync">透過Google雲端硬碟或第三方應用程式將[Librera]資料夾與其他裝置同步。</string>
+   <string name="msg_migration">將 [Yggdrasil] 目錄傳輸到另一台裝置以遷移您的資料。</string>
+   <string name="msg_sync">透過Google雲端硬碟或第三方應用程式將[Yggdrasil]資料夾與其他裝置同步。</string>
    <string name="display_alert_if_cropping_is_on">如果裁切功能已開啟，則顯示警告。</string>
    <string name="scan_for_new_books_at_launch">發表會上掃描即可查看新書。</string>
    <string name="show_contrast_and_brightness_button">顯示對比度和亮度按鈕</string>
    <string name="text_and_background_color">文字和背景顏色</string>
    <string name="library_folders">書庫資料夾</string>
    <string name="watch">觀看</string>
-   <string name="librerax_not_installed">尚未安裝 LibreraX。請下載並安裝，然後重新開啟這本書。</string>
    <string name="remove_library_folder">要從書庫中移除此資料夾嗎？其中的檔案不會被刪除。</string>
 </resources>

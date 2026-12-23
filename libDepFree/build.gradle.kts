@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "mobi.librera.libgoogleFree"
+    namespace = "mobi.yggdrasil.libgoogleFree"
     compileSdk = libs.versions.compileSdk.get().toInt()
 
 

@@ -27,14 +27,14 @@ public class Main {
 
     static GraphicsConfiguration gc;
 
-    static String img = LocalPaths.property("librera_smartreflow_dir", "images/sample6.png");
+    static String img = LocalPaths.property("yggdrasil_smartreflow_dir", "images/sample6.png");
 
     public static void main(String[] args) throws IOException {
         runIU(img);
     }
 
     private static JFrame runIU(String path) throws IOException {
-        LibreraSmartReflow reflow = new LibreraSmartReflow(path);
+        YggdrasilSmartReflow reflow = new YggdrasilSmartReflow(path);
         reflow.isDrawResult = true;
         reflow.isDrawResultUsingWords = true;
 
@@ -114,7 +114,7 @@ public class Main {
         open1.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
-                File my = new File(LocalPaths.property("librera_smartreflow_dir", "src1"));
+                File my = new File(LocalPaths.property("yggdrasil_smartreflow_dir", "src1"));
                 if (!my.exists()) {
                     my = new File(System.getProperty("user.dir"));
 
@@ -162,7 +162,7 @@ public class Main {
 
         frame.add(main);
 
-        frame.setTitle("Librera Native Reflow");
+        frame.setTitle("Yggdrasil Native Reflow");
         //frame.setExtendedState(JFrame.MAXIMIZED_BOTH);
 
         Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();

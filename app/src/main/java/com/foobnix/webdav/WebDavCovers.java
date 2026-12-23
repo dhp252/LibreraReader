@@ -34,7 +34,7 @@ import java.util.TreeSet;
 
 /**
  * Book covers shared through the server, so a device can show the cover of a book it has not
- * downloaded: a device that has a book in Librera/Books uploads its cover once, as a small JPEG in
+ * downloaded: a device that has a book in Yggdrasil/Books uploads its cover once, as a small JPEG in
  * {@code Books/.covers/<book file name>.jpg}, and the others fetch only that. The covers folder has
  * no subfolders: a book moved to another folder keeps its cover, and the WebDAV tab lists one folder
  * for the covers of all its folders (books with the same file name share one cover, the owner's
@@ -350,7 +350,7 @@ public class WebDavCovers {
         return flat;
     }
 
-    /** The books in Librera/Books, as paths below it. */
+    /** The books in Yggdrasil/Books, as paths below it. */
     static Set<String> localBooks(File root) {
         final TreeSet<String> books = new TreeSet<>();
         if (root == null || !root.isDirectory()) {

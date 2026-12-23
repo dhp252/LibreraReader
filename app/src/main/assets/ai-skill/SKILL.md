@@ -1,6 +1,6 @@
 ---
 name: yggdrasil-ai-data
-description: Write or update the AI results of the Yggdrasil / Librera reading app (chapter and book summaries, key passages, skeleton, pre-questions, X-ray ratings, "the book, updated" notes) directly in the app's synced WebDAV folder, for one book or all books, so phones pick them up at their next sync. Use when asked to generate, fill in, redo or fix the app's AI results for books in this folder.
+description: Write or update the AI results of the Yggdrasil reading app (chapter and book summaries, key passages, skeleton, pre-questions, X-ray ratings, "the book, updated" notes) directly in the app's synced WebDAV folder, for one book or all books, so phones pick them up at their next sync. Use when asked to generate, fill in, redo or fix the app's AI results for books in this folder.
 ---
 
 # Writing the reading app's AI results

@@ -22,7 +22,6 @@ public class TextTranslations {
             String translation = GoogleTranslation.translate(textPath, ex);
 
             translation = translation.replace("___", "");
-            translation = translation.replace("Libri", "Lirbi");
             translation = translation.replace("_ ", "\n");
             translation = translation.replace("_", "\n");
             translation = translation.replace("&#39;", "’");

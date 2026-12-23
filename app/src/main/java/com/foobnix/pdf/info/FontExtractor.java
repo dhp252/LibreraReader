@@ -34,8 +34,7 @@ import okio.Okio;
 public class FontExtractor {
 
     final static Object lock = new Object();
-    public static String FONT_HTTP_ZIP1 = "https://raw.github.com/foobnix/LirbiReader/master/Builder/fonts/fonts.zip";
-    public static String FONT_HTTP_ZIP2 = "https://www.dropbox.com/s/c8v7d05vskmjt28/fonts.zip?raw=1";
+    public static String FONT_HTTP_ZIP = "https://raw.githubusercontent.com/dhp252/LibreraReader/master/Builder/fonts/fonts.zip";
 
     public static void extractFonts(final Context c) {
         LOG.d("extractFonts to",AppProfile.SYNC_FOLDER_DEVICE_PROFILE);
@@ -207,18 +206,11 @@ public class FontExtractor {
                     @Override
                     protected Object doInBackground(Object... params) {
                         try {
-                            downloadFontFile(FONT_HTTP_ZIP1);
+                            downloadFontFile(FONT_HTTP_ZIP);
                         } catch (Exception e) {
                             LOG.e(e);
                         }
 
-                        if (!hasZipFonts()) {
-                            try {
-                                downloadFontFile(FONT_HTTP_ZIP2);
-                            } catch (Exception e) {
-                                LOG.e(e);
-                            }
-                        }
                         if (hasZipFonts()) {
                             copyFontsFromZip(AppProfile.FONT_LOCAL_ZIP);
                             return true;

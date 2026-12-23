@@ -1337,7 +1337,7 @@ public final class AiJobs {
 
     /**
      * Turns the AI highlights into highlight annotations of the PDF, in the AI color. What went
-     * into the PDF is no longer drawn by Librera; its chapters stay known as done.
+     * into the PDF is no longer drawn by Yggdrasil; its chapters stay known as done.
      */
     public static class SaveIntoPdfJob extends Job {
         private final DocumentController dc;

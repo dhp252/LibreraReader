@@ -588,33 +588,33 @@ public class OpdsFragment2 extends UIFragment<Entry> {
                                     bookPath = createDocument.toString();
                                     outStream = getActivity().getContentResolver().openOutputStream(createDocument);
                                 } else {
-                                    File LIRBI_DOWNLOAD_DIR;
+                                    File DOWNLOAD_DIR;
                                     if (AppState.get().createBookNameFolder) {
-                                        LIRBI_DOWNLOAD_DIR = new File(BookCSS.get().downlodsPath, displayName);
+                                        DOWNLOAD_DIR = new File(BookCSS.get().downlodsPath, displayName);
                                     } else {
                                         if (TxtUtils.isNotEmpty(link.author)) {
-                                            LIRBI_DOWNLOAD_DIR = new File(BookCSS.get().downlodsPath, TxtUtils.fixFileName(link.author));
+                                            DOWNLOAD_DIR = new File(BookCSS.get().downlodsPath, TxtUtils.fixFileName(link.author));
                                         } else {
-                                            LIRBI_DOWNLOAD_DIR = new File(BookCSS.get().downlodsPath);
+                                            DOWNLOAD_DIR = new File(BookCSS.get().downlodsPath);
                                         }
                                     }
 
-                                    if (!LIRBI_DOWNLOAD_DIR.exists()) {
-                                        LIRBI_DOWNLOAD_DIR.mkdirs();
+                                    if (!DOWNLOAD_DIR.exists()) {
+                                        DOWNLOAD_DIR.mkdirs();
                                     }
 
                                     File file = null;
                                     try {
-                                        file = new File(LIRBI_DOWNLOAD_DIR, displayName);
+                                        file = new File(DOWNLOAD_DIR, displayName);
                                         file.delete();
                                         outStream = new FileOutputStream(file);
                                     } catch (FileNotFoundException e1) {
                                         try {
-                                            file = new File(LIRBI_DOWNLOAD_DIR, TxtUtils.substringSmart(displayName, 50) + "." + ExtUtils.getFileExtension(displayName));
+                                            file = new File(DOWNLOAD_DIR, TxtUtils.substringSmart(displayName, 50) + "." + ExtUtils.getFileExtension(displayName));
                                             file.delete();
                                             outStream = new FileOutputStream(file);
                                         } catch (FileNotFoundException e2) {
-                                            file = new File(LIRBI_DOWNLOAD_DIR, displayName.hashCode() + "." + ExtUtils.getFileExtension(displayName));
+                                            file = new File(DOWNLOAD_DIR, displayName.hashCode() + "." + ExtUtils.getFileExtension(displayName));
                                             file.delete();
                                             outStream = new FileOutputStream(file);
                                         }
@@ -699,14 +699,14 @@ public class OpdsFragment2 extends UIFragment<Entry> {
         }
 
         try {
-            File LIRBI_DOWNLOAD_DIR = new File(BookCSS.get().downlodsPath);
+            File DOWNLOAD_DIR = new File(BookCSS.get().downlodsPath);
 
-            if (!LIRBI_DOWNLOAD_DIR.exists()) {
-                LIRBI_DOWNLOAD_DIR.mkdirs();
+            if (!DOWNLOAD_DIR.exists()) {
+                DOWNLOAD_DIR.mkdirs();
             }
 
-            for (String file : LIRBI_DOWNLOAD_DIR.list()) {
-                File f = new File(LIRBI_DOWNLOAD_DIR, file);
+            for (String file : DOWNLOAD_DIR.list()) {
+                File f = new File(DOWNLOAD_DIR, file);
                 if (f.length() == 0) {
                     LOG.d("Delete file", f.getPath());
                     f.delete();

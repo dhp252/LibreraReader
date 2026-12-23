@@ -351,7 +351,7 @@ public class MuPdfPage extends AbstractCodecPage {
 
     private native byte[][] getAnnotationAuthorsInternal(long docHandle, long pageHandle);
 
-    /** Fork (remove highlights); only libMuPDF built from libmupdf_librera_1_28_5.c has it. */
+    /** Fork (remove highlights); only libMuPDF built from libmupdf_yggdrasil_1_28_5.c has it. */
     @Override
     public boolean setAnnotationAuthor(int index, String author) {
         TempHolder.lock.lock();
@@ -391,7 +391,7 @@ public class MuPdfPage extends AbstractCodecPage {
         return authors;
     }
 
-    /** Fork (F-008); only libMuPDF built from libmupdf_librera_1_28_5.c has it. */
+    /** Fork (F-008); only libMuPDF built from libmupdf_yggdrasil_1_28_5.c has it. */
     @Override
     public boolean setAnnotationContents(int index, String text) {
         TempHolder.lock.lock();

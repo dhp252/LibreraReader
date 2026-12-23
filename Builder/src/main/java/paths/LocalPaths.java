@@ -12,14 +12,14 @@ import java.util.Properties;
  * Where the Builder tools find things, so no machine's own paths are written into the source:
  * files of this repo are found from the checkout the tool is run in, and folders outside it
  * are named in the global ~/.gradle/gradle.properties (or an environment variable of the same
- * name in capitals, e.g. LIBRERA_PROJECTS_DIR for librera_projects_dir).
+ * name in capitals, e.g. YGGDRASIL_PROJECTS_DIR for yggdrasil_projects_dir).
  */
 public class LocalPaths {
 
     private static File repo;
     private static Properties gradle;
 
-    /** The LibreraReader checkout: the folder with settings.gradle.kts, looked for up from the working directory. */
+    /** The Yggdrasil checkout: the folder with settings.gradle.kts, looked for up from the working directory. */
     public static synchronized File repo() {
         if (repo == null) {
             File dir = new File(System.getProperty("user.dir")).getAbsoluteFile();
@@ -27,7 +27,7 @@ public class LocalPaths {
                 dir = dir.getParentFile();
             }
             if (dir == null) {
-                throw new IllegalStateException("Run from inside the LibreraReader checkout: settings.gradle.kts not found up from " + System.getProperty("user.dir"));
+                throw new IllegalStateException("Run from inside the Yggdrasil checkout: settings.gradle.kts not found up from " + System.getProperty("user.dir"));
             }
             repo = dir;
         }
@@ -51,7 +51,7 @@ public class LocalPaths {
         return value.trim();
     }
 
-    /** A path under a folder named in the global gradle.properties, e.g. property("librera_dev_dir", "cache.json"). */
+    /** A path under a folder named in the global gradle.properties, e.g. property("yggdrasil_dev_dir", "cache.json"). */
     public static String property(String name, String relative) {
         return join(property(name), relative);
     }
