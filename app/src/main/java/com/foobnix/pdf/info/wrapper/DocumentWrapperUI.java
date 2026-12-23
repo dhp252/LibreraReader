@@ -142,7 +142,7 @@ public class DocumentWrapperUI {
         @Override
         public void onClick(final View arg0) {
             //ImageLoader.getInstance().clearAllTasks();
-            //Glide.with(LibreraApp.context).
+            //Glide.with(YggdrasilApp.context).
             closeDialogs();
             closeAndRunList();
         }

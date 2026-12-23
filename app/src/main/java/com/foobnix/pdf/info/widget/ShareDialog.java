@@ -398,8 +398,8 @@ public class ShareDialog {
             icons.add(R.drawable.glyphicons_160_playlist);
         }
 
-        // F-Droid has no Google Drive sync, but WebDAV sync uploads Librera/Books too
-        final boolean isSyncronized = (AppsConfig.IS_FDROID && !WebDav.isEnabled(a)) || Clouds.isLibreraSyncFile(file);
+        // F-Droid has no Google Drive sync, but WebDAV sync uploads Yggdrasil/Books too
+        final boolean isSyncronized = (AppsConfig.IS_FDROID && !WebDav.isEnabled(a)) || Clouds.isYggdrasilSyncFile(file);
         if (!isSyncronized) {
             //items.add(a.getString(R.string.sync_book));
             items.add(iconText(a, "↻", R.string.sync_book));
@@ -616,7 +616,7 @@ public class ShareDialog {
 //        menu.show();
     }
 
-    /** "Sync": a copy of the book into Librera/Books, which the sync (Google Drive or WebDAV) uploads. */
+    /** "Sync": a copy of the book into Yggdrasil/Books, which the sync (Google Drive or WebDAV) uploads. */
     public static void syncBook(final Activity a, final File file) {
         final File to = new File(AppProfile.SYNC_FOLDER_BOOKS, file.getName());
         boolean result = IO.copyFile(file, to);
@@ -666,8 +666,8 @@ public class ShareDialog {
 
     /** Whether the "Sync" row is offered: not when there is no sync, nor for a book in the synced folder already. */
     public static boolean isSyncOffered(final Activity a, final File file) {
-        // F-Droid has no Google Drive sync, but WebDAV sync uploads Librera/Books too
-        return !((AppsConfig.IS_FDROID && !WebDav.isEnabled(a)) || Clouds.isLibreraSyncFile(file));
+        // F-Droid has no Google Drive sync, but WebDAV sync uploads Yggdrasil/Books too
+        return !((AppsConfig.IS_FDROID && !WebDav.isEnabled(a)) || Clouds.isYggdrasilSyncFile(file));
     }
 
     public static void showAddToCloudDialog(final Activity a, final File file) {

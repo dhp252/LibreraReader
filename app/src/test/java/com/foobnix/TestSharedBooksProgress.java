@@ -7,7 +7,7 @@ import static org.junit.Assert.assertTrue;
 import org.ebookdroid.common.settings.books.SharedBooks;
 import org.junit.Before;
 import org.junit.Test;
-import org.librera.LinkedJSONObject;
+import org.yggdrasil.LinkedJSONObject;
 
 /**
  * The two rules the progress store turns on, kept away from the files and the database so they

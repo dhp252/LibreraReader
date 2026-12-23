@@ -1794,7 +1794,7 @@ fz_layout_html(fz_context *ctx, fz_html *html, float w, float h, float em)
 #endif
 }
 
-const fz_stroke_state librera_stroke_state = {
+const fz_stroke_state yggdrasil_stroke_state = {
 	-2, /* -2 is the magic number we use when we have stroke states stored on the stack */
 	FZ_LINECAP_BUTT, FZ_LINECAP_BUTT, FZ_LINECAP_BUTT,
 	FZ_LINEJOIN_MITER,
@@ -2007,7 +2007,7 @@ static int draw_flow_box(fz_context *ctx, fz_html_box *box, float page_top, floa
 
 		if (line)
 		{
-            fz_stroke_path(ctx, dev, line, &librera_stroke_state, ctm, fz_device_rgb(ctx), color, 10, fz_default_color_params);
+            fz_stroke_path(ctx, dev, line, &yggdrasil_stroke_state, ctm, fz_device_rgb(ctx), color, 10, fz_default_color_params);
 			fz_drop_path(ctx, line);
 			line = NULL;
 		}

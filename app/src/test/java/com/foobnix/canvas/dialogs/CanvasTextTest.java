@@ -64,7 +64,7 @@ public class CanvasTextTest {
     public void withoutGlyphDropsTheSymbolUsedAsAnIcon() {
         assertEquals("Open with", CanvasText.withoutGlyph("\u2398 Open with"));
         assertEquals("Book", CanvasText.withoutGlyph("\u2461 Book"));
-        assertEquals("LibreraX", CanvasText.withoutGlyph("\u24cd LibreraX"));
+        assertEquals("YggdrasilX", CanvasText.withoutGlyph("\u24cd YggdrasilX"));
         assertEquals("Speed read (RSVP)", CanvasText.withoutGlyph("\u25b6\u25b6 Speed read (RSVP)"));
         assertEquals("Add to playlist", CanvasText.withoutGlyph("\ud834\udd1e Add to playlist"));
         assertEquals("Add tags", CanvasText.withoutGlyph("# Add tags"));

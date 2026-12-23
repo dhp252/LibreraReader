@@ -18,7 +18,7 @@ import java.util.List;
 
 public class SamlibOPDS {
 
-    public static final String LIBRERA_MOBI = "?from=librera.mobi";
+    public static final String FROM_YGGDRASIL = "?from=yggdrasil";
     private static final String AUTHORS = "?authors";
     private static final String AUTHORS_LIST = "?AUTHORS_LIST";
     private static final String AUTHORS_BOOKS = "?AUTHORS_BOOKS";
@@ -50,7 +50,7 @@ public class SamlibOPDS {
 
     private static List<Entry> getHome() {
         List<Entry> list = new ArrayList<Entry>();
-        list.add(new Entry("http://samlib.ru/" + LIBRERA_MOBI, "Переход на сайт", "http://samlib.ru", null));
+        list.add(new Entry("http://samlib.ru/" + FROM_YGGDRASIL, "Переход на сайт", "http://samlib.ru", null));
         list.add(new Entry("http://samlib.ru/rating/expert/", "Избранное", "Рейтинг экспертов", null));
         list.add(new Entry("http://samlib.ru/rating/top40/", "Рейтинг Топ-40", "Рейтинг по оценкам", null));
         list.add(new Entry("http://samlib.ru/rating/top100/", "Рейтинг Топ-100", "Рейтинг по оценкам", null));
@@ -396,7 +396,7 @@ public class SamlibOPDS {
 
         Element authorElement = doc.select("li:contains(Copyright)").first();
 
-        Link link1 = new Link(url + LIBRERA_MOBI, Link.WEB_LINK);
+        Link link1 = new Link(url + FROM_YGGDRASIL, Link.WEB_LINK);
         Link link2 = new Link(url, Link.APPLICATION_ATOM_XML_PROFILE, filterAuthror(authorElement.text()));
 
         Entry entry = new Entry(title, link1, link2);
@@ -493,7 +493,7 @@ public class SamlibOPDS {
         Link download = new Link(tURL.replace(".shtml", ".fb2.zip"), "application/fb-ebook+zip", "Скачать FB2");
         download.parentTitle = filterAuthror(authorTxt.trim() + " - " + titleTxt.trim());
 
-        Link web = new Link(tURL + LIBRERA_MOBI, Link.WEB_LINK, "WEB");
+        Link web = new Link(tURL + FROM_YGGDRASIL, Link.WEB_LINK, "WEB");
 
         new File(BookCSS.get().downlodsPath).mkdirs();
         File book = new File(BookCSS.get().downlodsPath, download.getDownloadName());

@@ -1,6 +1,6 @@
 # One book: write the reading app's AI results
 
-You write the AI results of ONE book of the Yggdrasil reading app (a Librera fork), stored in the app's
+You write the AI results of ONE book of the Yggdrasil reading app, stored in the app's
 synced WebDAV folder (rclone remote, see scripts/cfg.py; never print its password). Work unattended:
 never ask questions; take the most reasonable reading and note it in your final report.
 

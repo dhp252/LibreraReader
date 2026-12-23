@@ -22,7 +22,7 @@ import android.widget.TextView;
 
 import androidx.core.util.Pair;
 
-import com.foobnix.LibreraApp;
+import com.foobnix.YggdrasilApp;
 import com.foobnix.dao2.FileMeta;
 import com.foobnix.model.AppSP;
 import com.foobnix.model.AppState;
@@ -34,7 +34,7 @@ import com.foobnix.pdf.info.wrapper.MagicHelper;
 import com.foobnix.sys.TempHolder;
 import com.foobnix.ui2.AppDB;
 
-import org.librera.LinkedJSONObject;
+import org.yggdrasil.LinkedJSONObject;
 
 import java.io.BufferedReader;
 import java.io.FileInputStream;
@@ -518,7 +518,7 @@ public class TxtUtils {
         if (AppState.get().isShowFooterNotesInText && AppSP.get().hypenLang != null) {
             try {
                 String string = getLocaleStringResource(new Locale(AppSP.get().hypenLang), R.string.foot_notes,
-                        LibreraApp.context);
+                        YggdrasilApp.context);
                 pageHTML = replaceAll(pageHTML, "[\\[{][0-9]+[\\]}]", TTS_PAUSE + " " + TTS_PAUSE + string + TTS_PAUSE);
             } catch (Exception e) {
                 LOG.e(e);
@@ -699,8 +699,8 @@ public class TxtUtils {
                 return;
             }
 
-            final InputStream open = LibreraApp.context.getAssets()
-                                                       .open("dict/Librera_Сокращения.txt");
+            final InputStream open = YggdrasilApp.context.getAssets()
+                                                       .open("dict/Yggdrasil_Сокращения.txt");
             BufferedReader input = new BufferedReader(new InputStreamReader(open));
             String line;
             while ((line = input.readLine()) != null) {
@@ -740,7 +740,7 @@ public class TxtUtils {
 
             if (dict.endsWith(".db")) {
                 AppDB.get()
-                     .openDictDB(LibreraApp.context, dict);
+                     .openDictDB(YggdrasilApp.context, dict);
                 hasDB = true;
                 continue;
             }

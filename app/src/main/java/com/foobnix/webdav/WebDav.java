@@ -700,7 +700,7 @@ public class WebDav {
         }
     }
 
-    /** The books on the server, mirrored on demand into Librera/Books. */
+    /** The books on the server, mirrored on demand into Yggdrasil/Books. */
     public static FolderSync books(Context c, WebDavClient client) {
         return new FolderSync(client, AppProfile.SYNC_FOLDER_BOOKS, BOOKS, stateFile(c, BOOKS, AppProfile.SYNC_FOLDER_BOOKS), FolderSync.Mode.ON_DEMAND, null);
     }
@@ -841,7 +841,7 @@ public class WebDav {
     }
 
     /**
-     * The sync state of each folder, per server and local folder: another server, or the Librera
+     * The sync state of each folder, per server and local folder: another server, or the Yggdrasil
      * folder moved elsewhere, starts from scratch (copying, never deleting).
      */
     static File stateFile(Context c, String folder, File local) {

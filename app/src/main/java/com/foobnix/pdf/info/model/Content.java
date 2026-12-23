@@ -1,6 +1,6 @@
 package com.foobnix.pdf.info.model;
 
-import org.librera.LinkedJSONObject;
+import org.yggdrasil.LinkedJSONObject;
 
 public class Content {
 

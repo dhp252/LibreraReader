@@ -85,7 +85,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * The books on the WebDAV server (its Books folder), shown like the local ones: covers in the
- * Folders tab's grid or list. A book is downloaded into Librera/Books when first opened; one already
+ * Folders tab's grid or list. A book is downloaded into Yggdrasil/Books when first opened; one already
  * on this device is shown and opened as the local book it is. Covers of server-only books come
  * from the server ({@link WebDavCovers}); a book with none gets one made while it is shown
  * ({@link WebDavCoverMaker}).
@@ -1375,7 +1375,7 @@ public class WebDavFragment2 extends UIFragment<FileMeta> {
     /**
      * Opens the local copy, downloading it first when this device has none yet.
      *
-     * @param otherApp in an app the reader picks (Android's "Open with") instead of Librera
+     * @param otherApp in an app the reader picks (Android's "Open with") instead of Yggdrasil
      */
     private void openBook(final WebDavClient.Entry entry, final boolean otherApp) {
         final Activity a = getActivity();

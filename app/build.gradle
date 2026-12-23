@@ -139,18 +139,18 @@ android {
             ]
             versionNameSuffix = '-fdroid'
         }
-        librera {
+        google {
             dimension = "version"
             applicationId = "com.foobnix.pdf.reader"
             manifestPlaceholders = [
                     appName      : "Yggdrasil G",
                     appIcon      : "@mipmap/ic_yggdrasil",
                     appRoundIcon : "@mipmap/ic_yggdrasil_round",
-                    appGdriveKey : librera_appGdriveKey,
-                    admobAppId   : librera_admobAppId,
-                    admobBannerId: librera_admobBannerId,
-                    admobFullId  : librera_admobFullId,
-                    admobRewardId  : librera_admobRewardId,
+                    appGdriveKey : google_appGdriveKey,
+                    admobAppId   : google_admobAppId,
+                    admobBannerId: google_admobBannerId,
+                    admobFullId  : google_admobFullId,
+                    admobRewardId  : google_admobRewardId,
                     appSafeMode  : "false"
             ]
         }
@@ -159,7 +159,7 @@ android {
             dimension = "version"
             applicationId = "com.foobnix.pro.pdf.reader"
             manifestPlaceholders = [
-                    appName      : "Librera",
+                    appName      : "Yggdrasil Pro",
                     appIcon      : "@mipmap/icon_pdf_pro",
                     appRoundIcon : "@mipmap/icon_pdf_pro",
                     appGdriveKey : pro_appGdriveKey,
@@ -334,7 +334,7 @@ dependencies {
     def dep_free = project(':libDepFree')
 
 
-    libreraImplementation dep_free
+    googleImplementation dep_free
     pdf_v2Implementation dep_free
     ebookaImplementation dep_free
     tts_readerImplementation dep_free
@@ -343,7 +343,7 @@ dependencies {
     def dep_pro = project(':libDepPro')
 
 
-    libreraImplementation dep_pro
+    googleImplementation dep_pro
     pdf_v2Implementation dep_pro
     ebookaImplementation dep_pro
     tts_readerImplementation dep_pro
@@ -386,27 +386,27 @@ tasks.register("copyApks") {
     if (project.hasProperty('beta') || project.hasProperty("release")) {
         println "My Task: [copy apks]"
 
-        // Where the builds go: librera_builds_dir in the global ~/.gradle/gradle.properties
-        def buildsDir = project.findProperty("librera_builds_dir")
+        // Where the builds go: yggdrasil_builds_dir in the global ~/.gradle/gradle.properties
+        def buildsDir = project.findProperty("yggdrasil_builds_dir")
         if (!buildsDir) {
-            throw new GradleException("librera_builds_dir is not set in ~/.gradle/gradle.properties")
+            throw new GradleException("yggdrasil_builds_dir is not set in ~/.gradle/gradle.properties")
         }
 
         // Only the builds of the same MuPDF are replaced: the builds of the other one, of the same
-        // Librera, stay next to them (the beta script makes one pass per MuPDF)
+        // Yggdrasil, stay next to them (the beta script makes one pass per MuPDF)
         def own = mupdfSuffix ? "*${mupdfSuffix}*" : "*"
 
         // The betas go into a folder of their own: the folders around it are shared with
-        // LibreraX and the other projects
-        def betaFolder = "LibreraPro"
+        // YggdrasilX and the other projects
+        def betaFolder = "YggdrasilBeta"
 
         if (project.hasProperty("beta")) {
             delete fileTree("$buildsDir/$betaFolder").include("${own}.apk", "${own}.aab", "${own}-mapping.txt")
         }
 
-        // Second destination of the betas, the folder the testers read: librera_beta_dir in the
+        // Second destination of the betas, the folder the testers read: yggdrasil_beta_dir in the
         // global ~/.gradle/gradle.properties. Unset, a beta only goes to buildsDir.
-        def betaDir = project.hasProperty("beta") ? project.findProperty("librera_beta_dir") : null
+        def betaDir = project.hasProperty("beta") ? project.findProperty("yggdrasil_beta_dir") : null
         if (betaDir) {
             delete fileTree("$betaDir/$betaFolder").include("${own}.apk", "${own}.aab")
         }
@@ -447,8 +447,8 @@ tasks.register("copyApks") {
                             include "*.aab"
                             rename { "${appName}.aab" }
                         }
-                        // R8 mapping for deobfuscating crash stack traces: release folder, Librera and Pro only
-                        if (project.hasProperty("release") && dest.endsWith("/$versionNumber") && flavor in ["librera", "pro"]) {
+                        // R8 mapping for deobfuscating crash stack traces: release folder, Google and Pro only
+                        if (project.hasProperty("release") && dest.endsWith("/$versionNumber") && flavor in ["google", "pro"]) {
                             from(file("build/outputs/mapping/${flavor}Release/")) {
                                 include "mapping.txt"
                                 rename { "${appName}-mapping.txt" }

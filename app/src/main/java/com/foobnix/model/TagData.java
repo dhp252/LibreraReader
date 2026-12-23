@@ -9,8 +9,8 @@ import com.foobnix.pdf.info.ExtUtils;
 import com.foobnix.sys.TempHolder;
 import com.foobnix.ui2.AppDB;
 
-import org.librera.JSONException;
-import org.librera.LinkedJSONObject;
+import org.yggdrasil.JSONException;
+import org.yggdrasil.LinkedJSONObject;
 
 import java.io.File;
 import java.util.ArrayList;

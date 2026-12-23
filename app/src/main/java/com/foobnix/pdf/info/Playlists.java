@@ -3,7 +3,7 @@ package com.foobnix.pdf.info;
 import android.app.Activity;
 import android.content.Context;
 
-import com.foobnix.LibreraApp;
+import com.foobnix.YggdrasilApp;
 import com.foobnix.android.utils.LOG;
 import com.foobnix.android.utils.TxtUtils;
 import com.foobnix.dao2.FileMeta;

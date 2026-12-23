@@ -37,7 +37,7 @@ public class AiSettings {
     /** Within shown AI highlights: the bars beside must-read paragraphs, and the key sentences. */
     public boolean barsVisible = true;
     public boolean sentencesVisible = true;
-    /** The user's own instructions, sent before Librera's for every AI action; empty: none. */
+    /** The user's own instructions, sent before Yggdrasil's for every AI action; empty: none. */
     public String masterPrompt = "";
     /** Book map (F-013): a chapter with key-passage ideas sends those instead of its text. */
     public boolean mapFromIdeas = false;

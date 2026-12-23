@@ -25,8 +25,8 @@ import net.lingala.zip4j.model.enums.CompressionMethod;
 import org.ebookdroid.BookType;
 import org.ebookdroid.common.settings.books.SharedBooks;
 import org.ebookdroid.core.codec.CodecDocument;
-import org.librera.JSONArray;
-import org.librera.LinkedJSONObject;
+import org.yggdrasil.JSONArray;
+import org.yggdrasil.LinkedJSONObject;
 
 import java.io.File;
 import java.util.HashMap;

@@ -472,7 +472,7 @@
    <string name="cloud_not_connected">Hodeia ez dago konektatuta</string>
    <string name="cloud_sync_folder">Hodeia sinkronizatzeko karpeta</string>
    <string name="clouds">Hodeiak</string>
-   <string name="librera_cloud">Yggdrasilren hodeia</string>
+   <string name="yggdrasil_cloud">Yggdrasilren hodeia</string>
    <string name="hide_search_bar">Ezkutatu bilaketa barra</string>
    <string name="show_search_bar">Erakutsi bilaketa barra</string>
    <string name="never">Inoiz ez</string>
@@ -679,8 +679,8 @@
    <string name="single_tap">Ukitu bakarra</string>
    <string name="long_tap">Ukitu luzea</string>
    <string name="select_mode">Hautatu modua</string>
-   <string name="msg_migration">Transferitu [Librera] direktorioa beste gailu batera zure datuak migratzeko.</string>
-   <string name="msg_sync">Sinkronizatu [Librera] karpeta beste gailu batzuekin Google Drive edo hirugarrenen aplikazioen bidez.</string>
+   <string name="msg_migration">Transferitu [Yggdrasil] direktorioa beste gailu batera zure datuak migratzeko.</string>
+   <string name="msg_sync">Sinkronizatu [Yggdrasil] karpeta beste gailu batzuekin Google Drive edo hirugarrenen aplikazioen bidez.</string>
    <string name="display_alert_if_cropping_is_on">Erakutsi alerta mozketa aktibatuta badago</string>
    <string name="scan_for_new_books_at_launch">Eskaneatu liburu berriak abiaraztean</string>
    <string name="show_contrast_and_brightness_button">Kontrastea eta distira erakusteko botoia</string>

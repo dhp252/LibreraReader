@@ -27,7 +27,7 @@ import com.foobnix.ui2.AppDB;
 import com.foobnix.ui2.FileMetaCore;
 
 import org.ebookdroid.common.settings.books.SharedBooks;
-import org.librera.LinkedJSONObject;
+import org.yggdrasil.LinkedJSONObject;
 
 import java.io.File;
 import java.io.FilenameFilter;
@@ -42,9 +42,9 @@ import java.util.Locale;
 public class BookCSS {
     /// PATHS: in Download/Yggdrasil (its old name before, renamed by StorageSetup).
 
-    public static final String LIBRERA_CLOUD_DROPBOX = "Librera.Cloud-Dropbox";
-    public static final String LIBRERA_CLOUD_GOOGLEDRIVE = "Librera.Cloud-GoogleDrive";
-    public static final String LIBRERA_CLOUD_ONEDRIVE = "Librera.Cloud-OneDrive";
+    public static final String YGGDRASIL_CLOUD_DROPBOX = "Yggdrasil.Cloud-Dropbox";
+    public static final String YGGDRASIL_CLOUD_GOOGLEDRIVE = "Yggdrasil.Cloud-GoogleDrive";
+    public static final String YGGDRASIL_CLOUD_ONEDRIVE = "Yggdrasil.Cloud-OneDrive";
     public static final String LINK_COLOR_UNIVERSAL = "#0066cc";
     public static final int TEXT_ALIGN_JUSTIFY = 0;
     public static final int TEXT_ALIGN_LEFT = 1;
@@ -75,9 +75,9 @@ public class BookCSS {
     public String ttsSpeakPath = new File(AppProfile.DOWNLOADS_DIR, StoragePaths.NEW_NAME + "/TTS").getPath();
     public String backupPath = new File(AppProfile.DOWNLOADS_DIR, StoragePaths.NEW_NAME + "/Backup").getPath();
 
-    public String syncDropboxPath = new File(AppProfile.DOWNLOADS_DIR, StoragePaths.NEW_NAME + "/" + LIBRERA_CLOUD_DROPBOX).getPath();
-    public String syncGdrivePath = new File(AppProfile.DOWNLOADS_DIR, StoragePaths.NEW_NAME + "/" + LIBRERA_CLOUD_GOOGLEDRIVE).getPath();
-    public String syncOneDrivePath = new File(AppProfile.DOWNLOADS_DIR, StoragePaths.NEW_NAME + "/" + LIBRERA_CLOUD_ONEDRIVE).getPath();
+    public String syncDropboxPath = new File(AppProfile.DOWNLOADS_DIR, StoragePaths.NEW_NAME + "/" + YGGDRASIL_CLOUD_DROPBOX).getPath();
+    public String syncGdrivePath = new File(AppProfile.DOWNLOADS_DIR, StoragePaths.NEW_NAME + "/" + YGGDRASIL_CLOUD_GOOGLEDRIVE).getPath();
+    public String syncOneDrivePath = new File(AppProfile.DOWNLOADS_DIR, StoragePaths.NEW_NAME + "/" + YGGDRASIL_CLOUD_ONEDRIVE).getPath();
     public String dictPath;
     public String fontFolder;
     public volatile int fontSizeSp = Dips.isXLargeScreen() ? 24 : 20;
@@ -123,7 +123,7 @@ public class BookCSS {
     public String linkColorDays = LINKCOLOR_DAYS;
     @IgnoreHashCode
     public String linkColorNigths = LINKCOLOR_NIGHTS;
-    public String userStyleCss = MUPDF_FZ_VERSION.equals(MUPDF_1_11) ? "app-Librera.css" : "app-Librera-Tables.css";
+    public String userStyleCss = MUPDF_FZ_VERSION.equals(MUPDF_1_11) ? "app-Yggdrasil.css" : "app-Yggdrasil-Tables.css";
     private String lastBookPathCache = "";
     private String trackPathCache;
 
@@ -602,7 +602,7 @@ public class BookCSS {
         File cssFile = new File(AppProfile.SYNC_FOLDER_DEVICE_PROFILE, userStyleCss);
         if (!cssFile.exists()) {
             try {
-                String css = IO.readStringFromAsset("app-Librera.css");
+                String css = IO.readStringFromAsset("app-Yggdrasil.css");
                 LOG.d("BookCSS-from asset");
                 builder.append(css);
             } catch (Exception e) {

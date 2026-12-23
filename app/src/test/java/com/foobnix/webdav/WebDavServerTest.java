@@ -21,7 +21,7 @@ import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
 /**
- * Against a real WebDAV server, when one is advertised in {tmpdir}/librera-webdav-test.txt
+ * Against a real WebDAV server, when one is advertised in {tmpdir}/yggdrasil-webdav-test.txt
  * (three lines: URL, user, password); skipped otherwise. The dev-build-apk skill documents a
  * local wsgidav server for it.
  */
@@ -39,7 +39,7 @@ public class WebDavServerTest {
 
     @Before
     public void connect() throws IOException {
-        final File config = new File(System.getProperty("java.io.tmpdir"), "librera-webdav-test.txt");
+        final File config = new File(System.getProperty("java.io.tmpdir"), "yggdrasil-webdav-test.txt");
         Assume.assumeTrue("no WebDAV test server advertised in " + config, config.isFile());
         final String[] lines = new String(Files.readAllBytes(config.toPath()), StandardCharsets.UTF_8).trim().split("\n");
         url = lines[0].trim();
@@ -129,7 +129,7 @@ public class WebDavServerTest {
 
     @Test
     public void missingRootFolderIsCreated() throws IOException {
-        final WebDavClient fresh = new WebDavClient(url + "/" + folder + "/Librera", user, password);
+        final WebDavClient fresh = new WebDavClient(url + "/" + folder + "/Yggdrasil", user, password);
         try {
             fresh.list("");
             fail("the folder does not exist yet");
@@ -156,8 +156,8 @@ public class WebDavServerTest {
     public void twoDevicesStayInStep() throws IOException {
         final File deviceA = tmp.newFolder("A");
         final File deviceB = tmp.newFolder("B");
-        final FolderSync a = new FolderSync(client, deviceA, "profile.Librera", new File(tmp.getRoot(), "a.state"), FolderSync.Mode.MIRROR, null);
-        final FolderSync b = new FolderSync(client, deviceB, "profile.Librera", new File(tmp.getRoot(), "b.state"), FolderSync.Mode.MIRROR, null);
+        final FolderSync a = new FolderSync(client, deviceA, "profile.Yggdrasil", new File(tmp.getRoot(), "a.state"), FolderSync.Mode.MIRROR, null);
+        final FolderSync b = new FolderSync(client, deviceB, "profile.Yggdrasil", new File(tmp.getRoot(), "b.state"), FolderSync.Mode.MIRROR, null);
 
         // A reads a book: its progress reaches B
         write(deviceA, "device.A/app-Progress.json", "{\"book.epub\":0.10}", 1_000_000);

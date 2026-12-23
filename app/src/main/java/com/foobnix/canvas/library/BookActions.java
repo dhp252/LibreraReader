@@ -18,7 +18,7 @@ import com.foobnix.ui2.AppDB;
 
 import org.ebookdroid.common.settings.books.SharedBooks;
 import org.greenrobot.eventbus.EventBus;
-import org.librera.LinkedJSONObject;
+import org.yggdrasil.LinkedJSONObject;
 
 import java.io.File;
 import java.util.LinkedHashMap;

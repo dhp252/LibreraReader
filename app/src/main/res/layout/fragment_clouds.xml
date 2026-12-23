@@ -111,7 +111,7 @@
             android:layout_marginLeft="4dip"
             android:layout_weight="1"
             android:gravity="center_vertical"
-            android:text="@string/librera_cloud"
+            android:text="@string/yggdrasil_cloud"
             android:textColor="@color/white"
             android:textStyle="normal" />
 

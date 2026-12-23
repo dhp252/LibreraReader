@@ -11,7 +11,7 @@ import com.bumptech.glide.Glide;
 import com.bumptech.glide.load.engine.DiskCacheStrategy;
 import com.bumptech.glide.request.target.CustomTarget;
 import com.bumptech.glide.request.transition.Transition;
-import com.foobnix.LibreraApp;
+import com.foobnix.YggdrasilApp;
 
 import java.util.Random;
 
@@ -28,7 +28,7 @@ public class Safe {
     public static void run(final Runnable action, boolean fromLibrary) {
 
 
-        if (LibreraApp.context == null || action == null) {
+        if (YggdrasilApp.context == null || action == null) {
             return;
         }
         LOG.d("Safe fromLibrary", fromLibrary);
@@ -40,12 +40,12 @@ public class Safe {
         }
 
 
-        LOG.d("Safe-isPaused", Glide.with(LibreraApp.context).isPaused());
-        if (Glide.with(LibreraApp.context).isPaused()) {
-            Glide.with(LibreraApp.context).resumeRequestsRecursive();
+        LOG.d("Safe-isPaused", Glide.with(YggdrasilApp.context).isPaused());
+        if (Glide.with(YggdrasilApp.context).isPaused()) {
+            Glide.with(YggdrasilApp.context).resumeRequestsRecursive();
         }
 
-        Glide.with(LibreraApp.context)
+        Glide.with(YggdrasilApp.context)
                 .asBitmap().load(TXT_SAFE_RUN)
                 .skipMemoryCache(true)
                 .diskCacheStrategy(DiskCacheStrategy.NONE)

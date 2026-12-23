@@ -18,7 +18,7 @@ git clone --recursive git://git.ghostscript.com/mupdf.git --branch $VERSION_TAG 
 MUPDF_ROOT=$BUILD_DIR/$MUPDF_FOLDER
 
 
-MUPDF_JAVA=$MUPDF_ROOT/platform/librera
+MUPDF_JAVA=$MUPDF_ROOT/platform/yggdrasil
 mkdir -p $MUPDF_JAVA/jni
 
 SRC=jni/~mupdf-$VERSION_TAG
@@ -111,11 +111,11 @@ cp -rpv $SRC/pi.c $MUPDF_ROOT/thirdparty/openjpeg/src/lib/openjp2/pi.c
 
 cd $MUPDF_JAVA
 
-# The NDK: librera_ndk_dir in the global ~/.gradle/gradle.properties, and librera_fdroid_ndk_dir
+# The NDK: yggdrasil_ndk_dir in the global ~/.gradle/gradle.properties, and yggdrasil_fdroid_ndk_dir
 # for the F-Droid build where it needs another one (the same NDK when it is not set)
 GRADLE_PROPERTIES="${GRADLE_USER_HOME:-$HOME/.gradle}/gradle.properties"
-NDK_DIR=$(sed -n 's/^librera_ndk_dir=//p' "$GRADLE_PROPERTIES" | tail -n 1)
-FDROID_NDK_DIR=$(sed -n 's/^librera_fdroid_ndk_dir=//p' "$GRADLE_PROPERTIES" | tail -n 1)
+NDK_DIR=$(sed -n 's/^yggdrasil_ndk_dir=//p' "$GRADLE_PROPERTIES" | tail -n 1)
+FDROID_NDK_DIR=$(sed -n 's/^yggdrasil_fdroid_ndk_dir=//p' "$GRADLE_PROPERTIES" | tail -n 1)
 FDROID_NDK_DIR=${FDROID_NDK_DIR:-$NDK_DIR}
 
 if [ "$1" == "fdroid" ] || [ "$2" == "fdroid" ]; then
@@ -126,7 +126,7 @@ fi
 
 if [ ! -f "$NDK" ]; then
     echo "-- NDK ERROR --"
-    echo "[$NDK] NDK NOT FOUND, set librera_ndk_dir in $GRADLE_PROPERTIES"
+    echo "[$NDK] NDK NOT FOUND, set yggdrasil_ndk_dir in $GRADLE_PROPERTIES"
     echo "----"
     exit 1
 fi

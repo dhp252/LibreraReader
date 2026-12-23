@@ -43,7 +43,7 @@ import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 import androidx.work.OneTimeWorkRequest;
 import androidx.work.WorkManager;
 
-import com.foobnix.LibreraApp;
+import com.foobnix.YggdrasilApp;
 import com.foobnix.android.utils.Apps;
 import com.foobnix.android.utils.BaseItemLayoutAdapter;
 import com.foobnix.android.utils.Dips;
@@ -415,7 +415,7 @@ public class SearchFragment2 extends UIFragment<FileMeta> {
         LOG.d("Context-SF-getContext", getContext());
         LOG.d("Context-SF-getApplicationContext", getActivity().getApplicationContext());
         LOG.d("Context-SF-getBaseContext", getActivity().getBaseContext());
-        LOG.d("Context-SF-LibreraApp.context", LibreraApp.context);
+        LOG.d("Context-SF-YggdrasilApp.context", YggdrasilApp.context);
 
         LOG.d("SearchFragment2 onCreateView");
 

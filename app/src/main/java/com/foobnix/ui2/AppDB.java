@@ -4,7 +4,7 @@ import android.content.Context;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 
-import com.foobnix.LibreraBuildConfig;
+import com.foobnix.YggdrasilBuildConfig;
 import com.foobnix.android.utils.LOG;
 import com.foobnix.android.utils.StringDB;
 import com.foobnix.android.utils.TxtUtils;

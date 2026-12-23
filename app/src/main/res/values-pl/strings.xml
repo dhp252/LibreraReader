@@ -472,7 +472,7 @@
    <string name="cloud_not_connected">Chmura nie jest podłączona</string>
    <string name="cloud_sync_folder">Katalog synchronizacji w chmurze</string>
    <string name="clouds">Chmury</string>
-   <string name="librera_cloud">Chmura Yggdrasil</string>
+   <string name="yggdrasil_cloud">Chmura Yggdrasil</string>
    <string name="hide_search_bar">Ukryj pasek wyszukiwania</string>
    <string name="show_search_bar">Pokaż pasek wyszukiwania</string>
    <string name="never">Nigdy</string>
@@ -679,8 +679,8 @@
    <string name="single_tap">Pojedyncze dotknięcie</string>
    <string name="long_tap">Długie dotknięcie</string>
    <string name="select_mode">Wybierz tryb</string>
-   <string name="msg_migration">Przenieś katalog [Librera] na inne urządzenie, aby przenieść swoje dane.</string>
-   <string name="msg_sync">Synchronizuj folder [Librera] z innymi urządzeniami za pomocą Dysku Google lub aplikacji innych firm.</string>
+   <string name="msg_migration">Przenieś katalog [Yggdrasil] na inne urządzenie, aby przenieść swoje dane.</string>
+   <string name="msg_sync">Synchronizuj folder [Yggdrasil] z innymi urządzeniami za pomocą Dysku Google lub aplikacji innych firm.</string>
    <string name="display_alert_if_cropping_is_on">Wyświetl alert, jeśli przycinanie jest włączone</string>
    <string name="scan_for_new_books_at_launch">Skanuj nowe książki w momencie premiery</string>
    <string name="show_contrast_and_brightness_button">Pokaż przycisk kontrastu i jasności</string>

@@ -1,6 +1,6 @@
 /*
    Copyright 2012 Harri Smatt
-   Modified 2026 for Librera: see the "Librera:" comments.
+   Modified 2026 for Yggdrasil: see the "Yggdrasil:" comments.
 
    Licensed under the Apache License, Version 2.0 (the "License");
    you may not use this file except in compliance with the License.
@@ -100,7 +100,7 @@ public class CurlRenderer implements GLSurfaceView.Renderer {
 			applyProjection(gl);
 		}
 
-		// Librera: the view lies over the reader. With no page on it, it is cleared to
+		// Yggdrasil: the view lies over the reader. With no page on it, it is cleared to
 		// transparent so the reader shows through; with pages, alpha is written once by the
 		// clear (opaque) and masked while drawing, since the shadows' blending would otherwise
 		// lower it and let the reader show through the shadows.
@@ -127,7 +127,7 @@ public class CurlRenderer implements GLSurfaceView.Renderer {
 		}
 	}
 
-	// Librera: right-to-left books turn the mirror way. The projection is flipped horizontally;
+	// Yggdrasil: right-to-left books turn the mirror way. The projection is flipped horizontally;
 	// the caller mirrors the touch x and the page bitmaps, so the text still reads correctly.
 	private volatile boolean mMirror;
 	private boolean mMirrorApplied;

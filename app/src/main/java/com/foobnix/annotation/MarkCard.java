@@ -118,7 +118,7 @@ public final class MarkCard {
         note.requestFocus();
     }
 
-    /** An annotation inside the PDF (older Librera, other apps): its comment, read only, and Delete. */
+    /** An annotation inside the PDF (older Yggdrasil, other apps): its comment, read only, and Delete. */
     public static void showEmbedded(Activity a, Annotation annotation, final Runnable onDelete) {
         final String text = annotation == null ? null : annotation.text;
         new AlertDialog.Builder(a)

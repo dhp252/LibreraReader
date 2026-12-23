@@ -26,21 +26,21 @@ public class WebDavClientTest {
     public void parsesNextcloudListing() throws IOException {
         String xml = "<?xml version=\"1.0\"?>"
                 + "<d:multistatus xmlns:d=\"DAV:\" xmlns:s=\"http://sabredav.org/ns\" xmlns:oc=\"http://owncloud.org/ns\">"
-                + "<d:response><d:href>/remote.php/dav/files/me/Librera/</d:href>"
+                + "<d:response><d:href>/remote.php/dav/files/me/Yggdrasil/</d:href>"
                 + "<d:propstat><d:prop><d:resourcetype><d:collection/></d:resourcetype>"
                 + "<d:getlastmodified>Wed, 07 Oct 2026 10:15:00 GMT</d:getlastmodified><d:getetag>\"root\"</d:getetag></d:prop>"
                 + "<d:status>HTTP/1.1 200 OK</d:status></d:propstat>"
                 + "<d:propstat><d:prop><d:getcontentlength/></d:prop><d:status>HTTP/1.1 404 Not Found</d:status></d:propstat>"
                 + "</d:response>"
-                + "<d:response><d:href>/remote.php/dav/files/me/Librera/Books/Chi%E1%BA%BFn%20tranh.epub</d:href>"
+                + "<d:response><d:href>/remote.php/dav/files/me/Yggdrasil/Books/Chi%E1%BA%BFn%20tranh.epub</d:href>"
                 + "<d:propstat><d:prop><d:resourcetype/><d:getcontentlength>12345</d:getcontentlength>"
                 + "<d:getlastmodified>Wed, 07 Oct 2026 10:15:00 GMT</d:getlastmodified><d:getetag>\"e1\"</d:getetag></d:prop>"
                 + "<d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response>"
-                + "<d:response><d:href>/remote.php/dav/files/me/Librera/profile.Librera/</d:href>"
+                + "<d:response><d:href>/remote.php/dav/files/me/Yggdrasil/profile.Yggdrasil/</d:href>"
                 + "<d:propstat><d:prop><d:resourcetype><d:collection/></d:resourcetype></d:prop>"
                 + "<d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response>"
                 + "</d:multistatus>";
-        HttpUrl root = HttpUrl.parse("https://cloud.example.com/remote.php/dav/files/me/Librera/");
+        HttpUrl root = HttpUrl.parse("https://cloud.example.com/remote.php/dav/files/me/Yggdrasil/");
 
         List<WebDavClient.Entry> entries = WebDavClient.parseMultistatus(xml, root, root);
 
@@ -56,7 +56,7 @@ public class WebDavClientTest {
         assertEquals("\"e1\"", book.etag);
         assertEquals(utc(2026, 10, 7, 10, 15, 0), book.lastModified);
 
-        assertEquals("profile.Librera", entries.get(2).path);
+        assertEquals("profile.Yggdrasil", entries.get(2).path);
         assertTrue(entries.get(2).directory);
     }
 
@@ -65,11 +65,11 @@ public class WebDavClientTest {
     public void parsesApacheListingWithAbsoluteHrefs() throws IOException {
         String xml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>"
                 + "<D:multistatus xmlns:D=\"DAV:\"><D:response xmlns:lp1=\"DAV:\">"
-                + "<D:href>http://nas.local/webdav/Librera/a%20b.json</D:href>"
+                + "<D:href>http://nas.local/webdav/Yggdrasil/a%20b.json</D:href>"
                 + "<D:propstat><D:prop><lp1:resourcetype/><lp1:getcontentlength>7</lp1:getcontentlength>"
                 + "<lp1:getlastmodified>Thu, 08 Oct 2026 01:02:03 GMT</lp1:getlastmodified><lp1:getetag>\"7-abc\"</lp1:getetag>"
                 + "</D:prop><D:status>HTTP/1.1 200 OK</D:status></D:propstat></D:response></D:multistatus>";
-        HttpUrl root = HttpUrl.parse("http://nas.local/webdav/Librera/");
+        HttpUrl root = HttpUrl.parse("http://nas.local/webdav/Yggdrasil/");
 
         List<WebDavClient.Entry> entries = WebDavClient.parseMultistatus(xml, root, root);
 
@@ -85,18 +85,18 @@ public class WebDavClientTest {
         String xml = "<d:multistatus xmlns:d=\"DAV:\"><d:response><d:href>/other/x.json</d:href>"
                 + "<d:propstat><d:prop><d:resourcetype/></d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat>"
                 + "</d:response></d:multistatus>";
-        HttpUrl root = HttpUrl.parse("https://h/dav/Librera/");
+        HttpUrl root = HttpUrl.parse("https://h/dav/Yggdrasil/");
         assertTrue(WebDavClient.parseMultistatus(xml, root, root).isEmpty());
         assertTrue(WebDavClient.parseMultistatus("", root, root).isEmpty());
     }
 
     @Test
     public void buildsEncodedUrlsBelowTheRoot() {
-        WebDavClient client = new WebDavClient(new OkHttpClient(), "https://h/dav/Librera");
-        assertEquals("https://h/dav/Librera/Books/Chi%E1%BA%BFn%20tranh.epub",
+        WebDavClient client = new WebDavClient(new OkHttpClient(), "https://h/dav/Yggdrasil");
+        assertEquals("https://h/dav/Yggdrasil/Books/Chi%E1%BA%BFn%20tranh.epub",
                 client.url("Books/Chiến tranh.epub", false).toString());
-        assertEquals("https://h/dav/Librera/Books/", client.url("/Books/", true).toString());
-        assertEquals("https://h/dav/Librera/", client.url("", true).toString());
+        assertEquals("https://h/dav/Yggdrasil/Books/", client.url("/Books/", true).toString());
+        assertEquals("https://h/dav/Yggdrasil/", client.url("", true).toString());
     }
 
     @Test

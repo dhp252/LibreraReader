@@ -334,7 +334,7 @@ public class FileMetaAdapter extends AppRecycleAdapter<FileMeta, RecyclerView.Vi
             //holder.imageCloud.setImageResource(R.drawable.glyphicons_sync);
             //TintUtil.setTintImageNoAlpha(holder.imageCloud, TintUtil.color);
 
-            //holder.imageCloud.setVisibility(Clouds.isLibreraSyncFile(fileMeta.getPath()) && !fileMeta.getPath().endsWith(Playlists.L_PLAYLIST) ? View.VISIBLE : View.GONE);
+            //holder.imageCloud.setVisibility(Clouds.isYggdrasilSyncFile(fileMeta.getPath()) && !fileMeta.getPath().endsWith(Playlists.L_PLAYLIST) ? View.VISIBLE : View.GONE);
 
             //Clouds.showHideCloudImage(holder.imageCloud, fileMeta.getPath());
 

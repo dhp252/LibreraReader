@@ -472,7 +472,7 @@
    <string name="cloud_not_connected">雲未連接</string>
    <string name="cloud_sync_folder">雲同步檔夾</string>
    <string name="clouds">雲盤</string>
-   <string name="librera_cloud">Yggdrasil雲</string>
+   <string name="yggdrasil_cloud">Yggdrasil雲</string>
    <string name="hide_search_bar">隱藏搜索欄</string>
    <string name="show_search_bar">顯示搜索欄</string>
    <string name="never">從不</string>
@@ -679,8 +679,8 @@
    <string name="single_tap">點選</string>
    <string name="long_tap">長按</string>
    <string name="select_mode">選擇模式</string>
-   <string name="msg_migration">將 [Librera] 目錄傳輸到另一台裝置以遷移您的資料。</string>
-   <string name="msg_sync">透過Google雲端硬碟或第三方應用程式將[Librera]資料夾與其他裝置同步。</string>
+   <string name="msg_migration">將 [Yggdrasil] 目錄傳輸到另一台裝置以遷移您的資料。</string>
+   <string name="msg_sync">透過Google雲端硬碟或第三方應用程式將[Yggdrasil]資料夾與其他裝置同步。</string>
    <string name="display_alert_if_cropping_is_on">如果裁切功能已開啟，則顯示警告。</string>
    <string name="scan_for_new_books_at_launch">發表會上掃描即可查看新書。</string>
    <string name="show_contrast_and_brightness_button">顯示對比度和亮度按鈕</string>

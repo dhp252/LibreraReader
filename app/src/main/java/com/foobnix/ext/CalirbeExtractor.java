@@ -7,9 +7,9 @@ import com.foobnix.pdf.info.ExtUtils;
 
 import org.jsoup.Jsoup;
 import org.jsoup.safety.Safelist;
-import org.librera.JSONArray;
-import org.librera.JSONException;
-import org.librera.LinkedJSONObject;
+import org.yggdrasil.JSONArray;
+import org.yggdrasil.JSONException;
+import org.yggdrasil.LinkedJSONObject;
 import org.xmlpull.v1.XmlPullParser;
 
 import java.io.File;
@@ -193,8 +193,8 @@ public class CalirbeExtractor {
                             }
                         }
 
-                        if ("librera:user_metadata:#genre".equals(attrName)) {
-                            LOG.d("librera-userGenre", attrContent);
+                        if ("yggdrasil:user_metadata:#genre".equals(attrName)) {
+                            LOG.d("yggdrasil-userGenre", attrContent);
                             try {
 
                                 meta.setGenre(add(meta.getGenre(), ", ", attrContent));

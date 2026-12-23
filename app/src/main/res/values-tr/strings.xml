@@ -472,7 +472,7 @@
    <string name="cloud_not_connected">Bulut bağlı değil</string>
    <string name="cloud_sync_folder">Bulut senkronizasyon klasörü</string>
    <string name="clouds">Bulutlar</string>
-   <string name="librera_cloud">Yggdrasil bulut</string>
+   <string name="yggdrasil_cloud">Yggdrasil bulut</string>
    <string name="hide_search_bar">Arama çubuğunu gizle</string>
    <string name="show_search_bar">Arama çubuğunu göster</string>
    <string name="never">Asla</string>
@@ -679,8 +679,8 @@
    <string name="single_tap">Tek musluk</string>
    <string name="long_tap">Uzun dokunma</string>
    <string name="select_mode">Modu seçin</string>
-   <string name="msg_migration">Verilerinizi taşımak için [Librera] dizinini başka bir cihaza aktarın.</string>
-   <string name="msg_sync">[Librera] klasörünü Google Drive veya üçüncü taraf uygulamalar aracılığıyla diğer cihazlarla senkronize edin.</string>
+   <string name="msg_migration">Verilerinizi taşımak için [Yggdrasil] dizinini başka bir cihaza aktarın.</string>
+   <string name="msg_sync">[Yggdrasil] klasörünü Google Drive veya üçüncü taraf uygulamalar aracılığıyla diğer cihazlarla senkronize edin.</string>
    <string name="display_alert_if_cropping_is_on">Kırpma açıksa uyarı göster</string>
    <string name="scan_for_new_books_at_launch">Yeni kitapları lansman sırasında tarayın.</string>
    <string name="show_contrast_and_brightness_button">Kontrast ve parlaklık düğmesini göster</string>

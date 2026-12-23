@@ -36,7 +36,7 @@ public class WikiTranslate {
 
         );
 
-        File file = new File(LocalPaths.property("librera_dev_dir", "cache.json"));
+        File file = new File(LocalPaths.property("yggdrasil_dev_dir", "cache.json"));
 
         if (!file.isFile()) {
             throw new Exception("file cache.json not found");

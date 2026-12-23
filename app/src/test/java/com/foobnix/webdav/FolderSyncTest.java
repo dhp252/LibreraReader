@@ -150,7 +150,7 @@ public class FolderSyncTest {
     }
 
     private FolderSync sync(FolderSync.Mode mode) {
-        return new FolderSync(remote, local, "Librera", stateFile, mode, null);
+        return new FolderSync(remote, local, "Yggdrasil", stateFile, mode, null);
     }
 
     private File write(String path, String content, long modified) throws IOException {
@@ -167,12 +167,12 @@ public class FolderSyncTest {
 
     @Test
     public void firstSyncUploadsAndSecondDoesNothing() throws IOException {
-        write("profile.Librera/pixel/app-Progress.json", "{p:1}", 10_000);
-        write("profile.Librera/pixel/app-Bookmarks.json", "{b:1}", 10_000);
+        write("profile.Yggdrasil/pixel/app-Progress.json", "{p:1}", 10_000);
+        write("profile.Yggdrasil/pixel/app-Bookmarks.json", "{b:1}", 10_000);
 
         FolderSync.Result first = sync(FolderSync.Mode.MIRROR).sync();
         assertEquals(2, first.uploaded);
-        assertEquals("{p:1}", remote.get("Librera/profile.Librera/pixel/app-Progress.json"));
+        assertEquals("{p:1}", remote.get("Yggdrasil/profile.Yggdrasil/pixel/app-Progress.json"));
 
         FolderSync.Result second = sync(FolderSync.Mode.MIRROR).sync();
         assertEquals(0, second.uploaded + second.downloaded + second.deletedLocal + second.deletedRemote);
@@ -183,7 +183,7 @@ public class FolderSyncTest {
         write("a.json", "{v:1}", 10_000);
         sync(FolderSync.Mode.MIRROR).sync();
 
-        remote.put("Librera/a.json", "{v:2 remote}");
+        remote.put("Yggdrasil/a.json", "{v:2 remote}");
         FolderSync.Result down = sync(FolderSync.Mode.MIRROR).sync();
         assertEquals(1, down.downloaded);
         assertEquals("{v:2 remote}", read("a.json"));
@@ -191,7 +191,7 @@ public class FolderSyncTest {
         write("a.json", "{v:3 local!}", 99_000_000);
         FolderSync.Result up = sync(FolderSync.Mode.MIRROR).sync();
         assertEquals(1, up.uploaded);
-        assertEquals("{v:3 local!}", remote.get("Librera/a.json"));
+        assertEquals("{v:3 local!}", remote.get("Yggdrasil/a.json"));
     }
 
     @Test
@@ -200,24 +200,24 @@ public class FolderSyncTest {
         write("b.json", "{b}", 10_000);
         sync(FolderSync.Mode.MIRROR).sync();
 
-        remote.delete("Librera/a.json");
+        remote.delete("Yggdrasil/a.json");
         assertTrue(new File(local, "b.json").delete());
         FolderSync.Result result = sync(FolderSync.Mode.MIRROR).sync();
 
         assertEquals(1, result.deletedLocal);
         assertEquals(1, result.deletedRemote);
         assertFalse(new File(local, "a.json").exists());
-        assertEquals(null, remote.get("Librera/b.json"));
+        assertEquals(null, remote.get("Yggdrasil/b.json"));
     }
 
     @Test
     public void anEmptiedLocalFolderDoesNotEmptyTheServer() throws IOException {
-        // a fresh install restored with the old sync state, or a moved or cleared Librera folder
+        // a fresh install restored with the old sync state, or a moved or cleared Yggdrasil folder
         for (int i = 0; i < 12; i++) {
-            write("profile.Librera/device.Pixel/file" + i + ".json", "{" + i + "}", 10_000);
+            write("profile.Yggdrasil/device.Pixel/file" + i + ".json", "{" + i + "}", 10_000);
         }
         sync(FolderSync.Mode.MIRROR).sync();
-        for (File f : new File(local, "profile.Librera/device.Pixel").listFiles()) {
+        for (File f : new File(local, "profile.Yggdrasil/device.Pixel").listFiles()) {
             assertTrue(f.delete());
         }
 
@@ -226,8 +226,8 @@ public class FolderSyncTest {
         assertEquals(0, result.deletedRemote);
         assertEquals(12, result.keptOnServer);
         assertEquals(12, result.downloaded);
-        assertEquals("{3}", remote.get("Librera/profile.Librera/device.Pixel/file3.json"));
-        assertEquals("{3}", read("profile.Librera/device.Pixel/file3.json"));
+        assertEquals("{3}", remote.get("Yggdrasil/profile.Yggdrasil/device.Pixel/file3.json"));
+        assertEquals("{3}", read("profile.Yggdrasil/device.Pixel/file3.json"));
     }
 
     @Test
@@ -237,7 +237,7 @@ public class FolderSyncTest {
         }
         sync(FolderSync.Mode.MIRROR).sync();
         for (int i = 0; i < 11; i++) {
-            remote.delete("Librera/f" + i + ".json");
+            remote.delete("Yggdrasil/f" + i + ".json");
         }
 
         FolderSync.Result result = sync(FolderSync.Mode.MIRROR).sync();
@@ -245,12 +245,12 @@ public class FolderSyncTest {
         assertEquals(0, result.deletedLocal);
         assertEquals(11, result.keptHere);
         assertEquals(11, result.uploaded);
-        assertEquals("{4}", remote.get("Librera/f4.json"));
+        assertEquals("{4}", remote.get("Yggdrasil/f4.json"));
     }
 
     @Test
     public void newServerFileIsDownloadedOnlyInMirrorMode() throws IOException {
-        remote.put("Librera/new.json", "{n}");
+        remote.put("Yggdrasil/new.json", "{n}");
 
         FolderSync.Result onDemand = sync(FolderSync.Mode.ON_DEMAND).sync();
         assertEquals(0, onDemand.downloaded);
@@ -263,16 +263,16 @@ public class FolderSyncTest {
 
     @Test
     public void removedDownloadOnDemandKeepsTheServerFile() throws IOException {
-        remote.put("Librera/Books/novel.epub", "EPUB");
+        remote.put("Yggdrasil/Books/novel.epub", "EPUB");
         FolderSync books = sync(FolderSync.Mode.ON_DEMAND);
 
-        File downloaded = books.downloadOnDemand(remote.stat("Librera/Books/novel.epub"));
+        File downloaded = books.downloadOnDemand(remote.stat("Yggdrasil/Books/novel.epub"));
         assertEquals("EPUB", read("Books/novel.epub"));
 
         assertTrue(downloaded.delete());
         FolderSync.Result result = books.sync();
         assertEquals(0, result.deletedRemote);
-        assertEquals("EPUB", remote.get("Librera/Books/novel.epub"));
+        assertEquals("EPUB", remote.get("Yggdrasil/Books/novel.epub"));
         // and it is not downloaded again behind the user's back
         assertEquals(0, books.sync().downloaded);
         assertFalse(downloaded.exists());
@@ -280,13 +280,13 @@ public class FolderSyncTest {
 
     @Test
     public void annotatedBookIsUploadedBackInOnDemandMode() throws IOException {
-        remote.put("Librera/Books/paper.pdf", "PDF");
+        remote.put("Yggdrasil/Books/paper.pdf", "PDF");
         FolderSync books = sync(FolderSync.Mode.ON_DEMAND);
-        books.downloadOnDemand(remote.stat("Librera/Books/paper.pdf"));
+        books.downloadOnDemand(remote.stat("Yggdrasil/Books/paper.pdf"));
 
         write("Books/paper.pdf", "PDF+annotations", 99_000_000);
         assertEquals(1, books.sync().uploaded);
-        assertEquals("PDF+annotations", remote.get("Librera/Books/paper.pdf"));
+        assertEquals("PDF+annotations", remote.get("Yggdrasil/Books/paper.pdf"));
     }
 
     @Test
@@ -296,7 +296,7 @@ public class FolderSyncTest {
 
         write("a.json", "{local edit}", 20_000);
         remote.clock = 50_000_000;
-        remote.put("Librera/a.json", "{remote edit, newer}");
+        remote.put("Yggdrasil/a.json", "{remote edit, newer}");
 
         FolderSync.Result result = sync(FolderSync.Mode.MIRROR).sync();
         assertEquals(1, result.conflicts);
@@ -305,17 +305,17 @@ public class FolderSyncTest {
 
     @Test
     public void filterAndTemporaryFilesAreLeftAlone() throws IOException {
-        write("profile.Librera/x/app-Recent.json", "{r}", 10_000);
+        write("profile.Yggdrasil/x/app-Recent.json", "{r}", 10_000);
         write("Fonts/big.ttf", "TTF", 10_000);
-        write("profile.Librera/x/.app-Recent.json.part", "half", 10_000);
+        write("profile.Yggdrasil/x/.app-Recent.json.part", "half", 10_000);
 
-        FolderSync profiles = new FolderSync(remote, local, "Librera", stateFile, FolderSync.Mode.MIRROR,
+        FolderSync profiles = new FolderSync(remote, local, "Yggdrasil", stateFile, FolderSync.Mode.MIRROR,
                 path -> path.startsWith("profile."));
         FolderSync.Result result = profiles.sync();
 
         assertEquals(1, result.uploaded);
-        assertEquals(null, remote.get("Librera/Fonts/big.ttf"));
-        assertEquals(null, remote.get("Librera/profile.Librera/x/.app-Recent.json.part"));
+        assertEquals(null, remote.get("Yggdrasil/Fonts/big.ttf"));
+        assertEquals(null, remote.get("Yggdrasil/profile.Yggdrasil/x/.app-Recent.json.part"));
     }
 
     @Test
@@ -327,8 +327,8 @@ public class FolderSyncTest {
     @Test
     public void hiddenFoldersAreLeftAlone() throws IOException {
         // the shared covers live in Books/.covers: never books, never synced as files
-        remote.put("Librera/Books/.covers/novel.epub.jpg", "JPG");
-        remote.put("Librera/Books/novel.epub", "EPUB");
+        remote.put("Yggdrasil/Books/.covers/novel.epub.jpg", "JPG");
+        remote.put("Yggdrasil/Books/novel.epub", "EPUB");
         write("Books/.covers/local.pdf.jpg", "JPG", 10_000);
         FolderSync books = sync(FolderSync.Mode.MIRROR);
 
@@ -337,7 +337,7 @@ public class FolderSyncTest {
         assertEquals(1, result.downloaded);
         assertEquals(0, result.uploaded);
         assertFalse(new File(local, "Books/.covers/novel.epub.jpg").exists());
-        assertEquals(null, remote.get("Librera/Books/.covers/local.pdf.jpg"));
+        assertEquals(null, remote.get("Yggdrasil/Books/.covers/local.pdf.jpg"));
         assertEquals(java.util.Collections.singleton("Books/novel.epub"), books.getLastRemote());
     }
 
@@ -345,7 +345,7 @@ public class FolderSyncTest {
     public void lastRemoteIsKnownOnlyAfterASync() throws IOException {
         FolderSync books = sync(FolderSync.Mode.ON_DEMAND);
         assertEquals(null, books.getLastRemote());
-        remote.put("Librera/a.pdf", "PDF");
+        remote.put("Yggdrasil/a.pdf", "PDF");
         books.sync();
         assertEquals(java.util.Collections.singleton("a.pdf"), books.getLastRemote());
     }
@@ -359,7 +359,7 @@ public class FolderSyncTest {
     }
 
     private FolderSync merging() {
-        return new FolderSync(remote, local, "Librera", stateFile, FolderSync.Mode.MIRROR, null)
+        return new FolderSync(remote, local, "Yggdrasil", stateFile, FolderSync.Mode.MIRROR, null)
                 .withMerger(new FolderSync.Merger() {
                     @Override
                     public boolean handles(String relativePath) {
@@ -396,7 +396,7 @@ public class FolderSyncTest {
 
         assertEquals(0, result.uploaded);
         assertEquals(1, result.errors.size());
-        assertEquals(POSITIONS, remote.get("Librera/app-Progress.json"));
+        assertEquals(POSITIONS, remote.get("Yggdrasil/app-Progress.json"));
     }
 
     @Test
@@ -406,7 +406,7 @@ public class FolderSyncTest {
         write("app-Progress.json", "{\"a.pdf\":{\"p\":0.", 20_000);
 
         assertEquals(0, merging().syncPaths(java.util.Collections.singleton("app-Progress.json")).uploaded);
-        assertEquals(POSITIONS, remote.get("Librera/app-Progress.json"));
+        assertEquals(POSITIONS, remote.get("Yggdrasil/app-Progress.json"));
     }
 
     @Test
@@ -414,25 +414,25 @@ public class FolderSyncTest {
         write("app-Progress.json", POSITIONS, 10_000);
         merging().sync();
         final String there = "{\"a.pdf\":{\"p\":0.9,\"t\":5},\"b.pdf\":{\"p\":0.2,\"t\":2}}";
-        remote.put("Librera/app-Progress.json", there);
+        remote.put("Yggdrasil/app-Progress.json", there);
         write("app-Progress.json", "", 20_000);
 
         merging().sync();
 
         assertEquals(there, read("app-Progress.json"));
-        assertEquals(there, remote.get("Librera/app-Progress.json"));
+        assertEquals(there, remote.get("Yggdrasil/app-Progress.json"));
     }
 
     @Test
     public void anEmptyListOnTheServerIsReplacedByThisCopy() throws Exception {
         write("app-Progress.json", POSITIONS, 10_000);
         merging().sync();
-        remote.put("Librera/app-Progress.json", "");
+        remote.put("Yggdrasil/app-Progress.json", "");
 
         merging().sync();
 
         assertEquals(POSITIONS, read("app-Progress.json"));
-        assertEquals(POSITIONS, remote.get("Librera/app-Progress.json"));
+        assertEquals(POSITIONS, remote.get("Yggdrasil/app-Progress.json"));
     }
 
     /** Forty books' places, as a profile in use has them. */
@@ -449,13 +449,13 @@ public class FolderSyncTest {
         write("app-Progress.json", fortyPlaces(), 10_000);
         merging().sync();
         // a program with a fault wrote a valid file with one book in it
-        remote.put("Librera/app-Progress.json", "{\"new.epub\":{\"p\":0.1,\"t\":99}}");
+        remote.put("Yggdrasil/app-Progress.json", "{\"new.epub\":{\"p\":0.1,\"t\":99}}");
 
         merging().sync();
         assertEquals(41, new org.json.JSONObject(read("app-Progress.json")).length());
 
         merging().sync();
-        assertEquals(41, new org.json.JSONObject(remote.get("Librera/app-Progress.json")).length());
+        assertEquals(41, new org.json.JSONObject(remote.get("Yggdrasil/app-Progress.json")).length());
     }
 
     @Test
@@ -466,7 +466,7 @@ public class FolderSyncTest {
 
         merging().syncPaths(java.util.Collections.singleton("app-Progress.json"));
 
-        for (String text : new String[]{read("app-Progress.json"), remote.get("Librera/app-Progress.json")}) {
+        for (String text : new String[]{read("app-Progress.json"), remote.get("Yggdrasil/app-Progress.json")}) {
             final org.json.JSONObject all = new org.json.JSONObject(text);
             assertEquals(40, all.length());
             assertEquals(0.9, all.getJSONObject("book3.epub").getDouble("p"), 0);
@@ -485,7 +485,7 @@ public class FolderSyncTest {
 
         merging().sync();
 
-        assertEquals(34, new org.json.JSONObject(remote.get("Librera/app-Progress.json")).length());
+        assertEquals(34, new org.json.JSONObject(remote.get("Yggdrasil/app-Progress.json")).length());
     }
 
     @Test
@@ -498,10 +498,10 @@ public class FolderSyncTest {
         final FolderSync.Result result = merging().sync();
 
         assertFalse(result.errors.isEmpty());
-        assertEquals(40, new org.json.JSONObject(remote.get("Librera/app-Progress.json")).length());
+        assertEquals(40, new org.json.JSONObject(remote.get("Yggdrasil/app-Progress.json")).length());
 
         merging().sync();
-        for (String text : new String[]{read("app-Progress.json"), remote.get("Librera/app-Progress.json")}) {
+        for (String text : new String[]{read("app-Progress.json"), remote.get("Yggdrasil/app-Progress.json")}) {
             assertEquals(40, new org.json.JSONObject(text).length());
         }
     }
@@ -510,45 +510,45 @@ public class FolderSyncTest {
     public void anEmptyListOnBothSidesIsLeftAlone() throws Exception {
         write("app-Progress.json", POSITIONS, 10_000);
         merging().sync();
-        remote.put("Librera/app-Progress.json", "");
+        remote.put("Yggdrasil/app-Progress.json", "");
         write("app-Progress.json", "", 20_000);
 
         final FolderSync.Result result = merging().sync();
 
         assertEquals(1, result.errors.size());
-        assertEquals("", remote.get("Librera/app-Progress.json"));
+        assertEquals("", remote.get("Yggdrasil/app-Progress.json"));
     }
 
     @Test
     public void sendIfUnchangedRefusesToOverwriteAnotherDevicesWrite() throws Exception {
-        remote.put("Librera/.shared/app-State.json", "{\"a\":\"1\"}");
-        final WebDavClient.Entry seen = remote.stat("Librera/.shared/app-State.json");
+        remote.put("Yggdrasil/.shared/app-State.json", "{\"a\":\"1\"}");
+        final WebDavClient.Entry seen = remote.stat("Yggdrasil/.shared/app-State.json");
         // another device writes in between
-        remote.put("Librera/.shared/app-State.json", "{\"a\":\"2\"}");
+        remote.put("Yggdrasil/.shared/app-State.json", "{\"a\":\"2\"}");
         final File mine = write("up.json", "{\"a\":\"3\"}", 10_000);
 
         try {
-            FolderSync.sendIfUnchanged(remote, mine, "Librera/.shared/app-State.json", seen);
+            FolderSync.sendIfUnchanged(remote, mine, "Yggdrasil/.shared/app-State.json", seen);
             org.junit.Assert.fail("overwrote the other device's copy");
         } catch (FolderSync.ServerCopyChanged e) {
-            assertEquals(remote.stat("Librera/.shared/app-State.json").etag, e.now.etag);
+            assertEquals(remote.stat("Yggdrasil/.shared/app-State.json").etag, e.now.etag);
         }
-        assertEquals("{\"a\":\"2\"}", remote.get("Librera/.shared/app-State.json"));
+        assertEquals("{\"a\":\"2\"}", remote.get("Yggdrasil/.shared/app-State.json"));
 
         // merged again with the copy now there: goes up
-        FolderSync.sendIfUnchanged(remote, mine, "Librera/.shared/app-State.json", remote.stat("Librera/.shared/app-State.json"));
-        assertEquals("{\"a\":\"3\"}", remote.get("Librera/.shared/app-State.json"));
+        FolderSync.sendIfUnchanged(remote, mine, "Yggdrasil/.shared/app-State.json", remote.stat("Yggdrasil/.shared/app-State.json"));
+        assertEquals("{\"a\":\"3\"}", remote.get("Yggdrasil/.shared/app-State.json"));
     }
 
     @Test
     public void sendIfUnchangedWithNoCopySeenRefusesOneWrittenMeanwhile() throws Exception {
-        remote.put("Librera/.shared/app-CSS.json", "{}");
+        remote.put("Yggdrasil/.shared/app-CSS.json", "{}");
         final File mine = write("up.json", "{\"b\":\"1\"}", 10_000);
         try {
-            FolderSync.sendIfUnchanged(remote, mine, "Librera/.shared/app-CSS.json", null);
+            FolderSync.sendIfUnchanged(remote, mine, "Yggdrasil/.shared/app-CSS.json", null);
             org.junit.Assert.fail("overwrote the other device's copy");
         } catch (FolderSync.ServerCopyChanged expected) {
-            assertEquals("{}", remote.get("Librera/.shared/app-CSS.json"));
+            assertEquals("{}", remote.get("Yggdrasil/.shared/app-CSS.json"));
         }
     }
 
@@ -557,7 +557,7 @@ public class FolderSyncTest {
         final int[] told = {0};
         FolderSync.afterLocalWrite = () -> told[0]++;
         try {
-            remote.put("Librera/app-Progress.json", POSITIONS);
+            remote.put("Yggdrasil/app-Progress.json", POSITIONS);
             merging().sync();
             assertTrue(told[0] > 0);
         } finally {
@@ -571,14 +571,14 @@ public class FolderSyncTest {
         merging().sync();
         // here bookmark 2 is deleted; another device deletes 1 and adds 3
         write("app-Bookmarks.json", "{\"1\":{\"t\":1}}", 20_000);
-        remote.put("Librera/app-Bookmarks.json", "{\"2\":{\"t\":2},\"3\":{\"t\":3}}");
+        remote.put("Yggdrasil/app-Bookmarks.json", "{\"2\":{\"t\":2},\"3\":{\"t\":3}}");
 
         FolderSync.Result result = merging().sync();
 
         assertEquals(1, result.conflicts);
         final org.json.JSONObject here = new org.json.JSONObject(read("app-Bookmarks.json"));
         assertEquals(java.util.Collections.singleton("3"), keys(here));
-        assertEquals(here.toString(), new org.json.JSONObject(remote.get("Librera/app-Bookmarks.json")).toString());
+        assertEquals(here.toString(), new org.json.JSONObject(remote.get("Yggdrasil/app-Bookmarks.json")).toString());
         // and settled: nothing more to do
         result = merging().sync();
         assertEquals(0, result.uploaded + result.downloaded);
@@ -597,12 +597,12 @@ public class FolderSyncTest {
             }
         };
         merging().sync();
-        assertTrue(remote.get("Librera/" + path).contains("\"b\""));
+        assertTrue(remote.get("Yggdrasil/" + path).contains("\"b\""));
 
         final FolderSync.Result result = merging().sync();
 
         assertEquals(1, result.uploaded);
-        assertEquals(java.util.Collections.singleton("a"), keys(new org.json.JSONObject(remote.get("Librera/" + path))));
+        assertEquals(java.util.Collections.singleton("a"), keys(new org.json.JSONObject(remote.get("Yggdrasil/" + path))));
     }
 
     @Test
@@ -611,7 +611,7 @@ public class FolderSyncTest {
         write(path, "{\"a\":{\"t\":1},\"b\":{\"t\":2}}", 10_000);
         merging().sync();
         // another device adds c; while it comes down, the reader erases b here
-        remote.put("Librera/" + path, "{\"a\":{\"t\":1},\"b\":{\"t\":2},\"c\":{\"t\":3}}");
+        remote.put("Yggdrasil/" + path, "{\"a\":{\"t\":1},\"b\":{\"t\":2},\"c\":{\"t\":3}}");
         remote.beforeDownload = () -> {
             try {
                 write(path, "{\"a\":{\"t\":1}}", 20_000);
@@ -625,7 +625,7 @@ public class FolderSyncTest {
         final java.util.Set<String> both = new java.util.HashSet<>(java.util.Arrays.asList("a", "c"));
         assertEquals(both, keys(new org.json.JSONObject(read(path))));
         merging().sync();
-        assertEquals(both, keys(new org.json.JSONObject(remote.get("Librera/" + path))));
+        assertEquals(both, keys(new org.json.JSONObject(remote.get("Yggdrasil/" + path))));
         assertEquals(0, merging().sync().uploaded);
     }
 
@@ -641,7 +641,7 @@ public class FolderSyncTest {
     @Test
     public void twoDevicesListsOfTheSameSizeAreJoinedOnTheFirstSync() throws Exception {
         write("app-Progress.json", "{\"a.pdf\":{\"t\":1}}", 10_000);
-        remote.put("Librera/app-Progress.json", "{\"b.pdf\":{\"t\":1}}");
+        remote.put("Yggdrasil/app-Progress.json", "{\"b.pdf\":{\"t\":1}}");
 
         merging().sync();
 
@@ -654,8 +654,8 @@ public class FolderSyncTest {
         write("ai/a.json", "OLD", 10_000);
         merging().sync();
         write("ai/a.json", "MINE", 20_000);
-        remote.put("Librera/ai/a.json", "THEIRS");
-        remote.files.get("Librera/ai/a.json").modified = 30_000_000;
+        remote.put("Yggdrasil/ai/a.json", "THEIRS");
+        remote.files.get("Yggdrasil/ai/a.json").modified = 30_000_000;
 
         merging().sync();
 
@@ -671,7 +671,7 @@ public class FolderSyncTest {
 
         write("a.json", "{a2}", 20_000);
         write("c.json", "{c}", 20_000);
-        remote.put("Librera/b.json", "{b remote}");
+        remote.put("Yggdrasil/b.json", "{b remote}");
 
         assertEquals(new java.util.TreeSet<>(java.util.Arrays.asList("a.json", "c.json")),
                 sync(FolderSync.Mode.MIRROR).dirtyPaths());
@@ -684,13 +684,13 @@ public class FolderSyncTest {
         sync(FolderSync.Mode.MIRROR).sync();
         write("a.json", "{a2}", 20_000);
         write("b.json", "{b2}", 20_000);
-        remote.put("Librera/c.json", "{c}");
+        remote.put("Yggdrasil/c.json", "{c}");
 
         FolderSync.Result result = sync(FolderSync.Mode.MIRROR).syncPaths(java.util.Collections.singleton("a.json"));
 
         assertEquals(1, result.uploaded);
-        assertEquals("{a2}", remote.get("Librera/a.json"));
-        assertEquals("{b}", remote.get("Librera/b.json"));
+        assertEquals("{a2}", remote.get("Yggdrasil/a.json"));
+        assertEquals("{b}", remote.get("Yggdrasil/b.json"));
         assertFalse(new File(local, "c.json").exists());
         // and the full sync after it sends only what is left
         assertEquals(1, sync(FolderSync.Mode.MIRROR).sync().uploaded);
@@ -700,7 +700,7 @@ public class FolderSyncTest {
     public void syncPathsPullsAServerChange() throws IOException {
         write("app-Progress.json", "{p:1}", 10_000);
         sync(FolderSync.Mode.MIRROR).sync();
-        remote.put("Librera/app-Progress.json", "{p:2}");
+        remote.put("Yggdrasil/app-Progress.json", "{p:2}");
 
         FolderSync.Result result = sync(FolderSync.Mode.MIRROR).syncPaths(java.util.Arrays.asList("app-Progress.json", "ai/x.json"));
 
@@ -715,14 +715,14 @@ public class FolderSyncTest {
         write("a.json", "{a}", 10_000);
         write("b.json", "{b}", 10_000);
         sync(FolderSync.Mode.MIRROR).sync();
-        remote.delete("Librera/a.json");
+        remote.delete("Yggdrasil/a.json");
         assertTrue(new File(local, "b.json").delete());
 
         FolderSync.Result result = sync(FolderSync.Mode.MIRROR).syncPaths(java.util.Arrays.asList("a.json", "b.json"));
 
         assertEquals(0, result.deletedLocal + result.deletedRemote + result.uploaded + result.downloaded);
         assertTrue(new File(local, "a.json").exists());
-        assertEquals("{b}", remote.get("Librera/b.json"));
+        assertEquals("{b}", remote.get("Yggdrasil/b.json"));
         // the full sync still carries both deletions
         result = sync(FolderSync.Mode.MIRROR).sync();
         assertEquals(1, result.deletedLocal);
@@ -736,7 +736,7 @@ public class FolderSyncTest {
         write("marks/book.json", "{\"m1\":{\"t\":1}}", 10_000);
         sync(FolderSync.Mode.MIRROR).withMerger(ProfileMerge.MERGER).sync();
         // a result this device never pulled is on the server alone
-        remote.put("Librera/ai/map/book.json", "{\"@book\":{\"t\":1}}");
+        remote.put("Yggdrasil/ai/map/book.json", "{\"@book\":{\"t\":1}}");
 
         final FolderSync.Result result = sync(FolderSync.Mode.MIRROR).withMerger(ProfileMerge.MERGER)
                 .deletePaths(java.util.Arrays.asList("ai/book.json", "ai/assist/book.json", "ai/map/book.json", "ai/study/book.json"));
@@ -746,12 +746,12 @@ public class FolderSyncTest {
         assertTrue(result.errors.isEmpty());
         assertFalse(new File(local, "ai/book.json").exists());
         assertFalse(new File(local, "ai/assist/book.json").exists());
-        assertEquals(null, remote.get("Librera/ai/book.json"));
-        assertEquals(null, remote.get("Librera/ai/assist/book.json"));
-        assertEquals(null, remote.get("Librera/ai/map/book.json"));
+        assertEquals(null, remote.get("Yggdrasil/ai/book.json"));
+        assertEquals(null, remote.get("Yggdrasil/ai/assist/book.json"));
+        assertEquals(null, remote.get("Yggdrasil/ai/map/book.json"));
         // the reader's own marks are not AI results
         assertTrue(new File(local, "marks/book.json").exists());
-        assertEquals("{\"m1\":{\"t\":1}}", remote.get("Librera/marks/book.json"));
+        assertEquals("{\"m1\":{\"t\":1}}", remote.get("Yggdrasil/marks/book.json"));
         // nothing comes back, nothing more goes
         final FolderSync.Result after = sync(FolderSync.Mode.MIRROR).withMerger(ProfileMerge.MERGER).sync();
         assertEquals(0, after.uploaded + after.downloaded + after.deletedLocal + after.deletedRemote);
@@ -762,7 +762,7 @@ public class FolderSyncTest {
         write("ai/book.json", "{summaries}", 10_000);
         sync(FolderSync.Mode.MIRROR).sync();
         // on the server alone, never seen by this device: no state says it was synced
-        remote.put("Librera/ai/assist/book.json", "{\"xray:c#0\":{\"t\":1}}");
+        remote.put("Yggdrasil/ai/assist/book.json", "{\"xray:c#0\":{\"t\":1}}");
         remote.offline = true;
 
         final FolderSync.Result result = sync(FolderSync.Mode.MIRROR).withMerger(ProfileMerge.MERGER)
@@ -772,18 +772,18 @@ public class FolderSyncTest {
         assertEquals(0, result.deletedRemote);
         assertEquals(2, result.errors.size());
         assertFalse(new File(local, "ai/book.json").exists());
-        assertEquals("{summaries}", remote.get("Librera/ai/book.json"));
+        assertEquals("{summaries}", remote.get("Yggdrasil/ai/book.json"));
 
         // back in reach: a sync of the book's own files (which never deletes otherwise) removes
         // the server's copies and brings nothing back, even after another device rewrote one
         remote.offline = false;
-        remote.put("Librera/ai/book.json", "{summaries, written again elsewhere}");
+        remote.put("Yggdrasil/ai/book.json", "{summaries, written again elsewhere}");
         final FolderSync.Result pull = sync(FolderSync.Mode.MIRROR).withMerger(ProfileMerge.MERGER)
                 .syncPaths(java.util.Arrays.asList("ai/book.json", "ai/assist/book.json"));
         assertEquals(2, pull.deletedRemote);
         assertEquals(0, pull.downloaded);
-        assertEquals(null, remote.get("Librera/ai/book.json"));
-        assertEquals(null, remote.get("Librera/ai/assist/book.json"));
+        assertEquals(null, remote.get("Yggdrasil/ai/book.json"));
+        assertEquals(null, remote.get("Yggdrasil/ai/assist/book.json"));
         assertFalse(new File(local, "ai/book.json").exists());
         assertFalse(new File(local, "ai/assist/book.json").exists());
         final FolderSync.Result after = sync(FolderSync.Mode.MIRROR).withMerger(ProfileMerge.MERGER).sync();
@@ -815,7 +815,7 @@ public class FolderSyncTest {
         assertEquals(4, next.deletedRemote);
         assertEquals(0, next.downloaded);
         for (String path : files) {
-            assertEquals(null, remote.get("Librera/" + path));
+            assertEquals(null, remote.get("Yggdrasil/" + path));
             assertFalse(new File(local, path).exists());
         }
     }
@@ -854,13 +854,13 @@ public class FolderSyncTest {
         // not merged with the cleared results: they are gone, the new one is the file
         assertEquals(1, result.deletedRemote);
         assertEquals(1, result.uploaded);
-        assertEquals("{\"skeleton:book\":{\"t\":5}}", remote.get("Librera/ai/assist/book.json"));
+        assertEquals("{\"skeleton:book\":{\"t\":5}}", remote.get("Yggdrasil/ai/assist/book.json"));
         assertEquals("{\"skeleton:book\":{\"t\":5}}", read("ai/assist/book.json"));
     }
 
     /** Device B of the tests below: its own folder and state, the same server. */
     private FolderSync deviceB(File localB, File stateB) {
-        return new FolderSync(remote, localB, "Librera", stateB, FolderSync.Mode.MIRROR, null).withMerger(ProfileMerge.MERGER);
+        return new FolderSync(remote, localB, "Yggdrasil", stateB, FolderSync.Mode.MIRROR, null).withMerger(ProfileMerge.MERGER);
     }
 
     private static void writeIn(File folder, String path, String text, long modified) throws IOException {
@@ -883,7 +883,7 @@ public class FolderSyncTest {
 
         // device A clears the book's AI results
         sync(FolderSync.Mode.MIRROR).withMerger(ProfileMerge.MERGER).deletePaths(java.util.Arrays.asList("ai/assist/book.json"));
-        assertEquals(null, remote.get("Librera/ai/assist/book.json"));
+        assertEquals(null, remote.get("Yggdrasil/ai/assist/book.json"));
         // device B, not synced yet, goes on reading: assisted reading adds an item by itself
         writeIn(localB, "ai/assist/book.json",
                 "{\"xray:c#0\":{\"t\":1},\"skeleton:book\":{\"t\":2},\"recall:c#1\":{\"t\":9}}", 50_000);
@@ -891,12 +891,12 @@ public class FolderSyncTest {
         // its run for the book's own files sends nothing back: it cannot tell a clear from a lost file
         final FolderSync.Result targeted = deviceB(localB, stateB).syncPaths(java.util.Arrays.asList("ai/assist/book.json"));
         assertEquals(0, targeted.uploaded);
-        assertEquals(null, remote.get("Librera/ai/assist/book.json"));
+        assertEquals(null, remote.get("Yggdrasil/ai/assist/book.json"));
 
         // its full sync drops what was cleared and keeps what it wrote since
         final FolderSync.Result full = deviceB(localB, stateB).sync();
         assertEquals(1, full.uploaded);
-        assertEquals("{\"recall:c#1\":{\"t\":9}}", remote.get("Librera/ai/assist/book.json"));
+        assertEquals("{\"recall:c#1\":{\"t\":9}}", remote.get("Yggdrasil/ai/assist/book.json"));
         assertEquals("{\"recall:c#1\":{\"t\":9}}", new String(Files.readAllBytes(onB.toPath()), StandardCharsets.UTF_8));
         // device A gets the new item only, and nothing moves after that
         final FolderSync.Result back = sync(FolderSync.Mode.MIRROR).withMerger(ProfileMerge.MERGER).sync();
@@ -922,7 +922,7 @@ public class FolderSyncTest {
         assertEquals(0, full.uploaded);
         assertEquals(1, full.deletedLocal);
         assertFalse(new File(localB, "ai/study/book.json").exists());
-        assertEquals(null, remote.get("Librera/ai/study/book.json"));
+        assertEquals(null, remote.get("Yggdrasil/ai/study/book.json"));
     }
 
     @Test
@@ -932,16 +932,16 @@ public class FolderSyncTest {
         write("ai/assist/@library.json", "{\"lens:a\":{\"t\":1}}", 10_000);
         write("marks/book.json", "{\"m1\":{\"t\":1}}", 10_000);
         sync(FolderSync.Mode.MIRROR).withMerger(ProfileMerge.MERGER).sync();
-        remote.files.remove("Librera/ai/assist/@library.json");
-        remote.files.remove("Librera/marks/book.json");
+        remote.files.remove("Yggdrasil/ai/assist/@library.json");
+        remote.files.remove("Yggdrasil/marks/book.json");
         write("ai/assist/@library.json", "{\"lens:a\":{\"t\":1},\"lens:b\":{\"t\":5}}", 50_000);
         write("marks/book.json", "{\"m1\":{\"t\":1},\"m2\":{\"t\":5}}", 50_000);
 
         final FolderSync.Result full = sync(FolderSync.Mode.MIRROR).withMerger(ProfileMerge.MERGER).sync();
 
         assertEquals(2, full.uploaded);
-        assertEquals("{\"lens:a\":{\"t\":1},\"lens:b\":{\"t\":5}}", remote.get("Librera/ai/assist/@library.json"));
-        assertEquals("{\"m1\":{\"t\":1},\"m2\":{\"t\":5}}", remote.get("Librera/marks/book.json"));
+        assertEquals("{\"lens:a\":{\"t\":1},\"lens:b\":{\"t\":5}}", remote.get("Yggdrasil/ai/assist/@library.json"));
+        assertEquals("{\"m1\":{\"t\":1},\"m2\":{\"t\":5}}", remote.get("Yggdrasil/marks/book.json"));
     }
 
     @Test
@@ -951,16 +951,16 @@ public class FolderSyncTest {
         final File stateB = new File(tmp.getRoot(), "stateB.txt");
         write("ai/book.json", "{summaries}", 10_000);
         sync(FolderSync.Mode.MIRROR).sync();
-        final FolderSync deviceB = new FolderSync(remote, localB, "Librera", stateB, FolderSync.Mode.MIRROR, null);
+        final FolderSync deviceB = new FolderSync(remote, localB, "Yggdrasil", stateB, FolderSync.Mode.MIRROR, null);
         deviceB.sync();
         assertTrue(new File(localB, "ai/book.json").exists());
 
         sync(FolderSync.Mode.MIRROR).deletePaths(java.util.Arrays.asList("ai/book.json"));
 
-        final FolderSync.Result result = new FolderSync(remote, localB, "Librera", stateB, FolderSync.Mode.MIRROR, null).sync();
+        final FolderSync.Result result = new FolderSync(remote, localB, "Yggdrasil", stateB, FolderSync.Mode.MIRROR, null).sync();
         assertEquals(1, result.deletedLocal);
         assertFalse(new File(localB, "ai/book.json").exists());
-        assertEquals(null, remote.get("Librera/ai/book.json"));
+        assertEquals(null, remote.get("Yggdrasil/ai/book.json"));
     }
 
     @Test
@@ -968,8 +968,8 @@ public class FolderSyncTest {
         write("a.json", "{a}", 10_000);
         sync(FolderSync.Mode.MIRROR).sync();
         assertEquals(0, remote.refused);
-        final String etag = remote.files.get("Librera/a.json").etag;
-        assertEquals(etag, FolderSync.ifMatch(remote.stat("Librera/a.json")));
+        final String etag = remote.files.get("Yggdrasil/a.json").etag;
+        assertEquals(etag, FolderSync.ifMatch(remote.stat("Yggdrasil/a.json")));
         assertEquals(FolderSync.Remote.NO_FILE, FolderSync.ifMatch(null));
         assertEquals(null, FolderSync.ifMatch(new WebDavClient.Entry("a", false, 1, 1, "W/\"weak\"")));
         assertEquals(null, FolderSync.ifMatch(new WebDavClient.Entry("a", false, 1, 1, null)));
@@ -981,14 +981,14 @@ public class FolderSyncTest {
         merging().sync();
         write("app-Bookmarks.json", "{\"1\":{\"t\":1},\"2\":{\"t\":2}}", 20_000);
         // between this device's look at the server and its upload, the other device adds 3
-        remote.beforeUpload = () -> remote.put("Librera/app-Bookmarks.json", "{\"1\":{\"t\":1},\"3\":{\"t\":3}}");
+        remote.beforeUpload = () -> remote.put("Yggdrasil/app-Bookmarks.json", "{\"1\":{\"t\":1},\"3\":{\"t\":3}}");
 
         FolderSync.Result result = merging().syncPaths(java.util.Collections.singleton("app-Bookmarks.json"));
 
         assertEquals(1, remote.refused);
         assertTrue(result.errors.toString(), result.errors.isEmpty());
         assertEquals(new java.util.HashSet<>(java.util.Arrays.asList("1", "2", "3")),
-                keys(new org.json.JSONObject(remote.get("Librera/app-Bookmarks.json"))));
+                keys(new org.json.JSONObject(remote.get("Yggdrasil/app-Bookmarks.json"))));
         assertEquals(new java.util.HashSet<>(java.util.Arrays.asList("1", "2", "3")),
                 keys(new org.json.JSONObject(read("app-Bookmarks.json"))));
     }
@@ -1003,7 +1003,7 @@ public class FolderSyncTest {
         FolderSync.Result result = sync(FolderSync.Mode.MIRROR).syncPaths(java.util.Collections.singleton("a.json"));
 
         assertTrue(result.errors.toString(), result.errors.isEmpty());
-        assertEquals("{a2}", remote.get("Librera/a.json"));
+        assertEquals("{a2}", remote.get("Yggdrasil/a.json"));
     }
 
     /** The move of the AI results under ai/: the old folders empty at once, on purpose. */
@@ -1037,10 +1037,10 @@ public class FolderSyncTest {
         assertEquals(12, result.deletedRemote);
         assertEquals(12, result.uploaded);
         assertEquals(0, result.downloaded);
-        assertEquals(null, remote.get("Librera/assist/book3.json"));
-        assertEquals("{\"k\":{\"t\":4}}", remote.get("Librera/ai/assist/book3.json"));
+        assertEquals(null, remote.get("Yggdrasil/assist/book3.json"));
+        assertEquals("{\"k\":{\"t\":4}}", remote.get("Yggdrasil/ai/assist/book3.json"));
         assertFalse(new File(local, "assist/book3.json").exists());
-        assertEquals("{\"updated\":1}", remote.get("Librera/ai/book0.json"));
+        assertEquals("{\"updated\":1}", remote.get("Yggdrasil/ai/book0.json"));
     }
 
     @Test
@@ -1065,27 +1065,27 @@ public class FolderSyncTest {
         moving().sync();
         moveToAi("study", "book.json");
         // a device on the older version adds a chapter to the old file before this one syncs
-        remote.put("Librera/study/book.json", "{\"c1\":{\"t\":1},\"c2\":{\"t\":2}}");
+        remote.put("Yggdrasil/study/book.json", "{\"c1\":{\"t\":1},\"c2\":{\"t\":2}}");
 
         FolderSync.Result result = moving().sync();
 
         assertTrue(result.errors.toString(), result.errors.isEmpty());
         assertEquals(0, result.deletedRemote);
         assertEquals("{\"c1\":{\"t\":1},\"c2\":{\"t\":2}}", read("study/book.json"));
-        assertEquals("{\"c1\":{\"t\":1}}", remote.get("Librera/ai/study/book.json"));
+        assertEquals("{\"c1\":{\"t\":1}}", remote.get("Yggdrasil/ai/study/book.json"));
     }
 
     @Test
     public void twoDevicesThatBothMovedJoinTheirFilesInTheNewPlace() throws Exception {
         // this device moved its file; the other one moved its own and sent it first
         write("ai/assist/book.json", "{\"recap:last\":{\"t\":5}}", 10_000);
-        remote.put("Librera/ai/assist/book.json", "{\"skeleton:book\":{\"t\":7}}");
+        remote.put("Yggdrasil/ai/assist/book.json", "{\"skeleton:book\":{\"t\":7}}");
 
         FolderSync.Result result = moving().sync();
 
         assertTrue(result.errors.toString(), result.errors.isEmpty());
         assertEquals(new java.util.HashSet<>(java.util.Arrays.asList("recap:last", "skeleton:book")),
-                keys(new org.json.JSONObject(remote.get("Librera/ai/assist/book.json"))));
+                keys(new org.json.JSONObject(remote.get("Yggdrasil/ai/assist/book.json"))));
         assertEquals(new java.util.HashSet<>(java.util.Arrays.asList("recap:last", "skeleton:book")),
                 keys(new org.json.JSONObject(read("ai/assist/book.json"))));
     }
@@ -1109,7 +1109,7 @@ public class FolderSyncTest {
         Files.write(stateFile.toPath(), old.getBytes(StandardCharsets.UTF_8));
         new File(local, "a.json").delete();
         sync(FolderSync.Mode.MIRROR).sync();
-        assertEquals(null, remote.get("Librera/a.json"));
-        assertEquals("{b}", remote.get("Librera/b.json"));
+        assertEquals(null, remote.get("Yggdrasil/a.json"));
+        assertEquals("{b}", remote.get("Yggdrasil/b.json"));
     }
 }

@@ -25,7 +25,7 @@ import android.widget.Toast;
 
 import androidx.viewpager.widget.ViewPager;
 
-import com.foobnix.LibreraApp;
+import com.foobnix.YggdrasilApp;
 import com.foobnix.android.utils.Apps;
 import com.foobnix.android.utils.Dips;
 import com.foobnix.android.utils.LOG;
@@ -1167,7 +1167,7 @@ public class PageImaveView extends View {
             }
 
             if (!AppState.get().isAllowTextSelection) {
-                Toast.makeText(LibreraApp.context, R.string.text_highlight_mode_is_disable, Toast.LENGTH_LONG).show();
+                Toast.makeText(YggdrasilApp.context, R.string.text_highlight_mode_is_disable, Toast.LENGTH_LONG).show();
                 return;
             }
 
@@ -1176,7 +1176,7 @@ public class PageImaveView extends View {
             }
             if (AppSP.get().isCut || !isCropMappable(0)) {
                 if(AppState.get().isCropNotification) {
-                    Toast.makeText(LibreraApp.context, R.string.the_page_is_clipped_the_text_selection_does_not_work,
+                    Toast.makeText(YggdrasilApp.context, R.string.the_page_is_clipped_the_text_selection_does_not_work,
                                  Toast.LENGTH_LONG)
                          .show();
                 }

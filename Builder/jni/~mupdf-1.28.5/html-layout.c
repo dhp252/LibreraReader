@@ -3290,8 +3290,8 @@ fz_layout_html(fz_context *ctx, fz_html *html, float w, float h, float em)
 #endif
 }
 
-/* Librera: text-decoration rules are drawn thicker than the mupdf default. */
-#define LIBRERA_DECORATION_LINEWIDTH 3
+/* Yggdrasil: text-decoration rules are drawn thicker than the mupdf default. */
+#define YGGDRASIL_DECORATION_LINEWIDTH 3
 
 /* === DRAW === */
 
@@ -3427,7 +3427,7 @@ static int draw_flow_box(fz_context *ctx, fz_html_box *box, float page_top, floa
 					if (line_ss == NULL)
 					{
 						line_ss = fz_new_stroke_state(ctx);
-						line_ss->linewidth = LIBRERA_DECORATION_LINEWIDTH;
+						line_ss->linewidth = YGGDRASIL_DECORATION_LINEWIDTH;
 					}
 				}
 
@@ -3483,7 +3483,7 @@ static int draw_flow_box(fz_context *ctx, fz_html_box *box, float page_top, floa
 						if (line_ss == NULL)
 						{
 							line_ss = fz_new_stroke_state(ctx);
-							line_ss->linewidth = LIBRERA_DECORATION_LINEWIDTH;
+							line_ss->linewidth = YGGDRASIL_DECORATION_LINEWIDTH;
 						}
 					}
 					if (style->text_decoration & TD_UNDERLINE)

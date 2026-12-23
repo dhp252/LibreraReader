@@ -1,6 +1,6 @@
 package com.foobnix.pdf.info.wrapper;
 
-import com.foobnix.LibreraApp;
+import com.foobnix.YggdrasilApp;
 import com.foobnix.android.utils.LOG;
 import com.foobnix.model.AppState;
 import com.foobnix.pdf.info.AppsConfig;
@@ -165,7 +165,7 @@ public enum UITab {
             return false;
         }
         // the order is synced: a device without WebDAV sync does not get the tab
-        if (this == UITab.WebDavFragment && !WebDav.isEnabled(LibreraApp.context)) {
+        if (this == UITab.WebDavFragment && !WebDav.isEnabled(YggdrasilApp.context)) {
             return false;
         }
         return isVisible;

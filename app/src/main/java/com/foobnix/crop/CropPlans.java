@@ -3,7 +3,7 @@ package com.foobnix.crop;
 import android.graphics.Bitmap;
 import android.graphics.RectF;
 
-import com.foobnix.LibreraApp;
+import com.foobnix.YggdrasilApp;
 import com.foobnix.android.utils.LOG;
 import com.foobnix.model.AppState;
 
@@ -110,7 +110,7 @@ public final class CropPlans {
         final int count = doc.getPageCount();
         final File book = new File(path == null ? "" : path);
         final String diskKey = CropPlan.VERSION + "|" + key + "|" + book.length() + "|" + book.lastModified() + "|" + count;
-        final File file = new File(new File(LibreraApp.context.getCacheDir(), "crop"),
+        final File file = new File(new File(YggdrasilApp.context.getCacheDir(), "crop"),
                 Integer.toHexString(diskKey.hashCode()) + "-" + diskKey.length() + ".json");
 
         plan = load(file, diskKey);

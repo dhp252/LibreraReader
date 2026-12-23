@@ -472,7 +472,7 @@
    <string name="cloud_not_connected">Cloud nu este conectat</string>
    <string name="cloud_sync_folder">Dosar de sincronizare în cloud</string>
    <string name="clouds">Nori</string>
-   <string name="librera_cloud">Yggdrasil nor</string>
+   <string name="yggdrasil_cloud">Yggdrasil nor</string>
    <string name="hide_search_bar">Ascundeți bara de căutare</string>
    <string name="show_search_bar">Afișați bara de căutare</string>
    <string name="never">Nu</string>
@@ -679,8 +679,8 @@
    <string name="single_tap">O singură atingere</string>
    <string name="long_tap">Atingere lungă</string>
    <string name="select_mode">Selectați modul</string>
-   <string name="msg_migration">Transferă directorul [Librera] pe un alt dispozitiv pentru a migra datele.</string>
-   <string name="msg_sync">Sincronizați folderul [Librera] cu alte dispozitive prin Google Drive sau aplicații terțe.</string>
+   <string name="msg_migration">Transferă directorul [Yggdrasil] pe un alt dispozitiv pentru a migra datele.</string>
+   <string name="msg_sync">Sincronizați folderul [Yggdrasil] cu alte dispozitive prin Google Drive sau aplicații terțe.</string>
    <string name="display_alert_if_cropping_is_on">Afișați o alertă dacă decuparea este activată</string>
    <string name="scan_for_new_books_at_launch">Scanează pentru cărți noi la lansare</string>
    <string name="show_contrast_and_brightness_button">Butonul pentru afișarea contrastului și a luminozității</string>

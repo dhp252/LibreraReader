@@ -23,7 +23,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.bumptech.glide.Glide;
-import com.foobnix.LibreraApp;
+import com.foobnix.YggdrasilApp;
 import com.foobnix.android.utils.Dips;
 import com.foobnix.android.utils.Keyboards;
 import com.foobnix.android.utils.LOG;
@@ -769,7 +769,7 @@ public class FileInformationDialog {
 
             }
         });
-        IMG.getCoverPageWithEffect(LibreraApp.context, path, null)
+        IMG.getCoverPageWithEffect(YggdrasilApp.context, path, null)
            .into(imageView);
 
         RelativeLayout.LayoutParams params = new RelativeLayout.LayoutParams(
@@ -796,7 +796,7 @@ public class FileInformationDialog {
                .setPositiveButton(android.R.string.yes, new DialogInterface.OnClickListener() {
                    @Override public void onClick(final DialogInterface dialog, final int id) {
 
-                       if (Clouds.isLibreraSyncRootFolder(file.getPath())) {
+                       if (Clouds.isYggdrasilSyncRootFolder(file.getPath())) {
 
                            new AsyncProgressResultToastTask(a) {
 

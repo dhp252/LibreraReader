@@ -472,7 +472,7 @@
    <string name="cloud_not_connected">Cloud ei ole käytössä</string>
    <string name="cloud_sync_folder">Cloud synkronointikansio</string>
    <string name="clouds">Pilvipalvelut</string>
-   <string name="librera_cloud">Yggdrasil Cloud</string>
+   <string name="yggdrasil_cloud">Yggdrasil Cloud</string>
    <string name="hide_search_bar">Piilota hakupalkki</string>
    <string name="show_search_bar">Näytä hakupalkki</string>
    <string name="never">Ei koskaan</string>
@@ -679,8 +679,8 @@
    <string name="single_tap">Yhdellä napautuksella</string>
    <string name="long_tap">Pitkä napautus</string>
    <string name="select_mode">Valitse tila</string>
-   <string name="msg_migration">Siirrä [Librera]-hakemisto toiselle laitteelle tietojesi siirtämiseksi.</string>
-   <string name="msg_sync">Synkronoi [Librera]-kansio muiden laitteiden kanssa Google Driven tai kolmannen osapuolen sovellusten kautta.</string>
+   <string name="msg_migration">Siirrä [Yggdrasil]-hakemisto toiselle laitteelle tietojesi siirtämiseksi.</string>
+   <string name="msg_sync">Synkronoi [Yggdrasil]-kansio muiden laitteiden kanssa Google Driven tai kolmannen osapuolen sovellusten kautta.</string>
    <string name="display_alert_if_cropping_is_on">Näytä hälytys, jos rajaus on käytössä</string>
    <string name="scan_for_new_books_at_launch">Skannaa uudet kirjat julkaisun yhteydessä</string>
    <string name="show_contrast_and_brightness_button">Näytä kontrasti ja kirkkaus -painike</string>

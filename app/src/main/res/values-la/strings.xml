@@ -472,7 +472,7 @@
    <string name="cloud_not_connected">Seiuncta nubem</string>
    <string name="cloud_sync_folder">Nubes sync folder</string>
    <string name="clouds">Nubes</string>
-   <string name="librera_cloud">Nubes Yggdrasil</string>
+   <string name="yggdrasil_cloud">Nubes Yggdrasil</string>
    <string name="hide_search_bar">Investigationis occultare vectes</string>
    <string name="show_search_bar">Show quaero talea</string>
    <string name="never">Numquam</string>
@@ -679,8 +679,8 @@
    <string name="single_tap">Tactus singularis</string>
    <string name="long_tap">Diu tactus</string>
    <string name="select_mode">Modum eligere</string>
-   <string name="msg_migration">Directorium [Librera] ad aliud instrumentum transfer ut notitias tuas migres.</string>
-   <string name="msg_sync">Fasciculum [Librera] cum aliis machinis per Google Drive vel applicationes tertiae partis synchroniza.</string>
+   <string name="msg_migration">Directorium [Yggdrasil] ad aliud instrumentum transfer ut notitias tuas migres.</string>
+   <string name="msg_sync">Fasciculum [Yggdrasil] cum aliis machinis per Google Drive vel applicationes tertiae partis synchroniza.</string>
    <string name="display_alert_if_cropping_is_on">Monstra monitum si sectio activa est</string>
    <string name="scan_for_new_books_at_launch">Libros novos in editione inspicere</string>
    <string name="show_contrast_and_brightness_button">Bullam \"monstrare contrastum et claritatem\"</string>

@@ -472,7 +472,7 @@
    <string name="cloud_not_connected">Cloud non connecté</string>
    <string name="cloud_sync_folder">Dossier de synchronisation du cloud</string>
    <string name="clouds">Nuages</string>
-   <string name="librera_cloud">Cloud Yggdrasil</string>
+   <string name="yggdrasil_cloud">Cloud Yggdrasil</string>
    <string name="hide_search_bar">Masquer la barre de recherche</string>
    <string name="show_search_bar">Afficher la barre de recherche</string>
    <string name="never">Jamais</string>
@@ -679,8 +679,8 @@
    <string name="single_tap">Clic unique</string>
    <string name="long_tap">Appui long</string>
    <string name="select_mode">Sélectionner le mode</string>
-   <string name="msg_migration">Transférez le répertoire [Librera] vers un autre appareil pour migrer vos données.</string>
-   <string name="msg_sync">Synchronisez le dossier [Librera] avec d\'autres appareils via Google Drive ou des applications tierces.</string>
+   <string name="msg_migration">Transférez le répertoire [Yggdrasil] vers un autre appareil pour migrer vos données.</string>
+   <string name="msg_sync">Synchronisez le dossier [Yggdrasil] avec d\'autres appareils via Google Drive ou des applications tierces.</string>
    <string name="display_alert_if_cropping_is_on">Afficher une alerte si le recadrage est activé</string>
    <string name="scan_for_new_books_at_launch">Recherchez les nouveaux livres dès leur lancement.</string>
    <string name="show_contrast_and_brightness_button">Bouton d\'affichage du contraste et de la luminosité</string>

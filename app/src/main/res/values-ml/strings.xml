@@ -472,7 +472,7 @@
    <string name="cloud_not_connected">ക്ലൗഡ് കണക്റ്റുചെയ്‌തിട്ടില്ല</string>
    <string name="cloud_sync_folder">ക്ലൗഡ് സമന്വയ ഫോൾഡർ</string>
    <string name="clouds">മേഘങ്ങൾ</string>
-   <string name="librera_cloud">Yggdrasil മേഘം</string>
+   <string name="yggdrasil_cloud">Yggdrasil മേഘം</string>
    <string name="hide_search_bar">തിരയൽ ബാർ മറയ്‌ക്കുക</string>
    <string name="show_search_bar">തിരയൽ ബാർ കാണിക്കുക</string>
    <string name="never">ഒരിക്കലും</string>
@@ -679,7 +679,7 @@
    <string name="single_tap">ഒറ്റ ടാപ്പ്</string>
    <string name="long_tap">ലോങ്ങ് ടാപ്പ്</string>
    <string name="select_mode">മോഡ് തിരഞ്ഞെടുക്കുക</string>
-   <string name="msg_migration">നിങ്ങളുടെ ഡാറ്റ മൈഗ്രേറ്റ് ചെയ്യുന്നതിന് [Librera] ഡയറക്ടറി മറ്റൊരു ഉപകരണത്തിലേക്ക് മാറ്റുക.</string>
+   <string name="msg_migration">നിങ്ങളുടെ ഡാറ്റ മൈഗ്രേറ്റ് ചെയ്യുന്നതിന് [Yggdrasil] ഡയറക്ടറി മറ്റൊരു ഉപകരണത്തിലേക്ക് മാറ്റുക.</string>
    <string name="msg_sync">ഗൂഗിൾ ഡ്രൈവ് അല്ലെങ്കിൽ മൂന്നാം കക്ഷി ആപ്പുകൾ വഴി [ലിബ്രെറ] ഫോൾഡർ മറ്റ് ഉപകരണങ്ങളുമായി സമന്വയിപ്പിക്കുക.</string>
    <string name="display_alert_if_cropping_is_on">ക്രോപ്പിംഗ് ഓണാണെങ്കിൽ അലേർട്ട് പ്രദർശിപ്പിക്കുക</string>
    <string name="scan_for_new_books_at_launch">പ്രകാശന സമയത്ത് പുതിയ പുസ്തകങ്ങൾക്കായി സ്കാൻ ചെയ്യുക</string>

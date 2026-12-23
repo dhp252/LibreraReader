@@ -142,7 +142,7 @@ public final class AiNotifications {
     private static NotificationCompat.Builder builder(Context c, AiTask task) {
         channel(c);
         return new NotificationCompat.Builder(c, CHANNEL)
-                .setSmallIcon(R.drawable.ic_notification_librera)
+                .setSmallIcon(R.drawable.ic_notification_yggdrasil)
                 .setContentTitle(kindName(c, task.kind) + " · " + task.title)
                 .setOnlyAlertOnce(true)
                 .setSilent(true)

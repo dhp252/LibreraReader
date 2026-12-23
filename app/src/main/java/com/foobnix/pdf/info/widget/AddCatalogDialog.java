@@ -35,7 +35,7 @@ import com.foobnix.pdf.info.TintUtil;
 import com.foobnix.pdf.info.view.MyProgressBar;
 import com.foobnix.sys.TempHolder;
 
-import com.foobnix.LibreraApp;
+import com.foobnix.YggdrasilApp;
 
 import java.util.Arrays;
 import java.util.List;
@@ -143,7 +143,7 @@ public class AddCatalogDialog {
             name.setText(line[1]);
             description.setText(line[2]);
             //ImageLoader.getInstance().displayImage(line[3], image, IMG.displayCacheMemoryDisc);
-            Glide.with(LibreraApp.context).load(line[3]).into(image);
+            Glide.with(YggdrasilApp.context).load(line[3]).into(image);
 
             if (e.logo != null) {
                 image.setTag(e.logo);

@@ -14,7 +14,7 @@ import java.util.Arrays;
 
 public class ConventSvgtoAndroidXml {
     public static void main(String[] args) throws IOException {
-        String in = LocalPaths.property("librera_projects_dir", "glyphicons_pro/glyphicons-basic-2-4/");
+        String in = LocalPaths.property("yggdrasil_projects_dir", "glyphicons_pro/glyphicons-basic-2-4/");
         String out = LocalPaths.repo("app/src/main/res/drawable/");
 
         List<Integer> ids = Arrays.asList(

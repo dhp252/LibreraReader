@@ -10,7 +10,7 @@ spaced review, use it, the book updated, prose to pictures, your edition, a spoi
 companion, and the book reads you back (the front camera notices re-reads and tiredness; it stays
 on the phone). The AI helpers use your own key.
 
-# Everything Librera does
+# Everything Yggdrasil does
 
 * Easy document discovery by configurable criteria:
 * Auto-Scan (user-specified folders)	
@@ -37,5 +37,5 @@ on the phone). The AI helpers use your own key.
 * And a whole bunch of other features for you to check out.
 
 
-Yggdrasil is a fork of Librera Reader by Ivan Ivanenko (https://github.com/foobnix/LibreraReader),
+Yggdrasil is a fork of Yggdrasil Reader by Ivan Ivanenko (https://github.com/foobnix/Yggdrasil),
 free software under the GNU GPL v3.

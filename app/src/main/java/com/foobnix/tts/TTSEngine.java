@@ -34,7 +34,7 @@ import com.foobnix.pdf.info.wrapper.DocumentController;
 import com.foobnix.sys.TempHolder;
 import com.github.axet.lamejni.Lame;
 
-import com.foobnix.LibreraApp;
+import com.foobnix.YggdrasilApp;
 
 import org.greenrobot.eventbus.EventBus;
 
@@ -84,7 +84,7 @@ public class TTSEngine {
         @Override public void onInit(int status) {
             LOG.d(TAG, "onInit", "SUCCESS", status == TextToSpeech.SUCCESS);
             if (status == TextToSpeech.ERROR) {
-                Toast.makeText(LibreraApp.context, R.string.msg_unexpected_error, Toast.LENGTH_LONG)
+                Toast.makeText(YggdrasilApp.context, R.string.msg_unexpected_error, Toast.LENGTH_LONG)
                      .show();
             }
 
@@ -164,7 +164,7 @@ public class TTSEngine {
     }
 
     public TextToSpeech getTTS(OnInitListener onLisnter) {
-        if (LibreraApp.context == null) {
+        if (YggdrasilApp.context == null) {
             return null;
         }
 
@@ -187,12 +187,12 @@ public class TTSEngine {
             // (Android then logs "is not allowed to bind to private engine" and stays silent).
             // In that case pick an engine that is actually present instead of inheriting the
             // broken default.
-            final String fallback = resolveUsableEngine(LibreraApp.context);
+            final String fallback = resolveUsableEngine(YggdrasilApp.context);
             if (fallback != null) {
                 LOG.d(TAG, "default TTS engine unusable, falling back to", fallback);
-                ttsEngine = new TextToSpeech(LibreraApp.context, onLisnter, fallback);
+                ttsEngine = new TextToSpeech(YggdrasilApp.context, onLisnter, fallback);
             } else {
-                ttsEngine = new TextToSpeech(LibreraApp.context, onLisnter);
+                ttsEngine = new TextToSpeech(YggdrasilApp.context, onLisnter);
             }
         }
 
@@ -297,7 +297,7 @@ public class TTSEngine {
     public TextToSpeech setTTSWithEngine(String engine) {
         shutdown();
         synchronized (helpObject) {
-            ttsEngine = new TextToSpeech(LibreraApp.context, listener, engine);
+            ttsEngine = new TextToSpeech(YggdrasilApp.context, listener, engine);
         }
         return ttsEngine;
     }

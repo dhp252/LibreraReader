@@ -472,7 +472,7 @@
    <string name="cloud_not_connected">Sa nue no est connessa</string>
    <string name="cloud_sync_folder">Cartella de sincronizatzione in sa nue</string>
    <string name="clouds">Nues</string>
-   <string name="librera_cloud">Nue de Yggdrasil</string>
+   <string name="yggdrasil_cloud">Nue de Yggdrasil</string>
    <string name="hide_search_bar">Cua sa barra de chirca</string>
    <string name="show_search_bar">Ammustra s\'istanga de chirca</string>
    <string name="never">Mai</string>
@@ -679,8 +679,8 @@
    <string name="single_tap">Tocu sìngulu</string>
    <string name="long_tap">Tocu longu</string>
    <string name="select_mode">Seletziona sa modalidade</string>
-   <string name="msg_migration">Tràmuda sa cartella [Librera] a un\'àteru dispositivu pro migrare sos datos tuos.</string>
-   <string name="msg_sync">Sincroniza sa cartella [Librera] cun àteros dispositivos pro mèdiu de Google Drive o de aplicatziones de tertzos.</string>
+   <string name="msg_migration">Tràmuda sa cartella [Yggdrasil] a un\'àteru dispositivu pro migrare sos datos tuos.</string>
+   <string name="msg_sync">Sincroniza sa cartella [Yggdrasil] cun àteros dispositivos pro mèdiu de Google Drive o de aplicatziones de tertzos.</string>
    <string name="display_alert_if_cropping_is_on">Ammustra un\'avisu si sa mutzinadura est alluta</string>
    <string name="scan_for_new_books_at_launch">Iscansi pro libros noos a s\'aviu</string>
    <string name="show_contrast_and_brightness_button">Ammustra sos butones de cuntrastu e lughentesa</string>

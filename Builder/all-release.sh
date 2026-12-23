@@ -18,9 +18,9 @@ fi
 if [ "$(uname)" == "Darwin" ]; then
   export JAVA_HOME=`/usr/libexec/java_home -v 24`
 else
-  # librera_java_home in the global ~/.gradle/gradle.properties, else the JDK of Android Studio
-  LIBRERA_JAVA_HOME=$(sed -n 's/^librera_java_home=//p' "${GRADLE_USER_HOME:-$HOME/.gradle}/gradle.properties" | tail -n 1)
-  export JAVA_HOME="${LIBRERA_JAVA_HOME:-$HOME/.local/share/JetBrains/Toolbox/apps/android-studio/jbr}"
+  # yggdrasil_java_home in the global ~/.gradle/gradle.properties, else the JDK of Android Studio
+  YGGDRASIL_JAVA_HOME=$(sed -n 's/^yggdrasil_java_home=//p' "${GRADLE_USER_HOME:-$HOME/.gradle}/gradle.properties" | tail -n 1)
+  export JAVA_HOME="${YGGDRASIL_JAVA_HOME:-$HOME/.local/share/JetBrains/Toolbox/apps/android-studio/jbr}"
 fi
 ####################################
 
@@ -36,7 +36,7 @@ cd ../
 #./gradlew assembleEbookaRelease bundleEbookaRelease
 
 
-./gradlew assembleLibreraRelease -Pmupdf=$MUPDF || exit 1
+./gradlew assembleGoogleRelease -Pmupdf=$MUPDF || exit 1
 ./gradlew assemblePdf_v2Release -Pmupdf=$MUPDF || exit 1
 ./gradlew assembleEbookaRelease -Pmupdf=$MUPDF || exit 1
 ./gradlew assemblePdf_classicRelease -Pmupdf=$MUPDF || exit 1
@@ -50,10 +50,10 @@ cd ../
 ./gradlew copyApks -Prelease -Pmupdf=$MUPDF || exit 1
 ./gradlew -stop
 
-# Where copyApks puts the builds: librera_builds_dir in the global ~/.gradle/gradle.properties
-BUILDS_DIR=$(sed -n 's/^librera_builds_dir=//p' "${GRADLE_USER_HOME:-$HOME/.gradle}/gradle.properties" | tail -n 1)
+# Where copyApks puts the builds: yggdrasil_builds_dir in the global ~/.gradle/gradle.properties
+BUILDS_DIR=$(sed -n 's/^yggdrasil_builds_dir=//p' "${GRADLE_USER_HOME:-$HOME/.gradle}/gradle.properties" | tail -n 1)
 if [ -z "$BUILDS_DIR" ]; then
-  echo "ERROR: librera_builds_dir is not set in ~/.gradle/gradle.properties"
+  echo "ERROR: yggdrasil_builds_dir is not set in ~/.gradle/gradle.properties"
   exit 1
 fi
 
@@ -67,10 +67,10 @@ if [ -z "$VERSION_BASE" ] || [ -z "$VERSION_INDEX" ]; then
 fi
 VERSION=$VERSION_BASE.$VERSION_INDEX
 RELEASE_DIR="$BUILDS_DIR/$VERSION"
-# llvm-objcopy of the NDK: librera_ndk_dir in the global ~/.gradle/gradle.properties
-NDK_DIR=$(sed -n 's/^librera_ndk_dir=//p' "${GRADLE_USER_HOME:-$HOME/.gradle}/gradle.properties" | tail -n 1)
+# llvm-objcopy of the NDK: yggdrasil_ndk_dir in the global ~/.gradle/gradle.properties
+NDK_DIR=$(sed -n 's/^yggdrasil_ndk_dir=//p' "${GRADLE_USER_HOME:-$HOME/.gradle}/gradle.properties" | tail -n 1)
 if [ -z "$NDK_DIR" ]; then
-  echo "ERROR: librera_ndk_dir is not set in ~/.gradle/gradle.properties"
+  echo "ERROR: yggdrasil_ndk_dir is not set in ~/.gradle/gradle.properties"
   exit 1
 fi
 if [ "$(uname)" == "Darwin" ]; then
@@ -81,16 +81,16 @@ fi
 SYMBOLS=$(mktemp -d)
 for ABI in armeabi-v7a arm64-v8a x86 x86_64; do
   mkdir -p "$SYMBOLS/$ABI"
-  "$OBJCOPY" --only-keep-debug Builder/mupdf-$MUPDF/platform/librera/obj/local/$ABI/libMuPDF.so "$SYMBOLS/$ABI/libMuPDF.so.dbg" || exit 1
+  "$OBJCOPY" --only-keep-debug Builder/mupdf-$MUPDF/platform/yggdrasil/obj/local/$ABI/libMuPDF.so "$SYMBOLS/$ABI/libMuPDF.so.dbg" || exit 1
 done
 mkdir -p "$RELEASE_DIR"
-rm -f "$RELEASE_DIR/Librera-$VERSION-mupdf$MUPDF-native-debug-symbols.zip"
-(cd "$SYMBOLS" && zip -qr "$RELEASE_DIR/Librera-$VERSION-mupdf$MUPDF-native-debug-symbols.zip" .)
+rm -f "$RELEASE_DIR/Yggdrasil-$VERSION-mupdf$MUPDF-native-debug-symbols.zip"
+(cd "$SYMBOLS" && zip -qr "$RELEASE_DIR/Yggdrasil-$VERSION-mupdf$MUPDF-native-debug-symbols.zip" .)
 rm -rf "$SYMBOLS"
 # Native debug end
 
 # The betas are not needed once the release of the same version is in its own folder
-for D in "$BUILDS_DIR" "$BUILDS_DIR/LibreraPro"; do
+for D in "$BUILDS_DIR" "$BUILDS_DIR/YggdrasilBeta"; do
   rm -f "$D"/*.apk "$D"/*.aab "$D"/*-mapping.txt
 done
 

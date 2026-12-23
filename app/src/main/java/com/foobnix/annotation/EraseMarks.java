@@ -8,7 +8,7 @@ import com.foobnix.android.utils.LOG;
 import com.foobnix.pdf.info.IMG;
 import com.foobnix.pdf.info.R;
 import com.foobnix.pdf.info.view.MyProgressDialog;
-import com.foobnix.sys.LibreraAppGlideModule;
+import com.foobnix.sys.YggdrasilAppGlideModule;
 
 import java.io.File;
 
@@ -112,7 +112,7 @@ public final class EraseMarks {
                 progress.dismiss();
                 if (removed > 0) {
                     // a page or cover already drawn would show the old marks
-                    LibreraAppGlideModule.forgetLastPage();
+                    YggdrasilAppGlideModule.forgetLastPage();
                     IMG.clearMemoryCache();
                 }
                 if (removed < 0) {

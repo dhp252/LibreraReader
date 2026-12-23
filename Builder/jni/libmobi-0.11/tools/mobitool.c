@@ -1070,7 +1070,7 @@ int main(int argc, char *argv[]) {
     return ret;
 }
 //
-//Librera integration
+//Yggdrasil integration
 //
 #include <jni.h>
 JNIEXPORT int JNICALL

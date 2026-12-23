@@ -1447,7 +1447,7 @@ import java.util.Map;
         AlertDialogs.showOkDialog(a, getString(R.string.delete_the_directory_all_the_files_in_the_directory_),
                 new Runnable() {
                     @Override public void run() {
-                        if (Clouds.isLibreraSyncRootFolder(path)) {
+                        if (Clouds.isYggdrasilSyncRootFolder(path)) {
 
                             new AsyncProgressResultToastTask(a) {
 

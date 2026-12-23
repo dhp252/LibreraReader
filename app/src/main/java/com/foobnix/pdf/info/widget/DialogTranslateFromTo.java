@@ -15,7 +15,7 @@ import android.widget.ListView;
 import android.widget.Spinner;
 import android.widget.TextView;
 
-import com.foobnix.LibreraApp;
+import com.foobnix.YggdrasilApp;
 import com.foobnix.android.utils.BaseItemLayoutAdapter;
 import com.foobnix.android.utils.LOG;
 import com.foobnix.android.utils.TxtUtils;
@@ -134,12 +134,12 @@ public class DialogTranslateFromTo {
 
     public static String getLanuageByCode(String code) {
         try {
-            if (LibreraApp.context == null || TxtUtils.isEmpty(code)) {
+            if (YggdrasilApp.context == null || TxtUtils.isEmpty(code)) {
                 return "";
             }
 
             if (AppState.MY_SYSTEM_LANG.equals(code)) {
-                return LibreraApp.context.getString(R.string.system_language);
+                return YggdrasilApp.context.getString(R.string.system_language);
             }
 
             try {

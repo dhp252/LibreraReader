@@ -2,7 +2,7 @@ package com.foobnix.pdf.info;
 
 import com.foobnix.android.utils.LOG;
 
-import org.librera.LinkedJSONObject;
+import org.yggdrasil.LinkedJSONObject;
 
 import java.io.BufferedReader;
 import java.io.File;

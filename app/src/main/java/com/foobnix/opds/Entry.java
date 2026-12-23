@@ -35,7 +35,7 @@ public class Entry {
     }
 
     public static Entry Home(String url, String title) {
-        String homeUrl2 = url + (url.contains("?") ? SamlibOPDS.LIBRERA_MOBI.replace("?", "&") : SamlibOPDS.LIBRERA_MOBI);
+        String homeUrl2 = url + (url.contains("?") ? SamlibOPDS.FROM_YGGDRASIL.replace("?", "&") : SamlibOPDS.FROM_YGGDRASIL);
         return new Entry(homeUrl2, title, url, null, false);
     }
 

@@ -58,7 +58,7 @@ public class IconAssetsTest {
     private static final Pattern HEX = Pattern.compile("#([0-9a-fA-F]{8}|[0-9a-fA-F]{6})\\b");
 
     /**
-     * No purple, violet, magenta or the old Librera indigo and pure blue written into a drawable,
+     * No purple, violet, magenta or the old Yggdrasil indigo and pure blue written into a drawable,
      * a colour list or a layout (DHP 2026-12-02: "some component got weird purple color").
      * A colour the forest and gold look needs comes from @color/canvas_* (canvas_palette.xml),
      * so it changes in one place. Fully clear colours and greys are fine.

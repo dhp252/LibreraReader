@@ -10,7 +10,7 @@ import android.util.Log;
 import androidx.work.ExistingWorkPolicy;
 
 import com.bumptech.glide.load.DecodeFormat;
-import com.foobnix.LibreraBuildConfig;
+import com.foobnix.YggdrasilBuildConfig;
 import com.foobnix.android.utils.Apps;
 import com.foobnix.android.utils.Dips;
 import com.foobnix.android.utils.LOG;
@@ -30,8 +30,8 @@ public class AppsConfig {
 
     public static final DecodeFormat CURRENT_BITMAP = DecodeFormat.PREFER_ARGB_8888;
     public static final Bitmap.Config CURRENT_BITMAP_ARGB = Bitmap.Config.ARGB_8888;
-    public static final String PRO_LIBRERA_READER = "com.foobnix.pro.pdf.reader";
-    public static final String LIBRERA_READER = "com.foobnix.pdf.reader";
+    public static final String PRO_YGGDRASIL_READER = "com.foobnix.pro.pdf.reader";
+    public static final String YGGDRASIL_READER = "com.foobnix.pdf.reader";
     public static final boolean ADS_ON_PAGE = false;
     /**
      * How much of the tint colour the floating chrome keeps, 0-255. Two things bound it: the
@@ -42,14 +42,14 @@ public class AppsConfig {
     public static final int APP_TRANSPARENCY = 240;
     public static final boolean
             IS_FDROID =
-            LibreraBuildConfig.FLAVOR.equals("fdroid") || LibreraBuildConfig.FLAVOR.equals("huawei");
+            YggdrasilBuildConfig.FLAVOR.equals("fdroid") || YggdrasilBuildConfig.FLAVOR.equals("huawei");
     public static final List<String> testDevices = Arrays.asList(
             "0E97B0A7D10574E204947584CD0F713C"
 
             );
     //setTestDeviceIds
     public static final boolean IS_WRITE_LOGS = IS_FDROID;
-    public static final String FLAVOR = LibreraBuildConfig.FLAVOR;
+    public static final String FLAVOR = YggdrasilBuildConfig.FLAVOR;
     public static final boolean IS_ENABLE_1_PAGE_SEARCH = true;
 
     public static final String SEARCH_FRAGMENT_WORKER_NAME = "search";
@@ -85,7 +85,7 @@ public class AppsConfig {
     static {
         System.loadLibrary("MuPDF");
         AppsConfig.MUPDF_FZ_VERSION = MuPdfDocument.getFzVersion();
-        Log.d("Librera", "MUPDF_VERSION " + MUPDF_FZ_VERSION);
+        Log.d("Yggdrasil", "MUPDF_VERSION " + MUPDF_FZ_VERSION);
     }
 
     public static boolean isPDF_DRAW_ENABLE() {
@@ -127,7 +127,7 @@ public class AppsConfig {
             return false;
         }
 
-        boolean is_pro = isPackageExisted(a, PRO_LIBRERA_READER);
+        boolean is_pro = isPackageExisted(a, PRO_YGGDRASIL_READER);
         LOG.d("isPackageExisted", is_pro);
         if (is_pro) {
             return false;

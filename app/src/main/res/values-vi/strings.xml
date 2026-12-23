@@ -472,7 +472,7 @@
    <string name="cloud_not_connected">Đám mây không được kết nối</string>
    <string name="cloud_sync_folder">Thư mục đồng bộ hóa trên đám mây</string>
    <string name="clouds">Mây</string>
-   <string name="librera_cloud">Yggdrasil cloud</string>
+   <string name="yggdrasil_cloud">Yggdrasil cloud</string>
    <string name="hide_search_bar">Ẩn thanh tìm kiếm</string>
    <string name="show_search_bar">Hiển thị thanh tìm kiếm</string>
    <string name="never">Không bao giờ</string>
@@ -679,8 +679,8 @@
    <string name="single_tap">Chạm một lần</string>
    <string name="long_tap">Chạm dài</string>
    <string name="select_mode">Chọn chế độ</string>
-   <string name="msg_migration">Hãy chuyển thư mục [Librera] sang thiết bị khác để di chuyển dữ liệu của bạn.</string>
-   <string name="msg_sync">Đồng bộ hóa thư mục [Librera] với các thiết bị khác thông qua Google Drive hoặc các ứng dụng của bên thứ ba.</string>
+   <string name="msg_migration">Hãy chuyển thư mục [Yggdrasil] sang thiết bị khác để di chuyển dữ liệu của bạn.</string>
+   <string name="msg_sync">Đồng bộ hóa thư mục [Yggdrasil] với các thiết bị khác thông qua Google Drive hoặc các ứng dụng của bên thứ ba.</string>
    <string name="display_alert_if_cropping_is_on">Hiển thị cảnh báo nếu chế độ cắt ảnh đang bật.</string>
    <string name="scan_for_new_books_at_launch">Tìm kiếm sách mới khi ra mắt</string>
    <string name="show_contrast_and_brightness_button">Nút hiển thị độ tương phản và độ sáng</string>

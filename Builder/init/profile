@@ -31,6 +31,6 @@ export JAVA_HOME="$HOME/Downloads/openjdk-17.0.1_linux-x64_bin/jdk-17.0.1"
 
 NDK="$HOME/Android/Sdk/ndk/25.1.8937393"
 ADB="$HOME/Android/Sdk/platform-tools"
-BUILDER="$HOME/git/LibreraReader/Builder"
+BUILDER="$HOME/git/Yggdrasil/Builder"
 
 PATH=$PATH:$NDK:$ADB:$BUILDER:$JAVA_HOME/bin

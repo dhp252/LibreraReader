@@ -1,4 +1,4 @@
-rootProject.name = "LibreraReader"
+rootProject.name = "Yggdrasil"
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
 pluginManagement {

@@ -25,7 +25,7 @@ import com.foobnix.pdf.info.wrapper.MagicHelper;
 import com.foobnix.pdf.info.wrapper.UITab;
 import com.foobnix.ui2.AppDB;
 
-import org.librera.LinkedJSONObject;
+import org.yggdrasil.LinkedJSONObject;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -98,7 +98,7 @@ public class AppState {
     public static final List<String> STYLE_COLORS = Arrays.asList(//
             "#1B2A4A", // Oxford navy - the leather-bound blue
             "#2E6B4F", // forest - the green of the app icon and the canvas accent (CanvasLook.ACCENT)
-            "#3949AB", // indigo - the blue Librera wore before the redesign (the default until "Forest and gold")
+            "#3949AB", // indigo - the blue Yggdrasil wore before the redesign (the default until "Forest and gold")
             "#6B2131", // oxblood
             "#7A5230", // bronze
             "#000000" //
@@ -341,7 +341,7 @@ public class AppState {
     public int uiTextColor = Color.BLUE;
     /**
      * "Nothing picked yet" for the colours chosen with the "+" chips (userColor, uiTextColorUser):
-     * the magenta Librera stored as their default, so profiles saved before still read as unpicked.
+     * the magenta Yggdrasil stored as their default, so profiles saved before still read as unpicked.
      * The chips draw in the sheet's ink until a colour is picked (TintUtil.setPickerChip).
      */
     public static final int NO_PICK = Color.MAGENTA;
@@ -769,7 +769,7 @@ public class AppState {
             accessibilityDefaults();
         }
 
-        if (!AppsConfig.LIBRERA_READER.equals(Apps.getPackageName(a)) && !AppsConfig.PRO_LIBRERA_READER.equals(
+        if (!AppsConfig.YGGDRASIL_READER.equals(Apps.getPackageName(a)) && !AppsConfig.PRO_YGGDRASIL_READER.equals(
                 Apps.getPackageName(a))) {
             isShowWhatIsNewDialog = false;
         }

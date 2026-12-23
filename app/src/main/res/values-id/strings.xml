@@ -472,7 +472,7 @@
    <string name="cloud_not_connected">Cloud tidak terhubung</string>
    <string name="cloud_sync_folder">Folder sinkronisasi cloud</string>
    <string name="clouds">Awan</string>
-   <string name="librera_cloud">Yggdrasil cloud</string>
+   <string name="yggdrasil_cloud">Yggdrasil cloud</string>
    <string name="hide_search_bar">Sembunyikan bilah pencarian</string>
    <string name="show_search_bar">Tampilkan bilah penelusuran</string>
    <string name="never">Tak pernah</string>
@@ -679,8 +679,8 @@
    <string name="single_tap">Satu ketukan</string>
    <string name="long_tap">Tekan lama</string>
    <string name="select_mode">Pilih mode</string>
-   <string name="msg_migration">Pindahkan direktori [Librera] ke perangkat lain untuk memindahkan data Anda.</string>
-   <string name="msg_sync">Sinkronkan folder [Librera] dengan perangkat lain melalui Google Drive atau aplikasi pihak ketiga.</string>
+   <string name="msg_migration">Pindahkan direktori [Yggdrasil] ke perangkat lain untuk memindahkan data Anda.</string>
+   <string name="msg_sync">Sinkronkan folder [Yggdrasil] dengan perangkat lain melalui Google Drive atau aplikasi pihak ketiga.</string>
    <string name="display_alert_if_cropping_is_on">Tampilkan peringatan jika pemangkasan sedang berlangsung.</string>
    <string name="scan_for_new_books_at_launch">Cari buku-buku baru saat peluncuran.</string>
    <string name="show_contrast_and_brightness_button">Tampilkan tombol kontras dan kecerahan.</string>

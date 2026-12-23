@@ -79,7 +79,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.viewpager.widget.ViewPager;
 
-import com.foobnix.LibreraApp;
+import com.foobnix.YggdrasilApp;
 import com.foobnix.StringResponse;
 import com.foobnix.annotation.AnnotationSession;
 import com.foobnix.annotation.AnnotationTools;
@@ -2008,10 +2008,10 @@ public class DragingDialogs {
                         AppSP.get().lastBookParagraph = 0;
                         if (TTSService.isTTSGranted(controller.getActivity())) {
                             if (!TTSService.isServiceRunning(TTSService.class, controller.getActivity())) {
-                                Intent intent = new Intent(LibreraApp.context, TTSService.class);
+                                Intent intent = new Intent(YggdrasilApp.context, TTSService.class);
                                 intent.setAction("TTSService.ACTION_INIT");
 
-                                PendingIntent play = PendingIntent.getService(LibreraApp.context,
+                                PendingIntent play = PendingIntent.getService(YggdrasilApp.context,
                                                                               0,
                                                                               intent,
                                                                               PendingIntent.FLAG_IMMUTABLE);

@@ -2,7 +2,7 @@ package com.foobnix.opds;
 
 import com.foobnix.android.utils.LOG;
 
-import org.librera.LinkedJSONObject;
+import org.yggdrasil.LinkedJSONObject;
 
 public class OpdsItem {
 

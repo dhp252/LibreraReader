@@ -20,7 +20,7 @@ import java.util.List;
 
 /**
  * Summaries and AI highlights, one JSON file per book in the synced profile folder, the way
- * Librera keeps progress and bookmarks: every device writes its own copy
+ * Yggdrasil keeps progress and bookmarks: every device writes its own copy
  * ({@code profile.<name>/device.<model>/ai/<book>.json}) and the newest copy of any device is the
  * book's data. A change starts from that newest copy, so nothing another device added is lost.
  */

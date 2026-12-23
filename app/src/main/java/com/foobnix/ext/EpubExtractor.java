@@ -23,9 +23,9 @@ import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
 import org.jsoup.parser.Parser;
 import org.jsoup.select.Elements;
-import org.librera.JSONArray;
-import org.librera.JSONException;
-import org.librera.LinkedJSONObject;
+import org.yggdrasil.JSONArray;
+import org.yggdrasil.JSONException;
+import org.yggdrasil.LinkedJSONObject;
 import org.xmlpull.v1.XmlPullParser;
 
 import java.io.BufferedOutputStream;
@@ -239,7 +239,7 @@ public class EpubExtractor extends BaseExtractor {
                     lock.wait(2000);
                 }
 
-//                if (LibreraBuildConfig.LOG) {
+//                if (YggdrasilBuildConfig.LOG) {
 //                    final File file = new File(CacheZipUtils.CACHE_BOOK_DIR, key + ".svg");
 //                    IO.writeString(file, svgs.get(key));
 //                }
@@ -478,8 +478,8 @@ public class EpubExtractor extends BaseExtractor {
                                     }
                                 }
 
-                                if ("librera:user_metadata:#genre".equals(nameAttr)) {
-                                    LOG.d("librera-userGenre", value);
+                                if ("yggdrasil:user_metadata:#genre".equals(nameAttr)) {
+                                    LOG.d("yggdrasil-userGenre", value);
                                     try {
                                         genre = value;
                                     } catch (Exception e) {

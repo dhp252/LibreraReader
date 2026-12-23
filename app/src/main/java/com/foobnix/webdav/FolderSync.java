@@ -65,7 +65,7 @@ public class FolderSync {
         void delete(String path) throws IOException;
     }
 
-    /** Which files take part, by path relative to the synced folder ("profile.Librera/Pixel 8/app-Progress.json"). */
+    /** Which files take part, by path relative to the synced folder ("profile.Yggdrasil/Pixel 8/app-Progress.json"). */
     public interface Filter {
         boolean accept(String relativePath);
     }
@@ -513,7 +513,7 @@ public class FolderSync {
     /**
      * A file synced before and now missing on one side is deleted on the other, except when most
      * of what was synced is missing on that side at once, or all of it: that is not the reader
-     * deleting files, it is a fresh install, a moved or cleared Librera folder, a folder emptied on
+     * deleting files, it is a fresh install, a moved or cleared Yggdrasil folder, a folder emptied on
      * the server. Those files are then treated as never synced, so they are copied back instead.
      */
     private void keepFromMassDeletion(Map<String, Record> state, Map<String, File> localFiles,

@@ -102,7 +102,7 @@ public class FooterNotesDeviceBenchmarkTest {
     }
 
     // best of a few runs, the notes of the first one are kept; the app cancels loading on low memory
-    // (LibreraApp.onTrimMemory), a cancelled run is reported and not counted
+    // (YggdrasilApp.onTrimMemory), a cancelled run is reported and not counted
     private static long best(Extractor extractor, String path, List<Map<String, String>> results) {
         long best = Long.MAX_VALUE;
         Map<String, String> notes = null;

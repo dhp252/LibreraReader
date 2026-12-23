@@ -55,7 +55,7 @@ import androidx.localbroadcastmanager.content.LocalBroadcastManager;
 
 import com.buzzingandroid.ui.HSVColorPickerDialog;
 import com.buzzingandroid.ui.HSVColorPickerDialog.OnColorSelectedListener;
-import com.foobnix.LibreraBuildConfig;
+import com.foobnix.YggdrasilBuildConfig;
 import com.foobnix.StringResponse;
 import com.foobnix.android.utils.Apps;
 import com.foobnix.android.utils.Dips;
@@ -656,7 +656,7 @@ public class PrefFragment2 extends UIFragment {
             PackageInfo packageInfo = getActivity().getPackageManager()
                                                    .getPackageInfo(getActivity().getPackageName(), 0);
             String version =
-                    packageInfo.versionName + " (" + AppsConfig.MUPDF_FZ_VERSION + "-" + LibreraBuildConfig.FLAVOR + ")";
+                    packageInfo.versionName + " (" + AppsConfig.MUPDF_FZ_VERSION + "-" + YggdrasilBuildConfig.FLAVOR + ")";
             if (Dips.isEInk()) {
                 version += " INK";
             }

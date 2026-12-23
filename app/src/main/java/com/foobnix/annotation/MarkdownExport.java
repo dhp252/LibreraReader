@@ -65,7 +65,7 @@ public final class MarkdownExport {
         }
     }
 
-    /** A Librera bookmark: 1-based page and its text. */
+    /** A Yggdrasil bookmark: 1-based page and its text. */
     public static final class Bookmark {
         public final int page;
         public final String text;
@@ -123,7 +123,7 @@ public final class MarkdownExport {
         }
         md.append("file: ").append(yaml(book.file)).append('\n');
         md.append("exported: ").append(book.date).append('\n');
-        md.append("tags: [book, librera]\n");
+        md.append("tags: [book, yggdrasil]\n");
         md.append("---\n");
         md.append("# ").append(oneLine(book.title)).append('\n');
         if (!book.author.isEmpty()) {

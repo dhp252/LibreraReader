@@ -29,7 +29,7 @@ public final class SaveIntoPdf {
     private SaveIntoPdf() {
     }
 
-    /** A real PDF file Librera may write (not XPS, not password-protected). */
+    /** A real PDF file Yggdrasil may write (not XPS, not password-protected). */
     static boolean canWrite(DocumentController dc) {
         return dc.getCurrentBook() != null && dc.getCurrentBook().getName().toLowerCase(Locale.US).endsWith(".pdf")
                 && !dc.isPasswordProtected() && !dc.isTextFormat();

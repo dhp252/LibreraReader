@@ -24,7 +24,7 @@ public class WebDavCoversTest {
         assertEquals("Books/.covers/novel.epub.jpg", WebDavCovers.coverOf("Books/novel.epub"));
         assertEquals("Books/.covers/Dune é.pdf.jpg", WebDavCovers.coverOf("/Books/Sci-fi/Old/Dune é.pdf"));
         assertEquals(WebDavCovers.coverOf("Books/Sci-fi/Dune é.pdf"), WebDavCovers.coverOf("Books/Read/Dune é.pdf"));
-        assertNull(WebDavCovers.coverOf("profile.Librera/app-State.json"));
+        assertNull(WebDavCovers.coverOf("profile.Yggdrasil/app-State.json"));
         assertNull(WebDavCovers.coverOf("Books"));
 
         assertEquals("Dune é.pdf", WebDavCovers.bookOfCover("Books/.covers/Dune é.pdf.jpg"));
@@ -67,7 +67,7 @@ public class WebDavCoversTest {
         assertFalse(WebDavCovers.hasCover(folder));
         assertEquals("Books/Sci-fi", WebDavCovers.serverPathOf(folder));
 
-        assertFalse(WebDavCovers.isItem("/storage/emulated/0/Librera/Books/a.pdf"));
+        assertFalse(WebDavCovers.isItem("/storage/emulated/0/Yggdrasil/Books/a.pdf"));
         assertFalse(WebDavCovers.isItem(null));
     }
 

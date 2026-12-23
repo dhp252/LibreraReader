@@ -177,7 +177,7 @@ public final class MarksExport {
                 items.add(new MarkdownExport.Item(page + 1, order, mark.quote, mark.note, mark.color, kindWord(mark.kind)));
             }
 
-            // annotations already inside the PDF (other apps, older Librera)
+            // annotations already inside the PDF (other apps, older Yggdrasil)
             if (text != null && path.toLowerCase(Locale.US).endsWith(".pdf")) {
                 for (int page = 0; page < pageCount; page++) {
                     final BookText.PageAnnotations inside = text.annotations(page);

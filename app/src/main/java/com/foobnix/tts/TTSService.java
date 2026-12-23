@@ -44,7 +44,7 @@ import androidx.core.app.ServiceCompat;
 import androidx.core.content.ContextCompat;
 import androidx.media.session.MediaButtonReceiver;
 
-import com.foobnix.LibreraApp;
+import com.foobnix.YggdrasilApp;
 import com.foobnix.android.utils.Apps;
 import com.foobnix.android.utils.LOG;
 import com.foobnix.android.utils.TxtUtils;
@@ -351,9 +351,9 @@ import java.util.List;
 
         try {
             if (Build.VERSION.SDK_INT >= 26) {
-                LibreraApp.context.startForegroundService(intent);
+                YggdrasilApp.context.startForegroundService(intent);
             } else {
-                LibreraApp.context.startService(intent);
+                YggdrasilApp.context.startService(intent);
             }
         } catch (Exception e) {
             LOG.e(e);
@@ -361,7 +361,7 @@ import java.util.List;
     }
 
     private static Intent playBookIntent(int page, String path, String anchor) {
-        Intent intent = new Intent(LibreraApp.context, TTSService.class);
+        Intent intent = new Intent(YggdrasilApp.context, TTSService.class);
         intent.setAction(TTSService.ACTION_PLAY_CURRENT_PAGE);
         intent.putExtra(EXTRA_INT, page);
         intent.putExtra(EXTRA_PATH, path);
@@ -378,7 +378,7 @@ import java.util.List;
 
         //try without wakeLock
         PowerManager myPowerManager = (PowerManager) getSystemService(POWER_SERVICE);
-        wakeLock = myPowerManager.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Librera:TTSServiceLock");
+        wakeLock = myPowerManager.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Yggdrasil:TTSServiceLock");
         wakeLock.setReferenceCounted(false);
 
         AppProfile.init(getApplicationContext());
@@ -567,7 +567,7 @@ import java.util.List;
         return super.onBind(intent);
     }
 
-    private static final String MEDIA_ROOT_ID = "librera_tts_root";
+    private static final String MEDIA_ROOT_ID = "yggdrasil_tts_root";
     /**
      * Browse items travel to Android Auto over a Binder transaction with a ~1MB ceiling, and each
      * item carries a cover bitmap, so the recent list is capped and the covers kept small.
@@ -674,7 +674,7 @@ import java.util.List;
                 PendingIntent.FLAG_IMMUTABLE);
         Notification notification = new NotificationCompat.Builder(this, TTSNotification.CHANNEL_PLAYBACK) //
                                                                                                   .setSmallIcon(
-                                                                                                          R.drawable.ic_notification_librera) //
+                                                                                                          R.drawable.ic_notification_yggdrasil) //
                                                                                                   .setContentTitle(
                                                                                                           Apps.getApplicationName(
                                                                                                                   this)) //

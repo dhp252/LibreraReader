@@ -36,7 +36,7 @@ public class ProfileMigrationTest {
 
     @Test
     public void everyDeviceFolderIsJoinedIntoTheProfileFolder() throws Exception {
-        final File profile = tmp.newFolder("profile.Librera");
+        final File profile = tmp.newFolder("profile.Yggdrasil");
         final File phone = new File(profile, "device.Phone");
         final File tablet = new File(profile, "device.Tab");
         write(phone, "app-Progress.json", "{\"a.pdf\":{\"p\":0.5,\"t\":200}}", 1000);
@@ -65,7 +65,7 @@ public class ProfileMigrationTest {
 
     @Test
     public void nothingToDoWithoutDeviceFolders() throws Exception {
-        final File profile = tmp.newFolder("profile.Librera");
+        final File profile = tmp.newFolder("profile.Yggdrasil");
         write(profile, "app-Progress.json", "{}", 1000);
 
         assertEquals(Collections.emptyList(), ProfileMigration.migrate(profile, "device.Phone"));
@@ -74,7 +74,7 @@ public class ProfileMigrationTest {
 
     @Test
     public void aFolderDeletedOnTheServerIsForgotten() throws Exception {
-        final File profile = tmp.newFolder("profile.Librera");
+        final File profile = tmp.newFolder("profile.Yggdrasil");
         write(new File(profile, "device.Phone"), "app-Recent.json", "[]", 1000);
         ProfileMigration.migrate(profile, "device.Phone");
 

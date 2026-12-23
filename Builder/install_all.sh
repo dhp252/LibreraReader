@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 
-# Where copyApks puts the builds: librera_builds_dir in the global ~/.gradle/gradle.properties
-BUILDS_DIR=$(sed -n 's/^librera_builds_dir=//p' "${GRADLE_USER_HOME:-$HOME/.gradle}/gradle.properties" | tail -n 1)
+# Where copyApks puts the builds: yggdrasil_builds_dir in the global ~/.gradle/gradle.properties
+BUILDS_DIR=$(sed -n 's/^yggdrasil_builds_dir=//p' "${GRADLE_USER_HOME:-$HOME/.gradle}/gradle.properties" | tail -n 1)
 if [ "debug" != "$1" ] && [ -z "$BUILDS_DIR" ]; then
-  echo "ERROR: librera_builds_dir is not set in ~/.gradle/gradle.properties"
+  echo "ERROR: yggdrasil_builds_dir is not set in ~/.gradle/gradle.properties"
   exit 1
 fi
 

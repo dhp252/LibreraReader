@@ -472,7 +472,7 @@
    <string name="cloud_not_connected">Хмара не під\'єднана</string>
    <string name="cloud_sync_folder">Тека синхронізації Cloud</string>
    <string name="clouds">Хмари</string>
-   <string name="librera_cloud">Хмара бібліотек</string>
+   <string name="yggdrasil_cloud">Хмара бібліотек</string>
    <string name="hide_search_bar">Сховати панель пошуку</string>
    <string name="show_search_bar">Показати панель пошуку</string>
    <string name="never">Ніколи</string>
@@ -679,8 +679,8 @@
    <string name="single_tap">Одинарне натискання</string>
    <string name="long_tap">Довге натискання</string>
    <string name="select_mode">Вибрати режим</string>
-   <string name="msg_migration">Перенесіть каталог [Librera] на інший пристрій, щоб перенести свої дані.</string>
-   <string name="msg_sync">Синхронізуйте папку [Librera] з іншими пристроями через Google Диск або сторонні програми.</string>
+   <string name="msg_migration">Перенесіть каталог [Yggdrasil] на інший пристрій, щоб перенести свої дані.</string>
+   <string name="msg_sync">Синхронізуйте папку [Yggdrasil] з іншими пристроями через Google Диск або сторонні програми.</string>
    <string name="display_alert_if_cropping_is_on">Відображати сповіщення, якщо обрізання ввімкнено</string>
    <string name="scan_for_new_books_at_launch">Сканування нових книг на виході</string>
    <string name="show_contrast_and_brightness_button">Кнопка відображення контрастності та яскравості</string>

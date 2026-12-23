@@ -65,7 +65,7 @@ typedef struct
 	fz_archive *arch;
 	int page_count;
 	const char **page;
-	/* Librera: parsed ".ldir" index; doc->page entries point into it. */
+	/* Yggdrasil: parsed ".ldir" index; doc->page entries point into it. */
 	fz_xml_doc *ldir_xml;
 } cbz_document;
 
@@ -152,7 +152,7 @@ cbz_create_page_list(fz_context *ctx, cbz_document *doc)
 }
 
 /*
- * Librera: a ".ldir" file is not an archive but a small XML index describing a
+ * Yggdrasil: a ".ldir" file is not an archive but a small XML index describing a
  * "folder as book":
  *
  *	<container count="N">
@@ -384,7 +384,7 @@ cbz_open_document(fz_context *ctx, const fz_document_handler *handler, fz_stream
 	{
 		if (file && cbz_stream_is_ldir(ctx, file))
 		{
-			/* Librera "folder as book": the directory holds the images. */
+			/* Yggdrasil "folder as book": the directory holds the images. */
 			doc->arch = fz_keep_archive(ctx, dir);
 			cbz_create_page_list_ldir(ctx, doc, file);
 		}
@@ -498,5 +498,5 @@ fz_document_handler cbz_document_handler =
 	cbz_extensions,
 	cbz_mimetypes,
 	cbz_recognize_doc_content,
-	1 /* wants_dir: Librera ".ldir" reads its images from the containing dir */
+	1 /* wants_dir: Yggdrasil ".ldir" reads its images from the containing dir */
 };

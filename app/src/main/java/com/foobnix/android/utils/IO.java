@@ -2,12 +2,12 @@ package com.foobnix.android.utils;
 
 import com.foobnix.mobi.parser.IOUtils;
 
-import com.foobnix.LibreraApp;
+import com.foobnix.YggdrasilApp;
 import com.foobnix.pdf.info.AppsConfig;
 
-import org.librera.JSONArray;
-import org.librera.JSONException;
-import org.librera.LinkedJSONObject;
+import org.yggdrasil.JSONArray;
+import org.yggdrasil.JSONException;
+import org.yggdrasil.LinkedJSONObject;
 
 import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
@@ -179,7 +179,7 @@ public class IO {
     }
 
     public static String readStringFromAsset(String assetName) throws IOException {
-        InputStream open = LibreraApp.context.getAssets().open(assetName);
+        InputStream open = YggdrasilApp.context.getAssets().open(assetName);
         return readString(open);
     }
 

@@ -28,7 +28,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
 import com.bumptech.glide.Glide;
-import com.foobnix.LibreraApp;
+import com.foobnix.YggdrasilApp;
 import com.foobnix.android.utils.Apps;
 import com.foobnix.android.utils.Dips;
 import com.foobnix.android.utils.LOG;
@@ -508,7 +508,7 @@ public abstract class UIFragment<T> extends Fragment {
         LOG.d("isSecondTime",isSecondTime);
         if (isSecondTime) {
             try {
-                Glide.with(LibreraApp.context).resumeRequests();
+                Glide.with(YggdrasilApp.context).resumeRequests();
             } catch (Exception e) {
                 LOG.e(e);
             }

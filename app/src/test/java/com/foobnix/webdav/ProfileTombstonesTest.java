@@ -80,10 +80,10 @@ public class ProfileTombstonesTest {
 
     @Test
     public void nothingDeletedNothingWritten() throws IOException {
-        final Set<String> server = new TreeSet<>(Arrays.asList("profile.Librera", "profile.Demo"));
-        final Device phone = new Device(server, "profile.Librera", "profile.Demo");
+        final Set<String> server = new TreeSet<>(Arrays.asList("profile.Yggdrasil", "profile.Demo"));
+        final Device phone = new Device(server, "profile.Yggdrasil", "profile.Demo");
 
-        final ProfileTombstones.Result result = settle(phone, "profile.Librera", none(), none(), 10);
+        final ProfileTombstones.Result result = settle(phone, "profile.Yggdrasil", none(), none(), 10);
 
         assertTrue(result.deleted.isEmpty());
         assertNull(remote.get(ProfileTombstones.FILE));
@@ -93,12 +93,12 @@ public class ProfileTombstonesTest {
 
     @Test
     public void deletedOnOneDeviceGoesFromServerAndTheOthers() throws IOException {
-        final Set<String> server = new TreeSet<>(Arrays.asList("profile.Librera", "profile.Demo"));
+        final Set<String> server = new TreeSet<>(Arrays.asList("profile.Yggdrasil", "profile.Demo"));
         // the phone deleted Demo in the app: its own folder is gone already
-        final Device phone = new Device(server, "profile.Librera");
-        final Device tablet = new Device(server, "profile.Librera", "profile.Demo");
+        final Device phone = new Device(server, "profile.Yggdrasil");
+        final Device tablet = new Device(server, "profile.Yggdrasil", "profile.Demo");
 
-        final ProfileTombstones.Result first = settle(phone, "profile.Librera", Arrays.asList("profile.Demo"), none(), 100);
+        final ProfileTombstones.Result first = settle(phone, "profile.Yggdrasil", Arrays.asList("profile.Demo"), none(), 100);
 
         assertEquals(Collections.singleton("profile.Demo"), first.deleted);
         assertEquals(1, first.deletedRemote);
@@ -107,25 +107,25 @@ public class ProfileTombstonesTest {
         assertEquals(Long.valueOf(100), ProfileTombstones.parse(remote.get(ProfileTombstones.FILE)).get("profile.Demo"));
 
         // the tablet knows nothing of it: its copy goes instead of being uploaded again
-        final ProfileTombstones.Result second = settle(tablet, "profile.Librera", none(), none(), 200);
+        final ProfileTombstones.Result second = settle(tablet, "profile.Yggdrasil", none(), none(), 200);
 
         assertEquals(Collections.singleton("profile.Demo"), second.deleted);
         assertEquals(1, second.deletedLocal);
         assertEquals(Arrays.asList("profile.Demo"), tablet.deletedHere);
-        assertEquals(Collections.singleton("profile.Librera"), tablet.here);
+        assertEquals(Collections.singleton("profile.Yggdrasil"), tablet.here);
         // the first deletion's time stays
         assertEquals(Long.valueOf(100), ProfileTombstones.parse(remote.get(ProfileTombstones.FILE)).get("profile.Demo"));
     }
 
     @Test
     public void aDeviceOnAnOlderVersionSendsItAgainAndItGoesAgain() throws IOException {
-        final Set<String> server = new TreeSet<>(Arrays.asList("profile.Librera"));
-        final Device phone = new Device(server, "profile.Librera");
-        settle(phone, "profile.Librera", Arrays.asList("profile.Demo"), none(), 100);
+        final Set<String> server = new TreeSet<>(Arrays.asList("profile.Yggdrasil"));
+        final Device phone = new Device(server, "profile.Yggdrasil");
+        settle(phone, "profile.Yggdrasil", Arrays.asList("profile.Demo"), none(), 100);
 
         // an old version uploaded its copy since
         server.add("profile.Demo");
-        final ProfileTombstones.Result again = settle(phone, "profile.Librera", none(), none(), 300);
+        final ProfileTombstones.Result again = settle(phone, "profile.Yggdrasil", none(), none(), 300);
 
         assertEquals(1, again.deletedRemote);
         assertFalse(server.contains("profile.Demo"));
@@ -133,13 +133,13 @@ public class ProfileTombstonesTest {
 
     @Test
     public void theProfileInUseIsNeverDeletedAndLeavesTheList() throws IOException {
-        final Set<String> server = new TreeSet<>(Arrays.asList("profile.Librera", "profile.Demo"));
-        final Device phone = new Device(server, "profile.Librera");
-        settle(phone, "profile.Librera", Arrays.asList("profile.Demo"), none(), 100);
+        final Set<String> server = new TreeSet<>(Arrays.asList("profile.Yggdrasil", "profile.Demo"));
+        final Device phone = new Device(server, "profile.Yggdrasil");
+        settle(phone, "profile.Yggdrasil", Arrays.asList("profile.Demo"), none(), 100);
         server.add("profile.Demo");
 
         // the tablet reads in Demo
-        final Device tablet = new Device(server, "profile.Librera", "profile.Demo");
+        final Device tablet = new Device(server, "profile.Yggdrasil", "profile.Demo");
         final ProfileTombstones.Result result = settle(tablet, "profile.Demo", none(), none(), 200);
 
         assertTrue(result.deleted.isEmpty());
@@ -150,12 +150,12 @@ public class ProfileTombstonesTest {
 
     @Test
     public void aProfileMadeAgainLeavesTheList() throws IOException {
-        final Set<String> server = new TreeSet<>(Arrays.asList("profile.Librera"));
-        final Device phone = new Device(server, "profile.Librera");
-        settle(phone, "profile.Librera", Arrays.asList("profile.Demo"), none(), 100);
+        final Set<String> server = new TreeSet<>(Arrays.asList("profile.Yggdrasil"));
+        final Device phone = new Device(server, "profile.Yggdrasil");
+        settle(phone, "profile.Yggdrasil", Arrays.asList("profile.Demo"), none(), 100);
 
         phone.here.add("profile.Demo");
-        final ProfileTombstones.Result result = settle(phone, "profile.Librera", none(), Arrays.asList("profile.Demo"), 200);
+        final ProfileTombstones.Result result = settle(phone, "profile.Yggdrasil", none(), Arrays.asList("profile.Demo"), 200);
 
         assertTrue(result.deleted.isEmpty());
         assertTrue(phone.here.contains("profile.Demo"));
@@ -164,28 +164,28 @@ public class ProfileTombstonesTest {
 
     @Test
     public void twoDevicesDeletingAtOnceBothStay() throws IOException {
-        final Set<String> server = new TreeSet<>(Arrays.asList("profile.Librera", "profile.A", "profile.B"));
-        final Device phone = new Device(server, "profile.Librera", "profile.B");
+        final Set<String> server = new TreeSet<>(Arrays.asList("profile.Yggdrasil", "profile.A", "profile.B"));
+        final Device phone = new Device(server, "profile.Yggdrasil", "profile.B");
         // the tablet writes its deletion between the phone's read and its upload
         remote.beforeUpload = () -> remote.put(ProfileTombstones.FILE, "{\"profile.B\":50}");
 
-        final ProfileTombstones.Result result = settle(phone, "profile.Librera", Arrays.asList("profile.A"), none(), 100);
+        final ProfileTombstones.Result result = settle(phone, "profile.Yggdrasil", Arrays.asList("profile.A"), none(), 100);
 
         final Map<String, Long> list = ProfileTombstones.parse(remote.get(ProfileTombstones.FILE));
         assertEquals(new TreeSet<>(Arrays.asList("profile.A", "profile.B")), list.keySet());
         assertEquals(Long.valueOf(50), list.get("profile.B"));
         assertEquals(new TreeSet<>(Arrays.asList("profile.A", "profile.B")), result.deleted);
         assertEquals(Arrays.asList("profile.B"), phone.deletedHere);
-        assertEquals(Collections.singleton("profile.Librera"), server);
+        assertEquals(Collections.singleton("profile.Yggdrasil"), server);
     }
 
     @Test
     public void aDamagedListDeletesNothing() throws IOException {
         remote.put(ProfileTombstones.FILE, "{\"profile.Demo\":");
-        final Set<String> server = new TreeSet<>(Arrays.asList("profile.Librera", "profile.Demo"));
-        final Device phone = new Device(server, "profile.Librera", "profile.Demo");
+        final Set<String> server = new TreeSet<>(Arrays.asList("profile.Yggdrasil", "profile.Demo"));
+        final Device phone = new Device(server, "profile.Yggdrasil", "profile.Demo");
 
-        final ProfileTombstones.Result result = settle(phone, "profile.Librera", none(), none(), 100);
+        final ProfileTombstones.Result result = settle(phone, "profile.Yggdrasil", none(), none(), 100);
 
         assertTrue(result.deleted.isEmpty());
         assertEquals(2, phone.here.size());

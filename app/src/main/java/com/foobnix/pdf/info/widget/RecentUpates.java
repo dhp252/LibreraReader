@@ -31,7 +31,7 @@ import com.foobnix.sys.ImageExtractor;
 import com.foobnix.tts.TTSActivity;
 import com.foobnix.ui2.AppDB;
 
-import com.foobnix.LibreraApp;
+import com.foobnix.YggdrasilApp;
 import org.ebookdroid.ui.viewer.VerticalViewActivity;
 
 import java.io.File;
@@ -41,7 +41,7 @@ public class RecentUpates {
 
     @TargetApi(25)
     public static void updateAll() {
-        Context c = LibreraApp.context;
+        Context c = YggdrasilApp.context;
         if (c == null) {
             return;
         }

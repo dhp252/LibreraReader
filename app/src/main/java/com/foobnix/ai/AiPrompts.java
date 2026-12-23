@@ -10,7 +10,7 @@ public final class AiPrompts {
     }
 
     /**
-     * The user's master prompt before Librera's own instructions: the built-in rules (the exact
+     * The user's master prompt before Yggdrasil's own instructions: the built-in rules (the exact
      * quotes of key passages, the answer language) come last and keep their force.
      */
     public static String withMaster(String master, String system) {

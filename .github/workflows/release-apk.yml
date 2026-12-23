@@ -8,8 +8,8 @@
 #   - the JVM unit tests (testFdroidDebugUnitTest): a failing test stops the release
 #   - release APKs of the chosen flavors:
 #       fdroid   "Yggdrasil", com.foobnix.pro.pdf.reader, no Google services or ads (the F-Droid build)
-#       librera  "Yggdrasil G", com.foobnix.pdf.reader, the regular app with Google Drive and AdMob
-#                (Google's sample ad ids unless LIBRERA_GRADLE_PROPERTIES holds real ones)
+#       google   "Yggdrasil G", com.foobnix.pdf.reader, the regular app with Google Drive and AdMob
+#                (Google's sample ad ids unless YGGDRASIL_GRADLE_PROPERTIES holds real ones)
 #   - the GitHub release (never a pre-release, unless the run asks for one)
 #
 # The steps follow the local build (the dev-build-apk skill: setup_env.sh, then
@@ -26,9 +26,9 @@
 # Without SIGNING_KEYSTORE_BASE64 the run makes a key of its own and throws it away: that APK
 # installs only where the app is not installed yet, and the release notes say so.
 #
-# Optional: LIBRERA_GRADLE_PROPERTIES, lines of key=value added to gradle.properties, for real
-# keys of the regular flavor (librera_appGdriveKey, librera_admobAppId, librera_admobBannerId,
-# librera_admobFullId, librera_admobRewardId). Without it that flavor shows Google's test ads and
+# Optional: YGGDRASIL_GRADLE_PROPERTIES, lines of key=value added to gradle.properties, for real
+# keys of the regular flavor (google_appGdriveKey, google_admobAppId, google_admobBannerId,
+# google_admobFullId, google_admobRewardId). Without it that flavor shows Google's test ads and
 # has no Google Drive sync.
 name: Release APK
 
@@ -114,7 +114,7 @@ jobs:
           store-password: ${{ secrets.SIGNING_STORE_PASSWORD }}
           key-alias: ${{ secrets.SIGNING_KEY_ALIAS }}
           key-password: ${{ secrets.SIGNING_KEY_PASSWORD }}
-          extra-properties: ${{ secrets.LIBRERA_GRADLE_PROPERTIES }}
+          extra-properties: ${{ secrets.YGGDRASIL_GRADLE_PROPERTIES }}
 
       - name: Build libMuPDF.so
         if: steps.native.outputs.cache-hit != 'true'
@@ -125,7 +125,7 @@ jobs:
           # the host build generates the sources (fonts, cmaps) the NDK build compiles
           (cd "$MUPDF_DIR" && make -s -j"$(nproc)" generate && make -s -j"$(nproc)" release) > host-build.log 2>&1 \
             || { tail -n 60 host-build.log; exit 1; }
-          # upstream's script: copies the Librera patches into MuPDF and runs ndk-build for the 4 ABIs at once
+          # upstream's script: copies the Yggdrasil patches into MuPDF and runs ndk-build for the 4 ABIs at once
           MAKEFLAGS="-j$(( ($(nproc) + 3) / 4 ))" bash "Builder/link_to_mupdf_$MUPDF_VERSION.sh" > native-build.log 2>&1 || true
           mkdir -p native-libs
           for abi in armeabi-v7a arm64-v8a x86 x86_64; do
@@ -186,8 +186,8 @@ jobs:
         env:
           FLAVORS: >-
             ${{ inputs.flavors == 'F-Droid only' && 'fdroid'
-             || inputs.flavors == 'Regular only' && 'librera'
-             || 'fdroid librera' }}
+             || inputs.flavors == 'Regular only' && 'google'
+             || 'fdroid google' }}
         run: |
           prop() { sed -n "s/^$1=//p" ~/.gradle/gradle.properties | tail -n 1; }
           # The build number: commits on the first-parent line, one more with every merged pull
@@ -267,7 +267,7 @@ jobs:
             FLAGS+=(--prerelease)
           fi
           FD_APKS=(dist/*Fdroid*.apk)
-          APP_APKS=(dist/*-Librera-*.apk)
+          APP_APKS=(dist/*-Google-*.apk)
           {
             echo "Built from \`$BUILD_REF\` at $SHA with MuPDF $MUPDF_VERSION."
             echo
@@ -275,7 +275,7 @@ jobs:
               echo "- **Yggdrasil $FD_VERSION** (\`Yggdrasil-Fdroid-*\`): the F-Droid build, no Google services or ads."
             fi
             if [ ${#APP_APKS[@]} -gt 0 ]; then
-              echo "- **Yggdrasil G $APP_VERSION** (\`Yggdrasil-Librera-*\`): the regular app, with Google Drive and ads. It is a separate app and installs next to Yggdrasil."
+              echo "- **Yggdrasil G $APP_VERSION** (\`Yggdrasil-Google-*\`): the regular app, with Google Drive and ads. It is a separate app and installs next to Yggdrasil."
             fi
             echo
             echo "Which file: \`-arm64.apk\` fits most phones and tablets, \`-arm.apk\` is for old 32-bit devices, \`-uni.apk\` holds every architecture."

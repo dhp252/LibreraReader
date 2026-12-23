@@ -18,7 +18,7 @@ import android.widget.TextView;
 
 import androidx.core.graphics.ColorUtils;
 
-import com.foobnix.LibreraApp;
+import com.foobnix.YggdrasilApp;
 import com.foobnix.android.utils.Dips;
 import com.foobnix.android.utils.LOG;
 import com.foobnix.android.utils.Objects;
@@ -281,7 +281,7 @@ public class MagicHelper {
                 return decodeScaledBitmap(name);
             }
 
-            InputStream oldBook = LibreraApp.context.getAssets()
+            InputStream oldBook = YggdrasilApp.context.getAssets()
                                                     .open(name);
             Bitmap decodeStream = BitmapFactory.decodeStream(oldBook);
             Bitmap res = decodeStream.copy(AppsConfig.CURRENT_BITMAP_ARGB, false);

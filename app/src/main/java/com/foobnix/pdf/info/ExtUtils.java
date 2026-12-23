@@ -44,7 +44,7 @@ import androidx.fragment.app.FragmentActivity;
 import com.bumptech.glide.Glide;
 import com.bumptech.glide.request.target.CustomTarget;
 import com.bumptech.glide.request.transition.Transition;
-import com.foobnix.LibreraApp;
+import com.foobnix.YggdrasilApp;
 import com.foobnix.android.utils.Apps;
 import com.foobnix.android.utils.Dips;
 import com.foobnix.android.utils.Intents;
@@ -732,7 +732,7 @@ public class ExtUtils {
 
     public static String readableFileSize(long size) {
         if (true) {
-            return Formatter.formatFileSize(LibreraApp.context, size).replace(" ", "");
+            return Formatter.formatFileSize(YggdrasilApp.context, size).replace(" ", "");
         }
         if (size <= 0) {
             return "0";
@@ -1193,7 +1193,7 @@ public class ExtUtils {
         }
         // Bitmap imageBitmap = ImageLoader.getInstance().loadImageSync(pageUrl, IMG.ExportOptions);
 
-        Glide.with(LibreraApp.context).asBitmap().load(pageUrl).into(new CustomTarget<Bitmap>() {
+        Glide.with(YggdrasilApp.context).asBitmap().load(pageUrl).into(new CustomTarget<Bitmap>() {
             @Override
             public void onResourceReady(@NonNull Bitmap imageBitmap, @Nullable Transition<? super Bitmap> transition) {
                 try {

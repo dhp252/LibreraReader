@@ -1,7 +1,7 @@
 [Desktop Entry]
 
 Name=Terminal
-Exec=sh -c 'gnome-terminal --maximize --working-directory="$HOME/git/LibreraReader/Builder"'
+Exec=sh -c 'gnome-terminal --maximize --working-directory="$HOME/git/Yggdrasil/Builder"'
 Icon=org.gnome.Terminal
 Type=Application
 

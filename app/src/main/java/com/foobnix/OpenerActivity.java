@@ -187,7 +187,7 @@ public class OpenerActivity extends Activity {
 //        }
 
         if (!file.isFile()) {
-            LOG.d(TAG, "Find file in [Librera/Downloads]");
+            LOG.d(TAG, "Find file in [Yggdrasil/Downloads]");
             downloadsDir.mkdirs();
             LOG.d(TAG, "Find file in [Downloads]");
             if (TxtUtils.isEmpty(ExtUtils.getFileExtension(name))) {
@@ -207,7 +207,7 @@ public class OpenerActivity extends Activity {
         }
 
         if (!file.isFile()) {
-            LOG.d(TAG, "Create file in [Librera/Downloads]");
+            LOG.d(TAG, "Create file in [Yggdrasil/Downloads]");
             try {
                 FileOutputStream out = new FileOutputStream(file);
                 InputStream inputStream = getContentResolver().openInputStream(uri);
