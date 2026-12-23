@@ -3,6 +3,7 @@
 // and only those entries are joined into it, by the phone's own rules.
 import { fileName, merge } from "../core"
 import type { Place } from "../types"
+import { CLOSE } from "./dav"
 import { object } from "./shape"
 
 export type Json = Record<string, unknown>
@@ -137,8 +138,10 @@ const DAY = 24 * 60 * 60 * 1000
 /** app-Progress.json with the places read to here, where they are the newest. The rest of a record, the phone's view of the book, stays. */
 export function withPlaces(theirs: Json, places: Map<string, Place>, now = Date.now()): Json {
 	const out = { ...theirs }
-	for (const [key, { p, pt, t, dv }] of places) {
+	for (const [key, { p, pt, t: made, dv }] of places) {
 		const { pt: _, ...there } = object(theirs[key]), time = typeof there.t === "number" ? there.t : 0
+		// the clock ran ahead when it was made, here or on the device whose place it follows
+		const t = made > now + CLOSE ? Math.max(now, Math.min(made, time + 1)) : made
 		if (t > time || time > now + DAY)
 			out[key] = { ...there, p, ...pt && { pt }, t, dv }
 	}

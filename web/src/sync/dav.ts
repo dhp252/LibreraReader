@@ -9,6 +9,8 @@ const ASK = `<?xml version="1.0" encoding="utf-8"?><d:propfind xmlns:d="DAV:"><d
 /** Without a byte for this long a request is given up. */
 const PATIENCE = 30_000
 const AT_ONCE = 4
+/** Two clocks that are no further apart count as the same, ms. */
+export const CLOSE = 2 * 60_000
 
 /**
  * A file or folder as the server lists it. path is below the root, without "/" at its ends; size is
@@ -89,8 +91,8 @@ export class Dav {
 	#refused = false
 	#busy = 0
 	#waiting: (() => void)[] = []
-	/** By how many ms the server's clock is ahead of this one, when it says. */
-	ahead = 0
+	/** By how many ms this computer's clock is behind the server's; 0 when they are close. */
+	off = 0
 
 	constructor(path: string, { user, password }: Omit<Login, "url">, guard?: Guard) {
 		this.#root = path
@@ -202,7 +204,7 @@ export class Dav {
 			})
 			const { status } = answer, date = Date.parse(answer.headers.get("date") ?? "")
 			if (date)
-				this.ahead = date - Date.now()
+				this.off = Math.abs(date - Date.now()) > CLOSE ? date - Date.now() : 0
 			if (status === 401) {
 				this.#refused = true
 				await this.#guard?.refused()

@@ -682,6 +682,65 @@ test("only a server that keeps two devices apart is written to, and only with th
 	expect([writes(), data.get().writing, data.get().waiting.length]).toEqual([[], { on: false, sending: false, problem: undefined, next: undefined }, 1])
 })
 
+/** The clock of this computer goes wrong by so many hours, while the server's stays right. */
+const clock = (hours: number) => {
+	const { now } = Date
+	vi.spyOn(Date, "now").mockImplementation(() => now() + hours * 60 * MINUTE)
+	server.ahead = -hours * 60 * MINUTE
+	return () => {
+		vi.restoreAllMocks()
+		server.ahead = 0
+	}
+}
+const right = (t: number) => Math.abs(t - Date.now()) < MINUTE
+const place = () => data.get().books.find(b => b.key === "Emma.epub")!.place!
+
+test("what was made while the clock ran ahead is dated now when it is sent", async () => {
+	await writing()
+	const mend = clock(7), m1 = await find("m1")
+	await data.savePlace("Emma.epub", { p: 0.7, pt: "" })
+	await data.saveMark("Emma.epub", mark("m3"))
+	await data.saveMark("Emma.epub", { ...m1!, note: "from the web" }, m1)
+	mend()
+	await data.send()
+	const now = server.json(EMMA), sent = server.json(PLACES)["Emma.epub"]
+	expect([sent.p, now.m1.note, now.m1.ct, data.get().waiting]).toEqual([0.7, "from the web", long, []])
+	expect([sent.t, now.m1.t, now.m3.t].map(right)).toEqual([true, true, true])
+	// what is read on the phone from then on is newer, here too
+	server.put(PLACES, { "Emma.epub": { p: 0.8, t: Date.now() + 1000, dv: "Pixel 8" } })
+	await data.sync()
+	expect(place().p).toBe(0.8)
+	// and where it is the phone's clock that runs ahead, reading goes on from its place all the same
+	const theirs = Date.now() + 7 * 60 * MINUTE
+	server.put(PLACES, { "Emma.epub": { p: 0.8, t: theirs, dv: "Pixel 8" } })
+	await data.sync()
+	await data.savePlace("Emma.epub", { p: 0.9, pt: "" })
+	await data.send()
+	expect([server.json(PLACES)["Emma.epub"], data.get().waiting, place().p]).toEqual([{ p: 0.9, t: theirs + 1, dv: "Web" }, [], 0.9])
+})
+
+test("where the server says that this clock is wrong, the right time is written down", async () => {
+	for (const hours of [-48, 7]) {
+		await fresh()
+		await writing()
+		const mend = clock(hours), read = Date.now() - hours * 60 * MINUTE - MINUTE / 2
+		server.put(PLACES, { "Emma.epub": { p: 0.6, t: read, dv: "Pixel 8" } })
+		await data.sync()
+		expect(place().p).toBe(0.6) // not passed over as one of a wrong clock
+		await data.savePlace("Emma.epub", { p: 0.7, pt: "" })
+		await data.saveMark("Emma.epub", mark("m3"))
+		await data.saveEvents([{ e: "page", b: "Emma.epub", pg: 3, w: 200, raw: 1000, m: "read" }])
+		expect([place().p, right(place().t + hours * 60 * MINUTE)]).toEqual([0.7, true])
+		mend()
+		await data.sync()
+		expect(place().p).toBe(0.7)
+		await data.send()
+		const sent = server.json(PLACES)["Emma.epub"], log = [...server.files.keys()].find(path => path.includes("/stats/"))!
+		expect([sent.p, data.get().waiting]).toEqual([0.7, []])
+		expect([sent.t, server.json(EMMA).m3.t, JSON.parse(server.text(log)!.trim().split("\n")[1]).ts].map(right)).toEqual([true, true, true])
+	}
+})
+
 test("a copy is taken before the first change, and can be saved", async () => {
 	await signedIn()
 	expect(await data.copies()).toEqual([])

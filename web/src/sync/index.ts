@@ -115,7 +115,7 @@ class Mirror implements AppData {
 		const files = new Map(this.#files).set(bookmarks, this.#writer.over(bookmarks, this.#files.get(bookmarks)))
 		this.#set({
 			state: "ready", account: { url, user, kept: !!password }, profile, profiles, syncedAt: this.#synced.at, books: [], bookmarks: [], elsewhere: [], ...this.#writer.state(),
-			...this.#listing && shape(this.#listing, files, key => this.#due(key), key => this.#tags.has("book/" + key)), ...change,
+			...this.#listing && shape(this.#listing, files, key => this.#due(key), key => this.#tags.has("book/" + key), this.#time()), ...change,
 		})
 	}
 	/** Shows what was changed in this tab, and lets the others read it. */
@@ -587,6 +587,8 @@ class Mirror implements AppData {
 	ai = async (key: string) => aiOf(key, await read("kept", aboutBook(this.#listing?.profile, "ai", key)), this.#files.get(this.#listing?.profile + "/ai-cleared.json"))
 
 	// --- places
+	/** Now, by the server's clock where this one is wrong: a day off, the places of all other devices would not count. */
+	#time = () => Date.now() + (this.#dav?.off ?? 0)
 	#own = (key: string) => this.#writer.places.get(this.#listing?.profile + "/" + key)
 	/** What the server took is in its list; until then it counts from here. */
 	#due(key: string) {
@@ -601,8 +603,8 @@ class Mirror implements AppData {
 	async savePlace(key: string, { p, pt }: { p: number, pt: string }) {
 		if (!this.#listing)
 			return // signed out in another tab
-		const before = newest([this.#now.books.find(b => b.key === key)?.place, this.#own(key)])
-		const place: Place = { p, pt, t: Math.max(Date.now(), (before?.t ?? 0) + 1), dv: "Web" }
+		const before = newest([this.#now.books.find(b => b.key === key)?.place, this.#own(key)], this.#time())
+		const place: Place = { p, pt, t: Math.max(this.#time(), (before?.t ?? 0) + 1), dv: "Web" }
 		const { profile } = this.#listing
 		const kept = this.#writer.place(profile + "/" + key, place)
 		this.#moved(key, place)
@@ -616,7 +618,7 @@ class Mirror implements AppData {
 	// --- marks and bookmarks
 	/** The entry as the phone writes it; what a newer phone added to it stays. */
 	async saveMark(key: string, mark: Mark, was?: Mark, profile?: string) {
-		const t = Date.now(), { id } = mark, now = entry(mark), set = was ? different(now, entry(was)) : now
+		const t = this.#time(), { id } = mark, now = entry(mark), set = was ? different(now, entry(was)) : now
 		await this.#writer.edit(this.#marksOf(key, profile), id, { once: { ...now, ct: mark.ct || t }, set: { ...set, t }, was: was?.note ?? "" }, key)
 	}
 	removeMark = (key: string, id: string, was?: Mark, profile?: string) => this.#writer.edit(this.#marksOf(key, profile), id, { was: was && (was.note ?? "") }, key)

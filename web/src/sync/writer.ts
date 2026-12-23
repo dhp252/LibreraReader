@@ -3,7 +3,7 @@
 // read a moment before (Dav.put). In it only the entries touched here are changed (outbox.ts).
 import { DataError, type Clash, type Problem, type Snapshot, type Waiting } from "../state/contract"
 import type { Place, ReadEvent } from "../types"
-import type { Copy, Dav } from "./dav"
+import { CLOSE, type Copy, type Dav } from "./dav"
 import { aboutBook, again, apply, BOOKMARKS, change, clashes, left, only, profileOf, same, still, textOf, touched, withPlaces, type Change, type Json } from "./outbox"
 import { isSound, object } from "./shape"
 import { entries, read, transaction, type StoreName, type Stores } from "./store"
@@ -289,7 +289,7 @@ export class Writer {
 
 	/** Adds lines to the reading log. */
 	events(profile: string, events: ReadEvent[]) {
-		const now = new Date(), at = now.getTime(), key = this.#name()
+		const at = Date.now() + (this.desk.dav()?.off ?? 0), now = new Date(at), key = this.#name()
 		const lines: Lines = {
 			path: `${profile}/stats/${this.#device}/${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}.jsonl`, at,
 			ms: events.reduce((sum, e) => sum + Math.min(5 * MINUTE, Number(e.raw) || 0), 0), // the most the phone counts for a page
@@ -481,8 +481,8 @@ export class Writer {
 	async #put(dav: Dav, path: string, make: (theirs?: string) => string | undefined | Promise<string | undefined>, loud?: (there?: Copy) => Promise<void>): Promise<Partial<Copy> & { wrote: boolean } | undefined> {
 		for (let tries = 1; ; tries++) {
 			const there = await dav.look(path)
-			let text = await make(there?.text)
 			inTime(dav)
+			let text = await make(there?.text)
 			if (text === undefined)
 				return there && { ...there, wrote: false }
 			if (there && bytes(text) === bytes(there.text))
@@ -540,17 +540,18 @@ export class Writer {
 	}
 
 	#moves(dav: Dav, at: number, path: string, places: [string, Own][]) {
-		const mine = places.map(([name, { due: _, ...place }]) => [name, place] as const)
-		return this.#merge(dav, at, path, theirs => withPlaces(theirs, new Map(mine.map(([name, place]) => [name.slice(name.indexOf("/") + 1), place]))), (s, _, theirs) => {
+		const mine = places.map(([name, { due: _, ...place }]) => ({ name, key: name.slice(name.indexOf("/") + 1), place }))
+		return this.#merge(dav, at, path, theirs => withPlaces(theirs, new Map(mine.map(({ key, place }) => [key, place]))), (s, now, theirs) => {
 			if (!theirs)
-				for (const [name, place] of mine)
-					update<Own>(s.places, name, now => now?.t === place.t ? place : now)
+				for (const { name, key, place } of mine)
+					update<Own>(s.places, name, own => own?.t === place.t ? { ...place, t: Math.min(place.t, Number(object(now[key]).t)) } : own)
 		})
 	}
 
 	#change(dav: Dav, at: number, path: string, sent: Change) {
 		let found: ReturnType<typeof pairs> = []
 		return this.#merge(dav, at, path, theirs => {
+			sent = { ...sent, mine: past(sent.mine) }
 			const joined = apply(path, sent, theirs)
 			found = pairs(path, sent, theirs, joined)
 			return joined
@@ -626,9 +627,11 @@ const last = (store: StoreName, key: string, value: unknown) => transaction([sto
 
 /** A place carries the time of this computer, and the latest wins on every device. */
 function inTime(dav: Dav) {
-	if (Math.abs(dav.ahead) > 2 * MINUTE)
-		throw new DataError({ kind: "clock", detail: String(Math.round(dav.ahead / MINUTE)) })
+	if (dav.off)
+		throw new DataError({ kind: "clock", detail: String(Math.round(dav.off / MINUTE)) })
 }
+/** Dates of a clock that ran ahead, sent once it is right: left as they are they would win over all that is done until then. */
+const past = <T>(made: T): T => JSON.parse(JSON.stringify(made), (name, x) => name === "t" && x > Date.now() + CLOSE ? Date.now() : x)
 const bytes = (text: string) => new TextEncoder().encode(text).length
 function parsed(text: string): unknown {
 	try {
