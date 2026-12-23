@@ -289,12 +289,14 @@ test("what something between the server and this browser answers does not count 
 		expect([log(), data.get().waiting, data.get().writing.problem?.kind]).toMatchObject([before, [{ kind: "time" }], "damaged"])
 		await well(n)
 	}
-	// one that is so on the server is gone on with, as nobody else would mend it
-	const path = [...server.files.keys()].find(f => f.includes("/stats/"))!, cut = log().slice(0, -9)
-	server.put(path, cut)
-	await read(4)
-	await data.send()
-	expect([log().startsWith(cut + "\n{"), data.get().waiting]).toEqual([true, []])
+	// one that is so on the server is gone on with, as nobody else would mend it; it may end within a letter
+	const path = [...server.files.keys()].find(f => f.includes("/stats/"))!, cut = Buffer.from(log().slice(0, -9))
+	for (const half of [[], [0xc4], [0xe1], [0xe1, 0xba], [0xf0], [0xf0, 0x9f, 0x93]]) { // of nothing, "đ", "ế" and a picture
+		server.put(path, Buffer.from([...cut, ...half]))
+		await read(4)
+		await data.send()
+		expect([log().startsWith(cut + (half.length ? "\ufffd" : "") + "\n{"), data.get().waiting]).toEqual([true, []])
+	}
 })
 
 test("what is taken back after a lost answer stays taken back, on the server too", async () => {

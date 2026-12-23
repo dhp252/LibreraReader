@@ -571,8 +571,8 @@ export class Writer {
 	/** Only this browser writes this file. A line that is there already came through although its answer was lost. */
 	async #time(dav: Dav, at: number, path: string, lines: [string, Lines][]) {
 		await this.#put(dav, path, async theirs => {
-			// a page in its place, or an answer that was cut off: written back, it would be all there is
-			if (theirs && !/^\{[^]*\n$/.test(theirs) && bytes(theirs) !== await dav.size(path))
+			// a page in its place, or an answer that was cut off: written back, it would be all there is. Half a letter, where the file itself is cut, is up to two bytes longer as text
+			if (theirs && !/^\{[^]*\n$/.test(theirs) && ![0, 1, 2].includes(bytes(theirs) - await dav.size(path)))
 				throw new DataError({ kind: "damaged", detail: path })
 			const there = new Set(theirs?.split("\n")), more = lines.flatMap(([, l]) => l.text.split("\n")).filter(l => l && !there.has(l))
 			if (!more.length)
