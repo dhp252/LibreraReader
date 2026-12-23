@@ -48,6 +48,10 @@ fits most phones and tablets.
 The package id of the F-Droid build is `com.foobnix.pro.pdf.reader`. Books, sync and backups are in
 the `Yggdrasil` folder; a folder with the app's old name is found at the first start and renamed.
 
+**In a browser.** `web/` holds a web app that reads and marks the books of the same WebDAV folder, with
+the same page engine, also without a connection. Nobody hosts it for you: [web/README.md](web/README.md)
+says how to try it and how to put it on a free Cloudflare account of your own.
+
 ## Credits
 
 Yggdrasil is built on [Librera Reader](https://github.com/foobnix/LibreraReader), created by
