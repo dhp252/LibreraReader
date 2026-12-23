@@ -107,7 +107,7 @@ export interface AppData {
 
 	/** Tries an address without keeping anything. */
 	test(login: Login): Promise<{ books: number, profiles: number }>
-	/** Signs in. keep: the password stays in this browser; else it and the books are gone when the tab closes. Marks and bookmarks not sent yet wait then, and with them only places, reading time and notes that had two texts. */
+	/** Signs in. keep: the password stays in this browser; else it and the books are deleted at the first start after the last tab was closed, not before. Marks and bookmarks not sent yet, and notes that had two texts, wait then, and with them only places and reading time. */
 	connect(login: Login, keep: boolean): Promise<void>
 	/** Forgets the password, and with `files` also all books and data kept here. */
 	signOut(files: boolean): Promise<void>

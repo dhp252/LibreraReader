@@ -111,12 +111,16 @@ December 2026. Past 100,000 requests the relay is refused until midnight UTC; th
 ## What is stored where
 
 - In the browser: the app itself (cache `yggdrasil-app-...`); books, covers and data (IndexedDB
-  `yggdrasil`), and there the password too if you stay signed in. Else all of it goes when the app is closed; only
-  while marks, notes or bookmarks are not sent yet do they stay for your next sign-in, with the lists but without
-  the password, the books and the covers. Your settings (local storage `ygg.settings`). Changes that wait to be
-  sent are here too, and the last four safety copies of the profile's lists and marks, taken before the first
-  change is written and then weekly. Signing out can remove the books, the changes and the copies; signing in to
-  another account does, after asking if there are changes or copies. Clearing the site's data removes all.
+  `yggdrasil`), and there the password too if you stay signed in. Your settings (local storage `ygg.settings`).
+  Changes that wait to be sent are here too, and the last four safety copies of the profile's lists and marks, taken
+  before the first change is written and then weekly. Signing out can remove the books, the changes and the copies;
+  signing in to another account does, after asking if there are changes, copies or earlier texts of notes. Clearing
+  the site's data removes all.
+- If you do not stay signed in, closing the page deletes nothing at once: it is done the next time the app is opened
+  there. Marks, notes and bookmarks not sent yet, and the earlier texts of notes changed in two places, stay for your
+  next sign-in. So on a computer that is not yours, choose "Sign out, remove everything" in Settings when you are
+  done. A browser that opens its last tabs again would bring you back signed in, and its own files can hold traces
+  of what was deleted for a while; a private window leaves neither.
 - At Cloudflare: the files of the app. The relay keeps and logs nothing, but the password and the books pass through it.
 - On the WebDAV server, once it is turned on: marks and notes (`marks/`), bookmarks, places, and this browser's own
   reading log (`stats/`), in the profile folder and in the form the phone app gives them, with the word in
