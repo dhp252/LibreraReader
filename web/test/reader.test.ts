@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
-import { MEMORY, type Overlay, type OverlayAsk, type PageWordsOut, type Range } from "../src/engine/api"
+import { BROKEN, MEMORY, type Overlay, type OverlayAsk, type PageWordsOut, type Range } from "../src/engine/api"
 import { actionAt, bars, categoryOf, firstOf, lookOf, near, nextStep, path, place, safeLink, spread, stack, stillWheel, wheel, type Look } from "../src/reader/pages"
 import { Session, type Tools } from "../src/reader/session"
 import { countWords } from "../src/reader/log"
@@ -127,7 +127,7 @@ describe("an open book", () => {
 		const heard = new Set<() => void>(), saved: number[] = [], said: { text: string, run: () => void }[] = [], drawn: number[] = [], closed: number[] = []
 		const tools = {
 			engine: {
-				open: async () => ({ flow: true, title: "", author: "" }),
+				open: async (_?: { file: File }) => ({ flow: true, title: "", author: "" }),
 				layout: async ({ width }: { width: number }) => ({ pages: pages = Math.round(52000 / width), toc: [], chapters: [] }),
 				draw: async ({ page }: { page: number }) => {
 					drawn.push(page)
@@ -145,7 +145,7 @@ describe("an open book", () => {
 					return () => void heard.delete(f)
 				},
 				get: () => ({ profile, books, bookmarks, changes }),
-				open: async () => new File([], "a.epub"), marks: async () => marks,
+				sync: async () => {}, open: async () => new File([], "a.epub"), marks: async () => marks,
 				saveMark: async (_: string, mark: Mark) => {
 					marks = [...marks.filter(m => m.id !== mark.id), mark]
 					change()
@@ -535,6 +535,18 @@ describe("an open book", () => {
 		b.tools.engine.draw = () => Promise.reject(new Error(MEMORY))
 		await b.open()
 		expect([b.s.get().phase, b.s.get().fault?.kind, b.quits()]).toEqual(["failed", "memory", 1])
+	})
+	it("asks the server for a new copy of a damaged file before it is opened again", async () => {
+		const b = start(), { open } = b.tools.engine
+		let kept = "damaged", there = "damaged"
+		b.tools.data.sync = async () => void (kept = there)
+		b.tools.data.open = async () => new File([kept], "a.epub")
+		b.tools.engine.open = async (ask?: { file: File }) => await ask!.file.text() === "damaged" ? Promise.reject(new Error(BROKEN)) : open()
+		await b.open()
+		expect([b.s.get().phase, b.s.get().fault?.kind]).toEqual(["failed", "broken"])
+		there = "a good copy"
+		await b.open()
+		expect([b.s.get().phase, b.s.get().fault]).toEqual(["open", undefined])
 	})
 	it("looks on every page for the passages of every chapter, and for marks wherever they may stand", async () => {
 		const b = start(), passage = (text: string) => ({ key: text, title: "", quotes: [{ text }] }), asked: OverlayAsk[] = []

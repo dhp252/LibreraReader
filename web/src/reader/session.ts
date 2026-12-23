@@ -80,7 +80,7 @@ const newId = () => "m" + crypto.randomUUID().replaceAll("-", "").slice(0, 16)
 
 export interface Tools {
 	engine: Pick<Engine, "open" | "layout" | "draw" | "words" | "overlay" | "locate" | "markPages" | "place" | "quote" | "close" | "quit" | "onProgress">
-	data: Pick<AppData, "subscribe" | "get" | "open" | "marks" | "saveMark" | "removeMark" | "saveBookmark" | "removeBookmark" | "ai" | "ownPlace" | "savePlace" | "saveEvents">
+	data: Pick<AppData, "subscribe" | "get" | "sync" | "open" | "marks" | "saveMark" | "removeMark" | "saveBookmark" | "removeBookmark" | "ai" | "ownPlace" | "savePlace" | "saveEvents">
 	toast: (text: string, action?: { label: string, run: () => void }, about?: string) => () => void
 }
 
@@ -165,10 +165,12 @@ export class Session {
 
 	/** Opens the book; also after a wrong password or a failure. `mark`: the time of a bookmark to open at. */
 	async open({ password, mark }: { password?: string, mark?: number } = {}) {
-		const run = ++this.#run, { engine, data } = this.tools
+		const run = ++this.#run, { engine, data } = this.tools, damaged = this.#state.fault?.kind === BROKEN
 		this.#set({ phase: "opening", fault: undefined, loading: undefined })
 		engine.onProgress = loading => this.#set({ loading })
 		try {
+			if (damaged) // the reader was asked to copy it to the server again
+				await data.sync()
 			const file = await data.open(this.key, true)
 			if (run !== this.#run)
 				return
