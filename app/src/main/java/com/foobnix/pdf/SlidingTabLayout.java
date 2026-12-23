@@ -76,7 +76,7 @@ public class SlidingTabLayout extends HorizontalScrollView {
     private static final int FLOATING_SPACE_DIPS = 76;
     private static final int FLOATING_SPACE_ALONE_DIPS = 50;
     /**
-     * A full stadium rounds to half the bar's height, the way YggdrasilX draws it; the pill
+     * A full stadium rounds to half the bar's height; the pill
      * stops this far short of that, so the ends are round without closing into circles.
      */
     private static final int FLOATING_RADIUS_INSET_DIPS = 4;
@@ -330,8 +330,8 @@ public class SlidingTabLayout extends HorizontalScrollView {
     }
 
     /**
-     * The chosen tab keeps a rounded patch behind its icon and name, the way YggdrasilX marks
-     * it. The patch is the tab's own background, with the tap ripple laid over it.
+     * The chosen tab keeps a rounded patch behind its icon and name.
+     * The patch is the tab's own background, with the tap ripple laid over it.
      */
     /**
      * Whether the chosen tab carries a patch behind it. The tabs at the foot of the main
@@ -532,7 +532,7 @@ public class SlidingTabLayout extends HorizontalScrollView {
             // A square bar answers a tap with the page it opens and nothing drawn on itself.
             textView.setBackground(null);
         } else if (isFloating()) {
-            // Rounded all the way round, as in YggdrasilX: only the pill's own corners are
+            // Rounded all the way round: only the pill's own corners are
             // held back. The mask keeps the ripple of a tap to the same shape.
             if (ink) {
                 textView.setBackground(roundedPatch(Color.TRANSPARENT));

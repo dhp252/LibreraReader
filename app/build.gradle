@@ -160,8 +160,8 @@ android {
             applicationId = "com.foobnix.pro.pdf.reader"
             manifestPlaceholders = [
                     appName      : "Yggdrasil Pro",
-                    appIcon      : "@mipmap/icon_pdf_pro",
-                    appRoundIcon : "@mipmap/icon_pdf_pro",
+                    appIcon      : "@mipmap/ic_yggdrasil",
+                    appRoundIcon : "@mipmap/ic_yggdrasil_round",
                     appGdriveKey : pro_appGdriveKey,
                     admobAppId   : "",
                     admobBannerId: "",
@@ -397,7 +397,7 @@ tasks.register("copyApks") {
         def own = mupdfSuffix ? "*${mupdfSuffix}*" : "*"
 
         // The betas go into a folder of their own: the folders around it are shared with
-        // YggdrasilX and the other projects
+        // other projects
         def betaFolder = "YggdrasilBeta"
 
         if (project.hasProperty("beta")) {

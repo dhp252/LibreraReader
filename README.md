@@ -5,7 +5,7 @@ understand and keep what you read. It opens PDF, EPUB, EPUB3, MOBI, DjVu, FB2, T
 AZW3, HTML, CBZ, CBR, DOC and DOCX, and OPDS catalogs.
 
 Yggdrasil is a fork of [Librera Reader](https://github.com/foobnix/LibreraReader) by Ivan
-Ivanenko, and it keeps everything Librera does. See [Credits](#credits).
+Ivanenko, and it keeps everything Librera Reader does. See [Credits](#credits).
 
 ## What Yggdrasil adds
 
@@ -45,9 +45,8 @@ them, except the recap and the pre-question offers.
 Download the APK from [Releases](https://github.com/dhp252/LibreraReader/releases): `-arm64.apk`
 fits most phones and tablets.
 
-Yggdrasil keeps Librera's package id (`com.foobnix.pro.pdf.reader` for the F-Droid build), so it
-installs over Librera FD built with the same key, and it keeps using the `Librera` folder for
-books, sync and backups.
+The package id of the F-Droid build is `com.foobnix.pro.pdf.reader`. Books, sync and backups are in
+the `Yggdrasil` folder; a folder with the app's old name is found at the first start and renamed.
 
 ## Credits
 
@@ -78,24 +77,24 @@ sudo apt-get install -y build-essential pkg-config git zip unzip openjdk-21-jdk-
 echo "sdk.dir=$HOME/Android/Sdk" > local.properties
 
 # a signing key (an installed APK only updates over an APK signed with the same key: back it up)
-keytool -genkeypair -storetype PKCS12 -keystore ~/.android/librera-release.p12 -alias librera \
+keytool -genkeypair -storetype PKCS12 -keystore ~/.android/yggdrasil-release.p12 -alias yggdrasil \
   -keyalg RSA -keysize 2048 -validity 10000
 ```
 
 `app/build.gradle` reads these properties even for debug builds. Put them in `~/.gradle/gradle.properties`:
 
 ```properties
-librera_ndk_dir=/home/YOU/Android/Sdk/ndk/28.2.13676358
-librera_java_home=/usr/lib/jvm/java-21-openjdk-amd64
-RELEASE_STORE_FILE=/home/YOU/.android/librera-release.p12
+yggdrasil_ndk_dir=/home/YOU/Android/Sdk/ndk/28.2.13676358
+yggdrasil_java_home=/usr/lib/jvm/java-21-openjdk-amd64
+RELEASE_STORE_FILE=/home/YOU/.android/yggdrasil-release.p12
 RELEASE_STORE_PASSWORD=...
-RELEASE_KEY_ALIAS=librera
+RELEASE_KEY_ALIAS=yggdrasil
 RELEASE_KEY_PASSWORD=...
-# empty is fine for fdroid: pro_appGdriveKey, and for each flavor librera, pdf_classic, ebooka,
+# empty is fine for fdroid: pro_appGdriveKey, and for each flavor google, pdf_classic, ebooka,
 # pdf_v2, tts_reader, epub_reader: <flavor>_appGdriveKey, <flavor>_admobAppId,
 # <flavor>_admobBannerId, <flavor>_admobFullId, <flavor>_admobRewardId
 pro_appGdriveKey=
-librera_appGdriveKey=
+google_appGdriveKey=
 # ... and the rest of the list above
 ```
 
@@ -159,8 +158,8 @@ The APKs land in `app/build/outputs/apk/fdroid/<debug|release>/`, one per CPU ty
   (USB "File transfer", or a cloud drive), open it in the phone's Files app and tap Install or
   Update. Allow installs from that app the first time Android asks.
 
-"App not installed" means the app on the phone is signed with another key (the official
-Librera, or a build with another key). Build again with the key it was signed with, or uninstall
+"App not installed" means the app on the phone is signed with another key (another
+build, or the original app). Build again with the key it was signed with, or uninstall
 it first, which deletes its settings.
 
 ### On the maintainer's machine (Ubuntu)
@@ -176,13 +175,13 @@ bash .agents/skills/dev-build-apk/scripts/build_apk.sh fdroid release --debug-ke
 ```
 
 The SDK comes from `sdk.dir` in `local.properties`. When the checkout is on a Windows or network
-disk (`/mnt/c`, `/mnt/d`...), MuPDF is built in `~/librera-native` and Gradle runs in a copy in
-`~/librera-build`, both much faster; the APKs are copied back and each one is checked for
+disk (`/mnt/c`, `/mnt/d`...), MuPDF is built in `~/yggdrasil-native` and Gradle runs in a copy in
+`~/yggdrasil-build`, both much faster; the APKs are copied back and each one is checked for
 `libMuPDF.so`. A good build ends with:
 
 ```
 [build] [OK]  Yggdrasil Fdroid-9.6.44-mupdf1.28.5-arm64.apk  32M  libMuPDF.so x1
-[build] APKs: /mnt/d/0.Projects/00/LibreraReader/app/build/outputs/apk/fdroid/release
+[build] APKs: /mnt/d/Projects/Yggdrasil/app/build/outputs/apk/fdroid/release
 ```
 
 The same scripts run in WSL on Windows (`wsl -e bash /mnt/c/<repo>/.agents/skills/dev-build-apk/scripts/build_apk.sh ...`;
@@ -233,16 +232,16 @@ The fork's tests all pass.
 
 `WebDavServerTest` runs against a real WebDAV server and is skipped when there is none. To run
 it, start a local one ([wsgidav](https://github.com/mar10/wsgidav)) and advertise it in
-`/tmp/librera-webdav-test.txt`:
+`/tmp/yggdrasil-webdav-test.txt`:
 
 ```bash
 python3 -m venv ~/venvs/wsgidav && ~/venvs/wsgidav/bin/pip install wsgidav cheroot
-mkdir -p /tmp/librera-dav-root
+mkdir -p /tmp/yggdrasil-dav-root
 cat > ~/wsgidav-test.yaml <<'EOF'
 host: 127.0.0.1
 port: 8090
 provider_mapping:
-  "/dav": /tmp/librera-dav-root
+  "/dav": /tmp/yggdrasil-dav-root
 http_authenticator:
   accept_basic: true
   accept_digest: true
@@ -254,7 +253,7 @@ simple_dc:
         password: "s3cret"
 EOF
 ~/venvs/wsgidav/bin/wsgidav --config ~/wsgidav-test.yaml &
-printf 'http://127.0.0.1:8090/dav\ntester\ns3cret\n' > /tmp/librera-webdav-test.txt
+printf 'http://127.0.0.1:8090/dav\ntester\ns3cret\n' > /tmp/yggdrasil-webdav-test.txt
 ```
 
 ## 5. Check on a device
@@ -275,7 +274,7 @@ Unit tests cover the logic; the screens need a phone or tablet. After installing
   or delete it. A stylus on an EPUB highlights the text it passes over.
 - **Save marks into PDF**: in a PDF, toolbar ⋮ > Save marks into PDF: it asks, then writes them.
   Open the PDF in another app (Xodo, Zotero): the highlights are there, notes as comments. In
-  Librera they are now ordinary PDF annotations (tap one: its comment and Delete).
+  Yggdrasil they are now ordinary PDF annotations (tap one: its comment and Delete).
 - **Export notes**: book menu (reader, or long-press in the library) > Export notes (Markdown).
   Share it to Obsidian; then Save to a folder (pick the vault folder once): `<Title>.md` with the
   marks under chapter headings, notes, bookmarks and AI passages. Export again: the file is replaced.
@@ -334,9 +333,9 @@ Unit tests cover the logic; the screens need a phone or tablet. After installing
   Cancel. Press Home, lock the phone for 5 minutes, unlock: it kept going (no "network error").
   Close the book and reopen it, open the same dialog (✦ > Key passages > Show progress, or Book map):
   the progress is back. Airplane mode mid-run: "Waiting for the network…", airplane mode off: it
-  carries on from the last finished chapter. Swipe Librera away from recent apps; restart the
-  phone: it carries on by itself (on HUAWEI allow Librera to run in the background: Settings >
-  Battery > App launch > Librera > manage manually). Cancel in the notification: it stops, the
+  carries on from the last finished chapter. Swipe Yggdrasil away from recent apps; restart the
+  phone: it carries on by itself (on HUAWEI allow Yggdrasil to run in the background: Settings >
+  Battery > App launch > Yggdrasil > manage manually). Cancel in the notification: it stops, the
   finished chapters stay. Start a second task (another book or kind) during the first: it says
   "Waiting for another AI task to finish…" and starts after it. A bad API key: "Stopped: …" with
   Continue. When done, the notification says so; a tap opens the book. Explain, Check and a chapter
@@ -504,38 +503,7 @@ Unit tests cover the logic; the screens need a phone or tablet. After installing
   - "Record face traces" on, read a few minutes, "Share the last trace": a .jsonl of numbers, no
     pictures. Send it if something behaved wrong.
 
-# Upstream Librera
-
-The links below are the original Librera project's, not Yggdrasil's.
-
-## Download Librera
-
-[Librera on Google Play](https://play.google.com/store/apps/details?id=com.foobnix.pdf.reader)
-
-[Librera PRO on Google Play](https://play.google.com/store/apps/details?id=com.foobnix.pro.pdf.reader)
-
-[Librera F-Droid](https://f-droid.org/en/packages/com.foobnix.pro.pdf.reader/)
-
-
-### Other Librera Applications
-
-[About LibreraX](https://github.com/foobnix/LibreraReader/blob/master/LIBRERAX.md)
-
-[LibreraX PRO testing for Android](https://github.com/foobnix/LibreraReader/releases/)
-
-[LibreraX FREE testing for iOS, macOS](https://testflight.apple.com/join/XVU24NY9)
-
-[Librera 1](https://librera1.com)
-
-### Links
-
-[FAQ](https://librera.mobi/faq/)
-
-[Librera Community in Telegram](https://t.me/librera_reader_chat)
-
-[Support on Patreon](https://www.patreon.com/librera)
-
-[librera.reader@gmail.com](mailto:librera.reader@gmail.com)
+# Building the other flavors
 
 ## Required build libs
 
@@ -579,13 +547,13 @@ the repository.
 
 For this project only Analytics is used, so a spakling plan is all you need.
 
-## Librera Build on MuPdf
+## Build with Google's services
 
 ~~~~
 cd Builder
 ./link_to_mupdf_x.x.x.sh (Change the paths to mupdf and jniLibs folders)
 cd ..
-./gradlew assembleLibrera
+./gradlew assembleGoogle
 ~~~~
 
 ## Building for F-Droid for Android
@@ -605,46 +573,7 @@ F-Droid build does also not need a **google-services.json**
 
 See [CHANGELOG.md](CHANGELOG.md) for all changes.
 
-Full release notes: https://github.com/foobnix/LibreraReader/releases
-
-[Unreleased APK Direct Download](http://beta.librera.mobi)
-
-## Android versions
-
-| App Version | Librera PRO  | Librera F-Droid | Release Date |
-|-------------|--------------|-----------------|--------------|
-| [9.5.7](https://github.com/foobnix/LibreraReader/releases/tag/9.5.7) | 7.0 (API 24) | 7.0 (API 24)    | 2026-09-02 |
-| [9.4.21](https://github.com/foobnix/LibreraReader/releases/tag/9.4.21) | 7.0 (API 24) | 7.0 (API 24)    | 2026-07-21 |
-| [9.4.8](https://github.com/foobnix/LibreraReader/releases/tag/9.4.8) | 7.0 (API 24) | 7.0 (API 24)    | 2026-05-21 |
-| [9.4.5](https://github.com/foobnix/LibreraReader/releases/tag/9.4.5) | 7.0 (API 24) | 7.0 (API 24)    | 2026-05-19 |
-| [9.3.75](https://github.com/foobnix/LibreraReader/releases/tag/9.3.75) | 7.0 (API 24) | 7.0 (API 24)    | 2026-04-24 |
-| [9.3.63](https://github.com/foobnix/LibreraReader/releases/tag/9.3.63) | 7.0 (API 24) | 7.0 (API 24)    | 2026-03-02 |
-| [9.3.55](https://github.com/foobnix/LibreraReader/releases/tag/9.3.55) | 7.0 (API 24) | 7.0 (API 24)    | 2026-01-29 |
-| [9.3.35](https://github.com/foobnix/LibreraReader/releases/tag/9.3.35) | 7.0 (API 24) | 7.0 (API 24)    | 2026-01-23 |
-| [9.3.19](https://github.com/foobnix/LibreraReader/releases/tag/9.3.19) | 7.0 (API 24) | 7.0 (API 24)    | 2026-01-20 |
-| [9.3.10](https://github.com/foobnix/LibreraReader/releases/tag/9.3.10) | 7.0 (API 24) | 7.0 (API 24)    | 2026-01-15 |
-| [9.3.1](https://github.com/foobnix/LibreraReader/releases/tag/9.3.1) | 7.0 (API 24) | 7.0 (API 24)    | 2026-01-12 |
-| [9.2.40](https://github.com/foobnix/LibreraReader/releases/tag/9.2.40) | 7.0 (API 24) | 7.0 (API 24)    | 2026-01-08 |
-| [9.2.31](https://github.com/foobnix/LibreraReader/releases/tag/9.2.31) | 7.0 (API 24) | 7.0 (API 24)    | 2026-01-02 |
-| [9.2.21](https://github.com/foobnix/LibreraReader/releases/tag/9.2.21) | 7.0 (API 24) | 7.0 (API 24)    | 2025-12-30 |
-| [9.2.4](https://github.com/foobnix/LibreraReader/releases/tag/9.2.4) | 7.0 (API 24) | 7.0 (API 24)    | 2025-12-25 |
-| [9.1.35](https://github.com/foobnix/LibreraReader/releases/tag/9.1.35) | 7.0 (API 24) | 5.0 (API 21)    | 2025-12-08 |
-| [9.1.29](https://github.com/foobnix/LibreraReader/releases/tag/9.1.29) | 7.0 (API 24) | 5.0 (API 21)    | 2025-12-01 |
-| [9.1.14](https://github.com/foobnix/LibreraReader/releases/tag/9.1.14) | 7.0 (API 24) | 4.1 (API 16)    | 2025-11-27 |
-| [9.1.7](https://github.com/foobnix/LibreraReader/releases/tag/9.1.7) | 7.0 (API 24) | 4.1 (API 16)    | 2025-11-25 |
-| [9.0.5](https://github.com/foobnix/LibreraReader/releases/tag/9.0.5) | 7.0 (API 24) | 4.1 (API 16)    | 2025-07-10 |
-| [9.0.1](https://github.com/foobnix/LibreraReader/releases/tag/9.0.1) | 7.0 (API 24) | 4.1 (API 16)    | 2025-07-09 |
-| [8.9.182](https://github.com/foobnix/LibreraReader/releases/tag/8.9.182) | 5.0 (API 21) | 4.1 (API 16)    | 2024-11-06 |
-| [8.9.181](https://github.com/foobnix/LibreraReader/releases/tag/8.9.181) | 5.0 (API 21) | 4.1 (API 16)    | 2024-10-24 |
-| [8.9.175](https://github.com/foobnix/LibreraReader/releases/tag/8.9.175) | 5.0 (API 21) | 4.1 (API 16)    | 2024-05-13 |
-| [8.9.170](https://github.com/foobnix/LibreraReader/releases/tag/8.9.170) | 5.0 (API 21) | 4.1 (API 16)    | 2024-04-05 |
-| [8.9.161](https://github.com/foobnix/LibreraReader/releases/tag/8.9.161) | 5.0 (API 21) | 4.1 (API 16)    | 2024-03-12 |
-| [8.9.158](https://github.com/foobnix/LibreraReader/releases/tag/8.9.158) | 5.0 (API 21) | 4.1 (API 16)    | 2024-01-05 |
-| [8.9.147](https://github.com/foobnix/LibreraReader/releases/tag/8.9.147) | 5.0 (API 21) | 4.1 (API 16)    | 2023-12-29 |
-| [8.9.133](https://github.com/foobnix/LibreraReader/releases/tag/8.9.133) | 5.0 (API 21) | 4.1 (API 16)    | 2023-12-21 |
-| [8.9.126](https://github.com/foobnix/LibreraReader/releases/tag/8.9.126) | 5.0 (API 21) | 4.1 (API 16)    | 2023-12-18 |
-
-## Librera depends on
+## Yggdrasil depends on
 
 | Library    | Version          | License              |
 |------------|------------------|----------------------|
@@ -692,7 +621,7 @@ Full release notes: https://github.com/foobnix/LibreraReader/releases
 | org.commonmark:commonmark-ext-gfm-tables    | 0.29.0         | BSD-2-Clause                |
 | com.github.junrar:junrar                       | 7.6.0                    | UnRar License                    |
 
-Yggdrasil, like Librera, is distributed under the GPL v3
+Yggdrasil is distributed under the GPL v3
 
 ## License
 

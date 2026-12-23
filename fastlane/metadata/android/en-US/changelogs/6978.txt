@@ -1,3 +1,2 @@
 9.3.55
-* Yggdrasil for macOS: supports PDF, EPUB, FB2, CBZ, CBR (downloads at beta.yggdrasil.mobi).
 * Fixes.

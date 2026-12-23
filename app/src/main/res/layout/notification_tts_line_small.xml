@@ -14,7 +14,7 @@
         android:adjustViewBounds="true"
         android:background="@drawable/bg_clickable"
         android:cropToPadding="true"
-        android:src="@mipmap/icon_pdf_pro" />
+        android:src="@mipmap/ic_yggdrasil" />
 
     <LinearLayout
         android:layout_width="match_parent"

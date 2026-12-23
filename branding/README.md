@@ -6,7 +6,8 @@
   length `R` fan up from the book's spine; nine evenly spaced growth rings (line `G`, band `φG`) are
   cut out of them, landing exactly on the tips.
 - `android.py`: writes the launcher icon vectors (`app/src/main/res/drawable/ic_yggdrasil_fg.xml`,
-  `ic_yggdrasil_mono.xml`) and the SVG sources of the legacy PNGs.
+  `ic_yggdrasil_mono.xml`), the notifications' small mark (`ic_notification_yggdrasil.xml`) and the
+  SVG sources of the legacy PNGs.
 - `legacy.js`: renders the legacy PNGs (`mipmap-*dpi/ic_yggdrasil*.png`) with Playwright.
 - `book.py` + `pdf.js`: rebuild the rationale PDF.
 

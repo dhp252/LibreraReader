@@ -125,7 +125,7 @@ jobs:
           # the host build generates the sources (fonts, cmaps) the NDK build compiles
           (cd "$MUPDF_DIR" && make -s -j"$(nproc)" generate && make -s -j"$(nproc)" release) > host-build.log 2>&1 \
             || { tail -n 60 host-build.log; exit 1; }
-          # upstream's script: copies the Yggdrasil patches into MuPDF and runs ndk-build for the 4 ABIs at once
+          # this script copies the app's patches into MuPDF and runs ndk-build for the 4 ABIs at once
           MAKEFLAGS="-j$(( ($(nproc) + 3) / 4 ))" bash "Builder/link_to_mupdf_$MUPDF_VERSION.sh" > native-build.log 2>&1 || true
           mkdir -p native-libs
           for abi in armeabi-v7a arm64-v8a x86 x86_64; do

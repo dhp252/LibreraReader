@@ -388,7 +388,7 @@ P.append(f'''
     {tile("#fff", mk(), 64, "24%")}
     <div><div class="wm">Yggdrasil</div><div class="wmt">the book that reads you back</div></div>
   </div>
-  <p class="foot">Yggdrasil is a fork of Yggdrasil Reader by Ivan Ivanenko, free software under the GNU GPL v3.</p>
+  <p class="foot">Yggdrasil is free software under the GNU GPL v3.</p>
 </section>''')
 
 

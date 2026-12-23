@@ -10,7 +10,7 @@ spaced review, use it, the book updated, prose to pictures, your edition, a spoi
 companion, and the book reads you back (the front camera notices re-reads and tiredness; it stays
 on the phone). The AI helpers use your own key.
 
-# Everything Yggdrasil does
+# The reader
 
 * Easy document discovery by configurable criteria:
 * Auto-Scan (user-specified folders)	
@@ -36,6 +36,4 @@ on the phone). The AI helpers use your own key.
 * Movable bookmarks, w/ a floating indicator
 * And a whole bunch of other features for you to check out.
 
-
-Yggdrasil is a fork of Yggdrasil Reader by Ivan Ivanenko (https://github.com/foobnix/Yggdrasil),
-free software under the GNU GPL v3.
+Yggdrasil is free software under the GNU GPL v3.

@@ -3,6 +3,7 @@ package com.foobnix.ext;
 import com.BaseExtractor;
 import com.foobnix.android.utils.LOG;
 import com.foobnix.android.utils.TxtUtils;
+import com.foobnix.model.OldNames;
 import com.foobnix.pdf.info.ExtUtils;
 
 import org.jsoup.Jsoup;
@@ -193,7 +194,7 @@ public class CalirbeExtractor {
                             }
                         }
 
-                        if ("yggdrasil:user_metadata:#genre".equals(attrName)) {
+                        if ("yggdrasil:user_metadata:#genre".equals(attrName) || OldNames.GENRE.equals(attrName)) {
                             LOG.d("yggdrasil-userGenre", attrContent);
                             try {
 

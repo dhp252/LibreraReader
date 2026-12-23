@@ -5,6 +5,7 @@ import com.foobnix.android.utils.LOG;
 import com.foobnix.android.utils.TxtUtils;
 import com.foobnix.android.utils.WebViewUtils;
 import com.foobnix.hypen.HypenUtils;
+import com.foobnix.model.OldNames;
 import com.foobnix.model.AppData;
 import com.foobnix.model.AppSP;
 import com.foobnix.model.AppState;
@@ -478,7 +479,7 @@ public class EpubExtractor extends BaseExtractor {
                                     }
                                 }
 
-                                if ("yggdrasil:user_metadata:#genre".equals(nameAttr)) {
+                                if ("yggdrasil:user_metadata:#genre".equals(nameAttr) || OldNames.GENRE.equals(nameAttr)) {
                                     LOG.d("yggdrasil-userGenre", value);
                                     try {
                                         genre = value;

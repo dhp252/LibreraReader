@@ -17,6 +17,9 @@ public final class OldNames {
     /** The start of the names of the built-in book styles, saved in the settings. */
     public static final String CSS = "app-Librera";
 
+    /** The genre written into a book's own metadata (EPUB, Calibre's metadata.opf). */
+    public static final String GENRE = "librera:user_metadata:#genre";
+
     private OldNames() {
     }
 }

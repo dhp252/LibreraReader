@@ -200,7 +200,7 @@ public class MyPopupMenu {
                     imageView.setImageResource(item.iconRes);
                     if (item.iconColor != null) {
                         TintUtil.setTintImageWithAlpha(imageView, item.iconColor);
-                    } else if (item.iconRes == R.mipmap.icon_pdf_pro || Boolean.TRUE.equals(item.active)) {
+                    } else if (Boolean.TRUE.equals(item.active)) {
                         TintUtil.setNoTintImage(imageView);
                     } else if (Boolean.FALSE.equals(item.active)) {
                         TintUtil.setTintImageWithAlpha(imageView, Color.LTGRAY);
@@ -235,7 +235,7 @@ public class MyPopupMenu {
                 if (com.foobnix.canvas.CanvasLook.isOn()) {
                     com.foobnix.canvas.dialogs.CanvasDialogs.menuRow(layout, item.isTitle,
                             TxtUtils.isNotEmpty(item.fontPath),
-                            item.iconRes != R.mipmap.icon_pdf_pro && item.active == null && item.iconColor == null);
+                            item.active == null && item.iconColor == null);
                 }
                 // last, over the theme's and the canvas look's ink (rows are recycled: set only where asked)
                 if (item.textColor != null && !item.isTitle) {

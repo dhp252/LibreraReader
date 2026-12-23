@@ -1,4 +1,4 @@
-# Agent instructions: Yggdrasil (Yggdrasil fork)
+# Agent instructions: Yggdrasil
 
 All agent context (rules, feature docs, plans, notes) is in [`.agents/AGENTS.md`](.agents/AGENTS.md).
 `.agents/` is the `dhp252/.agents_librera` repo, checked out inside this one and not tracked here.

@@ -110,7 +110,7 @@ public class TintUtil {
 
     /**
      * Whether the reader's panels are light: with the canvas look they follow the app theme
-     * (DHP 2026-12-02), else, as Yggdrasil had it, the page's day or night.
+     * (DHP 2026-12-02), else, as before it, the page's day or night.
      */
     public static boolean isLightSheet() {
         if (com.foobnix.canvas.CanvasLook.isOn()) {
@@ -448,7 +448,7 @@ public class TintUtil {
     /**
      * The colour of a selection drawn on the page (the selected words, the link boxes, the two
      * drag anchors), before its alpha: on a day page the forest accent with the canvas look on
-     * (Yggdrasil's pure blue there read as a purple wash on the paper, DHP 2026-12-02), else blue;
+     * (the pure blue there before read as a purple wash on the paper, DHP 2026-12-02), else blue;
      * yellow on a night page.
      */
     public static int selectionMark() {

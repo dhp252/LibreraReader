@@ -24,7 +24,7 @@ import com.foobnix.pdf.info.R;
  * surface's ink. It changes nothing that can already be seen.
  * <p>
  * Why (DHP 2026-12-02, "I don't want this situation to appear again"): many old code paths tint
- * marks white for the dark panels Yggdrasil had (TxtUtils.updateAllLinks and others). On the
+ * marks white for the dark panels the app had (TxtUtils.updateAllLinks and others). On the
  * canvas look's light paper those marks disappeared, one screen at a time. Rather than hunt each
  * one, every reader panel, the reader's bars and the canvas dialogs end with this guard.
  * <p>

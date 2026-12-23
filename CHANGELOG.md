@@ -1,8 +1,8 @@
 # Changelog
 
-All notable changes to Librera Reader.
+All notable changes to Yggdrasil.
 
-Release builds: https://github.com/foobnix/LibreraReader/releases · [Unreleased APK Direct Download](http://beta.librera.mobi)
+Release builds: https://github.com/dhp252/LibreraReader/releases
 
 ## 9.6.7
 
@@ -17,7 +17,7 @@ Release builds: https://github.com/foobnix/LibreraReader/releases · [Unreleased
 
 **Android Auto**
 
-* Librera now appears as a media app in Android Auto
+* The reader now appears as a media app in Android Auto
 * Browse recent books in the car, with covers, titles and authors
 * Selecting a book resumes it at its saved position
 * Playback controls work from the car, the lock screen and Bluetooth
@@ -32,7 +32,7 @@ Release builds: https://github.com/foobnix/LibreraReader/releases · [Unreleased
 
 **Reading**
 
-* Upgraded the MuPDF engine to 1.28.3 (Librera patches ported from 1.23.7)
+* Upgraded the MuPDF engine to 1.28.3 (patches ported from 1.23.7)
 * Text selection now works while "crop white space" is enabled, in both book and scroll modes
 * Reading direction (RTL) can now be set in scroll mode, not only in book mode
 * Annotating is allowed while crop is enabled
@@ -82,6 +82,4 @@ Release builds: https://github.com/foobnix/LibreraReader/releases · [Unreleased
 ## 9.3.55 (2026-01-29)
 
 * Fixes
-* Librera for macOS, supports PDF, EPUB, FB2, CBZ, CBR (beta.librera.mobi for downloads)
 
-Older releases: https://github.com/foobnix/LibreraReader/releases
