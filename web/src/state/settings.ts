@@ -1,0 +1,101 @@
+// Choices that belong to this browser. The phone keeps its own, so nothing here is sent anywhere.
+import { useSyncExternalStore } from "react"
+
+export type Lang = "en" | "vi"
+export type LibrarySort = "read" | "title" | "author" | "new"
+export type LibraryFilter = "all" | "here" | "reading" | "favourites" | "epub" | "pdf"
+
+export interface Settings {
+	lang: "auto" | Lang
+	/** Of the screens around the books. */
+	theme: "auto" | "light" | "dark"
+	sort: LibrarySort
+	view: "grid" | "list"
+	/** Reading. */
+	mode: "pages" | "two" | "scroll"
+	/** Text size in CSS pixels. */
+	size: number
+	line: number
+	/** Widest text column in CSS pixels. */
+	width: number
+	align: "justify" | "left"
+	/** A family of FONTS in engine/style, or "" for the engine's own. */
+	font: string
+	/** An id of PAPERS, or "": cream, and night where the screens around the books are dark. */
+	paper: string
+	/** Follow the book's own styles. */
+	publisher: boolean
+	turn: "slide" | "none"
+	/** PDF: cut empty margins off; also running heads and page numbers. */
+	crop: boolean
+	dropHeaders: boolean
+	/** PDF: colour the pages like the paper instead of leaving them as printed. */
+	tint: boolean
+	/** Show the passages the AI marked. */
+	quotes: boolean
+}
+
+export const usual: Settings = {
+	lang: "auto", theme: "auto", sort: "read", view: "grid",
+	mode: "two", size: 19, line: 1.5, width: 520, align: "justify", font: "Literata", paper: "", publisher: true,
+	turn: "slide", crop: true, dropHeaders: true, tint: false, quotes: true,
+}
+
+/** Paper, text and link colour of a page. */
+export interface Paper { id: string, paper: string, ink: string, link: string }
+export const PAPERS: Paper[] = [
+	{ id: "white", paper: "#FFFFFF", ink: "#1A1A1A", link: "#2E6B4F" },
+	{ id: "cream", paper: "#FBFAF6", ink: "#1C211D", link: "#2E6B4F" },
+	{ id: "sepia", paper: "#F4ECD8", ink: "#3B3022", link: "#7A4F06" },
+	{ id: "night", paper: "#14161C", ink: "#D9D6CC", link: "#AEB9FF" },
+	{ id: "grey", paper: "#33363B", ink: "#DEDCD5", link: "#B9C2FF" },
+	{ id: "black", paper: "#000000", ink: "#BDBAB1", link: "#AEB9FF" },
+]
+export const paperOf = (s: Settings) => PAPERS.find(p => p.id === (s.paper || (themeOf(s) === "dark" ? "night" : ""))) ?? PAPERS[1]
+
+const dark = globalThis.matchMedia?.("(prefers-color-scheme: dark)")
+/** The colours of the screens around the books. */
+export const themeOf = (s: Settings) => s.theme !== "auto" ? s.theme : dark?.matches ? "dark" : "light"
+
+const KEY = "ygg.settings", hearers = new Set<() => void>()
+
+function read(): Settings {
+	try {
+		const kept = JSON.parse(localStorage.getItem(KEY) ?? "{}") as Record<string, unknown>
+		// only what is still known, and of the kind it should be
+		const good = Object.entries(kept).filter(([k, v]) => k in usual && typeof v === typeof usual[k as keyof Settings])
+		return { ...usual, ...Object.fromEntries(good) }
+	} catch {
+		return usual
+	}
+}
+let now = read()
+
+export const settings = () => now
+export function setSettings(change: Partial<Settings>) {
+	now = { ...now, ...change }
+	// only what was chosen: the rest goes on to follow what is usual
+	const chosen = Object.entries(now).filter(([k, v]) => v !== usual[k as keyof Settings])
+	try {
+		localStorage.setItem(KEY, JSON.stringify(Object.fromEntries(chosen)))
+	} catch { /* full or refused: it holds for this visit */ }
+	hearers.forEach(f => f())
+}
+const subscribe = (f: () => void) => {
+	hearers.add(f)
+	return () => void hearers.delete(f)
+}
+dark?.addEventListener("change", () => {
+	now = { ...now } // the choices stay, what they come to is new
+	hearers.forEach(f => f())
+})
+globalThis.addEventListener?.("storage", e => {
+	if ((e as StorageEvent).key === KEY) {
+		now = read()
+		hearers.forEach(f => f())
+	}
+})
+export const useSettings = () => useSyncExternalStore(subscribe, settings)
+
+/** The language of the screens. */
+export const lang = (s = now): Lang => s.lang !== "auto" ? s.lang : navigator.language?.toLowerCase().startsWith("vi") ? "vi" : "en"

@@ -1,0 +1,281 @@
+// The open book: its bars, the page area and the panel beside it.
+import { ArrowLeft, EllipsisVertical, Info, List, Maximize, Minimize, Search, SlidersHorizontal, Sparkles, StickyNote, Undo2, X, type LucideIcon } from "lucide-react"
+import { useEffect, useEffectEvent, useMemo, useRef, useState, useSyncExternalStore, type RefObject } from "react"
+import { engine } from "../engine/client"
+import { number, percent, strings } from "../i18n"
+import { back, go, Link, readPath, useRoute } from "../router"
+import { data, useData } from "../state/data"
+import { paperOf, useSettings } from "../state/settings"
+import type { Book } from "../types"
+import { Button, IconButton, toast } from "../ui/kit"
+import type { NoteAsk, PanelName, Reading } from "./contract"
+import { Failed, Missing, Opening, Password } from "./Opening"
+import { chapterAt, firstOf, isDark, lookOf } from "./pages"
+import { glide, Paged, Scrolled } from "./PageView"
+import { NotePopover, panels } from "./panels"
+import "./reader.css"
+import { Session, type State, type View } from "./session"
+
+const t = strings({
+	back: "Back", contents: "Contents", search: "Search in the book", notes: "Notes and marks", ai: "AI results", info: "About the book", style: "Reading style",
+	full: "Full screen", window: "Leave full screen", more: "More", place: "Place in the book", at: "Page {n} of {of}", backTo: "Back to p. {n}", hide: "Hide",
+	left: "{n} page left in the chapter|{n} pages left in the chapter", last: "Last page of the chapter",
+}, {
+	back: "Quay lại", contents: "Mục lục", search: "Tìm trong sách", notes: "Ghi chú và đánh dấu", ai: "Kết quả AI", info: "Về cuốn sách", style: "Kiểu đọc",
+	full: "Toàn màn hình", window: "Thoát toàn màn hình", more: "Thêm", place: "Vị trí trong sách", at: "Trang {n} trên {of}", backTo: "Về tr. {n}", hide: "Ẩn",
+	left: "Còn {n} trang trong chương", last: "Trang cuối của chương",
+})
+
+const ICONS: Record<PanelName, LucideIcon> = { contents: List, search: Search, style: SlidersHorizontal, notes: StickyNote, ai: Sparkles, info: Info }
+/** On a phone these stay in the bar, the others go into the menu. */
+const FIRST: PanelName[] = ["contents", "search", "style"]
+const ALL: PanelName[] = ["contents", "search", "notes", "ai", "info", "style"]
+
+export default function Reader({ bookKey }: { bookKey: string }) {
+	const { books, syncing, profile } = useData(), found = books.find(b => b.key === bookKey)
+	const [book, setBook] = useState(found)
+	if (found && found !== book)
+		setBook(found)
+	// a book taken off the server while it is read stays open
+	// each profile has its own place and marks: when another is chosen, in another tab, the book opens anew
+	return book ? <OpenBook key={profile} book={found ?? book} /> : <Missing looking={syncing} />
+}
+
+function OpenBook({ book }: { book: Book }) {
+	const { query } = useRoute(), s = useSettings(), stage = useRef<HTMLDivElement>(null)
+	const [session] = useState(() => new Session(book.key, { engine, data, toast }))
+	const [mark] = useState(() => Number(query.get("mark")) || undefined)
+	const state = useSyncExternalStore(session.subscribe, session.get), { view, opened, phase } = state
+	const [bars, setBars] = useState(true), [note, setNote] = useState<NoteAsk>()
+	const { panel, openPanel } = usePanel(book.key)
+
+	useEffect(() => {
+		if (mark)
+			go(readPath(book.key), { replace: true })
+		if (!book.readable)
+			return
+		void session.open({ mark })
+		return () => session.leave()
+	}, [session, mark, book.key, book.readable])
+	useArrange(session, state, stage)
+	useSaving(session)
+	useTitle(book.title)
+	const turned = useEffectEvent(() => {
+		setNote(undefined)
+		// what was searched for stays coloured until the reader goes on without the search
+		if (state.find && panel !== "search" && !view?.shown.includes(state.hit?.page ?? -1))
+			session.setFind("")
+	})
+	useEffect(() => turned(), [view?.on, view?.look])
+	const r = view && opened && readingOf(session, state, view, book, panel, openPanel)
+	useKeys({ session, view, panel, openPanel, stage, setBars })
+
+	const Panel = r && panel && panels[panel], beside = Panel && <Panel key={panel} r={r} onClose={() => openPanel()} />
+	return <div className="reader" data-theme={isDark(s) ? "dark" : "light"} data-scroll={s.mode === "scroll" || undefined} data-bars={bars ? "shown" : "hidden"} style={{ background: paperOf(s).paper }}>
+		<Header book={book} r={r} chapter={r?.chapter?.title} panel={panel} openPanel={openPanel} />
+		<div className="reader-row">
+			{panel === "contents" && beside}
+			<main className="stage" ref={stage} data-laying={state.laying && view ? "" : undefined}>
+				{view ? <PagesOf key={String(view.look.scroll)} session={session} state={state} view={view} lang={book.meta?.lang} onTap={() => setBars(!bars)} onNote={setNote} onMark={id => {
+					session.choose(id)
+					openPanel("notes")
+				}} />
+					: phase === "password" ? <Password book={book} wrong={!!state.wrong} onOpen={password => void session.open({ password, mark })} />
+					: phase === "failed" || !book.readable ? <Failed book={book} fault={state.fault} onRetry={() => void session.open({ mark })} />
+					: <Opening book={book} loading={state.loading} onStop={() => data.stop(book.key)} />}
+				{r?.backTo != null && <div className="way-back">
+					<Button kind="ghost" icon={Undo2} onClick={r.back}>{t("backTo", { n: number(r.backTo + 1) })}</Button>
+					<IconButton icon={X} label={t("hide")} onClick={session.forgetBack} />
+				</div>}
+			</main>
+			{panel !== "contents" && beside}
+		</div>
+		{note && r && <NotePopover key={note.link.uri} ask={note} r={r} onClose={() => setNote(undefined)} />}
+		<footer className="reader-foot">{r && view && <Footer r={r} cols={view.look.cols} />}</footer>
+	</div>
+}
+const PagesOf = (p: Parameters<typeof Paged>[0]) => p.view.look.scroll ? <Scrolled {...p} /> : <Paged {...p} />
+
+function readingOf(session: Session, state: State, view: View, book: Book, panel: PanelName | undefined, openPanel: Reading["openPanel"]): Reading {
+	const { laid, page, look } = view, last = Math.min(page + look.cols, laid.pages) - 1, { backTo } = state
+	return {
+		book, opened: state.opened!, laid, page, shown: view.shown, room: look.room, chapter: chapterAt(laid.chapters, last),
+		go: session.go, back: session.back, backTo: backTo == null || firstOf(backTo, look.cols) === page ? undefined : backTo,
+		marks: state.marks, chosen: state.chosen, bookmarks: state.bookmarks, ai: state.ai,
+		find: state.find, setFind: session.setFind, hit: state.hit, goHit: session.goHit, panel, openPanel,
+	}
+}
+
+/** The open panel is part of the address, so the browser's own back button closes it. */
+function usePanel(key: string) {
+	const asked = useRoute().query.get("panel"), panel = ALL.find(p => p === asked)
+	const openPanel = (name?: PanelName) => {
+		if (name === panel)
+			return
+		if (name)
+			go(readPath(key, name), { replace: !!panel })
+		else
+			back(readPath(key))
+	}
+	return { panel, openPanel }
+}
+
+/** Lays the book out whenever the room for the pages or a choice of the reader changed. */
+function useArrange(session: Session, { view, opened, phase }: State, stage: RefObject<HTMLDivElement | null>) {
+	const s = useSettings(), [size, setSize] = useState<DOMRectReadOnly>(), [dpr, setDpr] = useState(devicePixelRatio)
+	useEffect(() => {
+		const watch = new ResizeObserver(([e]) => {
+			setSize(e.contentRect)
+			setDpr(devicePixelRatio)
+		})
+		watch.observe(stage.current!)
+		return () => watch.disconnect()
+	}, [stage])
+	useEffect(() => {
+		const media = matchMedia(`(resolution: ${dpr}dppx)`), changed = () => setDpr(devicePixelRatio)
+		media.addEventListener("change", changed)
+		return () => media.removeEventListener("change", changed)
+	}, [dpr])
+	const look = useMemo(() => size && opened && lookOf(size.width, size.height, s, opened.flow, dpr), [size, s, opened, dpr])
+	const arrange = useEffectEvent(() => look && void session.arrange(look)), key = JSON.stringify(look), first = !view
+	useEffect(() => {
+		if (phase !== "open")
+			return
+		const wait = setTimeout(arrange, first ? 0 : 150)
+		return () => clearTimeout(wait)
+	}, [phase, key])
+}
+
+/** What the last second of turning left is remembered when the tab is put away. */
+function useSaving(session: Session) {
+	useEffect(() => {
+		const hidden = () => document.hidden && session.save()
+		document.addEventListener("visibilitychange", hidden)
+		addEventListener("pagehide", session.save)
+		return () => {
+			document.removeEventListener("visibilitychange", hidden)
+			removeEventListener("pagehide", session.save)
+		}
+	}, [session])
+}
+function useTitle(title: string) {
+	useEffect(() => {
+		const before = document.title
+		document.title = title
+		return () => {
+			document.title = before
+		}
+	}, [title])
+}
+
+const full = {
+	/** An iPhone shows no page on its full screen. */
+	can: !!globalThis.document?.fullscreenEnabled,
+	// the whole document, as the messages stand outside the reader
+	toggle: () => void (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {}),
+	subscribe: (f: () => void) => {
+		document.addEventListener("fullscreenchange", f)
+		return () => document.removeEventListener("fullscreenchange", f)
+	},
+}
+const useFull = () => useSyncExternalStore(full.subscribe, () => !!document.fullscreenElement)
+
+function useKeys({ session, view, panel, openPanel, stage, setBars }: {
+	session: Session, view?: View, panel?: PanelName, openPanel: Reading["openPanel"], stage: RefObject<HTMLDivElement | null>, setBars: (on: boolean) => void,
+}) {
+	const pressed = useEffectEvent((e: KeyboardEvent) => {
+		const at = e.target instanceof Element ? e.target : document.body
+		if (e.defaultPrevented || e.isComposing || !view)
+			return
+		if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === "f") {
+			e.preventDefault()
+			openPanel("search")
+			document.querySelector<HTMLInputElement>(".panel input")?.focus()
+			return
+		}
+		if (e.ctrlKey || e.metaKey || e.altKey)
+			return
+		if (e.key === "Escape")
+			return panel ? openPanel() : setBars(true)
+		if (e.key === "Tab")
+			return setBars(true) // what gets the focus must be seen
+		if (at.closest("input:not([type=range]), textarea, select, [contenteditable], .panel, [popover], dialog") || e.key === " " && at.closest("a, button"))
+			return
+		if (e.key.toLowerCase() === "f" && full.can && !e.repeat)
+			return full.toggle()
+		const step = view.look.scroll ? scrollKey(e, stage.current!.querySelector(".scroller")!) : 0
+		if (step === true)
+			return e.preventDefault()
+		const by = e.key === " " ? e.shiftKey ? -1 : 1 : { ArrowRight: 1, ArrowDown: 1, PageDown: 1, ArrowLeft: -1, ArrowUp: -1, PageUp: -1 }[e.key]
+		const to = { Home: 0, End: view.laid.pages - 1 }[e.key]
+		if (by == null && to == null)
+			return
+		e.preventDefault()
+		// a key held down waits until the page is drawn, so that every page is seen and none is drawn in vain
+		if (e.repeat && !session.settled)
+			return
+		if (to != null)
+			session.go(to)
+		else
+			session.turn(by as 1 | -1)
+	})
+	useEffect(() => {
+		const f = (e: KeyboardEvent) => pressed(e)
+		addEventListener("keydown", f)
+		return () => removeEventListener("keydown", f)
+	}, [])
+}
+/** Keys that move the scrolled pages by less than a page or by a screen. */
+function scrollKey(e: KeyboardEvent, box: Element) {
+	const screen = box.clientHeight - 180, by = e.key === " " ? e.shiftKey ? -screen : screen : { ArrowDown: 60, ArrowUp: -60, PageDown: screen, PageUp: -screen }[e.key]
+	if (by)
+		glide(box, by, e.repeat)
+	return !!by
+}
+
+function Header({ book, r, chapter, panel, openPanel }: { book: Book, r?: Reading, chapter?: string, panel?: PanelName, openPanel: Reading["openPanel"] }) {
+	const isFull = useFull(), menu = useRef<HTMLDivElement>(null)
+	const names = r ? ALL.filter(n => n !== "ai" || r.ai && (r.ai.summaries.length || r.ai.highlights.some(h => h.quotes.length))) : []
+	const toggle = (name: PanelName) => openPanel(panel === name ? undefined : name), fullName = t(isFull ? "window" : "full"), FullIcon = isFull ? Minimize : Maximize
+	return <header className="reader-head">
+		<Link to="/" className="icon-btn" aria-label={t("back")} title={t("back")} onClick={e => {
+			if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey)
+				return
+			e.preventDefault()
+			back("/", panel ? 2 : 1)
+		}}><ArrowLeft size={20} strokeWidth={1.75} aria-hidden /></Link>
+		<div className="reader-title"><h1>{book.title}</h1>{chapter && <p>{chapter}</p>}</div>
+		{r && <div className="reader-tools">
+			{names.map(n => <IconButton key={n} className={FIRST.includes(n) ? "" : "wide-only"} icon={ICONS[n]} label={t(n)} aria-expanded={panel === n} onClick={() => toggle(n)} />)}
+			{full.can && <IconButton className="wide-only" icon={FullIcon} label={fullName} onClick={full.toggle} />}
+			<IconButton className="narrow-only" icon={EllipsisVertical} label={t("more")} popoverTarget="reader-more" />
+			<div id="reader-more" popover="auto" ref={menu} onClick={() => menu.current!.hidePopover()}>
+				{names.filter(n => !FIRST.includes(n)).map(n => <Button key={n} kind="ghost" icon={ICONS[n]} onClick={() => toggle(n)}>{t(n)}</Button>)}
+				{full.can && <Button kind="ghost" icon={FullIcon} onClick={full.toggle}>{fullName}</Button>}
+			</div>
+		</div>}
+	</header>
+}
+
+function Footer({ r, cols }: { r: Reading, cols: number }) {
+	const { page, laid: { pages, chapters } } = r, slider = useRef<HTMLInputElement>(null)
+	/** The page under the thumb while it is dragged; only letting go turns to it. */
+	const [drag, setDrag] = useState<number>()
+	const drop = useEffectEvent(() => {
+		r.go(Number(slider.current!.value) - 1)
+		setDrag(undefined)
+	})
+	useEffect(() => {
+		const el = slider.current!, let_go = () => drop() // React's onChange is every step, this one is the end of it
+		el.addEventListener("change", let_go)
+		return () => el.removeEventListener("change", let_go)
+	}, [])
+	const at = (drag ?? page) + 1, last = Math.min(at - 1 + cols, pages), chapter = chapterAt(chapters, last - 1), left = chapter && Math.max(0, chapter.to - last)
+	return <>
+		{drag != null && <div className="drag" aria-hidden><b>{number(at)}</b>{chapter && <span>{chapter.title}</span>}</div>}
+		<span className="foot-page" aria-hidden>{number(at)}</span>
+		<input ref={slider} type="range" min={1} max={firstOf(pages - 1, cols) + 1} step={cols} value={at} aria-label={t("place")} aria-valuetext={t("at", { n: number(at), of: number(pages) })} onChange={e => setDrag(Number(e.target.value) - 1)} />
+		<span className="foot-count" aria-hidden><span className="narrow-only">{number(at)} /&nbsp;</span>{number(pages)} · {percent(last / pages)}</span>
+		{left != null && <span className="foot-left">{left ? t("left", { n: left }) : t("last")}</span>}
+	</>
+}

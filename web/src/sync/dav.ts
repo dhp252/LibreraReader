@@ -1,0 +1,168 @@
+// The WebDAV folder, read only: PROPFIND and GET and nothing else. The page reaches it through its
+// own origin, where a relay passes /dav/... on to one fixed host.
+import { DataError, type Login, type ProblemKind } from "../state/contract"
+
+/** The folder proposed at the first sign-in. The relay speaks to its host only. */
+export const PROPOSED: string = import.meta.env.VITE_DAV_URL ?? "https://app.koofr.net/dav/Koofr/Yggdrasil/"
+const ASK = `<?xml version="1.0" encoding="utf-8"?><d:propfind xmlns:d="DAV:"><d:prop><d:resourcetype/><d:getcontentlength/><d:getlastmodified/><d:getetag/></d:prop></d:propfind>`
+/** Without a byte for this long a request is given up. */
+const PATIENCE = 30_000
+const AT_ONCE = 4
+
+/**
+ * A file or folder as the server lists it. path is below the root, without "/" at its ends; size is
+ * -1 and modified (ms) 0 when the server does not say; tag is another one whenever the file changed.
+ */
+export interface Entry { path: string, name: string, dir: boolean, size: number, modified: number, tag: string }
+
+/** Asked before each request, and told of a 401: after that nothing more is sent. */
+export interface Guard { allowed: () => Promise<boolean>, refused: () => Promise<void> }
+
+/** progress hears how many bytes have come; `now` does not wait behind the small files, for a reader is waiting. */
+interface Options { signal?: AbortSignal, progress?: (bytes: number) => void, now?: boolean }
+
+const decode = (s: string) => {
+	try {
+		return decodeURIComponent(s)
+	} catch {
+		return s // a "%" that means itself
+	}
+}
+const segments = (path: string) => path.split("/").filter(Boolean).map(decode)
+const encode = (names: string[]) => names.map(encodeURIComponent).join("/")
+const SCHEME = /^[a-z][a-z\d+.-]*:\/\//i
+
+/** The typed address, whole, for showing; and its path on this page's origin. */
+export function address(typed: string): { url: string, path: string } {
+	const plain = typed.trim().replace(/[?#][^]*/, ""), url = (SCHEME.test(plain) ? "" : "https://") + plain.replace(/\/?$/, "/")
+	const to = URL.canParse(url) ? new URL(url) : undefined
+	if (!to || !/^https?:$/.test(to.protocol) || to.username || to.password || to.host !== new URL(PROPOSED).host || !to.pathname.startsWith("/dav/"))
+		throw new DataError({ kind: "host" })
+	return { url, path: "/" + encode(segments(to.pathname)) + "/" }
+}
+
+/** What stands in each element of that name, whatever its prefix. */
+const inside = (xml: string, name: string) =>
+	[...xml.matchAll(new RegExp(`<(?:[\\w.-]+:)?${name}(?:\\s[^>]*?)?(?:/>|>([^]*?)</(?:[\\w.-]+:)?${name}\\s*>)`, "g"))].map(m => m[1] ?? "")
+
+const NAMED: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" }
+const words = (xml = "") => xml.replace(/<!\[CDATA\[([^]*?)\]\]>|&(?:#x([\da-f]+)|#(\d+)|(\w+));/gi, (all, cdata?: string, hex?: string, dec?: string, name?: string) => {
+	const code = hex ? parseInt(hex, 16) : Number(dec)
+	return cdata ?? (name ? NAMED[name] ?? all : code <= 0x10ffff ? String.fromCodePoint(code) : all)
+}).trim()
+
+/** The entries of an answer to PROPFIND, `at` being the whole path. null when it is no such answer, or not all of one. */
+export function multistatus(xml: string): (Omit<Entry, "path"> & { at: string[] })[] | null {
+	const [all] = inside(xml.replace(/<!--[^]*?-->/g, ""), "multistatus")
+	return all === undefined ? null : inside(all, "response").flatMap(one => {
+		// one block for each status: only what was found counts
+		const found = inside(one, "propstat").filter(p => / 200\b/.test(inside(p, "status")[0] ?? " 200")).join("")
+		if (!found)
+			return []
+		const at = segments(words(inside(one, "href")[0]).replace(/^[a-z][a-z\d+.-]*:\/\/[^/]*/i, "")), value = (name: string) => words(inside(found, name)[0])
+		const size = /^\d+$/.test(value("getcontentlength")) ? +value("getcontentlength") : -1, modified = value("getlastmodified")
+		return [{
+			at, name: at.at(-1) ?? "", dir: inside(inside(found, "resourcetype").join(""), "collection").length > 0,
+			size, modified: Date.parse(modified) || 0, tag: value("getetag") || `${modified}:${size}`,
+		}]
+	})
+}
+
+/** The kinds of the root folder first: a login page, or this app itself, answers PROPFIND with a page or "no such method". */
+const ROOT: Record<number, ProblemKind> = { 403: "locked", 404: "address", 409: "address", 410: "address", 200: "notWebdav", 405: "notWebdav", 501: "notWebdav" }
+const KINDS: Record<number, ProblemKind> = { 401: "login", 423: "locked", 429: "locked", 507: "locked" }
+
+export class Dav {
+	readonly #root: string
+	readonly #login: string
+	readonly #guard?: Guard
+	#accepted = false
+	#refused = false
+	#busy = 0
+	#waiting: (() => void)[] = []
+
+	constructor(path: string, { user, password }: Omit<Login, "url">, guard?: Guard) {
+		this.#root = path
+		this.#login = "Basic " + btoa(String.fromCharCode(...new TextEncoder().encode(user + ":" + password)))
+		this.#guard = guard
+	}
+
+	/** The files and folders right below a folder ("" is the root). */
+	async list(folder: string, signal?: AbortSignal): Promise<Entry[]> {
+		const all = await this.#find(folder, 1, signal), asked = segments(this.#root + encode(folder.split("/")))
+		const under = (top: string[]) => all.filter(e => top.every((s, i) => s === e.at[i]))
+		// where a server writes the folder's path another way, it is the shortest one listed
+		const top = under(asked).length ? asked : all.map(e => e.at).reduce((a, b) => b.length < a.length ? b : a)
+		return under(top).filter(e => e.at.length === top.length + 1 && !/^\.\.?$|\//.test(e.name)).map(({ at: _, ...e }) => ({ ...e, path: folder ? folder + "/" + e.name : e.name }))
+	}
+
+	tag = async (path: string) => (await this.#find(path, 0))[0].tag
+	get = (path: string, options?: Options) => this.#send("GET", path, options)
+
+	async #find(path: string, depth: 0 | 1, signal?: AbortSignal) {
+		const found = multistatus(await (await this.#send("PROPFIND", path, { signal }, depth)).text())
+		if (!found?.length)
+			throw new DataError({ kind: "notWebdav", detail: "not a whole WebDAV answer" })
+		return found
+	}
+
+	async #send(method: "PROPFIND" | "GET", path: string, { signal, progress, now }: Options = {}, depth?: number): Promise<Blob> {
+		const queued = !now || !this.#accepted, quiet = new AbortController()
+		if (queued)
+			await this.#turn()
+		let timer: ReturnType<typeof setTimeout> | undefined
+		const alive = () => {
+			clearTimeout(timer)
+			timer = setTimeout(() => quiet.abort(), PATIENCE)
+		}
+		try {
+			signal?.throwIfAborted()
+			if (this.#refused || await this.#guard?.allowed() === false)
+				throw new DataError({ kind: "login", status: 401 })
+			alive()
+			const answer = await fetch(location.origin + this.#root + encode(path.split("/")) + (depth && path ? "/" : ""), {
+				method, credentials: "omit", cache: "no-store", redirect: "error", signal: AbortSignal.any([quiet.signal, ...signal ? [signal] : []]),
+				headers: { Authorization: this.#login, ...depth !== undefined && { Depth: String(depth), "Content-Type": "application/xml; charset=utf-8" } },
+				body: depth === undefined ? undefined : ASK,
+			})
+			const { status } = answer
+			if (status === 401) {
+				this.#refused = true
+				await this.#guard?.refused()
+			}
+			if (status !== (method === "GET" ? 200 : 207)) {
+				answer.body?.cancel().catch(() => {})
+				throw new DataError({ kind: KINDS[status] ?? (path ? undefined : ROOT[status]) ?? "server", status })
+			}
+			this.#accepted = true
+			this.#next()
+			const parts: BlobPart[] = [], from = answer.body!.getReader()
+			for (let bytes = 0, part = await from.read(); !part.done; part = await from.read()) {
+				alive()
+				parts.push(part.value)
+				progress?.(bytes += part.value.length)
+			}
+			return new Blob(parts, { type: answer.headers.get("content-type") ?? "" })
+		} catch (e) {
+			signal?.throwIfAborted()
+			throw e instanceof DataError ? e : new DataError({ kind: "offline", detail: quiet.signal.aborted ? "no answer" : undefined }, { cause: e })
+		} finally {
+			clearTimeout(timer)
+			if (queued) {
+				this.#busy--
+				this.#next()
+			}
+		}
+	}
+
+	/** One request alone until the server has taken the password, so a wrong one is sent only once. */
+	#room = () => (this.#accepted ? AT_ONCE : 1) - this.#busy
+	async #turn() {
+		while (this.#room() <= 0)
+			await new Promise<void>(go => this.#waiting.push(go))
+		this.#busy++
+	}
+	#next() {
+		this.#waiting.splice(0, Math.max(0, this.#room())).forEach(go => go())
+	}
+}

@@ -1,0 +1,57 @@
+// Finds what there is in the folder, by PROPFIND. Any part that cannot be listed ends the walk
+// with an error, so half a listing is never taken for the whole.
+import { DataError } from "../state/contract"
+import type { Dav, Entry } from "./dav"
+import { isBook, object } from "./shape"
+
+/**
+ * What is on the server, as last seen whole, and the profile shown here. Books go by their file name,
+ * which is all that names them on the phone; covers has the tags of their pictures.
+ */
+export interface Listing { profile: string, profiles: string[], books: Map<string, Entry>, covers: Map<string, string> }
+
+const DELETED = ".deleted-profiles.json"
+const LISTS = /^(app-(Progress|Bookmarks|Recent|Favorite|Exclude|Tags2)|ai-cleared)\.json$/
+/** Hidden, or half written: the phone passes these over too. */
+const skipped = (name: string) => /^\.|\.(part|tmp)$/.test(name)
+
+/** The profiles, without those deleted on a phone, and whether there is a library. `json` gives the content of a file. */
+export async function front(dav: Dav, json: (e: Entry) => Promise<unknown>, signal?: AbortSignal) {
+	const root = await dav.list("", signal), folders = root.filter(e => e.dir).map(e => e.name)
+	const profiles = folders.filter(n => /^profile\../.test(n)).sort(), library = folders.includes("Books")
+	if (!profiles.length && !library)
+		throw new DataError({ kind: "address", detail: "neither Books nor a profile in it" })
+	const list = root.find(e => e.name === DELETED && !e.dir), deleted = object(list && await json(list))
+	return { library, profiles: profiles.filter(p => !Object.hasOwn(deleted, p)) }
+}
+
+/** The JSON files of a profile that this app reads, the lists of the whole library first, and the tag of its marker. */
+export async function profileFiles(dav: Dav, profile: string, signal?: AbortSignal) {
+	const top = await dav.list(profile, signal)
+	const inside = (name: string) => top.some(e => e.dir && e.name === name) ? dav.list(`${profile}/${name}`, signal) : []
+	const below = await Promise.all([inside("marks"), inside("ai")])
+	return {
+		marker: top.find(e => e.name === ".changed")?.tag,
+		files: [...top.filter(e => !e.dir && LISTS.test(e.name)), ...below.flat().filter(isJson)],
+	}
+}
+
+/** All books, the cover pictures, and the JSON files that describe books. */
+export async function library(dav: Dav, signal?: AbortSignal) {
+	const top = await dav.list("Books", signal), books = new Map<string, Entry>()
+	const below = async (list: Entry[]): Promise<Entry[]> => (await Promise.all(list.filter(e => !skipped(e.name)).map(async e =>
+		e.dir ? below(await dav.list(e.path, signal)) : isBook(e.name) ? [e] : []))).flat()
+	for (const e of await below(top)) {
+		const other = books.get(e.name)
+		if (!other || e.modified > other.modified)
+			books.set(e.name, e)
+	}
+	const beside = top.some(e => e.dir && e.name === ".covers") ? await dav.list("Books/.covers", signal) : []
+	return {
+		books,
+		covers: new Map(beside.filter(e => !e.dir && e.name.endsWith(".jpg")).map(e => [e.name.slice(0, -".jpg".length), e.tag])),
+		files: beside.filter(e => isJson(e) && books.has(e.name.slice(0, -".json".length))),
+	}
+}
+
+const isJson = (e: Entry) => !e.dir && !skipped(e.name) && e.name.endsWith(".json")

@@ -1,0 +1,19 @@
+{
+	// The app and its relay on Cloudflare's free plan, see README.md
+	"name": "yggdrasil",
+	"main": "worker/index.ts",
+	"compatibility_date": "2026-12-01",
+	"workers_dev": true,
+	"preview_urls": false,
+	"assets": {
+		"directory": "dist",
+		"binding": "ASSETS",
+		"run_worker_first": ["/dav/*"]
+	},
+	"vars": {
+		// another WebDAV server: its address, and the path of the Yggdrasil folder there
+		"UPSTREAM": "https://app.koofr.net",
+		"ROOT": "/dav/Koofr/Yggdrasil/"
+	},
+	"observability": { "enabled": false }
+}

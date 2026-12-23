@@ -1,0 +1,60 @@
+--- a/source/fitz/hyphen.c
++++ b/source/fitz/hyphen.c
+@@ -399,7 +399,7 @@
+ 		// hyphen + char + zero-terminator
+ 		if (k + 7 > output_size)
+ 			fz_throw(ctx, FZ_ERROR_ARGUMENT, "hyphenated word is too large for output buffer");
+-		if ((vals[i] & 1) && (i > 2) && (i < n - 2))
++		if ((vals[i] & 1) && (i > 2) && (i < n - 3)) /* no "fami-ly" */
+ 			k += fz_runetochar(output + k, 0xad);
+ 		k += fz_runetochar(output + k, orig[i]);
+ 	}
+--- a/source/html/epub-doc.c
++++ b/source/html/epub-doc.c
+@@ -1002,6 +1002,7 @@
+ 		{
+ 			doc->dc_title = Memento_label(find_metadata(ctx, metadata, "title"), "epub_title");
+ 			doc->dc_creator = Memento_label(find_metadata(ctx, metadata, "creator"), "epub_creator");
++			doc->set->lang = fz_text_language_from_string(fz_xml_text(fz_xml_down(fz_xml_find_down(metadata, "language"))));
+ 		}
+ 
+ 		manifest = fz_xml_find_down(package, "manifest");
+--- a/source/html/html-imp.h
++++ b/source/html/html-imp.h
+@@ -63,6 +63,7 @@
+ {
+ 	fz_font *fonts[12]; /* Times, Helvetica, Courier in R,I,B,BI */
+ 	fz_html_font_face *custom;
++	fz_text_language lang; /* of the whole book, for text that does not name its own */
+ };
+ 
+ #define UCS_MAX 0x10ffff
+--- a/source/html/html-parse.c
++++ b/source/html/html-parse.c
+@@ -538,7 +538,7 @@
+ {
+ 	char word[256];
+ 	int size = end - mark;
+-	if (size < 64)
++	if (size > 5 && size < 64) /* a short word is not cut */
+ 	{
+ 		fz_hyphenate_word(ctx, hyph, mark, size, word, sizeof word);
+ 		generate_text_run(ctx, box, flow, word, word + strlen(word), lang, g);
+@@ -1465,7 +1465,7 @@
+ 		g->markup_dir = style->direction;
+ 	}
+ 
+-	lang_att = fz_xml_att(node, "lang");
++	lang_att = fz_xml_att_alt(node, "lang", "xml:lang");
+ 	if (lang_att)
+ 		g->markup_lang = fz_text_language_from_string(lang_att);
+ 
+@@ -2242,7 +2242,7 @@
+ 		g.pool = tree->pool;
+ 		if (style.direction != FZ_BIDI_UNSET)
+ 			g.markup_dir = style.direction;
+-		g.markup_lang = FZ_LANG_UNSET;
++		g.markup_lang = set->lang;
+ 
+ 		// Create root node
+ 		tree->root = new_box(ctx, &g, NULL, BOX_BLOCK, &style);

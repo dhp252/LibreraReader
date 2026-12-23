@@ -1,0 +1,919 @@
+diff --git a/include/mupdf/fitz/compressed-buffer.h b/include/mupdf/fitz/compressed-buffer.h
+index 326d524..669e0a8 100644
+--- a/include/mupdf/fitz/compressed-buffer.h
++++ b/include/mupdf/fitz/compressed-buffer.h
+@@ -176,6 +176,7 @@ enum
+ 	FZ_IMAGE_PNM,
+ 	FZ_IMAGE_TIFF,
+ 	FZ_IMAGE_PSD,
++	FZ_IMAGE_WEBP,
+ };
+ 
+ /**
+diff --git a/include/mupdf/fitz/context.h b/include/mupdf/fitz/context.h
+index e2553b7..cb66bbf 100644
+--- a/include/mupdf/fitz/context.h
++++ b/include/mupdf/fitz/context.h
+@@ -926,6 +926,8 @@ struct fz_context
+ 	fz_colorspace_context *colorspace;
+ 	fz_store *store;
+ 	fz_glyph_cache *glyph_cache;
++	float image_scale;
++    int is_image_scale;
+ };
+ 
+ fz_context *fz_new_context_imp(const fz_alloc_context *alloc, const fz_locks_context *locks, size_t max_store, const char *version);
+diff --git a/platform/wasm/package.json b/platform/wasm/package.json
+index 6bf2b7d..084cd8d 100644
+--- a/platform/wasm/package.json
++++ b/platform/wasm/package.json
+@@ -29,9 +29,9 @@
+ 		"super-simple-viewer": "npx http-server -c -1 -b -o examples/super-simple-viewer"
+ 	},
+ 	"devDependencies": {
+-		"@types/node": "latest",
++		"@types/node": "^26.6.12",
+ 		"http-server": "latest",
+-		"terser": "^5.39.2",
+-		"typescript": "^5.8.3"
++		"terser": "^5.51.4",
++		"typescript": "5.8"
+ 	}
+ }
+diff --git a/source/cbz/mucbz.c b/source/cbz/mucbz.c
+index c295f69..e53a797 100644
+--- a/source/cbz/mucbz.c
++++ b/source/cbz/mucbz.c
+@@ -49,6 +49,7 @@ static const char *cbz_ext_list[] = {
+ 	".tif",
+ 	".tiff",
+ 	".wdp",
++	".webp",
+ 	NULL
+ };
+ 
+@@ -64,6 +65,8 @@ typedef struct
+ 	fz_archive *arch;
+ 	int page_count;
+ 	const char **page;
++	/* Yggdrasil: parsed ".ldir" index; doc->page entries point into it. */
++	fz_xml_doc *ldir_xml;
+ } cbz_document;
+ 
+ static inline int cbz_isdigit(int c)
+@@ -128,6 +131,12 @@ cbz_create_page_list(fz_context *ctx, cbz_document *doc)
+ 	for (i = 0; i < count; i++)
+ 	{
+ 		const char *name = fz_list_archive_entry(ctx, arch, i);
++
++		if (name[0]=='.' || strstr(name, "/.") != NULL) {
++		    //skip hidden files
++            continue;
++        }
++
+ 		const char *ext = name ? strrchr(name, '.') : NULL;
+ 		for (k = 0; cbz_ext_list[k]; k++)
+ 		{
+@@ -142,11 +151,93 @@ cbz_create_page_list(fz_context *ctx, cbz_document *doc)
+ 	qsort((char **)doc->page, doc->page_count, sizeof *doc->page, cbz_compare_page_names);
+ }
+ 
++/*
++ * Yggdrasil: a ".ldir" file is not an archive but a small XML index describing a
++ * "folder as book":
++ *
++ *	<container count="N">
++ *	<item path="/path/to/image.jpg" />
++ *	...
++ *	</container>
++ *
++ * The paths are filesystem paths, so cbz_load_page falls back to fz_read_file
++ * for entries that the containing directory archive does not hold.
++ */
++static int
++cbz_stream_is_ldir(fz_context *ctx, fz_stream *stm)
++{
++	unsigned char buf[1024];
++	size_t n, i;
++	int64_t pos;
++	int seen_container = 0;
++
++	if (stm == NULL)
++		return 0;
++
++	pos = fz_tell(ctx, stm);
++	fz_seek(ctx, stm, 0, SEEK_SET);
++	n = fz_read(ctx, stm, buf, sizeof buf);
++	fz_seek(ctx, stm, pos, SEEK_SET);
++
++	for (i = 0; i + 10 <= n; i++)
++	{
++		if (!seen_container && !memcmp(buf + i, "<container", 10))
++			seen_container = 1;
++		else if (seen_container && !memcmp(buf + i, "<item", 5))
++			return 1;
++	}
++
++	return 0;
++}
++
++static void
++cbz_create_page_list_ldir(fz_context *ctx, cbz_document *doc, fz_stream *stm)
++{
++	fz_buffer *buf = NULL;
++	fz_xml *container, *item;
++	int count;
++
++	fz_var(buf);
++
++	fz_seek(ctx, stm, 0, SEEK_SET);
++
++	fz_try(ctx)
++	{
++		buf = fz_read_all(ctx, stm, 0);
++		doc->ldir_xml = fz_parse_xml(ctx, buf, 0);
++	}
++	fz_always(ctx)
++		fz_drop_buffer(ctx, buf);
++	fz_catch(ctx)
++		fz_rethrow(ctx);
++
++	container = fz_xml_find(fz_xml_root(doc->ldir_xml), "container");
++	if (!container)
++		fz_throw(ctx, FZ_ERROR_FORMAT, "cannot find container in ldir");
++
++	count = fz_atoi(fz_xml_att(container, "count"));
++	if (count < 0)
++		count = 0;
++
++	doc->page_count = 0;
++	doc->page = fz_malloc_array(ctx, count, const char *);
++
++	item = fz_xml_find_down(container, "item");
++	while (item && doc->page_count < count)
++	{
++		const char *path = fz_xml_att(item, "path");
++		if (path)
++			doc->page[doc->page_count++] = path;
++		item = fz_xml_find_next(item, "item");
++	}
++}
++
+ static void
+ cbz_drop_document(fz_context *ctx, fz_document *doc_)
+ {
+ 	cbz_document *doc = (cbz_document*)doc_;
+ 	fz_drop_archive(ctx, doc->arch);
++	fz_drop_xml(ctx, doc->ldir_xml);
+ 	fz_free(ctx, (char **)doc->page);
+ }
+ 
+@@ -251,7 +342,10 @@ cbz_load_page(fz_context *ctx, fz_document *doc_, int chapter, int number)
+ 
+ 	fz_try(ctx)
+ 	{
+-		buf = fz_read_archive_entry(ctx, doc->arch, doc->page[number]);
++		if (fz_has_archive_entry(ctx, doc->arch, doc->page[number]))
++			buf = fz_read_archive_entry(ctx, doc->arch, doc->page[number]);
++		else
++			buf = fz_read_file(ctx, doc->page[number]);
+ 		page->image = fz_new_image_from_buffer(ctx, buf);
+ 	}
+ 	fz_always(ctx)
+@@ -288,11 +382,20 @@ cbz_open_document(fz_context *ctx, const fz_document_handler *handler, fz_stream
+ 
+ 	fz_try(ctx)
+ 	{
+-		if (file)
+-			doc->arch = fz_open_archive_with_stream(ctx, file);
+-		else
++		if (file && cbz_stream_is_ldir(ctx, file))
++		{
++			/* Yggdrasil "folder as book": the directory holds the images. */
+ 			doc->arch = fz_keep_archive(ctx, dir);
+-		cbz_create_page_list(ctx, doc);
++			cbz_create_page_list_ldir(ctx, doc, file);
++		}
++		else
++		{
++			if (file)
++				doc->arch = fz_open_archive_with_stream(ctx, file);
++			else
++				doc->arch = fz_keep_archive(ctx, dir);
++			cbz_create_page_list(ctx, doc);
++		}
+ 	}
+ 	fz_catch(ctx)
+ 	{
+@@ -311,6 +414,7 @@ static const char *cbz_extensions[] =
+ 	"cbz",
+ 	"tar",
+ 	"zip",
++	"ldir",
+ 	NULL
+ };
+ 
+@@ -344,6 +448,11 @@ cbz_recognize_doc_content(fz_context *ctx, const fz_document_handler *handler, f
+ 	{
+ 		if (stream == NULL)
+ 			arch = fz_keep_archive(ctx, dir);
++		else if (cbz_stream_is_ldir(ctx, stream))
++		{
++			ret = 100;
++			break;
++		}
+ 		else
+ 		{
+ 			arch = fz_try_open_archive_with_stream(ctx, stream);
+@@ -388,5 +497,6 @@ fz_document_handler cbz_document_handler =
+ 	cbz_open_document,
+ 	cbz_extensions,
+ 	cbz_mimetypes,
+-	cbz_recognize_doc_content
++	cbz_recognize_doc_content,
++	1 /* wants_dir: Yggdrasil ".ldir" reads its images from the containing dir */
+ };
+diff --git a/source/cbz/muimg.c b/source/cbz/muimg.c
+index 69d1f99..219c075 100644
+--- a/source/cbz/muimg.c
++++ b/source/cbz/muimg.c
+@@ -288,6 +288,7 @@ static const char *img_extensions[] =
+ 	"tif",
+ 	"tiff",
+ 	"wdp",
++	"webp",
+ 	NULL
+ };
+ 
+@@ -313,6 +314,7 @@ static const char *img_mimetypes[] =
+ 	"image/x-portable-pixmap",
+ 	"image/x-portable-floatmap",
+ 	"image/x-tiff",
++	"image/webp",
+ 	NULL
+ };
+ 
+diff --git a/source/fitz/context.c b/source/fitz/context.c
+index 9549b55..cf520bd 100644
+--- a/source/fitz/context.c
++++ b/source/fitz/context.c
+@@ -260,6 +260,7 @@ fz_new_context_imp(const fz_alloc_context *alloc, const fz_locks_context *locks,
+ 		return NULL;
+ 	}
+ 	memset(ctx, 0, sizeof *ctx);
++	ctx->image_scale = 2.0f; ctx->is_image_scale = 1; /* Yggdrasil defaults */
+ 
+ 	ctx->user = NULL;
+ 	ctx->alloc = *alloc;
+diff --git a/source/fitz/image-imp.h b/source/fitz/image-imp.h
+index 960ab9b..69689da 100644
+--- a/source/fitz/image-imp.h
++++ b/source/fitz/image-imp.h
+@@ -32,6 +32,7 @@ fz_pixmap *fz_load_gif(fz_context *ctx, const unsigned char *data, size_t size);
+ fz_pixmap *fz_load_bmp(fz_context *ctx, const unsigned char *data, size_t size);
+ fz_pixmap *fz_load_pnm(fz_context *ctx, const unsigned char *data, size_t size);
+ fz_pixmap *fz_load_jbig2(fz_context *ctx, const unsigned char *data, size_t size);
++fz_pixmap *fz_load_webp(fz_context *ctx, const unsigned char *data, size_t size);
+ 
+ void fz_load_jpeg_info(fz_context *ctx, const unsigned char *data, size_t size, int *w, int *h, int *xres, int *yres, fz_colorspace **cspace, uint8_t *orientation);
+ void fz_load_png_info(fz_context *ctx, const unsigned char *data, size_t size, int *w, int *h, int *xres, int *yres, fz_colorspace **cspace);
+@@ -42,7 +43,7 @@ void fz_load_gif_info(fz_context *ctx, const unsigned char *data, size_t size, i
+ void fz_load_bmp_info(fz_context *ctx, const unsigned char *data, size_t size, int *w, int *h, int *xres, int *yres, fz_colorspace **cspace);
+ void fz_load_pnm_info(fz_context *ctx, const unsigned char *data, size_t size, int *w, int *h, int *xres, int *yres, fz_colorspace **cspace);
+ void fz_load_jbig2_info(fz_context *ctx, const unsigned char *data, size_t size, int *w, int *h, int *xres, int *yres, fz_colorspace **cspace);
+-
++void fz_load_webp_info(fz_context *ctx, const unsigned char *data, size_t size, int *w, int *h, int *xres, int *yres,  fz_colorspace **cspace);
+ /*
+  * The defcs parameter is used as a default colorspace if the image doesn't
+  * have one (this is used to apply a colorspace defined in the PDF for the
+diff --git a/source/fitz/image.c b/source/fitz/image.c
+index 3862475..d0bd591 100644
+--- a/source/fitz/image.c
++++ b/source/fitz/image.c
+@@ -888,6 +888,9 @@ compressed_image_get_pixmap(fz_context *ctx, fz_image *image_, fz_irect *subarea
+ 	case FZ_IMAGE_PSD:
+ 		tile = fz_load_psd(ctx, image->buffer->buffer->data, image->buffer->buffer->len);
+ 		break;
++	case FZ_IMAGE_WEBP:
++			tile = fz_load_webp(ctx, image->buffer->buffer->data, image->buffer->buffer->len);
++			break;
+ 	case FZ_IMAGE_JPEG:
+ 		/* Scan JPEG stream and patch missing height values in header */
+ 		{
+@@ -1491,6 +1494,8 @@ fz_recognize_image_format(fz_context *ctx, unsigned char p[8])
+ 		return FZ_IMAGE_JBIG2;
+ 	if (p[0] == '8' && p[1] == 'B' && p[2] == 'P' && p[3] == 'S')
+ 		return FZ_IMAGE_PSD;
++	if (!memcmp(p, "RIFF", 4))
++		return FZ_IMAGE_WEBP;
+ 	return FZ_IMAGE_UNKNOWN;
+ }
+ 
+@@ -1507,7 +1512,7 @@ fz_new_image_from_buffer(fz_context *ctx, fz_buffer *buffer)
+ 	int bpc;
+ 	uint8_t orientation = 0;
+ 
+-	if (len < 8)
++	if (len < 16)
+ 		fz_throw(ctx, FZ_ERROR_FORMAT, "unknown image file format");
+ 
+ 	type = fz_recognize_image_format(ctx, buf);
+@@ -1541,6 +1546,9 @@ fz_new_image_from_buffer(fz_context *ctx, fz_buffer *buffer)
+ 	case FZ_IMAGE_BMP:
+ 		fz_load_bmp_info(ctx, buf, len, &w, &h, &xres, &yres, &cspace);
+ 		break;
++	case FZ_IMAGE_WEBP:
++    		fz_load_webp_info(ctx, buf, len, &w, &h, &xres, &yres, &cspace);
++    		break;
+ 	case FZ_IMAGE_JBIG2:
+ 		fz_load_jbig2_info(ctx, buf, len, &w, &h, &xres, &yres, &cspace);
+ 		bpc = 1;
+diff --git a/source/fitz/unzip.c b/source/fitz/unzip.c
+index c92f766..cc0db8b 100644
+--- a/source/fitz/unzip.c
++++ b/source/fitz/unzip.c
+@@ -539,8 +539,13 @@ static fz_buffer *read_zip_entry(fz_context *ctx, fz_archive *arch, const char *
+ 	fz_var(cbuf);
+ 
+ 	ent = lookup_zip_entry(ctx, zip, name);
+-	if (!ent)
+-		return NULL;
++	if (!ent){
++	    //fz_throw(ctx, FZ_ERROR_GENERIC, "cannot find named zip archive entry");
++	    ubuf = fz_new_buffer(ctx, 1);
++	    ubuf->len = 1;
++		return ubuf;
++		}
++
+ 
+ 	method = read_zip_entry_header(ctx, zip, ent);
+ 	ubuf = fz_new_buffer(ctx, ent->usize + 1); /* +1 because many callers will add a terminating zero */
+diff --git a/source/fitz/xml.c b/source/fitz/xml.c
+index c0783e7..ae9bfe1 100644
+--- a/source/fitz/xml.c
++++ b/source/fitz/xml.c
+@@ -953,11 +953,8 @@ static const char *find_xml_encoding(char *s)
+ 
+ static char *convert_to_utf8(fz_context *ctx, unsigned char *s, size_t n, int *dofree)
+ {
+-	fz_text_decoder dec;
+-	const char *enc;
+ 	const unsigned char *e = s + n;
+ 	char *dst, *d;
+-	int m;
+ 	int c;
+ 
+ 	// limit input size to 256MB to prevent 32-bit integer overflow (and other shenanigans)
+@@ -990,17 +987,17 @@ static char *convert_to_utf8(fz_context *ctx, unsigned char *s, size_t n, int *d
+ 		return dst;
+ 	}
+ 
+-	enc = find_xml_encoding((char*)s);
+-	if (enc)
+-	{
+-		fz_init_text_decoder(ctx, &dec, enc);
+-		// NOTE: use decode_size if memory is more important than speed
+-		m = (int)dec.decode_bound(&dec, s, (int)n);
+-		dst = Memento_label(fz_malloc(ctx, m), "utf8");
+-		dec.decode(&dec, dst, s, (int)n);
+-		*dofree = 1;
+-		return dst;
+-	}
++//	enc = find_xml_encoding((char*)s);
++//	if (enc)
++//	{
++//		fz_init_text_decoder(ctx, &dec, enc);
++//		// NOTE: use decode_size if memory is more important than speed
++//		m = (int)dec.decode_bound(&dec, s, (int)n);
++//		dst = Memento_label(fz_malloc(ctx, m), "utf8");
++//		dec.decode(&dec, dst, s, (int)n);
++//		*dofree = 1;
++//		return dst;
++//	}
+ 
+ 	*dofree = 0;
+ 
+diff --git a/source/html/css-apply.c b/source/html/css-apply.c
+index 1500f8e..1e89b1b 100644
+--- a/source/html/css-apply.c
++++ b/source/html/css-apply.c
+@@ -1373,7 +1373,7 @@ fz_css_strtof(char *s, char **endptr)
+ }
+ 
+ static fz_css_number
+-number_from_value(fz_css_value *value, float initial, int initial_unit)
++number_from_value_in(fz_css_value *value, float initial, int initial_unit, int isFont)
+ {
+ 	char *p;
+ 
+@@ -1391,7 +1391,8 @@ number_from_value(fz_css_value *value, float initial, int initial_unit)
+ 		float x = fz_css_strtof(value->data, &p);
+ 
+ 		if (p[0] == 'e' && p[1] == 'm' && p[2] == 0)
+-			return make_number(x, N_SCALE);
++			return isFont? make_number(x < 0.5 ? 0.5: x, N_SCALE) : make_number(x, N_SCALE);
++
+ 		if (p[0] == 'e' && p[1] == 'x' && p[2] == 0)
+ 			return make_number(x / 2, N_SCALE);
+ 
+@@ -1405,19 +1406,20 @@ number_from_value(fz_css_value *value, float initial, int initial_unit)
+ 			return make_number(x * 12, N_LENGTH);
+ 
+ 		if (p[0] == 'p' && p[1] == 't' && p[2] == 0)
+-			return make_number(x, N_LENGTH);
++            return isFont ? make_number(x / 12 < 1 ? 1 : x / 12, N_SCALE)
++                          : make_number( x / 20, N_SCALE);
++
+ 		if (p[0] == 'p' && p[1] == 'x' && p[2] == 0)
+-			return make_number(x, N_LENGTH);
++			return isFont? make_number(x / 25 < 1 ? 1 : x / 25, N_SCALE): make_number(x, N_LENGTH);
+ 
+-		/* FIXME: 'rem' should be 'em' of root element. This is a bad approximation. */
+ 		if (p[0] == 'r' && p[1] == 'e' && p[2] == 'm' && p[3] == 0)
+-			return make_number(x * 16, N_LENGTH);
++			return isFont? make_number(x <1.0 ? 1: x, N_SCALE) : make_number(x, N_SCALE);
++
+ 
+-		/* FIXME: 'ch' should be width of '0' character. This is an approximation. */
+ 		if (p[0] == 'c' && p[1] == 'h' && p[2] == 0)
+ 			return make_number(x / 2, N_LENGTH);
+ 
+-		return make_number(x, N_LENGTH);
++		return make_number(x, N_SCALE);
+ 	}
+ 
+ 	if (value->type == CSS_KEYWORD)
+@@ -1429,6 +1431,16 @@ number_from_value(fz_css_value *value, float initial, int initial_unit)
+ 	return make_number(initial, initial_unit);
+ }
+ 
++
++static fz_css_number
++number_from_value(fz_css_value *value, float initial, int initial_unit){
++    return number_from_value_in(value, initial, initial_unit, 0);
++}
++static fz_css_number
++number_from_value_font(fz_css_value *value, float initial, int initial_unit){
++    return number_from_value_in(value, initial, initial_unit, 1);
++}
++
+ static fz_css_number
+ number_from_property(fz_css_match *match, int property, float initial, int initial_unit)
+ {
+@@ -1488,7 +1500,7 @@ border_style_from_property(fz_css_match *match, int property)
+ 		if (!strcmp(value->data, "none")) return BS_NONE;
+ 		else if (!strcmp(value->data, "hidden")) return BS_NONE;
+ 		else if (!strcmp(value->data, "solid")) return BS_SOLID;
+-		else if (!strcmp(value->data, "dotted")) return BS_DOTTED;
++		else if (!strcmp(value->data, "dotted")) return BS_SOLID;
+ 		else if (!strcmp(value->data, "dashed")) return BS_DASHED;
+ 		else if (!strcmp(value->data, "double")) return BS_DOUBLE;
+ 		else if (!strcmp(value->data, "groove")) return BS_GROOVE;
+@@ -1893,27 +1905,40 @@ fz_apply_css_style(fz_context *ctx, fz_html_font_set *set, fz_css_style *style,
+ 	if (value)
+ 	{
+ 		/* absolute-size */
+-		if (!strcmp(value->data, "xx-large")) style->font_size = make_number(1.73f, N_SCALE);
+-		else if (!strcmp(value->data, "x-large")) style->font_size = make_number(1.44f, N_SCALE);
++		if (!strcmp(value->data, "xx-large")) style->font_size = make_number(1.7f, N_SCALE);
++		else if (!strcmp(value->data, "x-large")) style->font_size = make_number(1.4f, N_SCALE);
++		else if (!strcmp(value->data, "xxx-large")) style->font_size = make_number(2.0f, N_SCALE);
+ 		else if (!strcmp(value->data, "large")) style->font_size = make_number(1.2f, N_SCALE);
+ 		else if (!strcmp(value->data, "medium")) style->font_size = make_number(1.0f, N_SCALE);
+-		else if (!strcmp(value->data, "small")) style->font_size = make_number(0.83f, N_SCALE);
+-		else if (!strcmp(value->data, "x-small")) style->font_size = make_number(0.69f, N_SCALE);
+-		else if (!strcmp(value->data, "xx-small")) style->font_size = make_number(0.69f, N_SCALE);
++		else if (!strcmp(value->data, "normal")) style->font_size = make_number(1.0f, N_SCALE);
++		else if (!strcmp(value->data, "small")) style->font_size = make_number(0.8f, N_SCALE);
++		else if (!strcmp(value->data, "x-small")) style->font_size = make_number(0.6f, N_SCALE);
++		else if (!strcmp(value->data, "xx-small")) style->font_size = make_number(0.5f, N_SCALE);
+ 		/* relative-size */
+ 		else if (!strcmp(value->data, "larger")) style->font_size = make_number(1.2f, N_SCALE);
+ 		else if (!strcmp(value->data, "smaller")) style->font_size = make_number(1/1.2f, N_SCALE);
+-		/* percentage */
+-		else if (value->type == CSS_PERCENT) style->font_size = number_from_value(value, 12, N_LENGTH);
+-		/* length */
+-		else if (value->type == CSS_LENGTH) style->font_size = number_from_value(value, 12, N_LENGTH);
+-		/* default to 1em */
+-		else style->font_size = make_number(1, N_SCALE);
++    	else if (!strcmp(value->data, "inherit")) style->font_size = make_number(1.0f, N_SCALE);
++    	else if (!strcmp(value->data, "initial")) style->font_size = make_number(1.0f, N_SCALE);
++    	else if (!strcmp(value->data, "unset")) style->font_size = make_number(1.0f, N_SCALE);
++    	else if (!strcmp(value->data, "revert")) style->font_size = make_number(1.0f, N_SCALE);
++    	else if (!strcmp(value->data, "revert-layer")) style->font_size = make_number(1.0f, N_SCALE);
++    	else if (!strcmp(value->data, "math")) style->font_size = make_number(1.0f, N_SCALE);
++		else
++        		{
++        			if (value->type == CSS_PERCENT){
++        				style->font_size = make_number(fz_css_strtof(value->data, NULL)/100, N_SCALE);
++        			}else{
++        				//style->font_size = number_from_value(value, 12, N_LENGTH);
++ 						style->font_size = number_from_value_font(value, 12, N_LENGTH);
++
++
++        			}
++        		}
+ 	}
+ 	else
+-	{
+-		style->font_size = make_number(1, N_SCALE);
+-	}
++    {
++        style->font_size = make_number(1, N_SCALE);
++    }
+ 
+ 	value = value_from_property(match, PRO_LIST_STYLE_TYPE);
+ 	if (value)
+@@ -1956,8 +1981,11 @@ fz_apply_css_style(fz_context *ctx, fz_html_font_set *set, fz_css_style *style,
+ 	style->text_indent = number_from_property(match, PRO_TEXT_INDENT, 0, N_LENGTH);
+ 	style->text_stroke_width = number_from_property(match, PRO_TEXT_STROKE_WIDTH, 0, N_LENGTH);
+ 
+-	style->width = number_from_property(match, PRO_WIDTH, 0, N_AUTO);
+-	style->height = number_from_property(match, PRO_HEIGHT, 0, N_AUTO);
++    if(ctx->is_image_scale == 0) {
++      style->width = number_from_property(match, PRO_WIDTH, 0, N_AUTO);
++      style->height = number_from_property(match, PRO_HEIGHT, 0, N_AUTO);
++    }
++
+ 
+ 	value = value_from_property(match, PRO_DIRECTION);
+ 	if (value)
+@@ -2031,6 +2059,17 @@ fz_apply_css_style(fz_context *ctx, fz_html_font_set *set, fz_css_style *style,
+ 		if (!style->font)
+ 			style->font = fz_load_html_font(ctx, set, "serif", is_bold, is_italic, style->small_caps);
+ 	}
++
++
++    style->padding[1].value = style->padding[1].value / 2;
++    style->padding[3].value = style->padding[3].value / 2;
++
++    style->margin[1].value = style->margin[1].value / 2;
++    style->margin[3].value =  style->margin[3].value / 2;
++
++
++    if (style->line_height.value < 0) style->line_height.value = 1.2f;
++
+ }
+ 
+ const char *
+diff --git a/source/html/epub-doc.c b/source/html/epub-doc.c
+index 4bf1144..e87de4f 100644
+--- a/source/html/epub-doc.c
++++ b/source/html/epub-doc.c
+@@ -783,8 +783,11 @@ epub_parse_ncx(fz_context *ctx, epub_document *doc, const char *path)
+ 		fz_drop_buffer(ctx, buf);
+ 		fz_drop_xml(ctx, ncx);
+ 	}
+-	fz_catch(ctx)
+-		fz_rethrow(ctx);
++	fz_catch(ctx){
++		//no crash if nav not valid
++		//fz_rethrow(ctx);
++	}
++
+ }
+ 
+ static fz_outline *
+@@ -946,7 +949,7 @@ epub_parse_header(fz_context *ctx, epub_document *doc)
+ {
+ 	fz_archive *zip = doc->zip;
+ 	fz_buffer *buf = NULL;
+-	fz_xml_doc *encryption_xml = NULL;
++	//fz_xml_doc *encryption_xml = NULL;
+ 	fz_xml_doc *container_xml = NULL;
+ 	fz_xml_doc *content_opf = NULL;
+ 	fz_xml *container, *rootfiles, *rootfile;
+@@ -955,50 +958,24 @@ epub_parse_header(fz_context *ctx, epub_document *doc)
+ 	const char *full_path;
+ 	const char *version;
+ 	char ncx[2048], s[2048];
+-	char *prefixed_full_path = NULL;
+-	size_t prefix_len;
++	//char *prefixed_full_path = NULL;
+ 	int i;
+ 
+ 	fz_var(buf);
+-	fz_var(encryption_xml);
++	//fz_var(encryption_xml);
+ 	fz_var(container_xml);
+ 	fz_var(content_opf);
+-	fz_var(prefixed_full_path);
++	//fz_var(prefixed_full_path);
+ 
+ 	fz_try(ctx)
+ 	{
+-		/* parse META-INF/encryption.xml to figure out which entries are encrypted */
+-
+ 		/* parse META-INF/container.xml to find OPF */
+-		/* Reuse base_uri to read the prefix. */
+-		buf = read_container_and_prefix(ctx, zip, base_uri, sizeof(base_uri));
++
++		buf = fz_read_archive_entry(ctx, zip, "META-INF/container.xml");
+ 		container_xml = fz_parse_xml(ctx, buf, 0);
+ 		fz_drop_buffer(ctx, buf);
+ 		buf = NULL;
+ 
+-		/* Some epub files can be prefixed by a directory name. This (normally
+-		 * empty!) will be in base_uri. */
+-		prefix_len = strlen(base_uri);
+-		{
+-			/* Further abuse base_uri to hold a temporary name. */
+-			const size_t z0 = sizeof("META-INF/encryption.xml")-1;
+-			if (sizeof(base_uri) <= prefix_len + z0)
+-				fz_throw(ctx, FZ_ERROR_FORMAT, "Prefix too long in epub");
+-			strcpy(base_uri + prefix_len, "META-INF/encryption.xml");
+-			if (fz_has_archive_entry(ctx, zip, base_uri))
+-			{
+-				fz_warn(ctx, "EPUB may be locked by DRM");
+-
+-				buf = fz_read_archive_entry(ctx, zip, base_uri);
+-				encryption_xml = fz_parse_xml(ctx, buf, 0);
+-				fz_drop_buffer(ctx, buf);
+-				buf = NULL;
+-
+-				epub_parse_encryption(ctx, doc, fz_xml_find(fz_xml_root(encryption_xml), "encryption"));
+-				zip = doc->zip;
+-			}
+-		}
+-
+ 		container = fz_xml_find(fz_xml_root(container_xml), "container");
+ 		rootfiles = fz_xml_find_down(container, "rootfiles");
+ 		rootfile = fz_xml_find_down(rootfiles, "rootfile");
+@@ -1006,15 +983,11 @@ epub_parse_header(fz_context *ctx, epub_document *doc)
+ 		if (!full_path)
+ 			fz_throw(ctx, FZ_ERROR_FORMAT, "cannot find root file in EPUB");
+ 
+-		fz_dirname(base_uri+prefix_len, full_path, sizeof(base_uri) - prefix_len);
+-
+-		prefixed_full_path = fz_malloc(ctx, strlen(full_path) + prefix_len + 1);
+-		memcpy(prefixed_full_path, base_uri, prefix_len);
+-		strcpy(prefixed_full_path + prefix_len, full_path);
++		fz_dirname(base_uri, full_path, sizeof base_uri);
+ 
+ 		/* parse OPF to find NCX and spine */
+ 
+-		buf = fz_read_archive_entry(ctx, zip, prefixed_full_path);
++		buf = fz_read_archive_entry(ctx, zip, full_path);
+ 		content_opf = fz_parse_xml(ctx, buf, 0);
+ 		fz_drop_buffer(ctx, buf);
+ 		buf = NULL;
+@@ -1083,9 +1056,9 @@ epub_parse_header(fz_context *ctx, epub_document *doc)
+ 	{
+ 		fz_drop_xml(ctx, content_opf);
+ 		fz_drop_xml(ctx, container_xml);
+-		fz_drop_xml(ctx, encryption_xml);
++		//fz_drop_xml(ctx, encryption_xml);
+ 		fz_drop_buffer(ctx, buf);
+-		fz_free(ctx, prefixed_full_path);
++		//fz_free(ctx, prefixed_full_path);
+ 	}
+ 	fz_catch(ctx)
+ 		fz_rethrow(ctx);
+diff --git a/source/html/html-layout.c b/source/html/html-layout.c
+index 409e9b4..83e2b94 100644
+--- a/source/html/html-layout.c
++++ b/source/html/html-layout.c
+@@ -942,16 +942,25 @@ static void layout_flow(fz_context *ctx, layout_data *ld, fz_html_box *box, fz_h
+ 			/* NOTE: We ignore the image DPI here, since most images in EPUB files have bogus values. */
+ 			node->w = node->content.image->w * 72.0f / 96.0f;
+ 			node->h = node->content.image->h * 72.0f / 96.0f;
+-			aspect = node->h ? node->w / node->h : 0;
+ 
+-			if (node->box->style->width.unit != N_AUTO)
+-				node->w = fz_from_css_number(node->box->style->width, top->s.layout.em, max_w, node->w);
+-			if (node->box->style->height.unit != N_AUTO)
+-				node->h = fz_from_css_number(node->box->style->height, top->s.layout.em, max_h, node->h);
+-			if (node->box->style->width.unit == N_AUTO && node->box->style->height.unit != N_AUTO)
+-				node->w = node->h * aspect;
+-			if (node->box->style->width.unit != N_AUTO && node->box->style->height.unit == N_AUTO)
+-				node->h = (aspect == 0) ? 0 : (node->w / aspect);
++			if (ctx->is_image_scale == 1)
++			{
++				node->w = node->w * ctx->image_scale;
++				node->h = node->h * ctx->image_scale;
++			}
++			else
++			{
++				aspect = node->h ? node->w / node->h : 0;
++
++				if (node->box->style->width.unit != N_AUTO)
++					node->w = fz_from_css_number(node->box->style->width, top->s.layout.em, max_w, node->w);
++				if (node->box->style->height.unit != N_AUTO)
++					node->h = fz_from_css_number(node->box->style->height, top->s.layout.em, max_h, node->h);
++				if (node->box->style->width.unit == N_AUTO && node->box->style->height.unit != N_AUTO)
++					node->w = node->h * aspect;
++				if (node->box->style->width.unit != N_AUTO && node->box->style->height.unit == N_AUTO)
++					node->h = (aspect == 0) ? 0 : (node->w / aspect);
++			}
+ 
+ 			/* Shrink image to fit on one page if needed */
+ 			if (max_w > 0 && node->w > max_w)
+@@ -3281,6 +3290,9 @@ fz_layout_html(fz_context *ctx, fz_html *html, float w, float h, float em)
+ #endif
+ }
+ 
++/* Yggdrasil: text-decoration rules are drawn thicker than the mupdf default. */
++#define YGGDRASIL_DECORATION_LINEWIDTH 3
++
+ /* === DRAW === */
+ 
+ static void draw_rect(fz_context *ctx, fz_device *dev, fz_matrix ctm, float page_top, fz_css_color color, float x0, float y0, float x1, float y1);
+@@ -3413,7 +3425,10 @@ static int draw_flow_box(fz_context *ctx, fz_html_box *box, float page_top, floa
+ 				if (line)
+ 				{
+ 					if (line_ss == NULL)
++					{
+ 						line_ss = fz_new_stroke_state(ctx);
++						line_ss->linewidth = YGGDRASIL_DECORATION_LINEWIDTH;
++					}
+ 				}
+ 
+ 				if (	/* If we've changed whether we're filling... */
+@@ -3466,17 +3481,20 @@ static int draw_flow_box(fz_context *ctx, fz_html_box *box, float page_top, floa
+ 					{
+ 						line = fz_new_path(ctx);
+ 						if (line_ss == NULL)
++						{
+ 							line_ss = fz_new_stroke_state(ctx);
++							line_ss->linewidth = YGGDRASIL_DECORATION_LINEWIDTH;
++						}
+ 					}
+ 					if (style->text_decoration & TD_UNDERLINE)
+ 					{
+-						fz_moveto(ctx, line, node->x, node->y + 1.5f - page_top);
+-						fz_lineto(ctx, line, node->x + node->w, node->y + 1.5f - page_top);
++						fz_moveto(ctx, line, node->x, node->y + 6.0f - page_top);
++						fz_lineto(ctx, line, node->x + node->w, node->y + 6.0f - page_top);
+ 					}
+ 					if (style->text_decoration & TD_LINE_THROUGH)
+ 					{
+-						fz_moveto(ctx, line, node->x, node->y - em * 0.3f - page_top);
+-						fz_lineto(ctx, line, node->x + node->w, node->y - em * 0.3f - page_top);
++						fz_moveto(ctx, line, node->x, node->y - em * 0.25f - page_top);
++						fz_lineto(ctx, line, node->x + node->w, node->y - em * 0.25f - page_top);
+ 					}
+ 				}
+ 
+diff --git a/source/html/html-parse.c b/source/html/html-parse.c
+index 4adc450..21b2bd9 100644
+--- a/source/html/html-parse.c
++++ b/source/html/html-parse.c
+@@ -705,11 +705,11 @@ static fz_image *load_html_image(fz_context *ctx, fz_archive *zip, const char *b
+ 			fz_cleanname(path);
+ 			buf = fz_read_archive_entry(ctx, zip, path);
+ 		}
+-#if FZ_ENABLE_SVG
++
+ 		if (strstr(src, ".svg"))
+ 			img = fz_new_image_from_svg(ctx, buf, base_uri, zip);
+ 		else
+-#endif
++
+ 			img = fz_new_image_from_buffer(ctx, buf);
+ 	}
+ 	fz_always(ctx)
+@@ -727,7 +727,7 @@ static fz_image *load_svg_image(fz_context *ctx, fz_archive *zip, const char *ba
+ 	fz_xml_doc *xmldoc, fz_xml *node)
+ {
+ 	fz_image *img = NULL;
+-#if FZ_ENABLE_SVG
++
+ 	fz_try(ctx)
+ 		img = fz_new_image_from_svg_xml(ctx, xmldoc, node, base_uri, zip);
+ 	fz_catch(ctx)
+@@ -735,7 +735,7 @@ static fz_image *load_svg_image(fz_context *ctx, fz_archive *zip, const char *ba
+ 		fz_ignore_error(ctx);
+ 		fz_warn(ctx, "html: cannot load embedded svg document");
+ 	}
+-#endif
++
+ 	return img;
+ }
+ 
+@@ -750,8 +750,8 @@ static void generate_image(fz_context *ctx, fz_html_box *box, fz_image *img, str
+ 
+ 	if (!img)
+ 	{
+-		const char *alt = "[image]";
+-		add_flow_word(ctx, pool, flow, box, alt, alt + 7, 0);
++		//const char *alt = "[image]";
++		//add_flow_word(ctx, pool, flow, box, alt, alt + 7, 0);
+ 	}
+ 	else
+ 	{
+@@ -759,7 +759,7 @@ static void generate_image(fz_context *ctx, fz_html_box *box, fz_image *img, str
+ 		{
+ 			add_flow_sbreak(ctx, pool, flow, box);
+ 			add_flow_image(ctx, pool, flow, box, img);
+-			add_flow_sbreak(ctx, pool, flow, box);
++			//add_flow_sbreak(ctx, pool, flow, box);
+ 		}
+ 		fz_always(ctx)
+ 		{
+@@ -1336,7 +1336,19 @@ static void gen2_image_common(fz_context *ctx, struct genstate *g, fz_html_box *
+ 
+ static void gen2_image_html(fz_context *ctx, struct genstate *g, fz_html_box *root_box, fz_xml *node, int display, fz_css_style *style)
+ {
+-	const char *src = fz_xml_att(node, "src");
++
++   if (display == DIS_NONE)
++		return;
++
++	char *src = fz_xml_att(node, "src");
++
++	if(!src){
++	    src = fz_xml_att(node, "href");
++	 }
++	 if(!src){
++     	 src = fz_xml_att(node, "l:href");
++     }
++
+ 	if (src)
+ 	{
+ 		fz_css_style local_style = *style;
+@@ -1370,6 +1382,10 @@ static void gen2_image_fb2(fz_context *ctx, struct genstate *g, fz_html_box *roo
+ 	{
+ 		fz_image *img = fz_tree_lookup(ctx, g->images, src+1);
+ 		gen2_image_common(ctx, g, root_box, node, fz_keep_image(ctx, img), display, style);
++	}else{
++	        fz_css_style local_style = *style;
++	        fz_image *img = load_html_image(ctx, g->zip, g->base_uri, src);
++    		gen2_image_common(ctx, g, root_box, node, img, display, &local_style);
+ 	}
+ }
+ 
+@@ -1601,8 +1617,9 @@ static void gen2_children(fz_context *ctx, struct genstate *g, fz_html_box *root
+ 			{
+ 				gen2_image_html(ctx, g, root_box, node, display, &style);
+ 			}
+-			else if (g->is_fb2 && tag[0]=='i' && tag[1]=='m' && tag[2]=='a' && tag[3]=='g' && tag[4]=='e' && tag[5]==0)
++			else if (tag[0]=='i' && tag[1]=='m' && tag[2]=='a' && tag[3]=='g' && tag[4]=='e' && tag[5]==0)
+ 			{
++				gen2_image_html(ctx, g, root_box, node, display, &style);
+ 				gen2_image_fb2(ctx, g, root_box, node, display, &style);
+ 			}
+ 			else if (tag[0]=='s' && tag[1]=='v' && tag[2]=='g' && tag[3]==0)
+@@ -2151,7 +2168,14 @@ xml_to_boxes(fz_context *ctx,
+ 		memset(metadata, 0, sizeof(*metadata));
+ 
+ 	root = fz_xml_root(g.xml);
+-	g.css = fz_new_css(ctx);
++
++	fz_try(ctx)
++		g.css = fz_new_css(ctx);
++	fz_catch(ctx)
++	{
++		fz_drop_xml(ctx, g.xml);
++		fz_rethrow(ctx);
++	}
+ 
+ #ifndef NDEBUG
+ 	if (fz_atoi(getenv("FZ_DEBUG_XML")))
+@@ -2160,20 +2184,21 @@ xml_to_boxes(fz_context *ctx,
+ 
+ 	fz_try(ctx)
+ 	{
+-		if (flavor == FZ_HTML_FLAVOR_FICTIONBOOK2 && fz_xml_find(fz_xml_root(xml), "FictionBook"))
++		if (fz_xml_find(fz_xml_root(xml), "FictionBook"))
+ 		{
+ 			g.is_fb2 = 1;
+-			fz_parse_css(ctx, g.css, fb2_default_css, "<default:fb2>");
+-			if (publisher_css)
+-				fb2_load_css(ctx, g.set, g.zip, g.base_uri, g.css, root);
++
++			//fz_parse_css(ctx, g.css, fb2_default_css, "<default:fb2>");
++			//if (publisher_css)
++			//	fb2_load_css(ctx, g.set, g.zip, g.base_uri, g.css, root);
+ 			g.images = load_fb2_images(ctx, root);
+ 		}
+ 		else
+ 		{
+ 			g.is_fb2 = 0;
+-			fz_parse_css(ctx, g.css, html_default_css, "<default:html>");
+-			if (flavor == FZ_HTML_FLAVOR_MOBI)
+-				fz_parse_css(ctx, g.css, mobi_default_css, "<default:mobi>");
++			//fz_parse_css(ctx, g.css, html_default_css, "<default:html>");
++			//if (flavor == FZ_HTML_FLAVOR_MOBI)
++			//	fz_parse_css(ctx, g.css, mobi_default_css, "<default:mobi>");
+ 			/* Our markdown overrides count as the publisher_css for md files. */
+ 			if (flavor == FZ_HTML_FLAVOR_MARKDOWN && publisher_css)
+ 				fz_parse_css(ctx, g.css, markdown_publisher_css, "<default:markdown>");
+@@ -2183,9 +2208,10 @@ xml_to_boxes(fz_context *ctx,
+ 
+ 		if (user_css)
+ 		{
+-			fz_parse_css(ctx, g.css, user_css, "<user>");
+-			fz_add_css_font_faces(ctx, g.set, g.zip, ".", g.css, 0);
++
+ 		}
++		fz_parse_css(ctx, g.css, user_css, "<user>");
++		fz_add_css_font_faces(ctx, g.set, g.zip, ".", g.css, 0);
+ 	}
+ 	fz_catch(ctx)
+ 	{
+diff --git a/thirdparty/openjpeg b/thirdparty/openjpeg
+--- a/thirdparty/openjpeg
++++ b/thirdparty/openjpeg
+@@ -1 +1 @@
+-Subproject commit 957029eb875eee1118743f200cb86da9d8289de2
++Subproject commit 957029eb875eee1118743f200cb86da9d8289de2-dirty

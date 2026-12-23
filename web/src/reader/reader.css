@@ -1,0 +1,99 @@
+/* The open book. The room of the bars stays theirs when they are hidden, so the text never moves. */
+.reader { --head: calc(60px + env(safe-area-inset-top)); --foot: calc(60px + env(safe-area-inset-bottom)); position: fixed; inset: 0; display: flex; flex-direction: column; overflow: clip; color: var(--ink); }
+@media (max-height: 500px) { .reader { --head: 48px; --foot: 48px; } } /* a phone held sideways */
+.reader-head, .reader-foot { position: relative; z-index: 2; flex: none; background: var(--surf); transition: opacity .15s, visibility .15s; }
+.reader[data-bars="hidden"] :is(.reader-head, .reader-foot) { visibility: hidden; opacity: 0; }
+
+.reader-head { height: var(--head); display: flex; align-items: center; gap: 8px; padding: env(safe-area-inset-top) max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left)); border-bottom: 1px solid var(--line); }
+.reader-title { flex: 1; min-width: 0; }
+.reader-title h1, .reader-title p { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.reader-title h1 { font-size: 15px; font-weight: 600; line-height: 1.35; }
+.reader-title p { font-size: 13px; color: var(--muted); }
+.reader-tools { flex: none; display: flex; gap: 4px; }
+.narrow-only { display: none; }
+#reader-more { position: fixed; inset: calc(var(--head) + 4px) 8px auto auto; margin: 0; padding: 6px; border: 1px solid var(--line2); border-radius: 14px; background: var(--bg); color: var(--ink); box-shadow: var(--shadow); }
+#reader-more:popover-open { display: flex; flex-direction: column; }
+#reader-more .btn { justify-content: flex-start; color: var(--ink); font-weight: 500; }
+
+.reader-row { flex: 1; min-height: 0; display: flex; }
+@media (min-width: 761px) { .reader-row > .panel { position: relative; z-index: 1; } }
+.stage { position: relative; flex: 1; min-width: 0; overflow: clip; }
+.stage[data-laying] :is(.track, .pile), .paged[data-late] .track { opacity: .45; transition: opacity .2s .35s; }
+
+.paged { position: absolute; inset: 0; overflow: clip; touch-action: pinch-zoom; user-select: none; -webkit-user-select: none; cursor: default; }
+.paged[data-zoomed] { touch-action: auto; }
+.track { position: absolute; inset: 0; }
+.spread { position: absolute; top: 0; width: 100%; height: 100%; display: flex; }
+.slot { position: relative; flex: none; }
+.folio { position: absolute; left: 0; right: 0; top: calc(100% + 14px); text-align: center; font: 500 11px/16px var(--mono); color: var(--muted); }
+.scroller { position: absolute; inset: 0; overflow: hidden auto; overflow-anchor: none; overscroll-behavior: contain; }
+.pile { position: relative; margin: calc(var(--head) + 20px) 0 calc(var(--foot) + 20px); }
+.reader[data-scroll] .stage { margin: calc(-1 * var(--head)) 0 calc(-1 * var(--foot)); }
+
+/* One page. Fills are multiplied into light paper, so the letters keep their black; on dark paper they lie thinly over it. */
+.sheet { position: relative; isolation: isolate; }
+.sheet[data-printed] { box-shadow: 0 0 0 1px var(--line); }
+.sheet canvas { display: block; width: 100%; height: 100%; }
+.sheet svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.sheet-broken { padding: 40% 16px 0; text-align: center; color: var(--muted); }
+.fills { mix-blend-mode: multiply; shape-rendering: crispEdges; }
+.fill-mark { fill-opacity: .5; }
+.fill-quote { fill-opacity: .32; }
+.sheet .bars { overflow: visible; fill-opacity: .8; }
+.fill-find { fill: var(--find); }
+.fill-find[data-chosen] { fill: #FFC94D; }
+.fills[data-dark] { mix-blend-mode: normal; }
+.fills[data-dark] .fill-mark { fill-opacity: .3; }
+.fills[data-dark] .fill-quote { fill-opacity: .26; }
+.fills[data-dark] .fill-find { fill: #F5D547; fill-opacity: .28; }
+.fills[data-dark] .fill-find[data-chosen] { fill-opacity: .45; }
+.line-chosen { fill: none; stroke: var(--acc); stroke-width: 2; }
+.mark, .link { position: absolute; padding: 0; border: 0; background: transparent; }
+.mark { inset: 0; pointer-events: none; }
+.mark span { position: absolute; pointer-events: auto; cursor: pointer; }
+.mark:focus-visible { outline: 0; }
+.mark:focus-visible span { outline: 2px solid var(--acc); outline-offset: 1px; }
+.link { cursor: pointer; border-radius: 3px; }
+.link::after { content: ""; position: absolute; inset: -6px -4px; }
+.link:hover { background: color-mix(in srgb, var(--acc) 14%, transparent); }
+
+.way-back { position: absolute; z-index: 1; left: max(16px, env(safe-area-inset-left)); bottom: 0; display: flex; border-radius: 12px; background: var(--toast); color: var(--toast-ink); box-shadow: var(--shadow); }
+.reader[data-scroll] .way-back { bottom: calc(var(--foot) + 12px); }
+.app:has(.reader) .toasts { bottom: calc(8px + env(safe-area-inset-bottom)); } /* over the bar, not over the last lines */
+.way-back .btn, .way-back .icon-btn { color: inherit; }
+.way-back .btn { padding: 0 6px 0 14px; }
+.way-back :is(.btn, .icon-btn):hover { background: rgb(128 128 128 / .3); }
+
+.reader-foot { height: var(--foot); display: flex; align-items: center; gap: 16px; padding: 0 max(20px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(20px, env(safe-area-inset-left)); border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+.foot-page, .foot-count { flex: none; font: 500 12px/1 var(--mono); }
+.foot-left { flex: none; }
+.reader-foot input { flex: 1; min-width: 0; height: 44px; margin: 0; accent-color: var(--acc); cursor: pointer; }
+.drag { position: absolute; left: 50%; bottom: calc(100% + 12px); max-width: calc(100vw - 32px); display: flex; align-items: baseline; gap: 10px; padding: 10px 16px; border-radius: 12px; background: var(--toast); color: var(--toast-ink); box-shadow: var(--shadow); transform: translateX(-50%); white-space: nowrap; }
+.drag b { font: 500 15px var(--mono); }
+.drag span { overflow: hidden; text-overflow: ellipsis; }
+
+/* Until there is a page. It comes a moment later, so a book that opens at once does not flash. */
+.notice { position: absolute; inset: 0; margin: auto; width: min(420px, 100% - 48px); height: fit-content; max-height: 100%; overflow-y: auto; padding: 8px; display: flex; flex-direction: column; gap: 14px; }
+.notice :is(h1, h2) { font-size: 20px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+.notice p { color: var(--ink2); overflow-wrap: anywhere; }
+.notice .notice-detail { font: 400 13px/1.5 var(--mono); color: var(--muted); }
+.notice-calm { align-items: center; text-align: center; animation: appear .2s .25s both; }
+.notice-calm .bar { width: 100%; }
+.notice-cover { width: 96px; }
+.notice-wrong { color: var(--danger) !important; }
+.notice-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.notice-page { position: fixed; }
+@keyframes appear { from { opacity: 0; } }
+
+@media (max-height: 520px) { .way-back :is(.btn, .icon-btn) { height: 32px; min-height: 0; } } /* the room below the last line */
+@media (max-width: 760px) {
+	.reader-head { padding-left: max(8px, env(safe-area-inset-left)); padding-right: max(8px, env(safe-area-inset-right)); gap: 4px; }
+	.reader-tools { gap: 0; }
+	.wide-only { display: none; }
+	.narrow-only { display: inline-flex; }
+	.reader-foot { display: grid; grid-template-columns: auto 1fr; align-content: center; gap: 0 12px; padding-left: 16px; padding-right: 16px; }
+	.reader-foot input { grid-column: 1 / -1; margin: -6px 0; }
+	.foot-page { display: none; }
+	.foot-count { line-height: 18px; }
+	.foot-left { grid-column: 2; text-align: right; font-size: 12px; line-height: 18px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}

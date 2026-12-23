@@ -1,0 +1,33 @@
+{
+	"name": "yggdrasil-web",
+	"private": true,
+	"version": "0.1.0",
+	"type": "module",
+	"license": "AGPL-3.0-or-later",
+	"scripts": {
+		"dev": "vite",
+		"build": "tsc --noEmit && vite build",
+		"check": "tsc --noEmit",
+		"test": "vitest run",
+		"core": "node scripts/core.mjs"
+	},
+	"dependencies": {
+		"@fontsource-variable/instrument-sans": "^5.3.1",
+		"@fontsource-variable/jetbrains-mono": "^5.3.1",
+		"@fontsource-variable/literata": "^5.3.1",
+		"@fontsource/be-vietnam-pro": "^5.3.1",
+		"lucide-react": "^1.95.0",
+		"react": "^19.3.1",
+		"react-dom": "^19.3.1"
+	},
+	"devDependencies": {
+		"@types/node": "^26.6.12",
+		"@types/react": "^19.3.4",
+		"@types/react-dom": "^19.3.0",
+		"@vitejs/plugin-react": "^6.4.0",
+		"fake-indexeddb": "^6.2.9",
+		"typescript": "^7.1.2",
+		"vite": "^8.4.5",
+		"vitest": "^5.1.2"
+	}
+}
