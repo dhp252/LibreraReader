@@ -721,6 +721,24 @@ test("what was made while the clock ran ahead is dated now when it is sent", asy
 	expect([server.json(PLACES)["Emma.epub"], data.get().waiting, place().p]).toEqual([{ p: 0.9, t: theirs + 1, dv: "Web" }, [], 0.9])
 })
 
+test("a place of a clock that ran ahead keeps the date it was first sent with, as the answer may be lost", async () => {
+	await writing()
+	const mend = clock(7)
+	await data.savePlace("Emma.epub", { p: 0.7, pt: "" })
+	mend()
+	once("lost")
+	await data.send()
+	const sent = server.json(PLACES)["Emma.epub"], phones = { p: 0.8, t: sent.t + 1, dv: "Pixel 8" }
+	expect([sent.p, right(sent.t), data.get().waiting]).toMatchObject([0.7, true, [{ kind: "place" }]])
+	// it came through, and the phone reads on from there
+	server.put(PLACES, { "Emma.epub": phones })
+	await new Promise(done => setTimeout(done, 5))
+	await data.send()
+	expect([server.json(PLACES)["Emma.epub"], data.get().waiting]).toEqual([phones, []])
+	await data.sync()
+	expect(place().p).toBe(0.8)
+})
+
 test("where the server says that this clock is wrong, the right time is written down", async () => {
 	for (const hours of [-48, 7]) {
 		await fresh()

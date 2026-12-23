@@ -542,9 +542,11 @@ export class Writer {
 	#moves(dav: Dav, at: number, path: string, places: [string, Own][]) {
 		const mine = places.map(([name, { due: _, ...place }]) => ({ name, key: name.slice(name.indexOf("/") + 1), place }))
 		return this.#merge(dav, at, path, theirs => withPlaces(theirs, new Map(mine.map(({ key, place }) => [key, place]))), (s, now, theirs) => {
-			if (!theirs)
-				for (const { name, key, place } of mine)
-					update<Own>(s.places, name, own => own?.t === place.t ? { ...place, t: Math.min(place.t, Number(object(now[key]).t)) } : own)
+			for (const one of mine) {
+				const { name, key, place } = one
+				one.place = { ...place, t: Math.min(place.t, Number(object(now[key]).t)) } // it goes again with the date it went with
+				update<Own>(s.places, name, own => own?.t === place.t ? { ...one.place, due: theirs && true } : own)
+			}
 		})
 	}
 
