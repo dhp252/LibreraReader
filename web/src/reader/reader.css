@@ -99,6 +99,7 @@
 .foot-left { flex: none; }
 .reader-foot input { flex: 1; min-width: 0; height: 44px; margin: 0; accent-color: var(--acc); cursor: pointer; }
 .drag { position: absolute; left: 50%; bottom: calc(100% + 12px); max-width: calc(100vw - 32px); display: flex; align-items: baseline; gap: 10px; padding: 10px 16px; border-radius: 12px; background: var(--toast); color: var(--toast-ink); box-shadow: var(--shadow); transform: translateX(-50%); white-space: nowrap; }
+.reader:has(.drag) .way-back { visibility: hidden; } /* the two would lie over each other */
 .drag b { font: 500 15px var(--mono); }
 .drag span { overflow: hidden; text-overflow: ellipsis; }
 
