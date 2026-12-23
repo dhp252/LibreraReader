@@ -860,8 +860,13 @@ public abstract class DocumentController {
         if (bs != null) {
             bs.updateFromAppState();
             // when the book was read last (any device), before this page makes it now
-            final long lastRead = bs.t;
-            bs.currentPageChanged(getCurentPageFirst1(), getPageCount());
+            final long lastRead = bs.lastRead();
+            final int page = getCurentPageFirst1();
+            if (com.foobnix.webdav.OpenPositions.keepsTime(this, page)) {
+                // just opened: not a read of this device until a page is turned
+                bs.keepTime(page);
+            }
+            bs.currentPageChanged(page, getPageCount());
             com.foobnix.stats.ReadingTracker.pageShown(this);
             com.foobnix.webdav.OpenPositions.pageShown(this);
             // the reading tools look at the page once it is up: on the first page of an open
@@ -977,11 +982,13 @@ public abstract class DocumentController {
             if (getPageCount() != 0) {
                 AppBook bs = SettingsManager.getBookSettings(getCurrentBook().getPath());
                 int page = bs.getCurrentPage(getPageCount()).viewIndex + 1;
-                if (getCurentPage() != page) {
+                if (!isAt(page)) {
                     page = findBookmarkPage(page, null, bs.pt);
-                    if (getCurentPage() != page) {
-                        onGoToPage(page);
-                    }
+                }
+                // where the book already is, by its record: shown again, not read now
+                bs.keepTime(page);
+                if (!isAt(page)) {
+                    onGoToPage(page);
                 }
                 // back on screen: what another device did with the book meanwhile
                 com.foobnix.webdav.BookSync.shown(this);
@@ -989,6 +996,11 @@ public abstract class DocumentController {
         } catch (Exception e) {
             LOG.e(e);
         }
+    }
+
+    /** Whether {@code page} (1-based) shows. The book reader's getCurentPage counts from 0: it goes there each time. */
+    private boolean isAt(int page) {
+        return getCurentPage() == page && getCurentPageFirst1() == page;
     }
 
     public FileMeta getBookFileMeta() {

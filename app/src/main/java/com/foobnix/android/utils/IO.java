@@ -38,19 +38,23 @@ public class IO {
     }
 
 
-    /** Writes queued by {@link #writeObj} and not on disk yet. */
+    /** Writes queued by {@link #writeLater} and not on disk yet. */
     private static final Object PENDING = new Object();
     private static int pending;
 
     public static void writeObj(File file, Object o) {
-        //new Thread(() -> writeObjAsync(file, o), "@T writeObj").start();
+        writeLater(() -> writeObjSync(file, o));
+    }
+
+    /** Runs {@code write} on the thread of {@link #writeObj}, in turn; {@link #awaitWrites} waits for it too. */
+    public static void writeLater(Runnable write) {
         synchronized (PENDING) {
             pending++;
         }
         try {
             AppsConfig.executorServiceSingle.execute(() -> {
                 try {
-                    writeObjSync(file, o);
+                    write.run();
                 } finally {
                     written();
                 }

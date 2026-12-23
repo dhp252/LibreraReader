@@ -115,7 +115,7 @@ public class HighlightRemovalTest {
         for (AnnotationType t : new AnnotationType[]{AnnotationType.LINK, AnnotationType.WIDGET, AnnotationType.POPUP,
                 AnnotationType.FILEATTACHMENT, AnnotationType.SOUND, AnnotationType.MOVIE, AnnotationType.SCREEN,
                 AnnotationType.PRINTERMARK, AnnotationType.TRAPNET, AnnotationType.WATERMARK, AnnotationType.A3D,
-                AnnotationType.UNKNOWN}) {
+                AnnotationType.REDACT, AnnotationType.RICHMEDIA, AnnotationType.PROJECTION, AnnotationType.UNKNOWN}) {
             assertFalse(t.name(), HighlightRemoval.matches(u, item(t, YELLOW, null), AI));
         }
         assertFalse(HighlightRemoval.matches(u, null, AI));

@@ -10,6 +10,7 @@ import sys, json, glob, subprocess, time, copy, os
 TOOLS, W, MODE = sys.argv[1], sys.argv[2], sys.argv[3]
 sys.path.insert(0, TOOLS)
 from norm import load, norm_q
+from locked import is_locked
 from cfg import ROOT, PROF, MODEL, FEATURES as ALL_FEATURES, DIR, places
 idx, T = load(W); FN = idx['file']; PDF = idx['type'] == 'pdf'
 CH = {c['key']: c for c in idx['chapters']}
@@ -26,8 +27,6 @@ def marker(name, default):
     return got
 FEAT = marker('FEATURES', ALL_FEATURES)
 REPL = marker('REPLACE', [])
-LOCKED = ('del', 'declined', 'locked')  # items the reader removed or declined: never replaced
-def is_locked(v): return isinstance(v, dict) and any(v.get(x) for x in LOCKED)
 def kind_of(k): return {'preq': 'preq', 'xray': 'xray', 'updated': 'updated', 'skeleton': 'skeleton'}.get(k.partition(':')[0])
 def P(msg): problems.append(msg)
 def found(key, q): return key in T and T[key].find(q) is not None
@@ -178,7 +177,7 @@ def build(ai, asst, now, report):
         kind = kind_of(k)
         if kind not in FEAT: continue
         if k in asst:
-            if is_locked(asst[k]): continue  # the reader removed or declined it
+            if is_locked(asst[k]): continue  # the reader removed, declined or answered it
             ok = kind in REPL or (kind == 'xray' and k.partition(':')[2] in replaced_hl)
             if not ok: continue
         c = clean_assist(k, v, hl, report)

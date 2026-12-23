@@ -355,30 +355,44 @@ public class SharedBooks {
 
     }
 
-    /** The record of a book as the progress file has it now, past the cache (what a sync brought). */
     /**
-     * The newest record of a book among the other devices' progress files (not this device's),
-     * or null when no other device has read it. A record dated more than a day ahead (a wrong
-     * clock) is left out.
+     * The newest read of a book on any device, as the shared progress file has it now (past the
+     * cache: what a sync brought), or null when it has none. Every device shares that one file, so
+     * this device's own last read comes back when no other device read on since: the caller tells
+     * them apart by the time of the read it knew before.
      */
-    public static AppBook newestElsewhere(String fileName) {
-        AppBook best = null;
-        final long tooLate = System.currentTimeMillis() + 24L * 60 * 60 * 1000;
-        for (File file : AppProfile.getAllFiles(AppProfile.APP_PROGRESS_JSON)) {
-            if (file.equals(AppProfile.syncProgress)) {
-                continue;
-            }
-            final AppBook book = load(IO.readJsonObject(file), fileName);
-            if (TxtUtils.isEmpty(book.path) || book.t <= 0 || book.t > tooLate) {
-                continue;
-            }
-            if (best == null || book.t > best.t) {
-                best = book;
-            }
-        }
-        return best;
+    public static AppBook newestRead(String fileName) {
+        final LinkedJSONObject all = IO.readJsonObject(AppProfile.syncProgress);
+        return readTime(all, ExtUtils.getFileName(fileName), System.currentTimeMillis()) > 0 ? load(all, fileName) : null;
     }
 
+    /**
+     * When the book {@code key} was read last by its record in a progress file; 0 when it has none,
+     * or one dated further ahead than {@link #CLOCK_TOLERANCE} (a wrong clock).
+     */
+    public static long readTime(LinkedJSONObject all, String key, long now) {
+        final LinkedJSONObject record = all == null ? null : all.optJSONObject(key);
+        final long time = record == null ? 0 : record.optLong("t", 0);
+        return time > now + CLOCK_TOLERANCE ? 0 : Math.max(0, time);
+    }
+
+    /** The fields of a record that say where the book was read last, when, and on which device. */
+    private static final String[] READ_FIELDS = {"p", "pt", "t", "dv"};
+
+    /**
+     * Puts the read of {@code stored} (a progress file's record) in {@code record}, which is about
+     * to take its place, and leaves the rest of {@code record} as it is.
+     */
+    public static void keepRead(LinkedJSONObject record, LinkedJSONObject stored) {
+        for (String field : READ_FIELDS) {
+            record.remove(field);
+            if (stored.has(field)) {
+                record.put(field, stored.get(field));
+            }
+        }
+    }
+
+    /** The record of a book as the progress file has it now, past the cache (what a sync brought). */
     public static AppBook loadFromFile(String fileName) {
         return load(IO.readJsonObject(AppProfile.syncProgress), fileName);
     }
@@ -426,36 +440,57 @@ public class SharedBooks {
         LOG.d("SharedBooks-Save", "inThread " + inThread);
 
         try {
-            final LinkedJSONObject obj = IO.readJsonObject(AppProfile.syncProgress);
-
             if (bs.p > 1 || bs.p < 0) {
                 bs.p = 0;
             }
 
             final String fileName = ExtUtils.getFileName(bs.path);
             final LinkedJSONObject value = Objects.toJSONObject(bs);
-            obj.put(fileName, value);
+            final boolean timeKept = bs.isTimeKept();
+            final File file = AppProfile.syncProgress;
             cache.put(fileName, bs);
             keepView(fileName, value);
 
             LOG.d("SharedBooks-Save", value);
 
-
-            // Our own file is about to change, so the next pass over the files has to read it
-            // again rather than trust what it read last time.
-            lastRead.remove(AppProfile.syncProgress.getPath());
-
+            final Runnable write = () -> {
+                try {
+                    putRecord(file, fileName, value, timeKept);
+                    com.foobnix.webdav.SyncEvents.readingChanged();
+                } catch (Exception e) {
+                    LOG.e(e);
+                }
+            };
             if (inThread) {
-                IO.writeObj(AppProfile.syncProgress, obj);
+                IO.writeLater(write);
             } else {
-                IO.writeObjSync(AppProfile.syncProgress, obj);
+                write.run();
             }
-            com.foobnix.webdav.SyncEvents.readingChanged();
         } catch (Exception e) {
             LOG.e(e);
         }
+    }
 
-
+    /**
+     * Puts one book's record into a progress file, read and written in one go under the lock the
+     * sync takes for its own writes: with the file read a moment earlier, what a sync brought in
+     * between was written over, the reads of every other book included.
+     *
+     * @param timeKept showing the page did not date {@code record} ({@link AppBook#isTimeKept}): a
+     *                 newer read in the file stays, or it would be lost on every device
+     */
+    public static void putRecord(File file, String key, LinkedJSONObject record, boolean timeKept) {
+        synchronized (com.foobnix.webdav.FolderSync.LOCAL_FILES) {
+            final LinkedJSONObject all = IO.readJsonObject(file);
+            if (timeKept && readTime(all, key, System.currentTimeMillis()) > record.optLong("t", 0)) {
+                keepRead(record, all.optJSONObject(key));
+            }
+            all.put(key, record);
+            // Our own file is about to change, so the next pass over the files has to read it
+            // again rather than trust what it read last time.
+            lastRead.remove(file.getPath());
+            IO.writeObjSync(file, all);
+        }
     }
 
 

@@ -6,7 +6,6 @@ import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Handler;
 import android.os.Looper;
-import android.os.SystemClock;
 import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
@@ -20,11 +19,14 @@ import com.foobnix.android.utils.Dips;
 import com.foobnix.android.utils.LOG;
 import com.foobnix.model.AppBook;
 import com.foobnix.model.AppState;
+import com.foobnix.pdf.info.ExtUtils;
 import com.foobnix.pdf.info.R;
 import com.foobnix.pdf.info.wrapper.DocumentController;
 
+import org.ebookdroid.common.settings.SettingsManager;
 import org.ebookdroid.common.settings.books.SharedBooks;
 
+import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -42,9 +44,15 @@ import java.util.List;
  * top"). When the answer comes, or the time is up, the book goes to the other device's page if
  * it read further on since (the usual note with its undo, {@link BookSync}); otherwise the held
  * touch is played to the book as it was made, so the page turns then.</li>
- * <li>After that, an answer that comes within {@link #WINDOW_MS} still moves the book, as long
- * as the reader has not turned a page; once they read on, their page stays.</li>
+ * <li>After that, an answer still moves the book, as long as the reader has not turned a page;
+ * once they read on, their page stays.</li>
  * </ul>
+ * The page the book opened at is not a read of this device: its record keeps the time it had
+ * ({@link OpenRead}) until a page is turned, or it would beat the read it is waiting for, and one
+ * that comes later still. Whatever settles the open (this sync, the book's own pull, a full sync on
+ * its way), the shared file is looked at then. From then on it is a book open like any other, which
+ * follows a newer read ({@link BookSync}).
+ * <p>
  * One book at a time, on the main thread except {@link #begin}.
  */
 public final class OpenPositions {
@@ -55,9 +63,6 @@ public final class OpenPositions {
     /** How long the note says where the book jumped. */
     static final long JUMPED_NOTE_MS = 3_000;
 
-    /** After this long the positions are too late to move a book the reader is already reading. */
-    static final long WINDOW_MS = 15_000;
-
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
 
     private static Pending pending;
@@ -67,21 +72,27 @@ public final class OpenPositions {
 
     private static final class Pending {
         final String path;
-        final long knownBefore;
-        final long started = SystemClock.uptimeMillis();
-        boolean synced;
-        AppBook elsewhere;
-        DocumentController dc;
-        int firstPage = -1;
-        boolean moved;
-        boolean done;
-        /** No sync of its own started (a full sync was running): nothing to hold for, a pull may still come. */
-        boolean noHold;
+        final OpenRead read;
+        /** The screen it opens in: the same book in another one, opened later, is another open. */
+        final WeakReference<Activity> activity;
+        private WeakReference<DocumentController> dc = new WeakReference<>(null);
         Hold hold;
 
-        Pending(String path, long knownBefore) {
+        Pending(Activity activity, String path, long knownBefore) {
+            this.activity = new WeakReference<>(activity);
             this.path = path;
-            this.knownBefore = knownBefore;
+            this.read = new OpenRead(knownBefore);
+        }
+
+        void setReader(DocumentController reader) {
+            if (dc.get() != reader) {
+                dc = new WeakReference<>(reader);
+            }
+        }
+
+        /** The reader that shows the book, once it does; null before, and when it is gone. */
+        DocumentController reader() {
+            return dc.get();
         }
     }
 
@@ -92,27 +103,36 @@ public final class OpenPositions {
      */
     public static void begin(Activity a, String path) {
         try {
-            if (a == null || path == null || AppState.get().isAlwaysOpenOnPage1
-                    || a.getIntent().getFloatExtra(DocumentController.EXTRA_PERCENT, 0f) > 0f
-                    || !WebDav.isEnabled(a.getApplicationContext())) {
+            if (a == null || path == null) {
                 return;
             }
-            final Pending p = new Pending(path, SharedBooks.load(path).t);
+            final AppBook record = SharedBooks.load(path);
+            // an earlier reader's first page or jump: this open says itself whether its page is a read
+            record.opened();
+            if (AppState.get().isAlwaysOpenOnPage1
+                    || a.getIntent().getFloatExtra(DocumentController.EXTRA_PERCENT, 0f) > 0f
+                    || !WebDav.isEnabled(a.getApplicationContext())) {
+                MAIN.post(() -> pending = null);
+                return;
+            }
+            final Pending p = new Pending(a, path, record.t);
             MAIN.post(() -> pending = p);
-            final boolean started = WebDav.refreshPositionsAsync(a.getApplicationContext(), changed -> {
-                // whatever brought them (this sync, or the book's own pull that came first), the
-                // files hold the other devices' reads now: compared with what was known before
-                final AppBook there = SharedBooks.newestElsewhere(path);
-                MAIN.post(() -> {
-                    p.synced = true;
-                    p.elsewhere = there;
-                    check(p);
-                });
-            });
+            final boolean started = WebDav.refreshPositionsAsync(a.getApplicationContext(), ok -> MAIN.post(() -> {
+                keepRecord(p);
+                p.read.answered(ok);
+                if (!ok) {
+                    look(p);
+                }
+                check(p);
+                if (!ok) {
+                    // no network: nothing to hold the page for, the touch goes to the book
+                    endHold(p, true);
+                }
+            }));
             if (!started) {
                 // a full sync runs (or Wi-Fi only without Wi-Fi): nothing to hold the page for;
-                // a pull of the book that brings positions still comes here (pulled)
-                MAIN.post(() -> p.noHold = true);
+                // when it has the positions, or a pull of the book does, they come here (pulled)
+                MAIN.post(p.read::noSync);
             }
         } catch (Exception e) {
             LOG.e(e);
@@ -121,12 +141,12 @@ public final class OpenPositions {
 
     /** The reader shows the book (BookSync.shown). */
     static void shown(DocumentController dc) {
-        final Pending p = pending;
-        if (p == null || p.done || dc.getCurrentBook() == null || !p.path.equals(dc.getCurrentBook().getPath())) {
+        final Pending p = pendingOf(dc);
+        if (p == null) {
             return;
         }
-        p.dc = dc;
-        if (!p.synced && !p.noHold && p.hold == null) {
+        p.setReader(dc);
+        if (p.read.awaitsAnswer() && p.hold == null) {
             p.hold = Hold.over(dc.getActivity());
             if (p.hold != null) {
                 MAIN.postDelayed(p.hold.timeUp = () -> {
@@ -140,53 +160,115 @@ public final class OpenPositions {
 
     /**
      * The book's own pull (BookSync.pulled, on showing it) brought positions while the open is
-     * still pending: they are judged here, against the read known before the book opened, since
-     * opening itself dated this device's record (DHP 2026-12-03: no jump was seen). False when
-     * no open is pending for {@code book}.
+     * still pending: they are judged here, against the read known before the book opened
+     * (DHP 2026-12-03: no jump was seen). False when no open is pending in {@code dc}.
      */
-    static boolean pulled(DocumentController dc, String book) {
-        final Pending p = pending;
-        if (p == null || p.done || book == null || !p.path.equals(book)) {
+    static boolean pulled(DocumentController dc) {
+        final Pending p = pendingOf(dc);
+        if (p == null || p.read.moved()) {
             return false;
         }
-        p.synced = true;
-        p.elsewhere = SharedBooks.newestElsewhere(book);
-        if (p.dc == null) {
-            p.dc = dc;
-        }
+        p.setReader(dc);
+        p.read.answered(true);
         check(p);
         return true;
     }
 
+    /** The open still waiting for the positions, if it is the one {@code dc} shows; else null. */
+    private static Pending pendingOf(DocumentController dc) {
+        final Pending p = pending;
+        if (p == null || p.read.over() || dc.getActivity() == null || p.activity.get() != dc.getActivity()
+                || dc.getCurrentBook() == null || !p.path.equals(dc.getCurrentBook().getPath())) {
+            return null;
+        }
+        return p;
+    }
+
+    /**
+     * Whether the page about to show is the one the book opened at, with the positions still on
+     * their way: its record keeps the time of the read it was left with ({@link OpenRead}).
+     */
+    public static boolean keepsTime(DocumentController dc, int page) {
+        final Pending p = pendingOf(dc);
+        return p != null && p.read.keepsTime(page);
+    }
+
     /** Every page the reader shows (DocumentController.saveCurrentPage): a second page means they read on. */
     public static void pageShown(DocumentController dc) {
-        final Pending p = pending;
-        if (p == null || p.done || dc.getCurrentBook() == null || !p.path.equals(dc.getCurrentBook().getPath())) {
+        final Pending p = pendingOf(dc);
+        if (p == null || p.reader() != dc || dc.getPageCount() <= 0) {
             return;
         }
-        final int page = dc.getCurentPageFirst1();
-        if (p.firstPage < 0) {
-            p.firstPage = page;
-        } else if (page != p.firstPage) {
-            p.moved = true;
+        if (p.read.shown(dc.getCurentPageFirst1())) {
+            // the first page is up: positions that came before it are judged now, once the
+            // reader is done showing it
+            MAIN.post(() -> {
+                if (p.read.mustLook()) {
+                    look(p);
+                }
+                check(p);
+            });
+        } else if (p.read.moved()) {
+            MAIN.post(() -> check(p));
         }
     }
 
+    /**
+     * The sync read every record anew. The reader keeps the one it saves to (as in
+     * BookSync.pulled): coming back to the screen it would go by the new one, without the note.
+     */
+    private static void keepRecord(Pending p) {
+        final AppBook mine = SettingsManager.getBookSettings();
+        final DocumentController dc = p.reader();
+        // a reader closed meanwhile keeps nothing: the library goes by what the sync brought
+        if (p == pending && dc != null && dc.getActivity() != null && !dc.getActivity().isFinishing() && mine != null
+                && ExtUtils.getFileName(p.path).equals(ExtUtils.getFileName(mine.path))) {
+            SharedBooks.cache.put(ExtUtils.getFileName(p.path), mine);
+        }
+    }
+
+    /** Whether a newer read is in the shared file already: then this open has what it waited for. */
+    private static void look(Pending p) {
+        if (p == pending && p.read.isWaiting()) {
+            final AppBook there = SharedBooks.newestRead(p.path);
+            if (there != null) {
+                p.read.found(there.t);
+            }
+        }
+    }
+
+    /** Once the positions are settled and the book is on screen: it goes to the newer read, or stays. */
     private static void check(Pending p) {
-        if (p.done || !p.synced || p.dc == null) {
+        // not on screen at the moment (the app left, the screen off): judged when it comes back
+        // (shown), and by the pull that coming back starts. Closed, or another book opened: never
+        if (p != pending || !p.read.canJudge() || !isOnScreen(p)) {
             return;
         }
-        p.done = true;
-        if (pending == p) {
-            pending = null;
-        }
+        p.read.end();
+        pending = null;
         String jumped = null;
-        if (p.elsewhere != null && !p.moved && SystemClock.uptimeMillis() - p.started <= WINDOW_MS) {
-            jumped = BookSync.followAfterOpen(p.dc, p.knownBefore, p.elsewhere);
+        if (!p.read.moved()) {
+            // when it stays, the record keeps its old time: nothing was read here yet, and a newer
+            // read that is only offered (JumpRule.OFFER) or still on its way must not lose to it
+            final AppBook there = SharedBooks.newestRead(p.path);
+            if (there != null) {
+                jumped = BookSync.followAfterOpen(p.reader(), p.read.knownBefore, there);
+            }
         }
         // a held touch was meant for the page they opened on: after a jump it is dropped, and
         // the "syncing" note says where the book went (DHP 2026-12-03)
         endHold(p, jumped == null, jumped);
+    }
+
+    /** Whether the reader shows this book now, and keeps its record. */
+    private static boolean isOnScreen(Pending p) {
+        final DocumentController dc = p.reader();
+        if (dc == null || !BookSync.isShown(dc) || dc.getActivity() == null || dc.getActivity().isFinishing()) {
+            return false;
+        }
+        final AppBook current = SettingsManager.getBookSettings();
+        return current != null
+                && ExtUtils.getFileName(p.path).equals(ExtUtils.getFileName(current.path));
     }
 
     private static void endHold(Pending p, boolean replay) {
