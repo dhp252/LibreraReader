@@ -50,7 +50,7 @@ export interface Reading {
 	bookmarks: { bookmark: Bookmark, page?: number }[]
 	/** Sets a bookmark at this page, or takes away the newest of those on the pages shown. */
 	bookmark(): void
-	saveBookmark(bookmark: Bookmark): void
+	saveBookmark(bookmark: Bookmark, saw?: string): void
 	/** Says so in a message, which offers to put it back. */
 	removeBookmark(bookmark: Bookmark): void
 	ai: AiBook | null

@@ -67,7 +67,7 @@ test("puts the phone's lists on the books by file name", async () => {
 	expect(book("Emma.epub")).toMatchObject({ title: "Emma", author: "Jane Austen", type: "EPUB", readable: true, cover: true, here: false, favourite: false, tags: ["classics", "thơ"], place: { p: 0.5, dv: "Pixel 8" } })
 	expect(book("Emma.epub")!.recent).toBe(book("Emma.epub")!.place!.t)
 	expect(book("Flatland.epub")).toMatchObject({ title: "Flatland", author: "", path: "Novels/Flatland.epub", favourite: true, tags: [], recent: 5000, cover: false })
-	expect(data.get().bookmarks).toEqual([{ t: 1000, book: "Emma.epub", text: "here", pt: undefined, p: 0.25, floating: true }])
+	expect(data.get().bookmarks).toEqual([{ t: 1000, book: "Emma.epub", path: "a/Emma.epub", text: "here", pt: undefined, p: 0.25, floating: true }])
 	expect(await text((await data.cover("Emma.epub"))!)).toBe("picture")
 	expect(await data.cover("Flatland.epub")).toBeNull()
 })

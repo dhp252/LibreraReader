@@ -41,6 +41,8 @@ const round = (n: number) => Math.round(n * 1e5) / 1e5
 const entry = ({ id: _, t: _t, ct: _ct, ...mark }: Mark): Json => ({
 	...mark, note: mark.note?.trim() ? mark.note : undefined, pdf: mark.pdf?.map(x => ({ ...x, r: x.r.map(round) })), ink: mark.ink?.map(x => ({ ...x, w: Math.fround(x.w), p: x.p.map(round) })),
 })
+/** What of an entry is otherwise than it was: only that is written. */
+const different = (now: Json, before: Json): Json => Object.fromEntries(Object.entries(now).filter(([n, v]) => !same(v, before[n])))
 const visit = () => JSON.parse(sessionStorage.getItem(VISIT) ?? "[]") as string[]
 const jsonOf = async (file: Blob): Promise<unknown> => file.text().then(JSON.parse).catch(() => undefined)
 
@@ -614,16 +616,17 @@ class Mirror implements AppData {
 	// --- marks and bookmarks
 	/** The entry as the phone writes it; what a newer phone added to it stays. */
 	async saveMark(key: string, mark: Mark, was?: Mark, profile?: string) {
-		const t = Date.now(), { id } = mark, now = entry(mark), before = was && entry(was), set = before ? Object.fromEntries(Object.entries(now).filter(([n, v]) => !same(v, before[n]))) : now
+		const t = Date.now(), { id } = mark, now = entry(mark), set = was ? different(now, entry(was)) : now
 		await this.#writer.edit(this.#marksOf(key, profile), id, { once: { ...now, ct: mark.ct || t }, set: { ...set, t }, was: was?.note ?? "" }, key)
 	}
 	removeMark = (key: string, id: string, was?: Mark, profile?: string) => this.#writer.edit(this.#marksOf(key, profile), id, { was: was && (was.note ?? "") }, key)
 
-	saveBookmark({ t, book, text, pt, p, floating }: Bookmark, profile = this.#listing?.profile) {
-		const path = booksFolder(name => this.#files.get(`${profile}/${name}`)) + (this.#listing?.books.get(book)?.path.slice("Books/".length) ?? book), set = { text, pt, p, isF: floating }
-		return this.#writer.edit(profile + BOOKMARKS, String(t), { once: { path, t }, set })
+	saveBookmark({ t, book, path, text, pt, p, floating }: Bookmark, was?: Bookmark, profile = this.#listing?.profile) {
+		const now = { text, pt, p, isF: floating }, set = was ? different(now, { ...was, isF: was.floating }) : now
+		path ??= booksFolder(name => this.#files.get(`${profile}/${name}`)) + (this.#listing?.books.get(book)?.path.slice("Books/".length) ?? book)
+		return this.#writer.edit(profile + BOOKMARKS, String(t), { once: { ...now, path, t }, set, was: was?.text ?? "" })
 	}
-	removeBookmark = (t: number, profile = this.#listing?.profile) => this.#writer.edit(profile + BOOKMARKS, String(t))
+	removeBookmark = (t: number, was?: Bookmark, profile = this.#listing?.profile) => this.#writer.edit(profile + BOOKMARKS, String(t), { was: was?.text })
 
 	async saveEvents(events: ReadEvent[]) {
 		if (this.#listing)

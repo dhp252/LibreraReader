@@ -255,7 +255,7 @@ export class Writer {
 						// nothing is changed, or a device wrote something at it that the reader did not see: then it stays
 						if (before && (next ? still(next, before) : was !== undefined && text && text !== textOf({ note: was })))
 							continue
-						const over = !set || "note" in set ? was?.trim() : undefined // the reader had it before them, and wrote on
+						const over = !set || "note" in set || "text" in set ? was?.trim() : undefined // the reader had it before them, and wrote on
 						all = told(all, [
 							...mine ? pairs(path, mine, there, now) : [], // from here on it is a change of what is there now
 							...was === undefined ? [] : pairs(path, { base: { [key]: { note: was } }, mine: { [key]: next }, book, since }, now, { [key]: next }), // it came when it could not be seen yet

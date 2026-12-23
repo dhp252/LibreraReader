@@ -134,9 +134,9 @@ export interface AppData {
 	saveMark(key: string, mark: Mark, was?: Mark, profile?: string): Promise<void>
 	/** With `was`, the mark as the reader saw it, one that another device wrote a note at since stays. */
 	removeMark(key: string, id: string, was?: Mark, profile?: string): Promise<void>
-	/** Adds a bookmark, or changes the one of that time. */
-	saveBookmark(bookmark: Bookmark, profile?: string): Promise<void>
-	removeBookmark(t: number, profile?: string): Promise<void>
+	/** Adds a bookmark, or changes the one of that time; both go by `was` as with marks. */
+	saveBookmark(bookmark: Bookmark, was?: Bookmark, profile?: string): Promise<void>
+	removeBookmark(t: number, was?: Bookmark, profile?: string): Promise<void>
 	/** What the phone's AI wrote about the book, without what was cleared since. */
 	ai(key: string): Promise<AiBook | null>
 	/** The place this browser itself last read at, however old. */

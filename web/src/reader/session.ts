@@ -104,7 +104,7 @@ function undone({ before, after }: Step, now?: Mark | Bookmark): Mark | Bookmark
 /** What it was, with each thing otherwise than `now` that may be the one that is kept: that is written then. Nothing when it was never there. */
 function differing(was: Going["was"], now: object = {}) {
 	const [first, ...others] = was.flatMap(x => x ?? [])
-	return first && others.reduce<object>((all, x) => ({ ...all, ...Object.fromEntries(Object.entries(x).filter(([n, v]) => !same(v, now[n as keyof object]))) }), first) as Mark
+	return first && others.reduce<object>((all, x) => ({ ...all, ...Object.fromEntries(Object.entries(x).filter(([n, v]) => !same(v, now[n as keyof object]))) }), first) as Mark & Bookmark
 }
 const byPage = (bookmarks: State["bookmarks"]) => bookmarks.sort((a, b) => last(a.page) - last(b.page) || a.bookmark.p - b.bookmark.p)
 
@@ -513,7 +513,7 @@ export class Session {
 	/** Shows a mark or a bookmark as it is `now`, or takes it off the page, and keeps that in this browser. */
 	#put(about: Mark | Bookmark, now?: Mark | Bookmark, page?: number, saw?: string) {
 		const { data } = this.tools, { key } = this, profile = this.#profile, of = nameOf(about), { marks, bookmarks, view } = this.#state, there = this.#there(about), at = page ?? there.page
-		const before = this.#going.get(of), was = !before ? [saw === undefined ? there.now : { ...there.now!, note: saw }] : this.#failed.has(before) ? before.was : [...before.was, before.now]
+		const before = this.#going.get(of), was = !before ? [saw === undefined ? there.now : { ...there.now!, ["k" in about ? "note" : "text"]: saw }] : this.#failed.has(before) ? before.was : [...before.was, before.now]
 		if ("k" in about) {
 			this.#set({ marks: inOrder([...marks.filter(m => m.mark.id !== of), ...now ? [{ mark: now as Mark, page: at }] : []]) })
 			view?.leaves.renew()
@@ -523,7 +523,7 @@ export class Session {
 			void this.#findPages()
 		const save = "k" in about
 			? () => now ? data.saveMark(key, now as Mark, differing(was, now), profile) : data.removeMark(key, about.id, differing(was), profile)
-			: () => now ? data.saveBookmark(now as Bookmark, profile) : data.removeBookmark(about.t, profile)
+			: () => now ? data.saveBookmark(now as Bookmark, differing(was, now), profile) : data.removeBookmark(about.t, differing(was), profile)
 		// the colour it has, chosen again, is no change, and must not bring back one that was erased in another tab
 		const as = (x?: Mark | Bookmark) => ({ ...x, note: said(x) }), going: Going = { now, was, save: was.every(x => same(as(x), as(now))) ? async () => {} : save }
 		if (before)
@@ -584,9 +584,9 @@ export class Session {
 		this.tools.toast(t("set", { page: page + 1 }), undefined, "bookmark")
 	}
 	/** Its text, as it is written on. */
-	saveBookmark = (bookmark: Bookmark) => {
+	saveBookmark = (bookmark: Bookmark, saw?: string) => {
 		const { now: before } = this.#there(bookmark) as { now?: Bookmark }
-		this.#step({ before, after: bookmark }, undefined, !!this.#steps.at(-1)?.before)
+		this.#step({ before, after: bookmark }, undefined, !!this.#steps.at(-1)?.before, saw)
 	}
 	removeBookmark = (bookmark: Bookmark) => this.#gone(this.#step({ before: bookmark }), "gone", "bookmark")
 	/** The page went out of sight, or came back. */

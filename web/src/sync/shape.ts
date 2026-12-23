@@ -71,7 +71,7 @@ export function shape({ profile, books, covers }: Listing, files: Map<string, un
 	})
 	const bookmarks = Object.entries(object(file("app-Bookmarks.json"))).flatMap(([at, json]): Bookmark[] => {
 		const b = object(json), t = +at || (number(b.t, 1) ?? 0), book = last(text(b.path))
-		return book && t > 0 ? [{ t, book, text: text(b.text), pt: text(b.pt) || undefined, p: number(b.p, 0, 1) ?? 0, floating: b.isF === true }] : []
+		return book && t > 0 ? [{ t, book, path: text(b.path), text: text(b.text), pt: text(b.pt) || undefined, p: number(b.p, 0, 1) ?? 0, floating: b.isF === true }] : []
 	})
 	// a book that was in the library folder and is no longer listed there was deleted
 	const elsewhere = [...recent].filter(([key, r]) => r.time && isBook(key) && !books.has(key) && !left.has(key) && !/\/(Yggdrasil|Librera)\/Books\//.test(r.path))

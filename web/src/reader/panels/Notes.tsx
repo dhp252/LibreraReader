@@ -136,7 +136,7 @@ const Entry = memo(function Entry({ i, chosen, here, used, gone, onUse, latest }
 		if (gone && !note)
 			return
 		if (i.bookmark)
-			return latest.current.r.saveBookmark({ ...i.bookmark, text: note || i.bookmark.pt || "p. " + ((i.page ?? 0) + 1) })
+			return latest.current.r.saveBookmark({ ...i.bookmark, text: note || i.bookmark.pt || "p. " + ((i.page ?? 0) + 1) }, saw)
 		const made = keepNote(latest.current.r, i.mark!, note, goesOn, saw)
 		if (made)
 			onUse(used => used && { ...used, id: made.id, as: used.as ?? used.id })

@@ -222,7 +222,7 @@ test.each(Array.from({ length: +TRIALS }, (_, n) => +SEED + n))("seed %i", async
 			for (const what of ["col", "k", "note"] as const)
 				if (!last(what, was[what]).includes(now[what]))
 					wrong.push(`${id}: ${what} is ${now[what]}, not ${last(what, was[what])}`)
-			if (offline || moved || +id)
+			if (offline || moved)
 				continue
 			// a text is lost knowingly when the one who wrote the next saw it
 			const notes = here.filter(x => x.what === "note"), knew = (text: unknown, who: string) => (x: typeof notes[0]) => x.was === text || (x.who === "phone") === (who === "phone")

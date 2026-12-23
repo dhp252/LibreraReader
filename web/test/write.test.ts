@@ -110,7 +110,7 @@ test("a change writes only what is different in it, over what came meanwhile, an
 	expect(await find("m1")).toEqual({ ...seen, note: "again", t: expect.any(Number) })
 	await data.useProfile("profile.Demo")
 	await data.saveMark("Emma.epub", { ...seen, note: "typed in the other one" }, seen, "profile.Librera")
-	await data.saveBookmark({ t: 2000, book: "Emma.epub", text: "a", p: 0.1, floating: false }, "profile.Librera")
+	await data.saveBookmark({ t: 2000, book: "Emma.epub", text: "a", p: 0.1, floating: false }, undefined, "profile.Librera")
 	expect([await data.marks("Emma.epub"), data.get().bookmarks]).toEqual([[], []])
 	await data.useProfile("profile.Librera")
 	expect([(await find("m1"))!.note, data.get().bookmarks.map(b => b.t).sort()]).toEqual(["typed in the other one", [1000, 2000]])
@@ -127,7 +127,7 @@ test("sends what changed, in the phone's own shape, and leaves everything else a
 	await data.saveMark("Emma.epub", { ...(await find("m1"))!, col: "#ff6666" })
 	await data.removeMark("Emma.epub", "m2")
 	await data.saveBookmark({ t: 2000, book: "Flatland.epub", text: "a line", pt: "words", p: 0.1, floating: false })
-	await data.saveBookmark({ ...data.get().bookmarks[0], text: "renamed" })
+	await data.saveBookmark({ ...data.get().bookmarks[0], text: "renamed" }, data.get().bookmarks[0])
 	await data.saveEvents([{ e: "open", b: "Emma.epub", pgs: 9 }, { e: "page", b: "Emma.epub", pg: 3, w: 200, raw: 1000, m: "read" }])
 	await data.send()
 	expect(data.get()).toMatchObject({ waiting: [], writing: { on: true, sending: false, problem: undefined }, clashes: [] })
@@ -263,13 +263,13 @@ test("when the answer is lost, the next try repeats nothing", async () => {
 
 test("what is taken back after a lost answer stays taken back, on the server too", async () => {
 	await writing()
-	const [m1, m2] = [(await find("m1"))!, (await find("m2"))!], [bookmark] = data.get().bookmarks, red = { ...m1, col: "#ff6666" }, noted = { ...m2, note: "typed" }
+	const [m1, m2] = [(await find("m1"))!, (await find("m2"))!], [bookmark] = data.get().bookmarks, red = { ...m1, col: "#ff6666" }, noted = { ...m2, note: "typed" }, renamed = { ...bookmark, text: "renamed" }
 	const steps: [change: () => Promise<void>, back: () => Promise<void>][] = [
 		[() => data.saveMark("Emma.epub", mark("m3")), () => data.removeMark("Emma.epub", "m3")],
 		[() => data.saveMark("Emma.epub", red, m1), () => data.saveMark("Emma.epub", m1, red)],
 		[() => data.saveMark("Emma.epub", noted, m2), () => data.saveMark("Emma.epub", m2, noted)],
 		[() => data.removeMark("Emma.epub", "m1"), () => data.saveMark("Emma.epub", m1)],
-		[() => data.saveBookmark({ ...bookmark, text: "renamed" }), () => data.saveBookmark(bookmark)],
+		[() => data.saveBookmark(renamed, bookmark), () => data.saveBookmark(bookmark, renamed)],
 	]
 	const seen = () => JSON.parse(JSON.stringify([server.json(EMMA), server.json(BOOKMARKS)], (name, v) => ["t", "later"].includes(name) ? undefined : v)), before = seen()
 	for (const meanwhile of [false, true]) // after the answer is lost, or before
@@ -417,12 +417,43 @@ test("a note with two texts is told of, and once", async () => {
 	// and a bookmark
 	const [bookmark] = data.get().bookmarks
 	server.put(BOOKMARKS, { 1000: { ...server.json(BOOKMARKS)[1000], text: "named on the phone" } })
-	await data.saveBookmark({ ...bookmark, text: "named here" })
+	await data.saveBookmark({ ...bookmark, text: "named here" }, bookmark)
 	await data.send()
 	expect(data.get().clashes[0]).toMatchObject({ profile: "profile.Librera", book: "Emma.epub", id: "1000", shown: "named here", now: "named here", other: "named on the phone" })
 	await data.settle(data.get().clashes[0], true)
 	await data.send()
 	expect([server.json(BOOKMARKS)[1000].text, others()]).toEqual(["named on the phone", ["phone 3", "web 2", "phone 1"]])
+})
+
+test("what the phone wrote at a bookmark stays or is told of, when the reader did not see it", async () => {
+	await writing()
+	const [bookmark] = data.get().bookmarks, name = (text: string) => server.put(BOOKMARKS, { 1000: { ...server.json(BOOKMARKS)[1000], text } }), pairs = () => data.get().clashes.map(c => [c.shown, c.other])
+	name("phone 1")
+	await data.sync()
+	await data.saveBookmark({ ...bookmark, text: "web 1" }, bookmark) // typed over the one before
+	await data.send()
+	expect([server.json(BOOKMARKS)[1000].text, pairs()]).toEqual(["web 1", [["web 1", "phone 1"]]])
+	const [seen] = data.get().bookmarks
+	name("phone 2")
+	await data.sync()
+	await data.removeBookmark(1000, seen)
+	await data.saveBookmark(seen, seen) // the message "Bookmark deleted" offers that
+	await data.send()
+	expect([server.json(BOOKMARKS)[1000].text, data.get().bookmarks[0].text, pairs().length]).toEqual(["phone 2", "phone 2", 1])
+})
+
+test("a bookmark that is deleted and put back leads to the same file on the phone", async () => {
+	const elsewhere = { path: "internal-storage:/Download/Virgil.epub", text: "Arma", pt: "Arma virumque", p: 0.4, t: 2000, isF: false }
+	await writing({ ...library, [BOOKMARKS]: { 2000: elsewhere } })
+	const [bookmark] = data.get().bookmarks
+	for (const sent of [false, true]) {
+		await data.removeBookmark(2000, bookmark)
+		if (sent)
+			await data.send()
+		await data.saveBookmark(bookmark, bookmark)
+		await data.send()
+		expect(server.json(BOOKMARKS)).toEqual({ 2000: elsewhere })
+	}
 })
 
 test("the text that lost is taken wherever its note is now", async () => {
@@ -740,7 +771,7 @@ test("a new bookmark is written down with its time, as a tab of an earlier versi
 	await signedIn()
 	const put = vi.spyOn(IDBObjectStore.prototype, "put")
 	await data.saveBookmark({ t: 2000, book: "Emma.epub", text: "a", p: 0.1, floating: false })
-	expect(put.mock.calls.filter(([, name]) => String(name).startsWith("late ")).map(([late]) => late.once)).toEqual([{ path: "internal-storage:/Yggdrasil/Books/Emma.epub", t: 2000 }])
+	expect(put.mock.calls.filter(([, name]) => String(name).startsWith("late ")).map(([late]) => late.once)).toMatchObject([{ path: "internal-storage:/Yggdrasil/Books/Emma.epub", t: 2000 }])
 })
 
 test("goes by itself: soon after a mark, when the page is left, and when the network is back", async () => {

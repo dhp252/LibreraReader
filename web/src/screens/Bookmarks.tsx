@@ -53,7 +53,7 @@ export function Bookmarks() {
 function remove(mark: Bookmark, button: HTMLElement) {
 	const all = [...document.querySelectorAll<HTMLElement>(".lines button")], at = all.indexOf(button), unkept = () => toast(t("unkept"), undefined, "bookmark"), { profile } = data.get()
 	;(all[at + 1] ?? all[at - 1])?.focus({ preventScroll: true })
-	data.removeBookmark(mark.t, profile).then(() => toast(t("gone"), { label: t("undo"), run: () => void data.saveBookmark(mark, profile).catch(unkept) }, "bookmark"), unkept)
+	data.removeBookmark(mark.t, mark, profile).then(() => toast(t("gone"), { label: t("undo"), run: () => void data.saveBookmark(mark, mark, profile).catch(unkept) }, "bookmark"), unkept)
 }
 
 /** `named`: the title of its book is shown too. */

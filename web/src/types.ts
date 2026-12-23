@@ -19,6 +19,8 @@ export interface Bookmark {
 	t: number
 	/** The book: its file name. */
 	book: string
+	/** Where a phone has the file; a new bookmark gets the place of the library's. */
+	path?: string
 	text: string
 	pt?: string
 	p: number
