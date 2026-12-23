@@ -293,8 +293,9 @@ function Footer({ r, cols }: { r: Reading, cols: number }) {
 		el.addEventListener("change", let_go)
 		return () => el.removeEventListener("change", let_go)
 	}, [])
-	const at = (drag ?? page) + 1, last = Math.min(at - 1 + cols, pages), here = chapterAt(chapters, last - 1), chapter = here?.title ? here : undefined // the parts of a book without a contents list are not its own
-	const left = chapter && Math.max(0, chapter.to - last)
+	const at = (drag ?? page) + 1, last = Math.min(at - 1 + cols, pages), here = chapterAt(chapters, last - 1)
+	// a book without a contents list is only cut into parts of 20 pages, which have no title
+	const chapter = here?.title ? here : undefined, left = chapter && Math.max(0, chapter.to - last)
 	return <>
 		{drag != null && <div className="drag" aria-hidden><b>{number(at)}</b>{chapter && <span>{chapter.title}</span>}</div>}
 		<span className="foot-page" aria-hidden>{number(at)}</span>

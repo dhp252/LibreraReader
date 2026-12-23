@@ -21,7 +21,8 @@ export function Info({ r, onClose }: PanelProps) {
 	const facts = {
 		series: meta.sequence, year: meta.year || meta.pubDate, publisher: meta.publisher, language: meta.lang && languageName(meta.lang), subject: meta.genre, isbn: meta.isbn,
 		file: "Books/" + book.path, size: size(book.size), pages: r.opened.flow ? t("layout", { n: number(laid.pages) }) : number(laid.pages),
-		place: place && [t("at", { at: number(Math.max(1, Math.round(place.p * laid.pages))), share: percent(place.p) }), deviceOf(book), when(place.t)].filter(Boolean).join(" · "),
+		// the pages of a flowing book change with the layout, so there its share is no page number
+		place: place && [r.opened.flow ? percent(place.p) : t("at", { at: number(Math.max(1, Math.round(place.p * laid.pages))), share: percent(place.p) }), deviceOf(book), when(place.t)].filter(Boolean).join(" · "),
 	}
 	return <Panel title={t("title")} onClose={onClose}>
 		<div className="info-head"><Cover book={book} /><div><b>{book.title}</b><p>{book.author || r.opened.author}</p></div></div>
