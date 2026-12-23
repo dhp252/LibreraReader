@@ -32,7 +32,6 @@
    <string name="display_all_file_types_in_folders">显示所有文件类型</string>
    <string name="show_the_dialog_what_is_new_for_updates">更新后显示更新日志</string>
    <string name="what_is_new_in">更新日志</string>
-   <string name="full_list_of_changes_with_images_web_pdf_">下载完整更新日志(PDF文件)</string>
    <string name="search_for_text_in_multiple_documents">在多个文档中搜索</string>
    <string name="search_in_the_subfolders">包含子文件夹</string>
    <string name="stop">停止</string>
@@ -57,10 +56,8 @@
    <string name="version">当前版本</string>
    <string name="licence_gnu_gpl_v3_0">许可:GNU GPL v3.0</string>
    <string name="licenses_for_libraries">第三方库许可</string>
-   <string name="support">支持邮箱</string>
    <string name="web">官网</string>
    <string name="archive">压缩包</string>
-   <string name="rate_pdf_reader1">请在Google Play反馈并评分:帮助我们改进</string>
    <string name="___PREFERENCES___SECTION___"></string>
    <string name="formatted_text">格式化的文本(伪文本)</string>
    <string name="continuous_text">连续文本(不换行)</string>
@@ -225,7 +222,6 @@
    <string name="restore_defaults_full">恢复默认值?</string>
    <string name="send_file_to">发送文件到</string>
    <string name="apply_a_new_screen_orientation_">确认旋转屏幕？</string>
-   <string name="send_mail">发送邮件</string>
    <string name="do_you_want_to_clear_everything_">确认全部清空？</string>
    <string name="___NOTIFICATION___SECTION___"></string>
    <string name="fail">错误</string>
@@ -235,7 +231,6 @@
    <string name="this_directory_is_already_in_the_list">目录已存在</string>
    <string name="you_neet_to_apply_the_new_settings">请应用新设置</string>
    <string name="block_page_movement_horizontally">已锁定:已禁用页面拖动</string>
-   <string name="there_are_no_email_applications_installed_">未安装电子邮件客户端</string>
    <string name="file_not_found">文件未找到</string>
    <string name="you_need_grant_permission5">该应用需要您的许可才能查找和显示您的所有书籍。</string>
    <string name="remind_msg">该休息一会儿了！</string>
@@ -374,7 +369,6 @@
    <string name="enable_vibration_for_some_actions">执行选择操作时振动</string>
    <string name="image">图片</string>
    <string name="transparency">透明度</string>
-   <string name="write_feedback">反馈</string>
    <string name="clear_all_marked">清空标记</string>
    <string name="application_cannot_open_the_book">打开失败</string>
    <string name="musician">演奏</string>
@@ -489,14 +483,11 @@
    <string name="slider_scale">进度条刻度</string>
    <string name="chapter_format">章节格式</string>
    <string name="play_a_music_file">播放音频文件</string>
-   <string name="rate_app">评价应用</string>
    <string name="reset">重置</string>
    <string name="status_bar_location">状态栏位置</string>
    <string name="add_to_bookmark">加入书签</string>
    <string name="fast_reading">快速阅读 (RSVP)</string>
    <string name="minimum_line_length">最小行长度 (CPL)</string>
-   <string name="ask_rate_us1">如果喜欢此应用，请到 Google Play评分并关注，谢谢！</string>
-   <string name="message">信息</string>
    <string name="exit_application">退出程序</string>
    <string name="exit_application_question">退出程序？</string>
    <string name="open_folder_as_a_book">文件夹作为书籍打开</string>

@@ -32,7 +32,6 @@
    <string name="display_all_file_types_in_folders">Amosar todos os tipos de ficheiro</string>
    <string name="show_the_dialog_what_is_new_for_updates">Amosar "Novidades" tras actualizacións</string>
    <string name="what_is_new_in">Novidades en</string>
-   <string name="full_list_of_changes_with_images_web_pdf_">Descargar lista completa de cambios (PDF).</string>
    <string name="search_for_text_in_multiple_documents">Buscar texto en múltiples documentos</string>
    <string name="search_in_the_subfolders">Incluír subcartafoles</string>
    <string name="stop">Deter</string>
@@ -57,10 +56,8 @@
    <string name="version">Versión</string>
    <string name="licence_gnu_gpl_v3_0">Licenza: GNU GPL v3.0</string>
    <string name="licenses_for_libraries">Licenzas das bibliotecas</string>
-   <string name="support">Soporte</string>
    <string name="web">Páxina web</string>
    <string name="archive">Arquivo</string>
-   <string name="rate_pdf_reader1">Déixanos a túa opinión e valóranos en Google Play: é moi importante para seguir mellorando</string>
    <string name="___PREFERENCES___SECTION___"></string>
    <string name="formatted_text">Texto formatado (pseudo-gráficos)</string>
    <string name="continuous_text">Texto continuo (sen saltos de liña)</string>
@@ -225,7 +222,6 @@
    <string name="restore_defaults_full">Restaurar axustes predeterminados?</string>
    <string name="send_file_to">Enviar ficheiro a</string>
    <string name="apply_a_new_screen_orientation_">Aplicar nova orientación da pantalla?</string>
-   <string name="send_mail">Enviar correo</string>
    <string name="do_you_want_to_clear_everything_">Limpar todo?</string>
    <string name="___NOTIFICATION___SECTION___"></string>
    <string name="fail">Erro</string>
@@ -235,7 +231,6 @@
    <string name="this_directory_is_already_in_the_list">Este catálogo xa está na lista</string>
    <string name="you_neet_to_apply_the_new_settings">Aplica os novos axustes</string>
    <string name="block_page_movement_horizontally">Bloqueado: o desprazamento horizontal está desactiva</string>
-   <string name="there_are_no_email_applications_installed_">Non hai ningún cliente de correo instalado</string>
    <string name="file_not_found">Ficheiro non atopado</string>
    <string name="you_need_grant_permission5">A aplicación precisa o teu permiso para atopar e mostrar todos os teus libros.</string>
    <string name="remind_msg">É hora de facer unha pausa!</string>
@@ -374,7 +369,6 @@
    <string name="enable_vibration_for_some_actions">Activar vibración en certas accións</string>
    <string name="image">Imaxe</string>
    <string name="transparency">Transparencia</string>
-   <string name="write_feedback">Enviar opinión</string>
    <string name="clear_all_marked">Limpar todo o marcado</string>
    <string name="application_cannot_open_the_book">Non se pode abrir o libro</string>
    <string name="musician">Músico</string>
@@ -489,14 +483,11 @@
    <string name="slider_scale">Escala do control deslizante</string>
    <string name="chapter_format">Lenda</string>
    <string name="play_a_music_file">Reproducir ficheiro de son</string>
-   <string name="rate_app">Valorar aplicación</string>
    <string name="reset">Restablecer</string>
    <string name="status_bar_location">Posición</string>
    <string name="add_to_bookmark">Engadir marcador</string>
    <string name="fast_reading">Lectura rápida (RSVP)</string>
    <string name="minimum_line_length">Lonxitude mínima de liña (CPL)</string>
-   <string name="ask_rate_us1">Se che gusta esta aplicación, valóranos e deixa unha opinión. Grazas!</string>
-   <string name="message">Mensaxe</string>
    <string name="exit_application">Saír</string>
    <string name="exit_application_question">Saír da aplicación?</string>
    <string name="open_folder_as_a_book">Unir imaxes como libro</string>

@@ -32,7 +32,6 @@
    <string name="display_all_file_types_in_folders">Bütün dosya türlerini göster</string>
    <string name="show_the_dialog_what_is_new_for_updates">Güncellemedeki yenilikleri göster</string>
    <string name="what_is_new_in">Yenilikler</string>
-   <string name="full_list_of_changes_with_images_web_pdf_">Bütün değişikliklerin listesini indir (PDF dosyası)</string>
    <string name="search_for_text_in_multiple_documents">Birden çok belgede metin arama</string>
    <string name="search_in_the_subfolders">Alt klasörlerde ara</string>
    <string name="stop">Dur</string>
@@ -57,10 +56,8 @@
    <string name="version">Sürüm</string>
    <string name="licence_gnu_gpl_v3_0">Lisans: GNU GPL v3.0</string>
    <string name="licenses_for_libraries">Kütüphaneler için lisanslar</string>
-   <string name="support">Destek</string>
    <string name="web">Ana sayfa</string>
    <string name="archive">Arşiv</string>
-   <string name="rate_pdf_reader1">Görüşleriniz bizim için çok önemli. Google Play\'de bizi değerlendirin</string>
    <string name="___PREFERENCES___SECTION___">Seçenekler Bölümü</string>
    <string name="formatted_text">Biçimlendirilmiş metin (sahte grafik)</string>
    <string name="continuous_text">Sürekli metin (satır sonu yok)</string>
@@ -225,7 +222,6 @@
    <string name="restore_defaults_full">Varsayılan değerleri geri yüklemek istiyor musunuz?</string>
    <string name="send_file_to">Dosyayı şuraya gönder</string>
    <string name="apply_a_new_screen_orientation_">Yeni ekran yönü uygulansın mı?</string>
-   <string name="send_mail">E-posta gönder</string>
    <string name="do_you_want_to_clear_everything_">Her şeyi silmek istiyor musunuz?</string>
    <string name="___NOTIFICATION___SECTION___">Bildirim Bölümü</string>
    <string name="fail">Hata</string>
@@ -235,7 +231,6 @@
    <string name="this_directory_is_already_in_the_list">Bu katalog zaten listede</string>
    <string name="you_neet_to_apply_the_new_settings">Yeni ayarları uygulamalısınız</string>
    <string name="block_page_movement_horizontally">Kilitli: sayfa kaydırma kapalı</string>
-   <string name="there_are_no_email_applications_installed_">E-posta uygulaması yüklü değil.</string>
    <string name="file_not_found">Dosya bulunamadı</string>
    <string name="you_need_grant_permission5">Uygulamanın tüm kitaplarınızı bulup görüntüleyebilmesi için izninize ihtiyacı var.</string>
    <string name="remind_msg">Lütfen gözleriniz için biraz ara verin ve dinlenin.</string>
@@ -374,7 +369,6 @@
    <string name="enable_vibration_for_some_actions">Seçme eylemleri için titreşimi aç</string>
    <string name="image">Görüntü</string>
    <string name="transparency">Şeffaflık</string>
-   <string name="write_feedback">Geri bildirim</string>
    <string name="clear_all_marked">Bütün işaretlenmişleri temizle</string>
    <string name="application_cannot_open_the_book">Kitap açılamıyor</string>
    <string name="musician">Müzisyen</string>
@@ -421,7 +415,7 @@
    <string name="number">Sayfa</string>
    <string name="percent">Yüzde</string>
    <string name="awards">Ödüller</string>
-   <string name="close_book_and_application">Yggdrasil\'dan çık</string>
+   <string name="close_book_and_application">Yggdrasil\'den çık</string>
    <string name="percent_and_number">İkisi de</string>
    <string name="current_page">Okuma belirteci</string>
    <string name="backup_folder">Yedekleme</string>
@@ -489,14 +483,11 @@
    <string name="slider_scale">Kaymak ölçeği</string>
    <string name="chapter_format">Bölüm formatı</string>
    <string name="play_a_music_file">Bir müzik dosyası çal</string>
-   <string name="rate_app">Oran uygulaması</string>
    <string name="reset">Sıfırlayın</string>
    <string name="status_bar_location">Konum</string>
    <string name="add_to_bookmark">Yer imlerine ekle</string>
    <string name="fast_reading">Hızlı okuma (RSVP)</string>
    <string name="minimum_line_length">Minimum çizgi uzunluğu (CPL)</string>
-   <string name="ask_rate_us1">Bu uygulamayı beğenirseniz, lütfen Google Play\'de bize oy verin ve yorum yapın. Teşekkür ederim!</string>
-   <string name="message">Mesaj</string>
    <string name="exit_application">Uygulamadan çık</string>
    <string name="exit_application_question">Uygulamadan çıkılsın mı?</string>
    <string name="open_folder_as_a_book">Klasörü kitap olarak aç</string>

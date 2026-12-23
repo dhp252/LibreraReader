@@ -32,7 +32,6 @@
    <string name="display_all_file_types_in_folders">แสดงไฟล์ทุกประเภทในโฟลเดอร์</string>
    <string name="show_the_dialog_what_is_new_for_updates">แสดงข้อมูลการอัพเดทล่าสุด</string>
    <string name="what_is_new_in">มีอะไรใหม่ๆใน</string>
-   <string name="full_list_of_changes_with_images_web_pdf_">ดาวน์โหลดรายการที่มีการเปลี่ยนแปลงทั้งหมด(ไฟล์ PDF)</string>
    <string name="search_for_text_in_multiple_documents">ค้นหาข้อความในเอกสารหลายฉบับ</string>
    <string name="search_in_the_subfolders">ค้นหาในโฟลเดอร์ย่อย</string>
    <string name="stop">หยุด</string>
@@ -57,10 +56,8 @@
    <string name="version">รุ่น</string>
    <string name="licence_gnu_gpl_v3_0">ใบอนุญาต: GNU GPL v3.0</string>
    <string name="licenses_for_libraries">ใบอนุญาตสำหรับห้องสมุด</string>
-   <string name="support">สนับสนุน</string>
    <string name="web">เว็บ</string>
    <string name="archive">เอกสารเก่า</string>
-   <string name="rate_pdf_reader1">โปรดเขียนความคิดเห็นและให้คะแนนเราใน Google Play ความเห็นของคุณสำคัญมากในการพัฒนาแอพลิเคชั่นให้ดีขึ้น</string>
    <string name="___PREFERENCES___SECTION___"></string>
    <string name="formatted_text">รูปแบบข้อความ (pseudo-graphics)</string>
    <string name="continuous_text">ข้อความต่อเนื่อง (ไม่แบ่งบรรทัด)</string>
@@ -225,7 +222,6 @@
    <string name="restore_defaults_full">คุณต้องการคืนค่าเริ่มต้นหรือไม่?</string>
    <string name="send_file_to">ส่งไฟล์ไปที่</string>
    <string name="apply_a_new_screen_orientation_">ใช้การวางแนวหน้าจอใหม่หรือไม่?</string>
-   <string name="send_mail">ส่งอีเมล์</string>
    <string name="do_you_want_to_clear_everything_">คุณต้องการล้างทุกอย่างหรือไม่?</string>
    <string name="___NOTIFICATION___SECTION___"></string>
    <string name="fail">ล้มเหลว</string>
@@ -235,7 +231,6 @@
    <string name="this_directory_is_already_in_the_list">ไดเรกทอรีนี้มีอยู่แล้วในรายการ</string>
    <string name="you_neet_to_apply_the_new_settings">กรุณาใช้งานการตั้งค่าใหม่ของคุณ</string>
    <string name="block_page_movement_horizontally">บล็อกการเคลื่อนไหวของหน้าในแนวนอน</string>
-   <string name="there_are_no_email_applications_installed_">ไม่ได้ติดตั้งแอปพลิเคชันอีเมล</string>
    <string name="file_not_found">ไม่พบไฟล์</string>
    <string name="you_need_grant_permission5">แอปนี้ต้องการอนุญาตจากคุณเพื่อค้นหาและแสดงหนังสือทั้งหมดของคุณ</string>
    <string name="remind_msg">กรุณาพักสายตาและพักสักหน่อย</string>
@@ -374,7 +369,6 @@
    <string name="enable_vibration_for_some_actions">เปิดใช้งานการสั่นสะเทือนสำหรับการกระทำบางอย่าง</string>
    <string name="image">ภาพ</string>
    <string name="transparency">ความโปร่งใส</string>
-   <string name="write_feedback">เขียนความคิดเห็น</string>
    <string name="clear_all_marked">ล้างเครื่องหมายทั้งหมด</string>
    <string name="application_cannot_open_the_book">แอปพลิเคชันไม่สามารถเปิดหนังสือ</string>
    <string name="musician">นักดนตรี</string>
@@ -489,14 +483,11 @@
    <string name="slider_scale">สเกลเลื่อน</string>
    <string name="chapter_format">รูปแบบบท</string>
    <string name="play_a_music_file">เล่นไฟล์เพลง</string>
-   <string name="rate_app">ให้คะแนนแอพ</string>
    <string name="reset">รีเซ็ต</string>
    <string name="status_bar_location">ตำแหน่งแถบสถานะ</string>
    <string name="add_to_bookmark">เพิ่มในบุ๊กมาร์ก</string>
    <string name="fast_reading">การอ่านอย่างรวดเร็ว (RSVP)</string>
    <string name="minimum_line_length">ความยาวบรรทัดขั้นต่ำ (CPL)</string>
-   <string name="ask_rate_us1">หากคุณชอบแอปพลิเคชันนี้โปรดให้คะแนนและรีวิวเราบน Google Play ขอบคุณ!</string>
-   <string name="message">ข่าวสาร</string>
    <string name="exit_application">ออกจากแอพพลิเคชัน</string>
    <string name="exit_application_question">ออกจากแอพพลิเคชั่น?</string>
    <string name="open_folder_as_a_book">เปิดโฟลเดอร์เป็นหนังสือ</string>

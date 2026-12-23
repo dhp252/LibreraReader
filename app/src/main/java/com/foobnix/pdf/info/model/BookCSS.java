@@ -268,10 +268,7 @@ public class BookCSS {
         resetToDefault(c);
 
         IO.readObj(AppProfile.syncCSS, instance);
-        if (userStyleCss != null && userStyleCss.startsWith(OldNames.CSS)) {
-            // a built-in style (the app writes these files itself, FontExtractor) saved under its old name
-            userStyleCss = "app-Yggdrasil" + userStyleCss.substring(OldNames.CSS.length());
-        }
+        userStyleCss = OldNames.css(userStyleCss);
 
         try {
             List<String> filtered = filtered(JsonDB.get(instance.searchPathsJson));

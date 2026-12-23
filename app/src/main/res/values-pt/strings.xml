@@ -32,7 +32,6 @@
    <string name="display_all_file_types_in_folders">Mostrar todos os tipos de arquivos</string>
    <string name="show_the_dialog_what_is_new_for_updates">Mostrar novidades após atualização</string>
    <string name="what_is_new_in">O que há de novo em</string>
-   <string name="full_list_of_changes_with_images_web_pdf_">Baixar a lista completa de modificações com imagens (web, PDF)</string>
    <string name="search_for_text_in_multiple_documents">Buscar texto em vários documentos</string>
    <string name="search_in_the_subfolders">Buscar nas subpastas</string>
    <string name="stop">Parar</string>
@@ -57,10 +56,8 @@
    <string name="version">Versão</string>
    <string name="licence_gnu_gpl_v3_0">Licença: GNU GPL v3.0</string>
    <string name="licenses_for_libraries">Licenças de bibliotecas</string>
-   <string name="support">Apoie este app</string>
    <string name="web">Página inicial</string>
    <string name="archive">Arquivo</string>
-   <string name="rate_pdf_reader1">Por favor, envie seu feedback e avalie nosso app no Google Play: isso é muito importante para futuro desenvolvimento</string>
    <string name="___PREFERENCES___SECTION___"></string>
    <string name="formatted_text">Texto formatado (pseudo-gráficos)</string>
    <string name="continuous_text">Texto contínuo (sem intervalo de linha)</string>
@@ -225,7 +222,6 @@
    <string name="restore_defaults_full">Deseja restaurar os valores padrão?</string>
    <string name="send_file_to">Enviar arquivo para</string>
    <string name="apply_a_new_screen_orientation_">Aplicar uma nova orientação da tela?</string>
-   <string name="send_mail">Enviar email</string>
    <string name="do_you_want_to_clear_everything_">Você quer limpar tudo?</string>
    <string name="___NOTIFICATION___SECTION___"></string>
    <string name="fail">Erro</string>
@@ -235,7 +231,6 @@
    <string name="this_directory_is_already_in_the_list">Esta pasta já está na lista</string>
    <string name="you_neet_to_apply_the_new_settings">Você quer aplicar as novas configurações?</string>
    <string name="block_page_movement_horizontally">Não é permitido deslizar horizontalmente</string>
-   <string name="there_are_no_email_applications_installed_">Nenhum app de e-mail está instalado.</string>
    <string name="file_not_found">Arquivo não encontrado</string>
    <string name="you_need_grant_permission5">O aplicativo precisa da sua permissão para encontrar e exibir todos os seus livros.</string>
    <string name="remind_msg">Por favor, faça uma pausa para que seus olhos podem descansar um pouco.</string>
@@ -374,7 +369,6 @@
    <string name="enable_vibration_for_some_actions">Ativar vibração para algumas ações</string>
    <string name="image">Imagem</string>
    <string name="transparency">Transparência</string>
-   <string name="write_feedback">Avaliar</string>
    <string name="clear_all_marked">Limpar marcados</string>
    <string name="application_cannot_open_the_book">O app não pode abrir este livro</string>
    <string name="musician">Músico</string>
@@ -489,14 +483,11 @@
    <string name="slider_scale">Escala deslizante</string>
    <string name="chapter_format">Formato de capítulo</string>
    <string name="play_a_music_file">Tocar um arquivo de música</string>
-   <string name="rate_app">Avaliar o app</string>
    <string name="reset">Restaurar</string>
    <string name="status_bar_location">Localização da barra de status</string>
    <string name="add_to_bookmark">Adicionar aos marcadores</string>
    <string name="fast_reading">Leitura rápida (RSVP)</string>
    <string name="minimum_line_length">Comprimento mínimo da linha (CPL)</string>
-   <string name="ask_rate_us1">Se você gosta deste app, por favor, avalie e deixa um comentário no Google Play. Obrigado!</string>
-   <string name="message">Mensagem</string>
    <string name="exit_application">Sair do app</string>
    <string name="exit_application_question">Sair do app?</string>
    <string name="open_folder_as_a_book">Abra a pasta como um livro</string>

@@ -32,7 +32,6 @@
    <string name="display_all_file_types_in_folders">Afișează toate tipurile de fișiere în foldere</string>
    <string name="show_the_dialog_what_is_new_for_updates">Afișați dialogul "Ce este nou pentru actualizări"</string>
    <string name="what_is_new_in">Ce este nou în</string>
-   <string name="full_list_of_changes_with_images_web_pdf_">Lista completă a modificărilor cu imagini (web, PDF)</string>
    <string name="search_for_text_in_multiple_documents">Caută text în mai multe documente</string>
    <string name="search_in_the_subfolders">Căutați în subfoldere</string>
    <string name="stop">Stop</string>
@@ -57,10 +56,8 @@
    <string name="version">Versiune</string>
    <string name="licence_gnu_gpl_v3_0">Licență: GNU GPL v3.0</string>
    <string name="licenses_for_libraries">Licențe pentru biblioteci</string>
-   <string name="support">Sprijiniți</string>
    <string name="web">Web</string>
    <string name="archive">Arhiva</string>
-   <string name="rate_pdf_reader1">Vă rugăm să scrieți feedback-ul dvs. și să ne evaluați pe Google Play. Este foarte important pentru noi</string>
    <string name="___PREFERENCES___SECTION___"></string>
    <string name="formatted_text">Textul formatat (pseudo grafică)</string>
    <string name="continuous_text">Text continuu (fără rupere de linie)</string>
@@ -225,7 +222,6 @@
    <string name="restore_defaults_full">Doriți să restaurați valorile implicite?</string>
    <string name="send_file_to">Trimitere fișier la</string>
    <string name="apply_a_new_screen_orientation_">Aplicați o nouă orientare ecran?</string>
-   <string name="send_mail">Trimitere email</string>
    <string name="do_you_want_to_clear_everything_">Vrei să ștergi totul?</string>
    <string name="___NOTIFICATION___SECTION___"></string>
    <string name="fail">Eşuat</string>
@@ -235,7 +231,6 @@
    <string name="this_directory_is_already_in_the_list">Acest director este deja în listă</string>
    <string name="you_neet_to_apply_the_new_settings">Trebuie să aplicați noile setări</string>
    <string name="block_page_movement_horizontally">Blocați mișcarea paginii pe orizontală</string>
-   <string name="there_are_no_email_applications_installed_">Aplicație email neinstalată.</string>
    <string name="file_not_found">Fișierul nu a fost găsit</string>
    <string name="you_need_grant_permission5">Aplicația are nevoie de permisiunea ta pentru a găsi și afișa toate cărțile tale.</string>
    <string name="remind_msg">Vă rugăm să luați o pauză pentru ochi și să vă odihniți puțin.</string>
@@ -374,7 +369,6 @@
    <string name="enable_vibration_for_some_actions">Activați vibrații pentru anumite acțiuni</string>
    <string name="image">Imagine</string>
    <string name="transparency">Transparență</string>
-   <string name="write_feedback">Scrieți un feedback</string>
    <string name="clear_all_marked">Ștergeți toate marcate</string>
    <string name="application_cannot_open_the_book">Cererea nu poate deschide cartea</string>
    <string name="musician">Muzician</string>
@@ -489,14 +483,11 @@
    <string name="slider_scale">Glisor scară</string>
    <string name="chapter_format">Formatul capitolului</string>
    <string name="play_a_music_file">Redați un fișier de muzică</string>
-   <string name="rate_app">Rata aplicație</string>
    <string name="reset">Restabili</string>
    <string name="status_bar_location">Bara de stare</string>
    <string name="add_to_bookmark">Adăugați la marcaje</string>
    <string name="fast_reading">Citirea rapidă (RSVP)</string>
    <string name="minimum_line_length">Lungimea minimă a liniei (CPL)</string>
-   <string name="ask_rate_us1">Dacă vă place această aplicație, vă rugăm să evaluați și să ne analizați pe Google Play. Mulțumesc!</string>
-   <string name="message">Mesaj</string>
    <string name="exit_application">Ieșiți din aplicație</string>
    <string name="exit_application_question">Ieșiți din aplicație?</string>
    <string name="open_folder_as_a_book">Deschideți folderul ca o carte</string>

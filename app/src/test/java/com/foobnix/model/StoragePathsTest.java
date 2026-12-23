@@ -246,4 +246,12 @@ public class StoragePathsTest {
         assertTrue(one.endsWith(".jpg"));
         assertFalse(one.equals(two));
     }
+
+    @Test
+    public void onlyTheTwoBuiltInStylesAreRenamed() {
+        assertEquals("app-Yggdrasil.css", OldNames.css("app-Librera.css"));
+        assertEquals("app-Yggdrasil-Tables.css", OldNames.css("app-Librera-Tables.css"));
+        assertEquals("app-Librera-2.css", OldNames.css("app-Librera-2.css"));
+        assertEquals("mine.css", OldNames.css("mine.css"));
+    }
 }

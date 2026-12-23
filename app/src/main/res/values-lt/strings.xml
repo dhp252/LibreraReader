@@ -32,7 +32,6 @@
    <string name="display_all_file_types_in_folders">Rodyti visus failų tipus aplankuose</string>
    <string name="show_the_dialog_what_is_new_for_updates">Atnaujinus programą rodyti langą "Kas naujo"</string>
    <string name="what_is_new_in">Kas naujo</string>
-   <string name="full_list_of_changes_with_images_web_pdf_">Visas su vaizdais susijusių pakeitimų sąrašas (žiniatinklis, PDF)</string>
    <string name="search_for_text_in_multiple_documents">Ieškoti teksto keliuose dokumentuose</string>
    <string name="search_in_the_subfolders">Ieškoti visuose kataloguose</string>
    <string name="stop">Stabdyti</string>
@@ -57,10 +56,8 @@
    <string name="version">Versija</string>
    <string name="licence_gnu_gpl_v3_0">Licensija: GNU GPL v3.0</string>
    <string name="licenses_for_libraries">Kitos licensijos</string>
-   <string name="support">Pagalba</string>
    <string name="web">Internetinis adresas</string>
    <string name="archive">Archyvas</string>
-   <string name="rate_pdf_reader1">Parašykite atsiliepimą ir įvertinkite programą Google Play parduotuvėje, tai mums labai svarbu</string>
    <string name="___PREFERENCES___SECTION___"></string>
    <string name="formatted_text">Formatuotas tekstas (pseudo grafika)</string>
    <string name="continuous_text">Nuolatinis tekstas (be eilučių)</string>
@@ -225,7 +222,6 @@
    <string name="restore_defaults_full">Ar norite atstatyti numatytas vertes?</string>
    <string name="send_file_to">Siųsti failą</string>
    <string name="apply_a_new_screen_orientation_">Taikyti naują ekrano poziciją?</string>
-   <string name="send_mail">Siųsti elektroninį laišką</string>
    <string name="do_you_want_to_clear_everything_">Ar norite išvalyti viską?</string>
    <string name="___NOTIFICATION___SECTION___"></string>
    <string name="fail">Nepavyko</string>
@@ -235,7 +231,6 @@
    <string name="this_directory_is_already_in_the_list">Šis katalogas jau yra sąraše</string>
    <string name="you_neet_to_apply_the_new_settings">Jums reikia taikyti naujus nustatymus</string>
    <string name="block_page_movement_horizontally">Blokuoti puslapio judėjimą horizontaliai</string>
-   <string name="there_are_no_email_applications_installed_">Elektroninio pašto programa neįdiegta</string>
    <string name="file_not_found">Failas nerastas</string>
    <string name="you_need_grant_permission5">Programai reikia jūsų leidimo, kad ji galėtų rasti ir rodyti visas jūsų knygas.</string>
    <string name="remind_msg">Padarykite pertraukėlę ir leiskite pailsėti akims</string>
@@ -374,7 +369,6 @@
    <string name="enable_vibration_for_some_actions">Vibruoti atliekant kai kuriuos veiksmus</string>
    <string name="image">Atvaizdas</string>
    <string name="transparency">Permatomumas</string>
-   <string name="write_feedback">Parašyti atsiliepimą</string>
    <string name="clear_all_marked">Išvalyti visus  žymėjimus?</string>
    <string name="application_cannot_open_the_book">Programa negali atidaryti šios knygos</string>
    <string name="musician">Slinkimas</string>
@@ -489,14 +483,11 @@
    <string name="slider_scale">Slankiklio skalė</string>
    <string name="chapter_format">Skyriaus formatas</string>
    <string name="play_a_music_file">Groti muzikos failą</string>
-   <string name="rate_app">Įvertinkite programėlę</string>
    <string name="reset">Atstatyti</string>
    <string name="status_bar_location">Būsenos juostos vieta</string>
    <string name="add_to_bookmark">Pridėti prie žymių</string>
    <string name="fast_reading">Greitas skaitymas (RSVP)</string>
    <string name="minimum_line_length">Minimalus linijos ilgis (CPL)</string>
-   <string name="ask_rate_us1">Jei jums patinka ši paraiška, įvertinkite ir peržiūrėkite mus \"Google Play\". Ačiū!</string>
-   <string name="message">Pranešimas</string>
    <string name="exit_application">Išeikite iš paraiškos</string>
    <string name="exit_application_question">Išeiti iš paraiškos?</string>
    <string name="open_folder_as_a_book">Atidarykite aplanką kaip knygą</string>

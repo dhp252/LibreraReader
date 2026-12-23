@@ -32,7 +32,6 @@
    <string name="display_all_file_types_in_folders">Zobrazit všechny typy souborů</string>
    <string name="show_the_dialog_what_is_new_for_updates">Po aktualizaci zobrazit dialog Co je nové</string>
    <string name="what_is_new_in">Co je nové v</string>
-   <string name="full_list_of_changes_with_images_web_pdf_">Stáhnout úplný seznam změn (soubor PDF)</string>
    <string name="search_for_text_in_multiple_documents">Vyhledávat text ve více dokumentech</string>
    <string name="search_in_the_subfolders">Vyhledávat v podsložkách</string>
    <string name="stop">Zastavit</string>
@@ -57,10 +56,8 @@
    <string name="version">Verze</string>
    <string name="licence_gnu_gpl_v3_0">Licence: GNU GPL v3.0</string>
    <string name="licenses_for_libraries">Licence pro knihovny</string>
-   <string name="support">Podpora</string>
    <string name="web">Domovská stránka</string>
    <string name="archive">Archiv</string>
-   <string name="rate_pdf_reader1">Prosím ohodnoťte nás na Google Play: Vaše zpětná vazba je velmi důležitá pro další vývoj aplikace</string>
    <string name="___PREFERENCES___SECTION___"></string>
    <string name="formatted_text">Formátovaný text (pseudo grafika)</string>
    <string name="continuous_text">Průběžný text (bez přerušení řádku)</string>
@@ -225,7 +222,6 @@
    <string name="restore_defaults_full">Obnovit výchozí nastavení?</string>
    <string name="send_file_to">Odeslat soubor do</string>
    <string name="apply_a_new_screen_orientation_">Použít novou orientaci obrazovky?</string>
-   <string name="send_mail">Odeslat e-mail</string>
    <string name="do_you_want_to_clear_everything_">Vymazat vše?</string>
    <string name="___NOTIFICATION___SECTION___"></string>
    <string name="fail">Chyba</string>
@@ -235,7 +231,6 @@
    <string name="this_directory_is_already_in_the_list">Tento katalog je již uveden</string>
    <string name="you_neet_to_apply_the_new_settings">Použijte prosím vaše nová nastavení</string>
    <string name="block_page_movement_horizontally">Zamknuto: přetažení stránky je zakázáno</string>
-   <string name="there_are_no_email_applications_installed_">Není nainstalován žádný e-mailový klient</string>
    <string name="file_not_found">Soubor nenalezen</string>
    <string name="you_need_grant_permission5">Aplikace potřebuje vaše svolení k nalezení a zobrazení všech vašich knih.</string>
    <string name="remind_msg">Je čas dát si přestávku!</string>
@@ -374,7 +369,6 @@
    <string name="enable_vibration_for_some_actions">Povolit vibrace pro vybrané akce</string>
    <string name="image">Obrázek</string>
    <string name="transparency">Průhlednost</string>
-   <string name="write_feedback">Zpětná vazba</string>
    <string name="clear_all_marked">Vymazat vše označené</string>
    <string name="application_cannot_open_the_book">Nelze otevřít knihu</string>
    <string name="musician">Hudebník</string>
@@ -489,14 +483,11 @@
    <string name="slider_scale">Posuvná škála</string>
    <string name="chapter_format">Formát legendy</string>
    <string name="play_a_music_file">Přehrát zvukový soubor</string>
-   <string name="rate_app">Ohodnoťte aplikaci</string>
    <string name="reset">Resetovat</string>
    <string name="status_bar_location">Pozice</string>
    <string name="add_to_bookmark">Záložka</string>
    <string name="fast_reading">Rychlé čtení (RSVP)</string>
    <string name="minimum_line_length">Minimální délka řádku (CPL)</string>
-   <string name="ask_rate_us1">Pokud se vám tato aplikace líbí, prosím ohodnoťte nás a napište recenzi na Google Play. Děkuji!</string>
-   <string name="message">Zpráva</string>
    <string name="exit_application">Ukončit</string>
    <string name="exit_application_question">Ukončit aplikaci?</string>
    <string name="open_folder_as_a_book">Spojit v knihu</string>

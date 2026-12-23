@@ -32,7 +32,6 @@
    <string name="display_all_file_types_in_folders">Hiển thị tất cả các loại tập tin trong thư mục</string>
    <string name="show_the_dialog_what_is_new_for_updates">Hiển thị hộp thoại là gì mới cập nhật</string>
    <string name="what_is_new_in">Có gì mới trong</string>
-   <string name="full_list_of_changes_with_images_web_pdf_">Danh sách đầy đủ các thay đổi với hình ảnh (web, PDF)</string>
    <string name="search_for_text_in_multiple_documents">Tìm kiếm văn bản trong nhiều tài liệu</string>
    <string name="search_in_the_subfolders">Tìm trong các thư mục con</string>
    <string name="stop">Dừng lại</string>
@@ -57,10 +56,8 @@
    <string name="version">Phiên bản</string>
    <string name="licence_gnu_gpl_v3_0">Giấy phép: GNU GPL v3.0</string>
    <string name="licenses_for_libraries">Giấy phép cho thư viện</string>
-   <string name="support">Ủng hộ</string>
    <string name="web">Web</string>
    <string name="archive">Lưu trữ</string>
-   <string name="rate_pdf_reader1">Hãy viết thư phản hồi của bạn và đánh giá chúng tôi trên Google Play đó là rất quan trọng đối với chúng tôi</string>
    <string name="___PREFERENCES___SECTION___"></string>
    <string name="formatted_text">Văn bản định dạng (đồ hoạ giả)</string>
    <string name="continuous_text">Văn bản liên tục (không bị ngắt dòng)</string>
@@ -225,7 +222,6 @@
    <string name="restore_defaults_full">Bạn có muốn khôi phục các giá trị mặc định?</string>
    <string name="send_file_to">Gửi tập tin</string>
    <string name="apply_a_new_screen_orientation_">Áp dụng một hướng màn hình mới?</string>
-   <string name="send_mail">Gửi thư</string>
    <string name="do_you_want_to_clear_everything_">Bạn có muốn làm rõ mọi thứ không?</string>
    <string name="___NOTIFICATION___SECTION___"></string>
    <string name="fail">Thất bại</string>
@@ -235,7 +231,6 @@
    <string name="this_directory_is_already_in_the_list">Thư mục này đã có trong danh sách</string>
    <string name="you_neet_to_apply_the_new_settings">Bạn cần áp dụng các cài đặt mới</string>
    <string name="block_page_movement_horizontally">Chặn trang theo chiều ngang</string>
-   <string name="there_are_no_email_applications_installed_">Ứng dụng email không được cài đặt.</string>
    <string name="file_not_found">Tập tin không tìm thấy</string>
    <string name="you_need_grant_permission5">Ứng dụng cần sự cho phép của bạn để tìm và hiển thị tất cả sách của bạn.</string>
    <string name="remind_msg">Hãy nghỉ ngơi và đôi mắt của bạn nghỉ ngơi.</string>
@@ -374,7 +369,6 @@
    <string name="enable_vibration_for_some_actions">Kích hoạt tính năng rung động đối với một số hành động</string>
    <string name="image">Hình ảnh</string>
    <string name="transparency">Tính minh bạch</string>
-   <string name="write_feedback">Viết phản hồi</string>
    <string name="clear_all_marked">Xóa tất cả đánh dấu</string>
    <string name="application_cannot_open_the_book">Ứng dụng không thể mở quyển sách</string>
    <string name="musician">Nhạc sĩ</string>
@@ -489,14 +483,11 @@
    <string name="slider_scale">Thang trượt</string>
    <string name="chapter_format">Định dạng chương</string>
    <string name="play_a_music_file">Phát tệp nhạc</string>
-   <string name="rate_app">Đánh giá ứng dụng</string>
    <string name="reset">Cài lại</string>
    <string name="status_bar_location">Vị trí thanh trạng thái</string>
    <string name="add_to_bookmark">Thêm vào dấu trang</string>
    <string name="fast_reading">Đọc nhanh (RSVP)</string>
    <string name="minimum_line_length">Độ dài dòng tối thiểu (CPL)</string>
-   <string name="ask_rate_us1">Nếu bạn thích ứng dụng này, vui lòng xếp hạng và đánh giá chúng tôi trên Google Play. Cảm ơn bạn!</string>
-   <string name="message">Thông điệp</string>
    <string name="exit_application">Ứng dụng xuất cảnh</string>
    <string name="exit_application_question">Ứng dụng xuất cảnh?</string>
    <string name="open_folder_as_a_book">Mở thư mục dưới dạng sách</string>

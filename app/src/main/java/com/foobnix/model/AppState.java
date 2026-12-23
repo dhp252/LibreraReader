@@ -415,7 +415,6 @@ public class AppState {
     public boolean sortByFavoriteReverse = false;
     @IgnoreHashCode public boolean isBrightnessEnable = false;
     @IgnoreHashCode public boolean isAllowMinBrigthness = false;
-    public boolean isShowRateUsOnExit = true;
     @IgnoreHashCode public boolean isRewindEnable = true;
     // The reader's own clock and battery are already up there; a second pair along the foot of
     // the page is the reader's to ask for rather than something to start with.
@@ -629,7 +628,6 @@ public class AppState {
     @IgnoreHashCode public boolean isCropPDF = false;
     public boolean selectingByLetters = Arrays.asList("ja", "zh", "ko", "vi")
                                               .contains(Urls.getLangCode());
-    @IgnoreHashCode public long installationDate = System.currentTimeMillis();
 
     @IgnoreHashCode public boolean isShowLongBackDialog = false;
     @IgnoreHashCode public boolean isZoomInOutWithVolueKeys = false;

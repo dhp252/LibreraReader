@@ -32,7 +32,6 @@
    <string name="display_all_file_types_in_folders">Visa alla filtyper i mappar</string>
    <string name="show_the_dialog_what_is_new_for_updates">Visa dialogrutan Vad är nytt för uppdateringar</string>
    <string name="what_is_new_in">Vad är nytt i</string>
-   <string name="full_list_of_changes_with_images_web_pdf_">Full lista över ändringar med bilder (web, PDF)</string>
    <string name="search_for_text_in_multiple_documents">Söka efter text i flera dokument</string>
    <string name="search_in_the_subfolders">Sök i undermapparna</string>
    <string name="stop">Sluta</string>
@@ -57,10 +56,8 @@
    <string name="version">Version</string>
    <string name="licence_gnu_gpl_v3_0">Licens: GNU GPL v3.0</string>
    <string name="licenses_for_libraries">Licenser för bibliotek</string>
-   <string name="support">Stöd</string>
    <string name="web">Webb</string>
    <string name="archive">Arkiv</string>
-   <string name="rate_pdf_reader1">Skriv din feedback och betygsätta oss på Google Play är det mycket viktigt för oss</string>
    <string name="___PREFERENCES___SECTION___"></string>
    <string name="formatted_text">Formaterad text (pseudo grafik)</string>
    <string name="continuous_text">Kontinuerlig text (ingen radbrytning)</string>
@@ -225,7 +222,6 @@
    <string name="restore_defaults_full">Vill du återställa standardvärdena?</string>
    <string name="send_file_to">Skicka fil till</string>
    <string name="apply_a_new_screen_orientation_">Applicera en ny skärm läggning?</string>
-   <string name="send_mail">Skicka brev</string>
    <string name="do_you_want_to_clear_everything_">Vill du rensa allt?</string>
    <string name="___NOTIFICATION___SECTION___"></string>
    <string name="fail">Misslyckas</string>
@@ -235,7 +231,6 @@
    <string name="this_directory_is_already_in_the_list">Denna katalog är redan i listan</string>
    <string name="you_neet_to_apply_the_new_settings">Du måste ange de nya inställningarna</string>
    <string name="block_page_movement_horizontally">Blockera sidrörelsen horisontellt</string>
-   <string name="there_are_no_email_applications_installed_">E-postprogram inte är installerad.</string>
    <string name="file_not_found">Filen hittades inte</string>
    <string name="you_need_grant_permission5">Appen behöver din tillåtelse för att hitta och visa alla dina böcker.</string>
    <string name="remind_msg">Ta en paus för dina ögon och vila lite.</string>
@@ -374,7 +369,6 @@
    <string name="enable_vibration_for_some_actions">Aktivera vibrationer för vissa åtgärder</string>
    <string name="image">Bild</string>
    <string name="transparency">Genomskinlighet</string>
-   <string name="write_feedback">Skriv återkoppling</string>
    <string name="clear_all_marked">Rensa alla märkta</string>
    <string name="application_cannot_open_the_book">Ansökan kan inte öppna boken</string>
    <string name="musician">Musiker</string>
@@ -489,14 +483,11 @@
    <string name="slider_scale">Skjutreglaget</string>
    <string name="chapter_format">Kapitelformat</string>
    <string name="play_a_music_file">Spela en musikfil</string>
-   <string name="rate_app">Betygsätt app</string>
    <string name="reset">Återställa</string>
    <string name="status_bar_location">Statusbar plats</string>
    <string name="add_to_bookmark">Lägg till i bokmärken</string>
    <string name="fast_reading">Snabb läsning (RSVP)</string>
    <string name="minimum_line_length">Minsta linjelängd (CPL)</string>
-   <string name="ask_rate_us1">Om du gillar den här applikationen kan du betygsätta och granska oss på Google Play. Tack!</string>
-   <string name="message">Meddelande</string>
    <string name="exit_application">Avsluta ansökan</string>
    <string name="exit_application_question">Avsluta ansökan?</string>
    <string name="open_folder_as_a_book">Öppna mappen som en bok</string>

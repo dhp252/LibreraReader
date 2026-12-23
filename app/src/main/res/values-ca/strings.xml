@@ -32,7 +32,6 @@
    <string name="display_all_file_types_in_folders">Mostra tots els tipus de fitxers</string>
    <string name="show_the_dialog_what_is_new_for_updates">Mostra les novetats després d\'actualitzar l\'aplicació</string>
    <string name="what_is_new_in">Què hi ha de nou en</string>
-   <string name="full_list_of_changes_with_images_web_pdf_">Baixa la llista completa de canvis (fitxer PDF).</string>
    <string name="search_for_text_in_multiple_documents">Cerca de text en múltiples documents</string>
    <string name="search_in_the_subfolders">Inclou les subcarpetes</string>
    <string name="stop">Atura</string>
@@ -57,10 +56,8 @@
    <string name="version">Versió</string>
    <string name="licence_gnu_gpl_v3_0">Llicència: GNU GPL v3.0</string>
    <string name="licenses_for_libraries">Llicències de les biblioteques</string>
-   <string name="support">Suport</string>
    <string name="web">Pàgina web</string>
    <string name="archive">Arxiu</string>
-   <string name="rate_pdf_reader1">Si us plau, doneu-nos la vostra opinió i valoure-nos a Google Play: és molt important per el futur desenvolupament</string>
    <string name="___PREFERENCES___SECTION___"></string>
    <string name="formatted_text">Text formatat (pseudo-gràfics)</string>
    <string name="continuous_text">Text continu (sense salts de línia)</string>
@@ -225,7 +222,6 @@
    <string name="restore_defaults_full">Voleu restaurar la configuració per defecte?</string>
    <string name="send_file_to">Envia el fitxer a</string>
    <string name="apply_a_new_screen_orientation_">Voleu aplicar la nova orientació de pantalla?</string>
-   <string name="send_mail">Envia un correu electrònic</string>
    <string name="do_you_want_to_clear_everything_">Voleu esborrar-ho tot?</string>
    <string name="___NOTIFICATION___SECTION___"></string>
    <string name="fail">Error</string>
@@ -235,7 +231,6 @@
    <string name="this_directory_is_already_in_the_list">Aquest catàleg ja està llistat</string>
    <string name="you_neet_to_apply_the_new_settings">Apliqueu la nova configuració</string>
    <string name="block_page_movement_horizontally">Bloquejat: l\'arrossegament de pàgina està desactivat</string>
-   <string name="there_are_no_email_applications_installed_">No hi ha cap client de correu instal·lat</string>
    <string name="file_not_found">No s\'ha trobat el fitxer</string>
    <string name="you_need_grant_permission5">L\'aplicació necessita el teu permís per trobar i mostrar tots els teus llibres.</string>
    <string name="remind_msg">És hora de fer una pausa.</string>
@@ -374,7 +369,6 @@
    <string name="enable_vibration_for_some_actions">Activa la vibració per a accions seleccionades</string>
    <string name="image">Imatge</string>
    <string name="transparency">Transparència</string>
-   <string name="write_feedback">Comentaris</string>
    <string name="clear_all_marked">Neteja tots els marcats</string>
    <string name="application_cannot_open_the_book">No s\'ha pogut obrir el llibre</string>
    <string name="musician">Músic</string>
@@ -489,14 +483,11 @@
    <string name="slider_scale">Escala del lliscador</string>
    <string name="chapter_format">Llegenda</string>
    <string name="play_a_music_file">Reprodueix un fitxer d\'àudio</string>
-   <string name="rate_app">Valoreu l\'aplicació</string>
    <string name="reset">Restableix</string>
    <string name="status_bar_location">Posició</string>
    <string name="add_to_bookmark">Afegeix als marcadors</string>
    <string name="fast_reading">Lectura ràpida (RSVP)</string>
    <string name="minimum_line_length">Longitud mínima de la línia (CPL)</string>
-   <string name="ask_rate_us1">Si us agrada aquesta aplicació, si us plau, valoreu-nos i deixeu-nos una ressenya. Gràcies!</string>
-   <string name="message">Missatge</string>
    <string name="exit_application">Surt</string>
    <string name="exit_application_question">Voleu sortir de l\'aplicació?</string>
    <string name="open_folder_as_a_book">Ajunta les imatges com un llibre</string>

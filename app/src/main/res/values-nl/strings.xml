@@ -32,7 +32,6 @@
    <string name="display_all_file_types_in_folders">Toon alle bestandstypes in mappen</string>
    <string name="show_the_dialog_what_is_new_for_updates">Laat het dialoogvenster Wat is nieuw voor updates zien</string>
    <string name="what_is_new_in">Wat is nieuw in</string>
-   <string name="full_list_of_changes_with_images_web_pdf_">Volledige lijst met wijzigingen met veranderingen (PDF)</string>
    <string name="search_for_text_in_multiple_documents">Zoeken naar tekst in meerdere documenten</string>
    <string name="search_in_the_subfolders">Zoek in de submappen</string>
    <string name="stop">Stop</string>
@@ -57,10 +56,8 @@
    <string name="version">Versie</string>
    <string name="licence_gnu_gpl_v3_0">Licentie: GNU GPL v3.0</string>
    <string name="licenses_for_libraries">Licenties voor opensource bibliotheken</string>
-   <string name="support">Ondersteuning</string>
    <string name="web">Website</string>
    <string name="archive">Archief</string>
-   <string name="rate_pdf_reader1">Schrijf uw feedback en waardeer ons op Google Play, het is zeer belangrijk voor ons</string>
    <string name="___PREFERENCES___SECTION___"></string>
    <string name="formatted_text">Opgemaakte tekst (pseudo-afbeeldingen)</string>
    <string name="continuous_text">Doorlopende tekst (geen regelafbreking)</string>
@@ -225,7 +222,6 @@
    <string name="restore_defaults_full">Wilt u de standaardwaarden herstellen?</string>
    <string name="send_file_to">Stuur bestand naar</string>
    <string name="apply_a_new_screen_orientation_">Breng een nieuwe oriëntatie van het scherm?</string>
-   <string name="send_mail">Verstuur e-mail</string>
    <string name="do_you_want_to_clear_everything_">Wil je alles opruimen?</string>
    <string name="___NOTIFICATION___SECTION___"></string>
    <string name="fail">Mislukt</string>
@@ -235,7 +231,6 @@
    <string name="this_directory_is_already_in_the_list">Deze map is al in de lijst</string>
    <string name="you_neet_to_apply_the_new_settings">Pas nieuwe instellingen alstublieft toe</string>
    <string name="block_page_movement_horizontally">Blokkeer horizontale paginabeweging</string>
-   <string name="there_are_no_email_applications_installed_">E-mail applicatie niet geïnstalleerd.</string>
    <string name="file_not_found">Bestand niet gevonden</string>
    <string name="you_need_grant_permission5">De app heeft uw toestemming nodig om al uw boeken te vinden en weer te geven.</string>
    <string name="remind_msg">Neem een pauze voor je ogen en rust een beetje.</string>
@@ -374,7 +369,6 @@
    <string name="enable_vibration_for_some_actions">Inschakelen trillingen voor sommige acties</string>
    <string name="image">Afbeelding</string>
    <string name="transparency">Transparantie</string>
-   <string name="write_feedback">Schrijf feedback</string>
    <string name="clear_all_marked">Wis alle gemarkeerde</string>
    <string name="application_cannot_open_the_book">De toepassing kan het boek niet openen</string>
    <string name="musician">Musicus</string>
@@ -489,14 +483,11 @@
    <string name="slider_scale">Schuifschaal</string>
    <string name="chapter_format">Hoofdstuk formaat</string>
    <string name="play_a_music_file">Speel een muziekbestand</string>
-   <string name="rate_app">Beoordeel app</string>
    <string name="reset">Reset</string>
    <string name="status_bar_location">Statusbalklocatie</string>
    <string name="add_to_bookmark">Voeg toe aan bladwijzers</string>
    <string name="fast_reading">Snel lezen (RSVP)</string>
    <string name="minimum_line_length">Minimale regel lengte (CPL)</string>
-   <string name="ask_rate_us1">Als u van deze app houdt, kunt u ons beoordelen op Google Play. Dank je!</string>
-   <string name="message">Bericht</string>
    <string name="exit_application">Sluit app af</string>
    <string name="exit_application_question">Sluit app af?</string>
    <string name="open_folder_as_a_book">Open de map als een boek</string>

@@ -32,7 +32,6 @@
    <string name="display_all_file_types_in_folders">הצגת כל סוגי הקבצים בתיקיות</string>
    <string name="show_the_dialog_what_is_new_for_updates">הראה את הדו-שיח מה חדש עבור עדכוני</string>
    <string name="what_is_new_in">מה חדש ב</string>
-   <string name="full_list_of_changes_with_images_web_pdf_">רשימה מלאה של שינויים עם תמונות (אינטרנט, PDF)</string>
    <string name="search_for_text_in_multiple_documents">חפש טקסט במספר מסמכים</string>
    <string name="search_in_the_subfolders">חפש בתיקיות המשנה</string>
    <string name="stop">עצור</string>
@@ -57,10 +56,8 @@
    <string name="version">גִרְסָה</string>
    <string name="licence_gnu_gpl_v3_0">רישיון: v3.0 ה- GNU GPL</string>
    <string name="licenses_for_libraries">רשיונות לספריות</string>
-   <string name="support">תמיכה</string>
    <string name="web">אינטרנט</string>
    <string name="archive">ארכיון</string>
-   <string name="rate_pdf_reader1">אנא כתוב את המשוב שלך לדרג אותנו ב-גוגל פליי חשוב מאוד בשבילנו</string>
    <string name="___PREFERENCES___SECTION___"></string>
    <string name="formatted_text">טקסט מעוצב (גרפיקה פסאודו)</string>
    <string name="continuous_text">טקסט רציף (ללא הפסקה בשורה)</string>
@@ -225,7 +222,6 @@
    <string name="restore_defaults_full">האם ברצונך לשחזר את ערכי ברירת המחדל?</string>
    <string name="send_file_to">שלח קובץ</string>
    <string name="apply_a_new_screen_orientation_">החלת כיוון מסך חדש?</string>
-   <string name="send_mail">שלח מייל</string>
    <string name="do_you_want_to_clear_everything_">אתה רוצה לנקות הכל?</string>
    <string name="___NOTIFICATION___SECTION___"></string>
    <string name="fail">נכשל</string>
@@ -235,7 +231,6 @@
    <string name="this_directory_is_already_in_the_list">מדריך זה כבר ברשימה</string>
    <string name="you_neet_to_apply_the_new_settings">עליך להחיל את ההגדרות החדשות</string>
    <string name="block_page_movement_horizontally">חסום את תנועת הדף בצורה אופקית</string>
-   <string name="there_are_no_email_applications_installed_">יישום דואר אלקטרוני אינו מותקן.</string>
    <string name="file_not_found">הקובץ לא נמצא</string>
    <string name="you_need_grant_permission5">האפליקציה זקוקה לאישורך כדי למצוא ולהציג את כל הספרים שלך.</string>
    <string name="remind_msg">קח הפסקה לעיניים שלך ותנוח קצת.</string>
@@ -374,7 +369,6 @@
    <string name="enable_vibration_for_some_actions">אפשר רטט עבור פעולות מסוימות</string>
    <string name="image">תמונה</string>
    <string name="transparency">שְׁקִיפוּת</string>
-   <string name="write_feedback">כתוב משוב</string>
    <string name="clear_all_marked">נקה הכל המסומנות</string>
    <string name="application_cannot_open_the_book">היישום אינו יכול לפתוח את הספר</string>
    <string name="musician">מוסיקאי</string>
@@ -489,14 +483,11 @@
    <string name="slider_scale">סולם המחוון</string>
    <string name="chapter_format">תבנית פרק</string>
    <string name="play_a_music_file">נגן קובץ מוסיקה</string>
-   <string name="rate_app">דרג אפליקציה</string>
    <string name="reset">אפס</string>
    <string name="status_bar_location">מיקום שורת המצב</string>
    <string name="add_to_bookmark">הוסף לסימניות</string>
    <string name="fast_reading">קריאה מהירה (RSVP)</string>
    <string name="minimum_line_length">אורך שורה מינימלי (CPL)</string>
-   <string name="ask_rate_us1">אם אתה אוהב את האפליקציה הזו, דרג אותנו ובדוק אותנו ב- גוגל פליי. תודה!</string>
-   <string name="message">הודעה</string>
    <string name="exit_application">צא מיישום</string>
    <string name="exit_application_question">יציאה מהיישום?</string>
    <string name="open_folder_as_a_book">פתח את התיקיה כספר</string>

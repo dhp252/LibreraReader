@@ -32,7 +32,6 @@
    <string name="display_all_file_types_in_folders">Afficher tous les types de fichiers dans les dossiers</string>
    <string name="show_the_dialog_what_is_new_for_updates">Afficher la boîte de dialogue Qu\'est-ce qui est nouveau pour les mises à jour</string>
    <string name="what_is_new_in">Quoi de neuf dans</string>
-   <string name="full_list_of_changes_with_images_web_pdf_">Liste complète des changements avec des images (web, PDF)</string>
    <string name="search_for_text_in_multiple_documents">Rechercher du texte dans plusieurs documents</string>
    <string name="search_in_the_subfolders">Rechercher dans les sous-dossiers</string>
    <string name="stop">Arrêter</string>
@@ -57,10 +56,8 @@
    <string name="version">Version</string>
    <string name="licence_gnu_gpl_v3_0">Licence : GNU GPL v3.0</string>
    <string name="licenses_for_libraries">Licences pour bibliothèques</string>
-   <string name="support">Soutien</string>
    <string name="web">Toile</string>
    <string name="archive">Archiver</string>
-   <string name="rate_pdf_reader1">S\'il vous plaît écrivez vos commentaires et votez pour nous sur Google Play, c\'est très important pour nous</string>
    <string name="___PREFERENCES___SECTION___"></string>
    <string name="formatted_text">Texte formaté (pseudo graphiques)</string>
    <string name="continuous_text">Texte continu (pas de saut de ligne)</string>
@@ -225,7 +222,6 @@
    <string name="restore_defaults_full">Voulez-vous restaurer les valeurs par défaut?</string>
    <string name="send_file_to">Envoyer vers</string>
    <string name="apply_a_new_screen_orientation_">Appliquer une nouvelle orientation de l\'écran?</string>
-   <string name="send_mail">Envoyer un mail</string>
    <string name="do_you_want_to_clear_everything_">Voulez-vous tout effacer?</string>
    <string name="___NOTIFICATION___SECTION___"></string>
    <string name="fail">Échec</string>
@@ -235,7 +231,6 @@
    <string name="this_directory_is_already_in_the_list">Ce dossier est déjà dans la liste</string>
    <string name="you_neet_to_apply_the_new_settings">Vous devez appliquer les nouveaux paramètres</string>
    <string name="block_page_movement_horizontally">Bloquer le mouvement horizontal de la page</string>
-   <string name="there_are_no_email_applications_installed_">Application email non installée.</string>
    <string name="file_not_found">Fichier non trouvé</string>
    <string name="you_need_grant_permission5">L\'application a besoin de votre autorisation pour trouver et afficher tous vos livres.</string>
    <string name="remind_msg">S\'il vous plaît, prenez une pause pour vos yeux et reposez-vous un peu.</string>
@@ -374,7 +369,6 @@
    <string name="enable_vibration_for_some_actions">Activer les vibrations pour certaines actions</string>
    <string name="image">Image</string>
    <string name="transparency">Transparence</string>
-   <string name="write_feedback">Ecrire des commentaires</string>
    <string name="clear_all_marked">Effacer tous les marqués</string>
    <string name="application_cannot_open_the_book">L\'application ne peut pas ouvrir le livre</string>
    <string name="musician">Musicien</string>
@@ -489,14 +483,11 @@
    <string name="slider_scale">Échelle de curseur</string>
    <string name="chapter_format">Format de chapitre</string>
    <string name="play_a_music_file">Lire un fichier de musique</string>
-   <string name="rate_app">Application de taux</string>
    <string name="reset">Réinitialiser</string>
    <string name="status_bar_location">Emplacement de la barre d\'état</string>
    <string name="add_to_bookmark">Ajouter aux signets</string>
    <string name="fast_reading">Lecture rapide (RSVP)</string>
    <string name="minimum_line_length">Longueur de ligne minimale (CPL)</string>
-   <string name="ask_rate_us1">Si vous aimez cette application, évaluez et commentez-nous sur Google Play. Je vous remercie!</string>
-   <string name="message">Message</string>
    <string name="exit_application">Demande de sortie</string>
    <string name="exit_application_question">Quitter l\'application ?</string>
    <string name="open_folder_as_a_book">Ouvrir le dossier en tant que livre</string>

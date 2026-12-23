@@ -14,12 +14,19 @@ public final class OldNames {
     public static final String SYNC_STATE = "librera-webdav-sync 1";
     /** The end of a backup file's name. */
     public static final String BACKUP_ZIP = "-librera-backup.zip";
-    /** The start of the names of the built-in book styles, saved in the settings. */
-    public static final String CSS = "app-Librera";
-
+    /** The reading mode in use before the removed mode 7 was chosen, in the AppTemp preferences. */
+    public static final String MODE_BEFORE_7 = "libreraXView";
     /** The genre written into a book's own metadata (EPUB, Calibre's metadata.opf). */
     public static final String GENRE = "librera:user_metadata:#genre";
 
     private OldNames() {
+    }
+
+    /** The name today of a book style saved in the settings: the two built-in ones were renamed. */
+    public static String css(String name) {
+        if ("app-Librera.css".equals(name)) {
+            return "app-Yggdrasil.css";
+        }
+        return "app-Librera-Tables.css".equals(name) ? "app-Yggdrasil-Tables.css" : name;
     }
 }

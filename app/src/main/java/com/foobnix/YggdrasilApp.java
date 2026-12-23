@@ -60,11 +60,6 @@ public class YggdrasilApp extends Application {
 
         context = getApplicationContext();
 
-        // The DjVu render service's process draws pages for another app and nothing else:
-        // it needs none of the reader, and must not cancel or prune the reader's work.
-        if (isDjvuRenderProcess()) {
-            return;
-        }
         if (!WorkManager.isInitialized()) {
             WorkManager.initialize(this, new Configuration.Builder().setMinimumLoggingLevel(Log.DEBUG).build());
         }
@@ -73,8 +68,6 @@ public class YggdrasilApp extends Application {
 //        FirebaseAnalytics analytics = FirebaseAnalytics.getInstance(this);
 //        analytics.setUserProperty("APP_NAME", Apps.getApplicationName(this));
 //        analytics.setUserProperty("APP_VERSION", Apps.getVersionName(this));
-
-
 
         AppsConfig.init(this);
         Dips.init(this);
@@ -117,9 +110,6 @@ public class YggdrasilApp extends Application {
 //                        }
 //                    }
 //                }.start();
-
-
-
 
                 LOG.d("AppsConfig.IS_TEST_DEVICE", AppsConfig.IS_TEST_DEVICE);
                 if (AppsConfig.IS_TEST_DEVICE) {
@@ -199,35 +189,6 @@ public class YggdrasilApp extends Application {
         // a long AI task paused while it held the AI turn (offline, killed) goes on now
         com.foobnix.ai.AiWork.resumeSoon(this);
 
-
-
-    }
-
-
-
-
-
-
-    private static boolean isDjvuRenderProcess() {
-        String name = null;
-        if (Build.VERSION.SDK_INT >= 28) {
-            name = Application.getProcessName();
-        } else {
-            try (java.io.FileInputStream in = new java.io.FileInputStream("/proc/self/cmdline")) {
-                byte[] buf = new byte[256];
-                int n = in.read(buf);
-                if (n > 0) {
-                    int end = 0;
-                    while (end < n && buf[end] != 0) {
-                        end++;
-                    }
-                    name = new String(buf, 0, end);
-                }
-            } catch (Exception e) {
-                LOG.e(e);
-            }
-        }
-        return name != null && name.endsWith(":djvu");
     }
 
     @Override

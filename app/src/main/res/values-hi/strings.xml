@@ -32,7 +32,6 @@
    <string name="display_all_file_types_in_folders">फ़ोल्डर्स में सभी फ़ाइल प्रकार प्रदर्शित करें</string>
    <string name="show_the_dialog_what_is_new_for_updates">संवाद क्या अपडेट के लिए नया है दिखाएँ</string>
    <string name="what_is_new_in">नया क्या है</string>
-   <string name="full_list_of_changes_with_images_web_pdf_">छवियों के साथ परिवर्तनों की पूरी सूची (वेब, पीडीएफ)</string>
    <string name="search_for_text_in_multiple_documents">एकाधिक दस्तावेज़ों में टेक्स्ट खोजें</string>
    <string name="search_in_the_subfolders">सबफ़ोल्डर्स में खोजें</string>
    <string name="stop">रुकें</string>
@@ -57,10 +56,8 @@
    <string name="version">संस्करण</string>
    <string name="licence_gnu_gpl_v3_0">लाइसेंस: जीएनयू जीपीएल v3.0</string>
    <string name="licenses_for_libraries">पुस्तकालयों के लिए लाइसेंस</string>
-   <string name="support">समर्थन</string>
    <string name="web">वेब</string>
    <string name="archive">संग्रह</string>
-   <string name="rate_pdf_reader1">आपकी प्रतिक्रिया के बारे में है और यह हमारे लिए बहुत महत्वपूर्ण है गूगल प्ले पर हमें कृपया दर</string>
    <string name="___PREFERENCES___SECTION___"></string>
    <string name="formatted_text">प्रारूपित पाठ (छद्म ग्राफिक्स)</string>
    <string name="continuous_text">निरंतर पाठ (कोई लाइन ब्रेक नहीं)</string>
@@ -225,7 +222,6 @@
    <string name="restore_defaults_full">क्या आप डिफ़ॉल्ट मान को पुनर्स्थापित करना चाहते हैं?</string>
    <string name="send_file_to">करने के लिए फ़ाइल भेजें</string>
    <string name="apply_a_new_screen_orientation_">एक नए स्क्रीन अभिविन्यास लागू करें?</string>
-   <string name="send_mail">मेल भेजे</string>
    <string name="do_you_want_to_clear_everything_">क्या आप सब कुछ साफ़ करना चाहते हैं?</string>
    <string name="___NOTIFICATION___SECTION___"></string>
    <string name="fail">असफल</string>
@@ -235,7 +231,6 @@
    <string name="this_directory_is_already_in_the_list">इस निर्देशिका में सूची में पहले से ही है</string>
    <string name="you_neet_to_apply_the_new_settings">आपको नई सेटिंग लागू करने की आवश्यकता है</string>
    <string name="block_page_movement_horizontally">ब्लॉक पृष्ठ आंदोलन क्षैतिज रूप से</string>
-   <string name="there_are_no_email_applications_installed_">ईमेल आवेदन स्थापित नहीं।</string>
    <string name="file_not_found">फाइल नहीं मिली</string>
    <string name="you_need_grant_permission5">इस ऐप को आपकी सभी पुस्तकों को खोजने और प्रदर्शित करने के लिए आपकी अनुमति की आवश्यकता है।</string>
    <string name="remind_msg">कृपया अपनी आँखों के लिए एक ब्रेक ले लो और थोड़ा आराम करो।</string>
@@ -374,7 +369,6 @@
    <string name="enable_vibration_for_some_actions">कुछ कार्यों के लिए कंपन सक्षम करें</string>
    <string name="image">छवि</string>
    <string name="transparency">ट्रांसपेरेंसी</string>
-   <string name="write_feedback">प्रतिक्रिया लिखें</string>
    <string name="clear_all_marked">स्पष्ट सभी चिह्नित</string>
    <string name="application_cannot_open_the_book">आवेदन किताब नहीं खोल सकता</string>
    <string name="musician">संगीतकार</string>
@@ -489,14 +483,11 @@
    <string name="slider_scale">स्लाइडर पैमाने</string>
    <string name="chapter_format">अध्याय प्रारूप</string>
    <string name="play_a_music_file">एक संगीत फ़ाइल चलाएं</string>
-   <string name="rate_app">एप्प का मूल्यांकन</string>
    <string name="reset">रीसेट</string>
    <string name="status_bar_location">स्टेटस बार स्थान</string>
    <string name="add_to_bookmark">बुकमार्क्स में जोड़ें</string>
    <string name="fast_reading">फास्ट रीडिंग (आरएसवीपी)</string>
    <string name="minimum_line_length">न्यूनतम लाइन लंबाई (सीपीएल)</string>
-   <string name="ask_rate_us1">अगर आपको यह एप्लिकेशन पसंद है, तो कृपया Google Play पर हमें रेट करें और समीक्षा करें। धन्यवाद!</string>
-   <string name="message">संदेश</string>
    <string name="exit_application">छोड़ने के लिए प्रार्थनापत्र</string>
    <string name="exit_application_question">छोड़ने के लिए प्रार्थनापत्र?</string>
    <string name="open_folder_as_a_book">एक पुस्तक के रूप में फ़ोल्डर खोलें</string>

@@ -32,7 +32,6 @@
    <string name="display_all_file_types_in_folders">എല്ലാ ഫയൽ തരങ്ങളും പ്രദർശിപ്പിക്കുക</string>
    <string name="show_the_dialog_what_is_new_for_updates">അപ്‌ഡേറ്റുകൾക്ക് ശേഷം പുതിയതെന്താണെന്ന് കാണിക്കുക</string>
    <string name="what_is_new_in">പുതിയതെന്താണ്</string>
-   <string name="full_list_of_changes_with_images_web_pdf_">മാറ്റങ്ങളുടെ ഒരു പൂർണ്ണ പട്ടിക ഡ download ൺ‌ലോഡുചെയ്യുക (പി‌ഡി‌എഫ് ഫയൽ)</string>
    <string name="search_for_text_in_multiple_documents">ഒന്നിലധികം പ്രമാണങ്ങളിൽ വാചകം തിരയുക</string>
    <string name="search_in_the_subfolders">ഉപഫോൾഡറുകൾ ഉൾപ്പെടുത്തുക</string>
    <string name="stop">നിർത്തുക</string>
@@ -57,10 +56,8 @@
    <string name="version">പതിപ്പ്</string>
    <string name="licence_gnu_gpl_v3_0">ലൈസൻസ്: gnu gpl v3.0</string>
    <string name="licenses_for_libraries">ലൈബ്രറികളുടെ ലൈസൻസുകൾ</string>
-   <string name="support">പിന്തുണ</string>
    <string name="web">ഹോം പേജ്</string>
    <string name="archive">ശേഖരം</string>
-   <string name="rate_pdf_reader1">ദയവായി ഫീഡ്‌ബാക്ക് നൽകി ഞങ്ങളെ ഗൂഗിൾ പ്ലേയിൽ റേറ്റുചെയ്യുക: കൂടുതൽ വികസനത്തിന് ഇത് വളരെ പ്രധാനമാണ്</string>
    <string name="___PREFERENCES___SECTION___"></string>
    <string name="formatted_text">ഫോർമാറ്റുചെയ്‌ത വാചകം (സ്യൂഡോ ഗ്രാഫിക്സ്)</string>
    <string name="continuous_text">തുടർച്ചയായ വാചകം (ലൈൻ ബ്രേക്കുകളൊന്നുമില്ല)</string>
@@ -225,7 +222,6 @@
    <string name="restore_defaults_full">സ്ഥിരസ്ഥിതി ക്രമീകരണങ്ങൾ പുന restore സ്ഥാപിക്കണോ?</string>
    <string name="send_file_to">എന്നതിലേക്ക് ഫയൽ അയയ്‌ക്കുക</string>
    <string name="apply_a_new_screen_orientation_">പുതിയ സ്‌ക്രീൻ ഓറിയന്റേഷൻ പ്രയോഗിക്കണോ?</string>
-   <string name="send_mail">ഇമെയിൽ അയയ്ക്കുക</string>
    <string name="do_you_want_to_clear_everything_">എല്ലാം മായ്‌ക്കണോ?</string>
    <string name="___NOTIFICATION___SECTION___"></string>
    <string name="fail">പിശക്</string>
@@ -235,7 +231,6 @@
    <string name="this_directory_is_already_in_the_list">ഈ കാറ്റലോഗ് ഇതിനകം പട്ടികപ്പെടുത്തിയിട്ടുണ്ട്</string>
    <string name="you_neet_to_apply_the_new_settings">നിങ്ങളുടെ പുതിയ ക്രമീകരണങ്ങൾ പ്രയോഗിക്കുക</string>
    <string name="block_page_movement_horizontally">ലോക്കുചെയ്‌തു: പേജ് വലിച്ചിടുന്നത് പ്രവർത്തനരഹിതമാക്കി</string>
-   <string name="there_are_no_email_applications_installed_">ഇമെയിൽ ക്ലയന്റുകളൊന്നും ഇൻസ്റ്റാൾ ചെയ്തിട്ടില്ല</string>
    <string name="file_not_found">ഫയൽ കാണുന്നില്ല</string>
    <string name="you_need_grant_permission5">നിങ്ങളുടെ എല്ലാ പുസ്തകങ്ങളും കണ്ടെത്തി പ്രദർശിപ്പിക്കുന്നതിന് ആപ്പിന് നിങ്ങളുടെ അനുമതി ആവശ്യമാണ്.</string>
    <string name="remind_msg">വിശ്രമിക്കാനുള്ള സമയം!</string>
@@ -374,7 +369,6 @@
    <string name="enable_vibration_for_some_actions">തിരഞ്ഞെടുത്ത പ്രവർത്തനങ്ങൾക്കായി വൈബ്രേഷൻ പ്രവർത്തനക്ഷമമാക്കുക</string>
    <string name="image">ചിത്രം</string>
    <string name="transparency">സുതാര്യത</string>
-   <string name="write_feedback">ഫീഡ്‌ബാക്ക്</string>
    <string name="clear_all_marked">അടയാളപ്പെടുത്തിയ എല്ലാം മായ്‌ക്കുക</string>
    <string name="application_cannot_open_the_book">പുസ്തകം തുറക്കാൻ കഴിയുന്നില്ല</string>
    <string name="musician">സംഗീതജ്ഞൻ</string>
@@ -489,14 +483,11 @@
    <string name="slider_scale">സ്ലൈഡർ സ്കെയിൽ</string>
    <string name="chapter_format">ഇതിഹാസം</string>
    <string name="play_a_music_file">ഒരു ഓഡിയോ ഫയൽ പ്ലേ ചെയ്യുക</string>
-   <string name="rate_app">റേറ്റ് ആപ്പ്</string>
    <string name="reset">പുന .സജ്ജമാക്കുക</string>
    <string name="status_bar_location">സ്ഥാനം</string>
    <string name="add_to_bookmark">ബുക്ക്മാർക്ക്</string>
    <string name="fast_reading">സ്പീഡ് റീഡ് (rsvp)</string>
    <string name="minimum_line_length">കുറഞ്ഞ വരി ദൈർഘ്യം (cpl)</string>
-   <string name="ask_rate_us1">നിങ്ങൾക്ക് ഈ ആപ്ലിക്കേഷൻ ഇഷ്ടമാണെങ്കിൽ, ഞങ്ങളെ ഗൂഗിൾ പ്ലേയിൽ റേറ്റ് ചെയ്ത് അവലോകനം ചെയ്യുക. നന്ദി!</string>
-   <string name="message">സന്ദേശം</string>
    <string name="exit_application">പുറത്ത്</string>
    <string name="exit_application_question">അപ്ലിക്കേഷനിൽ നിന്ന് പുറത്തുകടക്കണോ?</string>
    <string name="open_folder_as_a_book">ഒരു പുസ്തകത്തിൽ ബന്ധിക്കുക</string>
@@ -677,7 +668,7 @@
    <string name="long_tap">ലോങ്ങ് ടാപ്പ്</string>
    <string name="select_mode">മോഡ് തിരഞ്ഞെടുക്കുക</string>
    <string name="msg_migration">നിങ്ങളുടെ ഡാറ്റ മൈഗ്രേറ്റ് ചെയ്യുന്നതിന് [Yggdrasil] ഡയറക്ടറി മറ്റൊരു ഉപകരണത്തിലേക്ക് മാറ്റുക.</string>
-   <string name="msg_sync">ഗൂഗിൾ ഡ്രൈവ് അല്ലെങ്കിൽ മൂന്നാം കക്ഷി ആപ്പുകൾ വഴി [ലിബ്രെറ] ഫോൾഡർ മറ്റ് ഉപകരണങ്ങളുമായി സമന്വയിപ്പിക്കുക.</string>
+   <string name="msg_sync">ഗൂഗിൾ ഡ്രൈവ് അല്ലെങ്കിൽ മൂന്നാം കക്ഷി ആപ്പുകൾ വഴി [Yggdrasil] ഫോൾഡർ മറ്റ് ഉപകരണങ്ങളുമായി സമന്വയിപ്പിക്കുക.</string>
    <string name="display_alert_if_cropping_is_on">ക്രോപ്പിംഗ് ഓണാണെങ്കിൽ അലേർട്ട് പ്രദർശിപ്പിക്കുക</string>
    <string name="scan_for_new_books_at_launch">പ്രകാശന സമയത്ത് പുതിയ പുസ്തകങ്ങൾക്കായി സ്കാൻ ചെയ്യുക</string>
    <string name="show_contrast_and_brightness_button">കോൺട്രാസ്റ്റും ബ്രൈറ്റ്‌നെസ് ബട്ടണും കാണിക്കുക</string>

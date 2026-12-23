@@ -32,7 +32,6 @@
    <string name="display_all_file_types_in_folders">Mostra tutti i tipi di file nelle cartelle</string>
    <string name="show_the_dialog_what_is_new_for_updates">Mostra cosa c\'è di nuovo negli aggiornamenti</string>
    <string name="what_is_new_in">Cosa c\'è di nuovo in</string>
-   <string name="full_list_of_changes_with_images_web_pdf_">Elenco completo delle modifiche con immagini (web, PDF)</string>
    <string name="search_for_text_in_multiple_documents">Cercare il testo in più documenti</string>
    <string name="search_in_the_subfolders">Cerca nelle sottocartelle</string>
    <string name="stop">Stop</string>
@@ -57,10 +56,8 @@
    <string name="version">Versione</string>
    <string name="licence_gnu_gpl_v3_0">Licenza: GNU GPL v3.0</string>
    <string name="licenses_for_libraries">Licenze per le librerie</string>
-   <string name="support">Supporto</string>
    <string name="web">Web</string>
    <string name="archive">Archivio</string>
-   <string name="rate_pdf_reader1">Vota e commenta questa app su Google Play, è molto importante per noi!</string>
    <string name="___PREFERENCES___SECTION___"></string>
    <string name="formatted_text">Testo formattato (grafica peggiore)</string>
    <string name="continuous_text">Testo continuo (nessuna interruzione di riga)</string>
@@ -225,7 +222,6 @@
    <string name="restore_defaults_full">Vuoi ripristinare i valori predefiniti?</string>
    <string name="send_file_to">Invia file a...</string>
    <string name="apply_a_new_screen_orientation_">Applicare un nuovo orientamento dello schermo?</string>
-   <string name="send_mail">Inviare una mail</string>
    <string name="do_you_want_to_clear_everything_">Vuoi cancellare tutto?</string>
    <string name="___NOTIFICATION___SECTION___"></string>
    <string name="fail">Fallito</string>
@@ -235,7 +231,6 @@
    <string name="this_directory_is_already_in_the_list">Questa directory è già nella lista</string>
    <string name="you_neet_to_apply_the_new_settings">Devi applicare le nuove impostazioni</string>
    <string name="block_page_movement_horizontally">Blocca il movimento della pagina in orizzontale</string>
-   <string name="there_are_no_email_applications_installed_">L\'applicazione e-mail non è installata.</string>
    <string name="file_not_found">File non trovato</string>
    <string name="you_need_grant_permission5">L\'app necessita della tua autorizzazione per trovare e visualizzare tutti i tuoi libri.</string>
    <string name="remind_msg">Si prega di prendere una pausa per i tuoi occhi e riposare un po \'.</string>
@@ -374,7 +369,6 @@
    <string name="enable_vibration_for_some_actions">Abilita vibrazione per alcune azioni</string>
    <string name="image">Immagine</string>
    <string name="transparency">Trasparenza</string>
-   <string name="write_feedback">Scrivi un commento</string>
    <string name="clear_all_marked">Cancella tutti i preferiti</string>
    <string name="application_cannot_open_the_book">L\'applicazione non può aprire il libro</string>
    <string name="musician">Musicista</string>
@@ -489,14 +483,11 @@
    <string name="slider_scale">Scala del dispositivo di scorrimento</string>
    <string name="chapter_format">Formato del capitolo</string>
    <string name="play_a_music_file">Riproduci un file musicale</string>
-   <string name="rate_app">Tariffa app</string>
    <string name="reset">Ripristina</string>
    <string name="status_bar_location">Posizione della barra di stato</string>
    <string name="add_to_bookmark">Aggiungi ai segnalibri</string>
    <string name="fast_reading">Lettura veloce (RSVP)</string>
    <string name="minimum_line_length">Lunghezza minima della linea (CPL)</string>
-   <string name="ask_rate_us1">Se ti piace questa applicazione, ti preghiamo di valutare e rivedere su Google Play. Grazie!</string>
-   <string name="message">Messaggio</string>
    <string name="exit_application">Esci dall\'applicazione</string>
    <string name="exit_application_question">Esci dall\'applicazione?</string>
    <string name="open_folder_as_a_book">Apri cartella come un libro</string>

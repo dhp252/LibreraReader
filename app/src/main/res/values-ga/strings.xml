@@ -32,7 +32,6 @@
    <string name="display_all_file_types_in_folders">Gach cineál comhaid a thaispeáint</string>
    <string name="show_the_dialog_what_is_new_for_updates">Taispeáin cad atá nua tar éis nuashonruithe</string>
    <string name="what_is_new_in">Cad atá nua i</string>
-   <string name="full_list_of_changes_with_images_web_pdf_">Liosta iomlán na n-athruithe a íoslódáil (comhad pdf)</string>
    <string name="search_for_text_in_multiple_documents">Cuardach a dhéanamh ar théacs i ndoiciméid iolracha</string>
    <string name="search_in_the_subfolders">Cuir isteach fofhillteáin</string>
    <string name="stop">Stad</string>
@@ -57,10 +56,8 @@
    <string name="version">Leagan</string>
    <string name="licence_gnu_gpl_v3_0">Ceadúnas: gnu gpl v3.0</string>
    <string name="licenses_for_libraries">Ceadúnais leabharlanna</string>
-   <string name="support">Tacaíocht</string>
    <string name="web">Leathanach baile</string>
    <string name="archive">Cartlann</string>
-   <string name="rate_pdf_reader1">Fág aiseolas agus tabhair rátáil dúinn ar google play: tá sé an-tábhachtach tuilleadh forbartha a dhéanamh</string>
    <string name="___PREFERENCES___SECTION___"></string>
    <string name="formatted_text">Téacs formáidithe (bréag-grafaicí)</string>
    <string name="continuous_text">Téacs leanúnach (gan aon bhriseadh líne)</string>
@@ -225,7 +222,6 @@
    <string name="restore_defaults_full">Socruithe réamhshocraithe a chur ar ais?</string>
    <string name="send_file_to">Seol comhad chuig</string>
    <string name="apply_a_new_screen_orientation_">Treoshuíomh scáileáin nua a chur i bhfeidhm?</string>
-   <string name="send_mail">Seol ríomhphost</string>
    <string name="do_you_want_to_clear_everything_">Gach rud a ghlanadh?</string>
    <string name="___NOTIFICATION___SECTION___"></string>
    <string name="fail">Earráid</string>
@@ -235,7 +231,6 @@
    <string name="this_directory_is_already_in_the_list">Tá an chatalóg seo liostaithe cheana féin</string>
    <string name="you_neet_to_apply_the_new_settings">Cuir do chuid socruithe nua i bhfeidhm le do thoil</string>
    <string name="block_page_movement_horizontally">Faoi ghlas: tá tarraingt leathanaigh díchumasaithe</string>
-   <string name="there_are_no_email_applications_installed_">Níl aon chliant ríomhphoist suiteáilte</string>
    <string name="file_not_found">Níor aimsíodh comhad</string>
    <string name="you_need_grant_permission5">Teastaíonn do chead ón aip chun do chuid leabhar go léir a aimsiú agus a thaispeáint.</string>
    <string name="remind_msg">Am chun sos a ghlacadh!</string>
@@ -374,7 +369,6 @@
    <string name="enable_vibration_for_some_actions">Tonnchrith a chumasú le haghaidh gníomhartha roghnaithe</string>
    <string name="image">Íomha</string>
    <string name="transparency">Trédhearcacht</string>
-   <string name="write_feedback">Aiseolas</string>
    <string name="clear_all_marked">Soiléir marcáilte ar fad</string>
    <string name="application_cannot_open_the_book">In ann leabhar a oscailt</string>
    <string name="musician">Ceoltóir</string>
@@ -489,14 +483,11 @@
    <string name="slider_scale">Scála sleamhnáin</string>
    <string name="chapter_format">Finscéal</string>
    <string name="play_a_music_file">Comhad fuaime a sheinm</string>
-   <string name="rate_app">App ráta</string>
    <string name="reset">Athshocrú</string>
    <string name="status_bar_location">Post</string>
    <string name="add_to_bookmark">Leabharmharc</string>
    <string name="fast_reading">Luas léite (rsvp)</string>
    <string name="minimum_line_length">Íosfhad líne (cpl)</string>
-   <string name="ask_rate_us1">Más maith leat an feidhmchlár seo, déan rátáil agus athbhreithniú orainn ar google play. go raibh maith agat!</string>
-   <string name="message">Teachtaireacht</string>
    <string name="exit_application">An slí amach</string>
    <string name="exit_application_question">Iarratas imeachta?</string>
    <string name="open_folder_as_a_book">Ceangail i leabhar</string>

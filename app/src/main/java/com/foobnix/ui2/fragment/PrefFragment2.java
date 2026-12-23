@@ -812,16 +812,6 @@ public class PrefFragment2 extends UIFragment {
                                                          }
                                                      });
 
-        // inflate.findViewById(R.id.onHelpTranslate).setOnClickListener(new
-        // OnClickListener() {
-        //
-        // @Override
-        // public void onClick(final View v) {
-        // Urls.open(getActivity(),
-        // "https://www.dropbox.com/sh/8el7kon2sbx46w8/xm3qoHYT7n");
-        // }
-        // });
-
         View closeMenu = inflate.findViewById(R.id.closeMenu);
         closeMenu.setOnClickListener(new OnClickListener() {
             @Override public void onClick(View v) {
@@ -2472,15 +2462,6 @@ public class PrefFragment2 extends UIFragment {
 
                     }
                 });
-            }
-        });
-
-        asButton(inflate.findViewById(R.id.onRateIt)).
-
-                                                              setOnClickListener(new OnClickListener() {
-
-            @Override public void onClick(final View v) {
-                Urls.rateIT(getActivity());
             }
         });
 

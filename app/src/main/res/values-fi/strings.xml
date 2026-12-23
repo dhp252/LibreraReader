@@ -32,7 +32,6 @@
    <string name="display_all_file_types_in_folders">Näytä kaikki tiedostot</string>
    <string name="show_the_dialog_what_is_new_for_updates">Näytä päivitysten jälkeen tieto päivitetyistä ominaisuuksista</string>
    <string name="what_is_new_in">Mitä uutta</string>
-   <string name="full_list_of_changes_with_images_web_pdf_">Täydellinen luettelo muutoksista (PDF-tiedostona)</string>
    <string name="search_for_text_in_multiple_documents">Etsi tekstiä useista asiakirjoista</string>
    <string name="search_in_the_subfolders">Hae myös alikansioista</string>
    <string name="stop">Pysäytä</string>
@@ -57,10 +56,8 @@
    <string name="version">Versio</string>
    <string name="licence_gnu_gpl_v3_0">Lisenssi: GNU GPL v3.0</string>
    <string name="licenses_for_libraries">Kirjastojen lisenssit</string>
-   <string name="support">Tuki</string>
    <string name="web">Sivusto</string>
    <string name="archive">Arkisto</string>
-   <string name="rate_pdf_reader1">Kirjoita palautetta ja arvioi Google Playssa, se on meille erittäin tärkeätä</string>
    <string name="___PREFERENCES___SECTION___"></string>
    <string name="formatted_text">Muotoiltu teksti (pseudografiikka)</string>
    <string name="continuous_text">Jatkuva teksti (ei rivinvaihtoja)</string>
@@ -225,7 +222,6 @@
    <string name="restore_defaults_full">Palautetaanko oletusasetukset?</string>
    <string name="send_file_to">Lähetä tiedosto...</string>
    <string name="apply_a_new_screen_orientation_">Otetaanko uusi näytön kierto käyttöön?</string>
-   <string name="send_mail">Lähetä sähköpostia</string>
    <string name="do_you_want_to_clear_everything_">Haluatko tyhjentää kaiken?</string>
    <string name="___NOTIFICATION___SECTION___"></string>
    <string name="fail">Virhe</string>
@@ -235,7 +231,6 @@
    <string name="this_directory_is_already_in_the_list">Tämä luettelo on jo listattuna</string>
    <string name="you_neet_to_apply_the_new_settings">Ota uudet asetukset vielä käyttöön</string>
    <string name="block_page_movement_horizontally">Lukittu: sivun raahaaminen on pois käytöstä</string>
-   <string name="there_are_no_email_applications_installed_">Sähköpostisovellusta ei ole asennettuna.</string>
    <string name="file_not_found">Tiedostoa ei löytynyt</string>
    <string name="you_need_grant_permission5">Sovellus tarvitsee lupasi kaikkien kirjojen löytämiseen ja näyttämiseen.</string>
    <string name="remind_msg">Pidä tauko ja lepuuta hetki silmiäsi!</string>
@@ -374,7 +369,6 @@
    <string name="enable_vibration_for_some_actions">Käytä värinää osassa toimintoja</string>
    <string name="image">Kuva</string>
    <string name="transparency">Läpinäkyvyys</string>
-   <string name="write_feedback">Palaute</string>
    <string name="clear_all_marked">Tyhjennä kaikki merkityt</string>
    <string name="application_cannot_open_the_book">Kirjaa ei voida avata</string>
    <string name="musician">Muusikko</string>
@@ -489,14 +483,11 @@
    <string name="slider_scale">Slider-asteikko</string>
    <string name="chapter_format">Lukuformaatti</string>
    <string name="play_a_music_file">Toista musiikkitiedosto</string>
-   <string name="rate_app">Arvostele sovellus</string>
    <string name="reset">Nollaa</string>
    <string name="status_bar_location">Sijainti</string>
    <string name="add_to_bookmark">Kirjanmerkki</string>
    <string name="fast_reading">Pikaluku (Rapid Serial Visual Presentation)</string>
    <string name="minimum_line_length">Rivin vähimmäispituus (merkkiä/rivi)</string>
-   <string name="ask_rate_us1">Jos pidät tästä sovelluksesta, arvioithan meidät Google Playssa. Kiitos!</string>
-   <string name="message">Viesti</string>
    <string name="exit_application">Sulje</string>
    <string name="exit_application_question">Suljetaanko sovellus?</string>
    <string name="open_folder_as_a_book">Avaa kansio kirjana</string>

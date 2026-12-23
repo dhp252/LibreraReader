@@ -32,7 +32,6 @@
    <string name="display_all_file_types_in_folders">Адлюстроўваць усе тыпы файлаў</string>
    <string name="show_the_dialog_what_is_new_for_updates">Паказаць, што новага пасля абнаўленняў</string>
    <string name="what_is_new_in">Што новага ў</string>
-   <string name="full_list_of_changes_with_images_web_pdf_">Спампаваць поўны спіс змяненняў (pdf файл).</string>
    <string name="search_for_text_in_multiple_documents">Пошук тэксту ў некалькіх дакументах</string>
    <string name="search_in_the_subfolders">Уключыць укладзеныя папкі</string>
    <string name="stop">Спыніцца</string>
@@ -57,10 +56,8 @@
    <string name="version">Версія</string>
    <string name="licence_gnu_gpl_v3_0">Ліцэнзія: gnu gpl v3.0</string>
    <string name="licenses_for_libraries">Ліцэнзіі бібліятэк</string>
-   <string name="support">Падтрымка</string>
    <string name="web">Хатняя старонка</string>
    <string name="archive">Архіў</string>
-   <string name="rate_pdf_reader1">Калі ласка, пакіньце водгук і ацаніце нас у Google Play: гэта вельмі важна для далейшага развіцця</string>
    <string name="___PREFERENCES___SECTION___"></string>
    <string name="formatted_text">Фарматаваны тэкст (псеўдаграфіка)</string>
    <string name="continuous_text">Суцэльны тэкст (без разрываў радкоў)</string>
@@ -225,7 +222,6 @@
    <string name="restore_defaults_full">Аднавіць стандартныя налады?</string>
    <string name="send_file_to">Адправіць файл</string>
    <string name="apply_a_new_screen_orientation_">Прымяніць новую арыентацыю экрана?</string>
-   <string name="send_mail">Адправіць электронную пошту</string>
    <string name="do_you_want_to_clear_everything_">Ясна ўсё?</string>
    <string name="___NOTIFICATION___SECTION___"></string>
    <string name="fail">Памылка</string>
@@ -235,7 +231,6 @@
    <string name="this_directory_is_already_in_the_list">Гэты каталог ужо ёсць у спісе</string>
    <string name="you_neet_to_apply_the_new_settings">Прымяніце новыя налады</string>
    <string name="block_page_movement_horizontally">Заблакіравана: перацягванне старонак адключана</string>
-   <string name="there_are_no_email_applications_installed_">Паштовы кліент не ўсталяваны</string>
    <string name="file_not_found">Файл не знойдзены</string>
    <string name="you_need_grant_permission5">Праграме патрабуецца ваш дазвол, каб знайсці і паказаць усе вашы кнігі.</string>
    <string name="remind_msg">Час зрабіць перапынак!</string>
@@ -374,7 +369,6 @@
    <string name="enable_vibration_for_some_actions">Уключыць вібрацыю для выбраных дзеянняў</string>
    <string name="image">Малюнак</string>
    <string name="transparency">Празрыстасць</string>
-   <string name="write_feedback">Зваротная сувязь</string>
    <string name="clear_all_marked">Ачысціць усе адзначаныя</string>
    <string name="application_cannot_open_the_book">Немагчыма адкрыць кнігу</string>
    <string name="musician">Музыканта</string>
@@ -489,14 +483,11 @@
    <string name="slider_scale">Паўзунок шкалы</string>
    <string name="chapter_format">Легенда</string>
    <string name="play_a_music_file">Прайграць аўдыёфайл</string>
-   <string name="rate_app">Ацэнка прыкладання</string>
    <string name="reset">Скід</string>
    <string name="status_bar_location">Становішча</string>
    <string name="add_to_bookmark">Закладка</string>
    <string name="fast_reading">Хуткае чытанне (rsvp)</string>
    <string name="minimum_line_length">Мінімальная даўжыня радка (cpl)</string>
-   <string name="ask_rate_us1">Калі вам падабаецца гэта дадатак, калі ласка, ацаніце і разгледзьце нас. Дзякуй!</string>
-   <string name="message">Паведамленне</string>
    <string name="exit_application">Выхад</string>
    <string name="exit_application_question">Выйсці з прыкладання?</string>
    <string name="open_folder_as_a_book">Звязаць выявы як кнігу</string>

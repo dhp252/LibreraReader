@@ -32,7 +32,6 @@
    <string name="display_all_file_types_in_folders">Отображать в папках все типы файлов</string>
    <string name="show_the_dialog_what_is_new_for_updates">Показывать окно \"Что нового...\" при обновлениях</string>
    <string name="what_is_new_in">Что нового в</string>
-   <string name="full_list_of_changes_with_images_web_pdf_">Полный список изменений с иллюстрациями</string>
    <string name="search_for_text_in_multiple_documents">Поиск текста в нескольких документах</string>
    <string name="search_in_the_subfolders">Искать в подпапках</string>
    <string name="stop">Стоп</string>
@@ -57,10 +56,8 @@
    <string name="version">Версия</string>
    <string name="licence_gnu_gpl_v3_0">Лицензия: GNU GPL v3.0</string>
    <string name="licenses_for_libraries">Лицензии для библиотек</string>
-   <string name="support">Техническая поддержка:</string>
    <string name="web">Веб-ссылка:</string>
    <string name="archive">Архив версий:</string>
-   <string name="rate_pdf_reader1">Пожалуйста, напишите свой отзыв и оцените нас в Google Play. Это очень важно для развития приложения.</string>
    <string name="___PREFERENCES___SECTION___"></string>
    <string name="formatted_text">Форматированный текст (псевдографика)</string>
    <string name="continuous_text">Непрерывный текст (без разрыва строк)</string>
@@ -225,7 +222,6 @@
    <string name="restore_defaults_full">Хотите вернуть значения по умолчанию?</string>
    <string name="send_file_to">Поделиться файлом</string>
    <string name="apply_a_new_screen_orientation_">Переориентировать экран?</string>
-   <string name="send_mail">Отправить письмо</string>
    <string name="do_you_want_to_clear_everything_">Уверены, что хотите всё очистить?</string>
    <string name="___NOTIFICATION___SECTION___"></string>
    <string name="fail">Сбой</string>
@@ -235,7 +231,6 @@
    <string name="this_directory_is_already_in_the_list">Этот каталог уже в списке</string>
    <string name="you_neet_to_apply_the_new_settings">Чтобы изменения вступили в силу, необходимо применить новые настройки</string>
    <string name="block_page_movement_horizontally">Если замочек \"закрыть\", страницы не будут смещаться в стороны</string>
-   <string name="there_are_no_email_applications_installed_">Приложения для работы с E-mail не установлены</string>
    <string name="file_not_found">Файл не найден</string>
    <string name="you_need_grant_permission5">Приложению требуется ваше разрешение для поиска и отображения всех ваших книг.</string>
    <string name="remind_msg">Пришло время сделать перерыв и дать глазам немного отдохнуть</string>
@@ -374,7 +369,6 @@
    <string name="enable_vibration_for_some_actions">Включать виброотклик при некоторых действиях</string>
    <string name="image">Изображение</string>
    <string name="transparency">Прозрачность</string>
-   <string name="write_feedback">Написать отзыв</string>
    <string name="clear_all_marked">Снять отметки со всех избранных</string>
    <string name="application_cannot_open_the_book">Приложение не может открыть файл</string>
    <string name="musician">Музыкант</string>
@@ -489,14 +483,11 @@
    <string name="slider_scale">Шкала бегунка</string>
    <string name="chapter_format">Прогресс чтения</string>
    <string name="play_a_music_file">Выбрать и проиграть музык. файл</string>
-   <string name="rate_app">Оценить приложение</string>
    <string name="reset">Сброс</string>
    <string name="status_bar_location">Расположение строки состояния</string>
    <string name="add_to_bookmark">Добавить в закладки</string>
    <string name="fast_reading">Скорочтение (RSVP)</string>
    <string name="minimum_line_length">Минимальная длина линии текста (CPL)</string>
-   <string name="ask_rate_us1">Если вам нравится это приложение, пожалуйста, загляните и оцените его на Google Play. Спасибо!</string>
-   <string name="message">Важная информация</string>
    <string name="exit_application">Выйти из приложения</string>
    <string name="exit_application_question">Выйти из приложения?</string>
    <string name="open_folder_as_a_book">Скомпоновать файлы папки в книгу</string>

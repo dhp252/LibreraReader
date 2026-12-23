@@ -32,7 +32,6 @@
    <string name="display_all_file_types_in_folders">Onyesha aina zote za faili kwenye folda</string>
    <string name="show_the_dialog_what_is_new_for_updates">Kuonyesha dialog kitu gani kipya kwa updates</string>
    <string name="what_is_new_in">Nini kipya ndani</string>
-   <string name="full_list_of_changes_with_images_web_pdf_">Orodha kamili ya mabadiliko na picha (mtandao, PDF)</string>
    <string name="search_for_text_in_multiple_documents">Tafuta maandishi katika hati nyingi</string>
    <string name="search_in_the_subfolders">Search katika folda ndogo</string>
    <string name="stop">Kukomesha</string>
@@ -57,10 +56,8 @@
    <string name="version">Toleo</string>
    <string name="licence_gnu_gpl_v3_0">Leseni: GNU GPL v3.0</string>
    <string name="licenses_for_libraries">Leseni kwa ajili ya maktaba</string>
-   <string name="support">Usaidizi</string>
    <string name="web">Mtandao</string>
    <string name="archive">Kumbukumbu</string>
-   <string name="rate_pdf_reader1">Tafadhali kuandika maoni yako na kiwango sisi juu ya Google kucheza ni muhimu sana kwa ajili yetu</string>
    <string name="___PREFERENCES___SECTION___"></string>
    <string name="formatted_text">Nakala iliyoboreshwa (graphics ya pseudo)</string>
    <string name="continuous_text">Nakala inayoendelea (hakuna kuvunja mstari)</string>
@@ -225,7 +222,6 @@
    <string name="restore_defaults_full">Unataka kurejesha maadili ya msingi?</string>
    <string name="send_file_to">Kutuma file kwa</string>
    <string name="apply_a_new_screen_orientation_">Weka mpya screen Mwelekeo?</string>
-   <string name="send_mail">Kutuma barua</string>
    <string name="do_you_want_to_clear_everything_">Je, unataka kufuta kila kitu?</string>
    <string name="___NOTIFICATION___SECTION___"></string>
    <string name="fail">Kushindwa</string>
@@ -235,7 +231,6 @@
    <string name="this_directory_is_already_in_the_list">Directory Hii ni tayari katika orodha</string>
    <string name="you_neet_to_apply_the_new_settings">Unahitaji kutumia mipangilio mipya</string>
    <string name="block_page_movement_horizontally">Zima harakati za ukurasa kwa usawa</string>
-   <string name="there_are_no_email_applications_installed_">Barua pepe maombi si imewekwa.</string>
    <string name="file_not_found">Faili halijapatikana</string>
    <string name="you_need_grant_permission5">Programu inahitaji ruhusa yako ili kupata na kuonyesha vitabu vyako vyote.</string>
    <string name="remind_msg">Tafadhali kuchukua mapumziko kwa macho yako na kupumzika kidogo.</string>
@@ -374,7 +369,6 @@
    <string name="enable_vibration_for_some_actions">Kuwawezesha vibration kwa baadhi ya vitendo</string>
    <string name="image">Picha</string>
    <string name="transparency">Uwazi</string>
-   <string name="write_feedback">Kuandika maoni</string>
    <string name="clear_all_marked">Wazi kila alama</string>
    <string name="application_cannot_open_the_book">Maombi hawezi kufungua kitabu</string>
    <string name="musician">Mwanamuziki</string>
@@ -489,14 +483,11 @@
    <string name="slider_scale">Slider wadogo</string>
    <string name="chapter_format">Fomu ya sura</string>
    <string name="play_a_music_file">Jaribu faili ya muziki</string>
-   <string name="rate_app">Kiwango cha programu</string>
    <string name="reset">Weka upya</string>
    <string name="status_bar_location">Eneo la Hali ya Bar</string>
    <string name="add_to_bookmark">Ongeza kwenye salamisho</string>
    <string name="fast_reading">Kusoma kwa haraka (RSVP)</string>
    <string name="minimum_line_length">Urefu wa mstari wa chini (CPL)</string>
-   <string name="ask_rate_us1">Ikiwa ungependa programu hii, tafadhali kiwango na uhakikishe kwenye Google Play. Asante!</string>
-   <string name="message">Ujumbe</string>
    <string name="exit_application">Toka programu</string>
    <string name="exit_application_question">Maombi ya Toka?</string>
    <string name="open_folder_as_a_book">Fungua folda kama kitabu</string>

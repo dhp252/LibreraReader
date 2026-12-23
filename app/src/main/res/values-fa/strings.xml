@@ -32,7 +32,6 @@
    <string name="display_all_file_types_in_folders">نمایش تمام انواع فایل ها در پوشه ها</string>
    <string name="show_the_dialog_what_is_new_for_updates">نشان می دهد گفت و گو چه جدید برای به روز رسانی است</string>
    <string name="what_is_new_in">چه جدید در</string>
-   <string name="full_list_of_changes_with_images_web_pdf_">لیست کامل تغییرات با تصاویر (وب، PDF)</string>
    <string name="search_for_text_in_multiple_documents">جستجوی متن در چندین سند</string>
    <string name="search_in_the_subfolders">جستجو در پوشه</string>
    <string name="stop">متوقف کردن</string>
@@ -57,10 +56,8 @@
    <string name="version">نسخه</string>
    <string name="licence_gnu_gpl_v3_0">مجوز: GNU GPL V3.0</string>
    <string name="licenses_for_libraries">مجوز برای کتابخانه ها</string>
-   <string name="support">حمایت کردن</string>
    <string name="web">وب</string>
    <string name="archive">بایگانی</string>
-   <string name="rate_pdf_reader1">لطفا انتقادات و پیشنهادات خود را ارسال و امتیاز دادن به ما در گوگل بازی آن را برای ما بسیار مهم است</string>
    <string name="___PREFERENCES___SECTION___"></string>
    <string name="formatted_text">متن متنی (گرافیک شبه)</string>
    <string name="continuous_text">متن پیوسته (بدون شکستن خط)</string>
@@ -225,7 +222,6 @@
    <string name="restore_defaults_full">میخواهید مقادیر پیشفرض را بازگردانید؟</string>
    <string name="send_file_to">ارسال فایل به</string>
    <string name="apply_a_new_screen_orientation_">درخواست یک جهت گیری روی صفحه نمایش جدید؟</string>
-   <string name="send_mail">ارسال ایمیل</string>
    <string name="do_you_want_to_clear_everything_">آیا می خواهید همه چیز را پاک کنید؟</string>
    <string name="___NOTIFICATION___SECTION___"></string>
    <string name="fail">شکست</string>
@@ -235,7 +231,6 @@
    <string name="this_directory_is_already_in_the_list">این پوشه از قبل در لیست</string>
    <string name="you_neet_to_apply_the_new_settings">شما باید تنظیمات جدید را اعمال کنید</string>
    <string name="block_page_movement_horizontally">مسدود کردن صفحه حرکت به صورت افقی</string>
-   <string name="there_are_no_email_applications_installed_">نرم افزار ایمیل نصب نشده است.</string>
    <string name="file_not_found">فایل یافت نشد</string>
    <string name="you_need_grant_permission5">این برنامه برای پیدا کردن و نمایش همه کتاب‌هایتان به اجازه شما نیاز دارد.</string>
    <string name="remind_msg">لطفا یک استراحت برای چشم خود را و استراحت کمی.</string>
@@ -374,7 +369,6 @@
    <string name="enable_vibration_for_some_actions">فعال کردن لرزش برای برخی از اقدامات</string>
    <string name="image">تصویر</string>
    <string name="transparency">شفافیت</string>
-   <string name="write_feedback">ارسال بازخورد</string>
    <string name="clear_all_marked">پاک کردن همه مشخص شده اند</string>
    <string name="application_cannot_open_the_book">نرم افزار می توانید کتاب را باز کرد</string>
    <string name="musician">نوازنده</string>
@@ -489,14 +483,11 @@
    <string name="slider_scale">مقیاس لغزان</string>
    <string name="chapter_format">فرمت فصل</string>
    <string name="play_a_music_file">یک فایل موسیقی را پخش کنید</string>
-   <string name="rate_app">برنامه امتیاز دهی</string>
    <string name="reset">بازنشانی</string>
    <string name="status_bar_location">موقعیت محل نوار</string>
    <string name="add_to_bookmark">افزودن به بوک مارک ها</string>
    <string name="fast_reading">خواندن سریع (RSVP)</string>
    <string name="minimum_line_length">حداقل طول خط (CPL)</string>
-   <string name="ask_rate_us1">اگر این برنامه را دوست دارید، لطفا ما را در Google Play ارزیابی و بررسی کنید. متشکرم!</string>
-   <string name="message">پیام</string>
    <string name="exit_application">خروج از برنامه</string>
    <string name="exit_application_question">خروج از برنامه؟</string>
    <string name="open_folder_as_a_book">پوشه را به عنوان یک کتاب باز کنید</string>

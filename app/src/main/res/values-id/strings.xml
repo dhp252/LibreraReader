@@ -32,7 +32,6 @@
    <string name="display_all_file_types_in_folders">Tampilkan semua jenis file dalam folder</string>
    <string name="show_the_dialog_what_is_new_for_updates">Tampilkan dialog Apa yang baru untuk pembaruan</string>
    <string name="what_is_new_in">Apa yang baru</string>
-   <string name="full_list_of_changes_with_images_web_pdf_">Daftar lengkap perubahan dengan gambar (web, PDF)</string>
    <string name="search_for_text_in_multiple_documents">Mencari teks dalam banyak dokumen</string>
    <string name="search_in_the_subfolders">Cari di subfolder</string>
    <string name="stop">Berhenti</string>
@@ -57,10 +56,8 @@
    <string name="version">Versi</string>
    <string name="licence_gnu_gpl_v3_0">Lisensi: GNU GPL v3.0</string>
    <string name="licenses_for_libraries">Lisensi untuk perpustakaan</string>
-   <string name="support">Mendukung</string>
    <string name="web">Web</string>
    <string name="archive">Arsipkan</string>
-   <string name="rate_pdf_reader1">Harap tulis umpan balik Anda dan beri nilai kami di Google Play sangat penting bagi kami</string>
    <string name="___PREFERENCES___SECTION___"></string>
    <string name="formatted_text">Teks terformat (grafis semu)</string>
    <string name="continuous_text">Teks terus menerus (tanpa jeda baris)</string>
@@ -225,7 +222,6 @@
    <string name="restore_defaults_full">Apakah Anda ingin mengembalikan nilai default?</string>
    <string name="send_file_to">Kirim file ke</string>
    <string name="apply_a_new_screen_orientation_">Terapkan orientasi layar baru?</string>
-   <string name="send_mail">Kirim surat</string>
    <string name="do_you_want_to_clear_everything_">Apakah Anda ingin menghapus semuanya?</string>
    <string name="___NOTIFICATION___SECTION___"></string>
    <string name="fail">Gagal</string>
@@ -235,7 +231,6 @@
    <string name="this_directory_is_already_in_the_list">Direktori ini sudah masuk dalam daftar</string>
    <string name="you_neet_to_apply_the_new_settings">Anda perlu menerapkan setting baru</string>
    <string name="block_page_movement_horizontally">Blok gerakan halaman secara horisontal</string>
-   <string name="there_are_no_email_applications_installed_">Aplikasi email tidak terinstal</string>
    <string name="file_not_found">Berkas tidak ditemukan</string>
    <string name="you_need_grant_permission5">Aplikasi ini memerlukan izin Anda untuk menemukan dan menampilkan semua buku Anda.</string>
    <string name="remind_msg">Silakan istirahat untuk matamu dan istirahat sebentar.</string>
@@ -374,7 +369,6 @@
    <string name="enable_vibration_for_some_actions">Aktifkan getaran untuk beberapa tindakan</string>
    <string name="image">Gambar</string>
    <string name="transparency">Transparansi</string>
-   <string name="write_feedback">Tulis umpan balik</string>
    <string name="clear_all_marked">Hapus semua ditandai</string>
    <string name="application_cannot_open_the_book">Aplikasi tidak bisa membuka buku</string>
    <string name="musician">Pemusik</string>
@@ -489,14 +483,11 @@
    <string name="slider_scale">Skala Slider</string>
    <string name="chapter_format">Format bab</string>
    <string name="play_a_music_file">Mainkan file musik</string>
-   <string name="rate_app">Menilai aplikasi</string>
    <string name="reset">Setel ulang</string>
    <string name="status_bar_location">Lokasi Bilah Status</string>
    <string name="add_to_bookmark">Tambahkan ke bookmark</string>
    <string name="fast_reading">Pembacaan cepat (RSVP)</string>
    <string name="minimum_line_length">Panjang baris minimum (CPL)</string>
-   <string name="ask_rate_us1">Jika Anda menyukai aplikasi ini, harap beri peringkat dan tinjau kami di Google Play. Terima kasih!</string>
-   <string name="message">Pesan</string>
    <string name="exit_application">Keluar dari aplikasi</string>
    <string name="exit_application_question">Aplikasi Keluar?</string>
    <string name="open_folder_as_a_book">Buka folder sebagai buku</string>

@@ -108,6 +108,7 @@ import com.foobnix.model.AppData;
 import com.foobnix.model.AppProfile;
 import com.foobnix.model.AppSP;
 import com.foobnix.model.AppState;
+import com.foobnix.model.OldNames;
 import com.foobnix.model.SimpleMeta;
 import com.foobnix.opds.OPDS;
 import com.foobnix.pdf.SlidingTabLayout;
@@ -4878,7 +4879,8 @@ public class DragingDialogs {
 
                     for (File file : rootFiles.listFiles()) {
                         String name = file.getName();
-                        if (name.endsWith(".css")) {
+                        // the built-in styles are there under their old names too, for devices not updated yet
+                        if (name.endsWith(".css") && name.equals(OldNames.css(name))) {
                             popupMenu.getMenu().add(name).setOnMenuItemClickListener(item -> {
                                 BookCSS.get().userStyleCss = name;
                                 userStyleCss.setText(BookCSS.get().userStyleCss);

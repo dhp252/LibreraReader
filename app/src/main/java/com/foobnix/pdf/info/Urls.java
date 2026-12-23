@@ -116,19 +116,6 @@ public class Urls {
         }
     }
 
-    public static void rateIT(Context a) {
-        try {
-            if (AppsConfig.IS_FDROID) {
-                Urls.open(a, a.getString(R.string.yggdrasil_home_url));
-            } else {
-                Urls.open(a, "market://details?id=" + a.getPackageName());
-            }
-        } catch (Exception e) {
-            Urls.open(a, "https://play.google.com/store/apps/details?id=" + a.getPackageName());
-            LOG.e(e);
-        }
-    }
-
     public static String getLangCode() {
         try {
             return Locale.getDefault().getLanguage();

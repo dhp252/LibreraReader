@@ -32,7 +32,6 @@
    <string name="display_all_file_types_in_folders">すべてのファイルタイプをフォルダに表示する</string>
    <string name="show_the_dialog_what_is_new_for_updates">アップデートの新機能ダイアログを表示する</string>
    <string name="what_is_new_in">新機能</string>
-   <string name="full_list_of_changes_with_images_web_pdf_">変更の全リストをダウンロード（PDF）</string>
    <string name="search_for_text_in_multiple_documents">複数文書検索 (内容検索)</string>
    <string name="search_in_the_subfolders">サブフォルダを含める</string>
    <string name="stop">中止</string>
@@ -57,10 +56,8 @@
    <string name="version">バージョン</string>
    <string name="licence_gnu_gpl_v3_0">Licence: GNU GPL v3.0</string>
    <string name="licenses_for_libraries">ライブラリのライセンス</string>
-   <string name="support">サポート</string>
    <string name="web">ウェブ</string>
    <string name="archive">アーカイブ</string>
-   <string name="rate_pdf_reader1">Google Playでフィードバックと評価をお願いします：今後の開発のために非常に重要なことです</string>
    <string name="___PREFERENCES___SECTION___"></string>
    <string name="formatted_text">フォーマットされたテキスト（擬似グラフィックス）</string>
    <string name="continuous_text">連続テキスト（改行なし）</string>
@@ -225,7 +222,6 @@
    <string name="restore_defaults_full">デフォルト値を復元しますか？</string>
    <string name="send_file_to">ファイルを送信する</string>
    <string name="apply_a_new_screen_orientation_">新しい画面の向きを適用しますか？</string>
-   <string name="send_mail">メールを送信</string>
    <string name="do_you_want_to_clear_everything_">すべてをクリアしますか？</string>
    <string name="___NOTIFICATION___SECTION___"></string>
    <string name="fail">失敗しました</string>
@@ -235,7 +231,6 @@
    <string name="this_directory_is_already_in_the_list">このディレクトリは既にリストに含まれています</string>
    <string name="you_neet_to_apply_the_new_settings">あなたは新しい設定を適用する必要があります</string>
    <string name="block_page_movement_horizontally">ロック：ページのドラッグを無効</string>
-   <string name="there_are_no_email_applications_installed_">メールアプリがインストールされていません。</string>
    <string name="file_not_found">ファイルが見つかりません</string>
    <string name="you_need_grant_permission5">アプリがあなたの蔵書をすべて検索して表示するには、あなたの許可が必要です。</string>
    <string name="remind_msg">休憩の時間です！</string>
@@ -374,7 +369,6 @@
    <string name="enable_vibration_for_some_actions">一部のアクションで振動を有効にする</string>
    <string name="image">画像</string>
    <string name="transparency">透明</string>
-   <string name="write_feedback">フィードバックを書く</string>
    <string name="clear_all_marked">マークをすべてクリア</string>
    <string name="application_cannot_open_the_book">本を開けません</string>
    <string name="musician">ミュージシャン</string>
@@ -489,14 +483,11 @@
    <string name="slider_scale">スライダーの目盛り</string>
    <string name="chapter_format">章形式</string>
    <string name="play_a_music_file">音楽ファイルを再生する</string>
-   <string name="rate_app">アプリを評価</string>
    <string name="reset">リセット</string>
    <string name="status_bar_location">ステータスバーの場所</string>
    <string name="add_to_bookmark">ブックマークに追加</string>
    <string name="fast_reading">速読（RSVP）</string>
    <string name="minimum_line_length">最小行長（CPL）</string>
-   <string name="ask_rate_us1">このアプリを気に入りましたら、Google Playで評価とレビューをお願いします。ありがとうございます！</string>
-   <string name="message">メッセージ</string>
    <string name="exit_application">アプリ終了</string>
    <string name="exit_application_question">アプリを終了しますか？</string>
    <string name="open_folder_as_a_book">フォルダを書籍として開く</string>

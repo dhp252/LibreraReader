@@ -32,7 +32,6 @@
    <string name="display_all_file_types_in_folders">Erakutsi karpetetako fitxategi mota guztiak</string>
    <string name="show_the_dialog_what_is_new_for_updates">Erakutsi \'¿Zer berri?\' eguneraketa baten ondoren</string>
    <string name="what_is_new_in">¿Zer berri?</string>
-   <string name="full_list_of_changes_with_images_web_pdf_">Aldaketen zerrenda osoa irudiekin (web, PDF)</string>
    <string name="search_for_text_in_multiple_documents">Bilatu testua hainbat dokumentutan</string>
    <string name="search_in_the_subfolders">Bilatu azpikarpetetan</string>
    <string name="stop">Gelditu</string>
@@ -57,10 +56,8 @@
    <string name="version">Bertsioa</string>
    <string name="licence_gnu_gpl_v3_0">Lizentzia: GNU GPL v3.0</string>
    <string name="licenses_for_libraries">Biblioteketarako lizentziak</string>
-   <string name="support">Laguntza</string>
    <string name="web">Webgunea</string>
    <string name="archive">Fitxategia</string>
-   <string name="rate_pdf_reader1">Mesedez, idatzi zure iruzkinak eta baloratu iezaguzu Google Play-n; Guretzat oso garrantzitsua da</string>
    <string name="___PREFERENCES___SECTION___"></string>
    <string name="formatted_text">Formatua duen testua (pseudo grafikoak)</string>
    <string name="continuous_text">Testu jarraia (lerro jauzirik gabe)</string>
@@ -225,7 +222,6 @@
    <string name="restore_defaults_full">Nahi duzu balio lehenetsiak leheneratu?</string>
    <string name="send_file_to">Bidali fitxategia</string>
    <string name="apply_a_new_screen_orientation_">Aplikatu pantailaren orientazio berria?</string>
-   <string name="send_mail">Bidali posta</string>
    <string name="do_you_want_to_clear_everything_">Nahi duzu guztia ezabatu?</string>
    <string name="___NOTIFICATION___SECTION___"></string>
    <string name="fail">Errorea</string>
@@ -235,7 +231,6 @@
    <string name="this_directory_is_already_in_the_list">Katalogo hau dagoeneko zerrendan dago</string>
    <string name="you_neet_to_apply_the_new_settings">Ezarpen berria aplikatu behar duzu</string>
    <string name="block_page_movement_horizontally">Blokeatua: Orria korritzea desgaituta dago</string>
-   <string name="there_are_no_email_applications_installed_">Ez dago posta-aplikaziorik instalatuta.</string>
    <string name="file_not_found">Fitxategia ez da aurkitu</string>
    <string name="you_need_grant_permission5">Aplikazioak zure baimena behar du zure liburu guztiak aurkitu eta bistaratzeko.</string>
    <string name="remind_msg">Hartu arnasa eta eman atsedena begiei.</string>
@@ -374,7 +369,6 @@
    <string name="enable_vibration_for_some_actions">Aktibatu dardara ekintza batzuetarako</string>
    <string name="image">Irudia</string>
    <string name="transparency">Gardentasuna</string>
-   <string name="write_feedback">Iruzkinak</string>
    <string name="clear_all_marked">Ezabatu markatutako guztiak</string>
    <string name="application_cannot_open_the_book">Ezin da liburua ireki</string>
    <string name="musician">Musikaria</string>
@@ -489,14 +483,11 @@
    <string name="slider_scale">Graduatzaileen eskala</string>
    <string name="chapter_format">Kapituluaren formatua</string>
    <string name="play_a_music_file">Erreproduzitu musika fitxategia</string>
-   <string name="rate_app">Kalifikatu aplikazioa</string>
    <string name="reset">Berrabiarazi</string>
    <string name="status_bar_location">Kokapena</string>
    <string name="add_to_bookmark">Gehitu laster-markak</string>
    <string name="fast_reading">Irakurketa azkarra (RSVP)</string>
    <string name="minimum_line_length">Gutxieneko lerroaren luzera (CPL)</string>
-   <string name="ask_rate_us1">Aplikazio hau gustatzen bazaizu, baloratu eta iruzkindu Google Play-n. Eskerrik asko!</string>
-   <string name="message">Mezua</string>
    <string name="exit_application">Irten</string>
    <string name="exit_application_question">Irten?</string>
    <string name="open_folder_as_a_book">Ireki karpeta liburu gisa</string>

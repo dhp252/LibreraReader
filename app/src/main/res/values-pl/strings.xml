@@ -32,7 +32,6 @@
    <string name="display_all_file_types_in_folders">Wyświetlaj wszystkie typy plików w katalogach</string>
    <string name="show_the_dialog_what_is_new_for_updates">Pokaż nowości po aktualizacjach</string>
    <string name="what_is_new_in">Co nowego w</string>
-   <string name="full_list_of_changes_with_images_web_pdf_">Pobierz pełną listę zmian (plik PDF)</string>
    <string name="search_for_text_in_multiple_documents">Szukaj tekstu w wielu dokumentach</string>
    <string name="search_in_the_subfolders">Szukaj w podkatalogach</string>
    <string name="stop">Zatrzymaj</string>
@@ -57,10 +56,8 @@
    <string name="version">Wersja</string>
    <string name="licence_gnu_gpl_v3_0">Licencja: GNU GPL v3.0</string>
    <string name="licenses_for_libraries">Licencje dla bibliotek</string>
-   <string name="support">Wsparcie</string>
    <string name="web">Strona WWW</string>
    <string name="archive">Archiwum</string>
-   <string name="rate_pdf_reader1">Prosimy, napisz swoją opinię i oceń nas na Google Play, to dla nas bardzo ważne!</string>
    <string name="___PREFERENCES___SECTION___"></string>
    <string name="formatted_text">Tekst sformatowany (pseudografika)</string>
    <string name="continuous_text">Tekst ciągły (bez podziału wierszy)</string>
@@ -225,7 +222,6 @@
    <string name="restore_defaults_full">Przywrócić ustawienia domyślne?</string>
    <string name="send_file_to">Wyślij plik</string>
    <string name="apply_a_new_screen_orientation_">Zastosować nową orientację ekranu?</string>
-   <string name="send_mail">Wyślij e-mail</string>
    <string name="do_you_want_to_clear_everything_">Wyczyścić wszystko?</string>
    <string name="___NOTIFICATION___SECTION___"></string>
    <string name="fail">Nieudane</string>
@@ -235,7 +231,6 @@
    <string name="this_directory_is_already_in_the_list">Ten katalog jest już na liście</string>
    <string name="you_neet_to_apply_the_new_settings">Musisz zastosować nowe ustawienia</string>
    <string name="block_page_movement_horizontally">Zablokuj ruch strony w poziomie</string>
-   <string name="there_are_no_email_applications_installed_">Nie zainstalowano klienta poczty e-mail</string>
    <string name="file_not_found">Nie znaleziono pliku</string>
    <string name="you_need_grant_permission5">Aplikacja potrzebuje Twojej zgody, aby znaleźć i wyświetlić wszystkie Twoje książki.</string>
    <string name="remind_msg">Czas na przerwę!</string>
@@ -374,7 +369,6 @@
    <string name="enable_vibration_for_some_actions">Włącz wibrację dla niektórych działań</string>
    <string name="image">Obraz</string>
    <string name="transparency">Przezroczystość</string>
-   <string name="write_feedback">Napisz komentarz</string>
    <string name="clear_all_marked">Usuń zaznaczone</string>
    <string name="application_cannot_open_the_book">Aplikacja nie może otworzyć książki</string>
    <string name="musician">Muzycy</string>
@@ -489,14 +483,11 @@
    <string name="slider_scale">Skala suwaka</string>
    <string name="chapter_format">Format legendy</string>
    <string name="play_a_music_file">Odtwórz plik muzyczny</string>
-   <string name="rate_app">Oceń aplikację</string>
    <string name="reset">Resetuj</string>
    <string name="status_bar_location">Położenie paska stanu</string>
    <string name="add_to_bookmark">Dodaj do zakładek</string>
    <string name="fast_reading">Szybki odczyt (RSVP)</string>
    <string name="minimum_line_length">Minimalna długość linii (CPL)</string>
-   <string name="ask_rate_us1">Jeśli podoba Ci się ta aplikacja, oceń nas i zrecenzuj w Google Play. Dziękuję Ci!</string>
-   <string name="message">Wiadomość</string>
    <string name="exit_application">Zamknij</string>
    <string name="exit_application_question">Zamknąć aplikację?</string>
    <string name="open_folder_as_a_book">Otwórz katalog jako książkę</string>

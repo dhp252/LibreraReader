@@ -96,8 +96,8 @@ public class AppSP {
         sp = c.getSharedPreferences("AppTemp", Context.MODE_PRIVATE);
         load(c);
         if (readingMode > AppState.READING_MODE_SELECT_MODE) {
-            // 7 handed the book to another app, a mode that is gone
-            readingMode = AppState.READING_MODE_BOOK;
+            // 7 handed the book to another app, a mode that is gone: back to the one before it
+            readingMode = sp.getInt(OldNames.MODE_BEFORE_7, AppState.READING_MODE_BOOK);
         }
         if (!currentProfile.isEmpty() && !sp.contains("rootPath1")) {
             // saved before the root was: it was the old default folder, renamed by migrateOnce
