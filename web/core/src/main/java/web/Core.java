@@ -5,6 +5,7 @@ import com.foobnix.ai.AiStore;
 import com.foobnix.ai.BookChapters;
 import com.foobnix.ai.QuoteMatcher;
 import com.foobnix.annotation.Mark;
+import com.foobnix.annotation.StylusRules;
 import com.foobnix.annotation.TextAnchor;
 import com.foobnix.crop.CropFinder;
 import com.foobnix.crop.CropPlan;
@@ -69,7 +70,7 @@ public final class Core {
     /** Prepares the words of a page (one per line) and gives the number to ask with; {@link #drop} it after. */
     @JSExport
     public static int page(String words) {
-        PAGES.put(++lastPage, new QuoteMatcher.Words(words.isEmpty() ? new ArrayList<>() : Arrays.asList(words.split("\n", -1))));
+        PAGES.put(++lastPage, new QuoteMatcher.Words(lines(words)));
         return lastPage;
     }
 
@@ -92,6 +93,50 @@ public final class Core {
         }
         final int[] found = TextAnchor.find(PAGES.get(page), TextAnchor.key(m.quote), m.anchor);
         return found == null ? new int[0] : found;
+    }
+
+    /**
+     * What finds marked words again in another layout.
+     *
+     * @param before words right before them, one per line, and {@code after} right after; 32 letters of each are kept
+     * @param page   the 0-based page they start on, of {@code of} pages
+     * @return {pre, suf, pg, pc}, as {@code txt} of a mark
+     */
+    @JSExport
+    public static String anchor(String before, String after, int page, int of) {
+        final Mark.Anchor a = TextAnchor.of(lines(before), lines(after), page, of);
+        return new JSONObject().put("pre", a.prefix).put("suf", a.suffix).put("pg", a.page).put("pc", a.pageCount).toString();
+    }
+
+    /** Words, one per line, as the running text a mark keeps: a word cut at a line's end is whole again. */
+    @JSExport
+    public static String join(String words) {
+        return QuoteMatcher.join(lines(words));
+    }
+
+    private static List<String> lines(String words) {
+        return words.isEmpty() ? new ArrayList<>() : Arrays.asList(words.split("\n", -1));
+    }
+
+    /** Whether a finger is the palm of the hand that writes. {@code lastSeen}: when the pen was last near, 0 for never. */
+    @JSExport
+    public static boolean isPalm(boolean penNear, double lastSeen, double now) {
+        return StylusRules.isPalm(penNear, (long) lastSeen, (long) now);
+    }
+
+    /** The width of a pen line at each of its points, as a share of the pen's own, by how hard it pressed (0..1). */
+    @JSExport
+    public static float[] penWidths(float[] pressure) {
+        final int[] steps = new int[pressure.length];
+        for (int i = 0; i < steps.length; i++) {
+            steps[i] = StylusRules.step(pressure[i]);
+        }
+        final int[] steady = StylusRules.steady(steps, 4); // AnnotationSession.STEADY_POINTS
+        final float[] widths = new float[steady.length];
+        for (int i = 0; i < widths.length; i++) {
+            widths[i] = StylusRules.stepWidth(steady[i]);
+        }
+        return widths;
     }
 
     /** The page a mark should be on in a layout of {@code pageCount} pages (0-based). */

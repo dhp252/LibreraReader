@@ -1,9 +1,9 @@
 // The open book: everything the screens ask of the page engine, without the worker around it, so
 // the tests run it in Node. One book at a time.
-import { chapters, crop, expectedPage, letters, PageWords } from "../core"
+import { anchor, chapters, crop, expectedPage, letters, PageWords } from "../core"
 import type { Mark, Place, TocRow } from "../types"
 import { BROKEN, outOfMemory, PASSWORD } from "./api"
-import type { BookOps, Box, DrawAsk, Drawn, Hit, Layout, LaidOut, Opened, OverlayAsk, PageLink } from "./api"
+import type { BookOps, Box, DrawAsk, Drawn, Hit, Layout, LaidOut, Opened, OverlayAsk, PageLink, Range } from "./api"
 import type * as MuPDF from "./lib/mupdf.js"
 import { css, rgb } from "./style"
 import { fold, lineBoxes, pageText, runningText, textIn, type PageText } from "./words"
@@ -158,7 +158,7 @@ export class Book implements BookOps {
 				if (!this.#flow && ask.paper && ask.ink)
 					pix.tint(rgb(ask.ink), rgb(ask.paper))
 			})
-			return { page: ask.page, width: w, height: h, picture, view }
+			return { page: ask.page, width: w, height: h, picture, view, points: [pw, ph] }
 		})
 	}
 
@@ -355,6 +355,22 @@ export class Book implements BookOps {
 		for (let next = n + 1; next < this.#pages && next <= n + 3 && all.length < many; next++)
 			all += this.#letters(next)
 		return all
+	}
+
+	quote({ from, to }: Range): Pick<Mark, "q" | "pdf" | "txt"> | null {
+		const words = (page: number, first = 0, last = Infinity) => page < 0 || page >= this.#pages ? [] : this.#text(page).words.slice(first, last)
+		const parts = Array.from({ length: to.page - from.page + 1 }, (_, i) => from.page + i).map(page => {
+			const text = this.#text(page)
+			return { page, text, first: page === from.page ? from.word : 0, last: page === to.page ? to.word : text.words.length - 1 }
+		}).filter(p => p.last >= p.first)
+		const all = parts.flatMap(({ page, text, first, last }) => text.words.slice(first, last + 1).map((word, i) => ({ word, line: page * 1e6 + text.lines[first + i] })))
+		const q = runningText(all.map(w => w.word), all.map(w => w.line))
+		if (!this.#flow)
+			return parts.length ? { q, pdf: parts.map(({ page, text, first, last }) => ({ pg: page, r: lineBoxes(text, first, last) })) } : null
+		if (!letters(q))
+			return null
+		// where the page itself has too few, those of the next one count
+		return { q, txt: anchor([...words(from.page - 1), ...words(from.page, 0, from.word)], [...words(to.page, to.word + 1), ...words(to.page + 1)], from.page, this.#pages) }
 	}
 
 	markPages(marks: Mark[]): number[] {

@@ -130,17 +130,17 @@ export function Cover({ book, small }: { book: Pick<Book, "key" | "title" | "cov
 	return <span className="cover" aria-hidden ref={box} style={{ background: colourOf(book.key) }}>{url ? <img src={url} alt="" decoding="async" onError={() => setUrl(undefined)} /> : !small && <span>{book.title}</span>}</span>
 }
 
-interface ToastText { id: number, text: string, action?: { label: string, run: () => void } }
+interface ToastText { id: number, text: string, action?: { label: string, run: () => void }, about: string }
 let toasts: ToastText[] = [], next = 0
 const hearers = new Set<() => void>()
 const show = (list: ToastText[]) => {
 	toasts = list
 	hearers.forEach(f => f())
 }
-/** A short message at the bottom; with an action it stays 10 seconds, else 5. Returns a function that takes it away. */
-export function toast(text: string, action?: ToastText["action"]) {
+/** A short message at the bottom; with an action it stays 10 seconds, else 5. It takes the place of one `about` the same. Returns a function that takes it away. */
+export function toast(text: string, action?: ToastText["action"], about = text) {
 	const id = ++next, drop = () => show(toasts.filter(x => x.id !== id))
-	show([...toasts.slice(-1), { id, text, action }])
+	show([...toasts.filter(x => x.about !== about).slice(-1), { id, text, action, about }])
 	setTimeout(drop, action ? 10000 : 5000)
 	return drop
 }

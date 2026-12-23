@@ -35,7 +35,8 @@ export const isDark = (s: Settings) => luminance(paperOf(s).paper) < 0.4
 
 export function lookOf(width: number, height: number, s: Settings, flow: boolean, dpr: number): Look {
 	const scroll = s.mode === "scroll", cols = s.mode === "two" && width >= TWO ? 2 : 1, narrow = width < 600, low = height < 400
-	const side = narrow ? 24 : 40, top = low ? 16 : narrow ? 20 : 36, below = low ? 32 : 44, { paper, ink, link } = paperOf(s), dark = isDark(s), printed = !flow && !s.tint && !dark
+	// beside fixed pages there is room for the bar of the pen
+	const side = narrow ? 24 : flow ? 40 : 48, top = low ? 16 : narrow ? 20 : 36, below = low ? 32 : 44, { paper, ink, link } = paperOf(s), dark = isDark(s), printed = !flow && !s.tint && !dark
 	// fixed pages take the room there is; one below the other they would grow without end on a wide screen
 	const widest = flow ? s.width : scroll ? s.width * 1.5 : Infinity
 	const room = Math.floor((width - 2 * side - (cols - 1) * GAP) / cols), w = Math.max(120, Math.floor(Math.min(widest, room)))
@@ -125,11 +126,8 @@ export function place([l, t, r, b]: Box, [x0, y0, x1, y1]: Box) {
 	return { left: share(l - x0, w), top: share(t - y0, h), width: share(r - l, w), height: share(b - t, h) }
 }
 
-/** The boxes a pen stroke lies in, for clicking it. */
-export function strokeBox(p: number[]): Box {
-	const x = p.filter((_, i) => i % 2 === 0), y = p.filter((_, i) => i % 2)
-	return [Math.min(...x), Math.min(...y), Math.max(...x), Math.max(...y)]
-}
+/** A pen line as the points of a polyline. */
+export const polyline = (p: number[], width: number, height: number, left = 0, top = 0) => p.map((v, i) => +(i % 2 ? top + v * height : left + v * width).toFixed(2)).join(" ")
 
 /** Boxes (left, top, right, bottom, again and again) as one path, so that lines that touch are not coloured twice. */
 export function path(boxes: number[], width: number, height: number, part: (t: number, b: number) => [number, number] = (t, b) => [t, b]) {
@@ -185,5 +183,10 @@ export function paragraphs({ words, lines, blocks }: Pick<PageWordsOut, "words" 
 
 /** The address a link of a book may open, or undefined: a book may hold any kind of link. */
 export const safeLink = (uri: string) => ["http:", "https:", "mailto:"].includes(URL.parse(uri)?.protocol ?? "") ? uri : undefined
+/** What words are marked with here: the first four of the phone. */
+export const MARKS = { yellow: "#ffd400", red: "#ff6666", green: "#5fb236", blue: "#2ea8e5" }
+export const INKS = { blue: "#1c3faa", red: "#b3261e", black: "#1c211d", yellow: "#ffd400" }
 /** The colour of a mark, if it is one. */
 export const colour = (text: string) => /^#[0-9a-f]{6}$/i.test(text) ? text : "#FFD400"
+/** The colour of a drawing: lighter on dark paper, where the pen's blue and black would not be seen. */
+export const inkColour = (text: string, dark: boolean) => dark ? `color-mix(in srgb, ${colour(text)}, #ffffff 45%)` : colour(text)

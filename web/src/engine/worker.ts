@@ -16,9 +16,11 @@ async function bytes(url: string, onPart?: (n: number, of: number) => void): Pro
 		throw new Error(`${url} did not load (${res.status})`)
 	const of = Number(res.headers.get("content-length")) || 0, parts: Uint8Array[] = []
 	let n = 0
-	for await (const part of res.body as unknown as AsyncIterable<Uint8Array>) {
-		parts.push(part)
-		n += part.length
+	// not `for await`: Safari can walk through a stream that way only since 27
+	const from = res.body.getReader()
+	for (let next = await from.read(); !next.done; next = await from.read()) {
+		parts.push(next.value)
+		n += next.value.length
 		onPart?.(n, of)
 	}
 	const all = new Uint8Array(n)

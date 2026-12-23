@@ -24,9 +24,9 @@ const t = strings({
 	own: "Cài đặt này chỉ dành cho trình duyệt này. Điện thoại có cài đặt riêng.", usual: "Về mặc định", reset: "Đã về cài đặt mặc định.", undo: "Hoàn tác",
 })
 
-/** Puts back what this panel sets; the language and the library stay as they are. */
+/** Puts back what this panel sets; the language, the library and the marking tools stay as they are. */
 export function reset() {
-	const before = settings(), { lang, theme, sort, view, ...reading } = usual
+	const before = settings(), { lang, theme, sort, view, markCol, lineCol, penCol, penWidth, fingers, penButton, ...reading } = usual
 	setSettings(reading)
 	toast(t("reset"), { label: t("undo"), run: () => setSettings(before) })
 }

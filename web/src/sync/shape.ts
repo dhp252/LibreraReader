@@ -49,8 +49,8 @@ const titleOf = (key: string) => key.replace(/\.[^.]*$/, "").replaceAll("_", " "
 const times = (json: unknown, now: number) => new Map(array(json).map(object).filter(x => text(x.path)).map(x =>
 	[last(text(x.path)), { path: text(x.path), time: number(x.time, 0, now + DAY) ?? 0 }]))
 
-/** `files` are the JSON files by path, `own` this browser's places; `here` says whether a book's file is in this browser. */
-export function shape({ profile, books, covers }: Listing, files: Map<string, unknown>, own: Map<string, Place>, here: (key: string) => boolean, now = Date.now()): Pick<Snapshot, "books" | "bookmarks" | "elsewhere"> {
+/** `files` are the JSON files by path; `own` gives a place read to here that the server does not have yet; `here` says whether a book's file is in this browser. */
+export function shape({ profile, books, covers }: Listing, files: Map<string, unknown>, own: (key: string) => Place | undefined, here: (key: string) => boolean, now = Date.now()): Pick<Snapshot, "books" | "bookmarks" | "elsewhere"> {
 	const file = (name: string) => files.get(`${profile}/${name}`)
 	const left = times(file("app-Exclude.json"), now), recent = times(file("app-Recent.json"), now), favourites = times(file("app-Favorite.json"), now)
 	const places = new Map(Object.entries(object(file("app-Progress.json"))))
@@ -61,7 +61,7 @@ export function shape({ profile, books, covers }: Listing, files: Map<string, un
 
 	const shown = [...books].filter(([key]) => !left.has(key)).map(([key, entry]): Book => {
 		const described = files.get(`Books/.covers/${key}.json`), meta = described ? metaOf(described) : undefined
-		const place = newest([placeOf(places.get(key)), own.get(key)], now)
+		const place = newest([placeOf(places.get(key)), own(key)], now)
 		return {
 			key, path: entry.path.slice("Books/".length), size: entry.size, modified: entry.modified,
 			type: key.split(".").pop()!.toUpperCase(), readable: opens(key),
@@ -70,7 +70,7 @@ export function shape({ profile, books, covers }: Listing, files: Map<string, un
 		}
 	})
 	const bookmarks = Object.entries(object(file("app-Bookmarks.json"))).flatMap(([at, json]): Bookmark[] => {
-		const b = object(json), t = number(b.t, 1) ?? +at, book = last(text(b.path))
+		const b = object(json), t = +at || (number(b.t, 1) ?? 0), book = last(text(b.path))
 		return book && t > 0 ? [{ t, book, text: text(b.text), pt: text(b.pt) || undefined, p: number(b.p, 0, 1) ?? 0, floating: b.isF === true }] : []
 	})
 	// a book that was in the library folder and is no longer listed there was deleted

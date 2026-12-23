@@ -2,12 +2,13 @@
 import { DataError } from "../state/contract"
 
 /**
- * kv: the account, the listing and when it was compared. kept: what came from the server, JSON files
- * as values by their path, and "book/<key>" and "cover/<key>" as Blobs. tags: the server's tag of
- * each thing in kept, by the same name. places: this browser's own, by
- * profile and book: "profile.Librera/Emma.epub".
+ * kv: the account, the listing and when it was compared, and what else there is one of. kept: what came
+ * from the server, JSON files as values by their path, and "book/<key>" and "cover/<key>" as Blobs.
+ * tags: the server's tag of each thing in kept, by the same name. places: this browser's own, by profile
+ * and book: "profile.Librera/Emma.epub". outbox: changes the server does not have, and time: this
+ * browser's reading log, both by the path of their file. copies: the safety copies, by the time.
  */
-const STORES = ["kv", "kept", "tags", "places"] as const
+const STORES = ["kv", "kept", "tags", "places", "outbox", "time", "copies"] as const
 export type StoreName = typeof STORES[number]
 export type Stores = Record<StoreName, IDBObjectStore>
 
@@ -16,8 +17,8 @@ let database: Promise<IDBDatabase> | undefined
 /** A private window may have no database, or one that never answers. */
 const open = () => database ??= new Promise<IDBDatabase>((resolve, reject) => {
 	const timer = setTimeout(() => reject(new Error("the browser's storage does not answer")), 10_000)
-	const ask = indexedDB.open("yggdrasil", 1)
-	ask.onupgradeneeded = () => STORES.forEach(name => ask.result.createObjectStore(name))
+	const ask = indexedDB.open("yggdrasil", 2)
+	ask.onupgradeneeded = () => STORES.forEach(name => ask.result.objectStoreNames.contains(name) || ask.result.createObjectStore(name))
 	ask.onerror = () => reject(ask.error)
 	ask.onsuccess = () => {
 		clearTimeout(timer)
@@ -62,4 +63,6 @@ export async function entries<T>(name: StoreName, start = ""): Promise<[string, 
 	return values.map((v, i) => [keys.result[i] as string, v])
 }
 
-export const erase = () => transaction([...STORES], "readwrite", s => Object.values(s).forEach(store => store.clear()))
+export const empty = (stores: Stores) => Object.values(stores).forEach(store => store.clear())
+export const ALL: StoreName[] = [...STORES]
+export const erase = () => transaction(ALL, "readwrite", empty)

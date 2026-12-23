@@ -10,19 +10,24 @@ import { isBook, object } from "./shape"
  */
 export interface Listing { profile: string, profiles: string[], books: Map<string, Entry>, covers: Map<string, string> }
 
+/** What a new phone names its profile. While there is none, what is changed here waits under that name. */
+export const NEW = "profile.Yggdrasil"
+/** The one shown before, else the one most have. */
+export const choose = (profiles: string[], before?: string) => [before, "profile.Librera", NEW, ...profiles].find(p => p && profiles.includes(p)) ?? NEW
+
 const DELETED = ".deleted-profiles.json"
 const LISTS = /^(app-(Progress|Bookmarks|Recent|Favorite|Exclude|Tags2)|ai-cleared)\.json$/
 /** Hidden, or half written: the phone passes these over too. */
 const skipped = (name: string) => /^\.|\.(part|tmp)$/.test(name)
 
-/** The profiles, without those deleted on a phone, and whether there is a library. `json` gives the content of a file. */
+/** The profiles, without those `deleted` on a phone, and whether there is a library. `json` gives the content of a file. */
 export async function front(dav: Dav, json: (e: Entry) => Promise<unknown>, signal?: AbortSignal) {
 	const root = await dav.list("", signal), folders = root.filter(e => e.dir).map(e => e.name)
 	const profiles = folders.filter(n => /^profile\../.test(n)).sort(), library = folders.includes("Books")
 	if (!profiles.length && !library)
 		throw new DataError({ kind: "address", detail: "neither Books nor a profile in it" })
 	const list = root.find(e => e.name === DELETED && !e.dir), deleted = object(list && await json(list))
-	return { library, profiles: profiles.filter(p => !Object.hasOwn(deleted, p)) }
+	return { library, profiles: profiles.filter(p => !Object.hasOwn(deleted, p)), deleted: Object.keys(deleted) }
 }
 
 /** The JSON files of a profile that this app reads, the lists of the whole library first, and the tag of its marker. */

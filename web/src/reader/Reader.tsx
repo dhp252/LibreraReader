@@ -1,5 +1,5 @@
 // The open book: its bars, the page area and the panel beside it.
-import { ArrowLeft, EllipsisVertical, Info, List, Maximize, Minimize, Search, SlidersHorizontal, Sparkles, StickyNote, Undo2, X, type LucideIcon } from "lucide-react"
+import { ArrowLeft, Bookmark, EllipsisVertical, Info, List, Maximize, Minimize, Pencil, Search, SlidersHorizontal, Sparkles, StickyNote, Undo2, X, type LucideIcon } from "lucide-react"
 import { useEffect, useEffectEvent, useMemo, useRef, useState, useSyncExternalStore, type RefObject } from "react"
 import { engine } from "../engine/client"
 import { number, percent, strings } from "../i18n"
@@ -10,18 +10,22 @@ import type { Book } from "../types"
 import { Button, IconButton, toast } from "../ui/kit"
 import type { NoteAsk, PanelName, Reading } from "./contract"
 import { Failed, Missing, Opening, Password } from "./Opening"
+import { MarkBar } from "./MarkBar"
+import { MarkCard, type CardAsk } from "./MarkCard"
 import { chapterAt, firstOf, isDark, lookOf } from "./pages"
 import { glide, Paged, Scrolled } from "./PageView"
 import { NotePopover, panels } from "./panels"
+import { Pen } from "./PenBar"
 import "./reader.css"
 import { Session, type State, type View } from "./session"
+import { askNote } from "./words"
 
 const t = strings({
-	back: "Back", contents: "Contents", search: "Search in the book", notes: "Notes and marks", ai: "AI results", info: "About the book", style: "Reading style",
+	back: "Back", contents: "Contents", search: "Search in the book", notes: "Notes and marks", ai: "AI results", info: "About the book", style: "Reading style", pen: "Pen", bookmark: "Bookmark",
 	full: "Full screen", window: "Leave full screen", more: "More", place: "Place in the book", at: "Page {n} of {of}", backTo: "Back to p. {n}", hide: "Hide",
 	left: "{n} page left in the chapter|{n} pages left in the chapter", last: "Last page of the chapter",
 }, {
-	back: "Quay lại", contents: "Mục lục", search: "Tìm trong sách", notes: "Ghi chú và đánh dấu", ai: "Kết quả AI", info: "Về cuốn sách", style: "Kiểu đọc",
+	back: "Quay lại", contents: "Mục lục", search: "Tìm trong sách", notes: "Ghi chú và đánh dấu", ai: "Kết quả AI", info: "Thông tin sách", style: "Kiểu đọc", pen: "Bút", bookmark: "Dấu trang",
 	full: "Toàn màn hình", window: "Thoát toàn màn hình", more: "Thêm", place: "Vị trí trong sách", at: "Trang {n} trên {of}", backTo: "Về tr. {n}", hide: "Ẩn",
 	left: "Còn {n} trang trong chương", last: "Trang cuối của chương",
 })
@@ -46,7 +50,7 @@ function OpenBook({ book }: { book: Book }) {
 	const [session] = useState(() => new Session(book.key, { engine, data, toast }))
 	const [mark] = useState(() => Number(query.get("mark")) || undefined)
 	const state = useSyncExternalStore(session.subscribe, session.get), { view, opened, phase } = state
-	const [bars, setBars] = useState(true), [note, setNote] = useState<NoteAsk>()
+	const [bars, setBars] = useState(true), [note, setNote] = useState<NoteAsk>(), [card, setCard] = useState<CardAsk>(), [pen, setPen] = useState(false), fixed = !!opened && !opened.flow
 	const { panel, openPanel } = usePanel(book.key)
 
 	useEffect(() => {
@@ -68,29 +72,34 @@ function OpenBook({ book }: { book: Book }) {
 	})
 	useEffect(() => turned(), [view?.on, view?.look])
 	const r = view && opened && readingOf(session, state, view, book, panel, openPanel)
-	useKeys({ session, view, panel, openPanel, stage, setBars })
+	useKeys({ session, view, panel, openPanel, stage, setBars, pen, setPen })
 
 	const Panel = r && panel && panels[panel], beside = Panel && <Panel key={panel} r={r} onClose={() => openPanel()} />
 	return <div className="reader" data-theme={isDark(s) ? "dark" : "light"} data-scroll={s.mode === "scroll" || undefined} data-bars={bars ? "shown" : "hidden"} style={{ background: paperOf(s).paper }}>
-		<Header book={book} r={r} chapter={r?.chapter?.title} panel={panel} openPanel={openPanel} />
+		<Header book={book} r={r} chapter={r?.chapter?.title} panel={panel} openPanel={openPanel} pen={pen} setPen={fixed ? setPen : undefined} />
 		<div className="reader-row">
 			{panel === "contents" && beside}
-			<main className="stage" ref={stage} data-laying={state.laying && view ? "" : undefined}>
-				{view ? <PagesOf key={String(view.look.scroll)} session={session} state={state} view={view} lang={book.meta?.lang} onTap={() => setBars(!bars)} onNote={setNote} onMark={id => {
-					session.choose(id)
-					openPanel("notes")
-				}} />
+			<main className="stage" ref={stage} tabIndex={-1} style={{ outline: 0 }} data-laying={state.laying && view ? "" : undefined}>
+				{view ? <PagesOf key={String(view.look.scroll)} session={session} state={state} view={view} lang={book.meta?.lang} onTap={() => setBars(!bars)} onNote={setNote} onMark={({ id, at }) => setCard({ on: state.marks.find(m => m.mark.id === id)!.mark, at })} />
 					: phase === "password" ? <Password book={book} wrong={!!state.wrong} onOpen={password => void session.open({ password, mark })} />
 					: phase === "failed" || !book.readable ? <Failed book={book} fault={state.fault} onRetry={() => void session.open({ mark })} />
 					: <Opening book={book} loading={state.loading} onStop={() => data.stop(book.key)} />}
+				{view && fixed && <Pen stage={stage} session={session} steps={state.steps} open={pen} setOpen={setPen} onNote={() => void askNote(stage.current!, session).then(setCard)} />}
 				{r?.backTo != null && <div className="way-back">
 					<Button kind="ghost" icon={Undo2} onClick={r.back}>{t("backTo", { n: number(r.backTo + 1) })}</Button>
 					<IconButton icon={X} label={t("hide")} onClick={session.forgetBack} />
 				</div>}
+				{/* after the pen, which takes what it writes with before words are selected with it */}
+				{view && <MarkBar session={session} state={state} view={view} stage={stage} quiet={!!card} onNote={setCard} />}
 			</main>
 			{panel !== "contents" && beside}
 		</div>
 		{note && r && <NotePopover key={note.link.uri} ask={note} r={r} onClose={() => setNote(undefined)} />}
+		{card && <MarkCard ask={card} session={session} openPanel={openPanel} onClose={() => {
+			setCard(undefined)
+			if (pen)
+				session.select()
+		}} />}
 		<footer className="reader-foot">{r && view && <Footer r={r} cols={view.look.cols} />}</footer>
 	</div>
 }
@@ -101,7 +110,9 @@ function readingOf(session: Session, state: State, view: View, book: Book, panel
 	return {
 		book, opened: state.opened!, laid, page, shown: view.shown, room: look.room, chapter: chapterAt(laid.chapters, last),
 		go: session.go, back: session.back, backTo: backTo == null || firstOf(backTo, look.cols) === page ? undefined : backTo,
-		marks: state.marks, chosen: state.chosen, bookmarks: state.bookmarks, ai: state.ai,
+		marks: state.marks, chosen: state.chosen, bookmarks: state.bookmarks, steps: state.steps,
+		change: session.change, add: session.add, erase: session.erase, removeMark: session.removeMark, undo: session.undo, bookmark: () => void session.bookmark(), saveBookmark: session.saveBookmark, removeBookmark: session.removeBookmark,
+		ai: state.ai,
 		find: state.find, setFind: session.setFind, hit: state.hit, goHit: session.goHit, panel, openPanel,
 	}
 }
@@ -149,12 +160,19 @@ function useArrange(session: Session, { view, opened, phase }: State, stage: Ref
 /** What the last second of turning left is remembered when the tab is put away. */
 function useSaving(session: Session) {
 	useEffect(() => {
-		const hidden = () => document.hidden && session.save()
+		const hidden = () => {
+			if (document.hidden)
+				session.save()
+			session.seen(!document.hidden)
+		}
+		const shown = (e: PageTransitionEvent) => e.persisted && session.seen(true) // closed, and back again as it was
 		document.addEventListener("visibilitychange", hidden)
-		addEventListener("pagehide", session.save)
+		addEventListener("pagehide", session.closing)
+		addEventListener("pageshow", shown)
 		return () => {
 			document.removeEventListener("visibilitychange", hidden)
-			removeEventListener("pagehide", session.save)
+			removeEventListener("pagehide", session.closing)
+			removeEventListener("pageshow", shown)
 		}
 	}, [session])
 }
@@ -180,8 +198,8 @@ const full = {
 }
 const useFull = () => useSyncExternalStore(full.subscribe, () => !!document.fullscreenElement)
 
-function useKeys({ session, view, panel, openPanel, stage, setBars }: {
-	session: Session, view?: View, panel?: PanelName, openPanel: Reading["openPanel"], stage: RefObject<HTMLDivElement | null>, setBars: (on: boolean) => void,
+function useKeys({ session, view, panel, openPanel, stage, setBars, pen, setPen }: {
+	session: Session, view?: View, panel?: PanelName, openPanel: Reading["openPanel"], stage: RefObject<HTMLDivElement | null>, setBars: (on: boolean) => void, pen: boolean, setPen: (on: boolean) => void,
 }) {
 	const pressed = useEffectEvent((e: KeyboardEvent) => {
 		const at = e.target instanceof Element ? e.target : document.body
@@ -196,13 +214,15 @@ function useKeys({ session, view, panel, openPanel, stage, setBars }: {
 		if (e.ctrlKey || e.metaKey || e.altKey)
 			return
 		if (e.key === "Escape")
-			return panel ? openPanel() : setBars(true)
+			return panel ? openPanel() : pen ? setPen(false) : setBars(true)
 		if (e.key === "Tab")
 			return setBars(true) // what gets the focus must be seen
 		if (at.closest("input:not([type=range]), textarea, select, [contenteditable], .panel, [popover], dialog") || e.key === " " && at.closest("a, button"))
 			return
 		if (e.key.toLowerCase() === "f" && full.can && !e.repeat)
 			return full.toggle()
+		if (e.key.toLowerCase() === "b" && !e.repeat)
+			return void session.bookmark()
 		const step = view.look.scroll ? scrollKey(e, stage.current!.querySelector(".scroller")!) : 0
 		if (step === true)
 			return e.preventDefault()
@@ -233,7 +253,7 @@ function scrollKey(e: KeyboardEvent, box: Element) {
 	return !!by
 }
 
-function Header({ book, r, chapter, panel, openPanel }: { book: Book, r?: Reading, chapter?: string, panel?: PanelName, openPanel: Reading["openPanel"] }) {
+function Header({ book, r, chapter, panel, openPanel, pen, setPen }: { book: Book, r?: Reading, chapter?: string, panel?: PanelName, openPanel: Reading["openPanel"], pen: boolean, setPen?: (on: boolean) => void }) {
 	const isFull = useFull(), menu = useRef<HTMLDivElement>(null)
 	const names = r ? ALL.filter(n => n !== "ai" || r.ai && (r.ai.summaries.length || r.ai.highlights.some(h => h.quotes.length))) : []
 	const toggle = (name: PanelName) => openPanel(panel === name ? undefined : name), fullName = t(isFull ? "window" : "full"), FullIcon = isFull ? Minimize : Maximize
@@ -246,11 +266,14 @@ function Header({ book, r, chapter, panel, openPanel }: { book: Book, r?: Readin
 		}}><ArrowLeft size={20} strokeWidth={1.75} aria-hidden /></Link>
 		<div className="reader-title"><h1>{book.title}</h1>{chapter && <p>{chapter}</p>}</div>
 		{r && <div className="reader-tools">
+			<IconButton className="ribbon" icon={Bookmark} label={t("bookmark")} aria-pressed={r.bookmarks.some(b => r.shown.includes(b.page!))} onClick={r.bookmark} />
 			{names.map(n => <IconButton key={n} className={FIRST.includes(n) ? "" : "wide-only"} icon={ICONS[n]} label={t(n)} aria-expanded={panel === n} onClick={() => toggle(n)} />)}
+			{setPen && <IconButton className="wide-only" icon={Pencil} label={t("pen")} aria-pressed={pen} onClick={() => setPen(!pen)} />}
 			{full.can && <IconButton className="wide-only" icon={FullIcon} label={fullName} onClick={full.toggle} />}
 			<IconButton className="narrow-only" icon={EllipsisVertical} label={t("more")} popoverTarget="reader-more" />
 			<div id="reader-more" popover="auto" ref={menu} onClick={() => menu.current!.hidePopover()}>
 				{names.filter(n => !FIRST.includes(n)).map(n => <Button key={n} kind="ghost" icon={ICONS[n]} onClick={() => toggle(n)}>{t(n)}</Button>)}
+				{setPen && <Button kind="ghost" icon={Pencil} aria-pressed={pen} onClick={() => setPen(!pen)}>{t("pen")}</Button>}
 				{full.can && <Button kind="ghost" icon={FullIcon} onClick={full.toggle}>{fullName}</Button>}
 			</div>
 		</div>}

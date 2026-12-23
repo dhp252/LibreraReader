@@ -3,11 +3,14 @@
 import type { Drawn, Overlay, OverlayAsk, PageWordsOut } from "../engine/api"
 import type { Engine } from "../engine/client"
 import type { Passage } from "../types"
+import { countWords } from "./log"
 import { nextStep, nothing, type Look } from "./pages"
 
 export interface Leaf {
 	picture?: Drawn<ImageBitmap>
 	words?: PageWordsOut
+	/** How many the statistics count. */
+	count?: number
 	/** Stays while newer marks or hits are looked for. */
 	over?: Overlay & { passages: Passage[] }
 	overAt?: number
@@ -55,6 +58,8 @@ export class Leaves {
 		this.#paused = false
 		void this.#run()
 	}
+	/** Whether what lies over these pages is what was asked for last. */
+	fresh = (pages: number[]) => pages.every(p => this.#has(p, "over"))
 	/** Marks, quotes or the search changed: looks for them again. */
 	renew() {
 		this.#version++
@@ -121,9 +126,10 @@ export class Leaves {
 			return this.draw(page)
 		const leaf = this.#hold(page), version = this.#version, { passages, ...ask } = this.needs.over(page)
 		try {
-			if (step === "words")
+			if (step === "words") {
 				leaf.words = await this.needs.engine.words(page)
-			else
+				leaf.count = countWords(leaf.words.words)
+			} else
 				leaf.over = nothing(ask) ? undefined : { ...await this.needs.engine.overlay(ask), passages }
 		} catch (e) {
 			if (!onlyPage(e))

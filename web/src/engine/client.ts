@@ -1,5 +1,5 @@
 // The page engine as the screens use it: every method of BookOps as a promise.
-import type { BookOps, DrawAsk, Drawn, SearchResult } from "./api"
+import type { BookOps, DrawAsk, Drawn, Range, SearchResult } from "./api"
 
 type Ops = { [K in keyof BookOps]: (...ask: Parameters<BookOps[K]>) => Promise<ReturnType<BookOps[K]>> }
 type Waiting = { resolve: (v: never) => void, reject: (e: Error) => void }
@@ -51,6 +51,7 @@ export class Engine implements Ops {
 	overlay = (ask: Parameters<BookOps["overlay"]>[0]) => this.#ask("overlay", ask)
 	search = (ask: Parameters<BookOps["search"]>[0]) => this.#ask("search", ask)
 	locate = (place: Parameters<BookOps["locate"]>[0]) => this.#ask("locate", place)
+	quote = (range: Range) => this.#ask("quote", range)
 	markPages = (marks: Parameters<BookOps["markPages"]>[0]) => this.#ask("markPages", marks)
 	place = (page: number) => this.#ask("place", page)
 	note = (uri: string) => this.#ask("note", uri)

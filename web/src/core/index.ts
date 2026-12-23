@@ -22,7 +22,7 @@ export class PageWords {
 
 	/** @param n 0-based page of `of` pages in the current layout */
 	constructor(words: string[], n: number, of: number) {
-		this.#page = core.page(words.map(w => w.replaceAll("\n", " ")).join("\n"))
+		this.#page = core.page(oneALine(words))
 		this.#n = n
 		this.#of = of
 	}
@@ -36,7 +36,7 @@ export class PageWords {
 
 	/** Where quotes stand on this page: index into `quotes`, first and last word. */
 	findQuotes(quotes: string[]): { quote: number, first: number, last: number }[] {
-		const r = core.findQuotes(this.#page, quotes.map(q => q.replaceAll("\n", " ")).join("\n")), out = []
+		const r = core.findQuotes(this.#page, oneALine(quotes)), out = []
 		for (let i = 0; i + 2 < r.length; i += 3)
 			out.push({ quote: r[i], first: r[i + 1], last: r[i + 2] })
 		return out
@@ -47,6 +47,17 @@ export class PageWords {
 		core.drop(this.#page)
 	}
 }
+
+const oneALine = (words: string[]) => words.map(w => w.replaceAll("\n", " ")).join("\n")
+/** What finds marked words again in another layout: the words before and after them, and the page they start on. */
+export const anchor = (before: string[], after: string[], page: number, pages: number): NonNullable<Mark["txt"]> => JSON.parse(core.anchor(oneALine(before), oneALine(after), page, pages))
+/** Words as the running text a mark keeps. */
+export const joined = (words: string[]) => core.join(oneALine(words))
+
+/** Whether a finger is the palm of the hand that writes; times in ms, 0 for never. */
+export const isPalm = (penNear: boolean, lastSeen: number, now: number) => core.isPalm(penNear, lastSeen, now)
+/** The width of a pen line at each point, as a share of the pen's own, by its pressure (0..1). */
+export const penWidths = (pressure: number[]) => [...core.penWidths(Float32Array.from(pressure))]
 
 /** The 0-based page a mark made on page pg of pc should be on in a layout of `pages` pages. */
 export const expectedPage = (pg: number, pc: number, pages: number) => core.expectedPage(pg, pc, pages)

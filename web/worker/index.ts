@@ -1,20 +1,23 @@
-// The relay: a page may not speak to another site by itself, so what the app reads passes through
-// here, on the app's own address. It keeps nothing, logs nothing, and only reads.
+// The relay: a page may not speak to another site by itself, so what the app reads and writes passes
+// through here, on the app's own address. It keeps nothing and logs nothing, writes only the few files
+// in src/sync/may.ts, and those only when they are still as the app last saw them.
 // The files of the app do not come this way: Cloudflare sends them itself, with public/_headers.
+
+import { mayMake, mayWrite } from "../src/sync/may"
 
 interface Env {
 	/** The files in dist/. */
 	ASSETS: { fetch(url: URL): Promise<Response> }
 	/** The one server this relay speaks to; never taken from a request. */
 	UPSTREAM: string
-	/** The one folder there that can be read, with a slash at its end. The app asks for it by the same path. */
+	/** The one folder there that can be reached, with a slash at its end. The app asks for it by the same path. */
 	ROOT: string
 }
 
-const METHODS = ["GET", "PROPFIND"]
-const SEND = ["authorization", "content-type", "depth"]
+const METHODS = ["GET", "PROPFIND", "PUT", "MKCOL"]
+const SEND = ["authorization", "content-type", "depth", "if-match", "if-none-match"]
 // www-authenticate stays out: the browser would open a password window of its own
-const BACK = ["content-type", "content-encoding", "content-length", "etag", "last-modified", "retry-after"]
+const BACK = ["date", "content-type", "content-encoding", "content-length", "etag", "last-modified", "retry-after"]
 // what is in the folder was written by others: opened as a page, it must not run on the app's address
 const ALWAYS = {
 	"cache-control": "no-store",
@@ -48,6 +51,11 @@ function inside(path: string, root: string) {
 	}
 }
 
+/** Whether a request changes nothing but what the app may change. An empty file is never meant. */
+function harmless({ method, headers }: Request, path: string, body: ArrayBuffer | null) {
+	return method === "MKCOL" ? mayMake(path.replace(/\/$/, "")) : method !== "PUT" || !!body?.byteLength && mayWrite(path, headers.get("if-match"), headers.get("if-none-match"))
+}
+
 export default {
 	async fetch(request: Request, { ASSETS, UPSTREAM, ROOT }: Env): Promise<Response> {
 		const { origin, pathname, search } = new URL(request.url)
@@ -62,10 +70,13 @@ export default {
 		if (!inside(pathname, ROOT) || search)
 			return refuse(404) // the app reads it as "no such folder", which is what it means to the reader
 
+		const body = ["PROPFIND", "PUT"].includes(request.method) ? await request.arrayBuffer() : null
+		if (!harmless(request, decodeURIComponent(pathname).slice(ROOT.length), body))
+			return refuse(403)
 		const answer = await fetch(UPSTREAM + pathname, {
 			method: request.method,
 			headers: pick(request.headers, SEND),
-			body: request.method === "PROPFIND" ? await request.arrayBuffer() : null,
+			body,
 			redirect: "manual", // following one would carry the password to wherever it points
 			cache: "no-store", // else Cloudflare might keep a book for whoever asks next
 		}).catch(() => null)

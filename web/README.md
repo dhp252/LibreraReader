@@ -1,7 +1,9 @@
 # Yggdrasil for the browser
 
 Reads the books of the WebDAV folder that the Android app keeps in sync, in a browser or installed
-like an app, also without a connection. It only reads: nothing is ever written to the server.
+like an app, also without a connection. What the reader marks and reads here is kept in the browser. Only once
+"Send my changes to the folder" is turned on in Settings is it written to the server too: marks, notes, bookmarks,
+places and reading time, into the profile folder. Books are never changed, and no file is ever deleted there.
 
 - `src/`: the screens, the reader, the page engine and the data side. React, Vite, TypeScript.
 - `src/offline/sw.ts`, `scripts/offline.ts`: keep the app itself in the browser.
@@ -24,6 +26,14 @@ with [rclone](https://rclone.org/commands/rclone_serve_webdav/):
 
 ```bash
 rclone serve webdav --read-only --addr 127.0.0.1:8801 --baseurl /dav/Koofr/Yggdrasil --user me --pass p ~/copy-of-Yggdrasil
+```
+
+Such a server serves for reading. The app writes only to one that refuses to write over a file that changed
+meanwhile (`If-Match`), and rclone's does not. [WsgiDAV](https://wsgidav.readthedocs.io/) does; here the copy
+of the folder stands in `~/try/dav/Koofr/Yggdrasil`:
+
+```bash
+pip install wsgidav cheroot && wsgidav --host 127.0.0.1 --port 8801 --root ~/try --auth anonymous
 ```
 
 Sign in with the address the app proposes; `/dav/` goes to `DAV` whatever stands before it.
@@ -69,13 +79,14 @@ The free plan is enough, and no domain is needed.
    npx wrangler@4 deploy    # the first time it asks for a name for your workers.dev address
    ```
 
-4. Open the address it prints, `https://yggdrasil.<your name>.workers.dev`, and sign in with the e-mail
-   address of your Koofr account and an
+4. Open the address it prints, `https://yggdrasil.<your name>.workers.dev`, and install the app before you sign
+   in: "Install" in the address bar of Chrome or Edge; on an iPhone or iPad, Share, then Add to Home Screen; in
+   Safari on a Mac, Share, then Add to Dock. With Safari it matters: it clears what a site keeps when that has not
+   been opened for a while, but not what an installed app keeps. The app also starts empty there, so what was
+   marked in Safari before and not sent stays behind.
+5. Open the installed app and sign in with the e-mail address of your Koofr account and an
    [app password](https://koofr.eu/help/linking-koofr-with-desktops/how-to-generate-an-application-specific-password-in-koofr/)
    made for this browser, not your main one.
-5. Install it: "Install" in the address bar of Chrome or Edge; on an iPhone or iPad, Share, then Add to
-   Home Screen. There it matters: Safari clears what a site keeps after 7 days without a visit, but not
-   what an installed app keeps.
 
 A new version: the same `npm ci`, `npm run build` and `deploy`. Open apps offer it with "Reload".
 To take it down: `npx wrangler@4 delete`.
@@ -87,7 +98,7 @@ Anyone who knows the address can open the empty app, but sees no book without yo
 | | Allowed | Here |
 | --- | --- | --- |
 | Files of the app | free, without a count; 20,000 files of 25 MiB | about 60 files, 10 MB, the largest 7 MB |
-| Requests to the relay | 100,000 a day | one a minute while the app is open, about ten more each quarter of an hour, one for each new book or cover |
+| Requests to the relay | 100,000 a day | one a minute while the app is open, about ten more each quarter of an hour, one for each new book or cover, five to ten each time changes are sent, which is also about ten seconds after a page is turned |
 | CPU time of a request | 10 ms, waiting not counted | well below 1 ms, as measured in Node |
 | Size of an answer | no limit | a book of any size: it streams through and is never held in the 128 MB of memory |
 
@@ -99,10 +110,17 @@ December 2026. Past 100,000 requests the relay is refused until midnight UTC; th
 ## What is stored where
 
 - In the browser: the app itself (cache `yggdrasil-app-...`); books, covers and data (IndexedDB
-  `yggdrasil`), and there the password too if you stay signed in, else it goes with the tab; your settings
-  (local storage `ygg.settings`). Signing out can remove the books; clearing the site's data removes all.
+  `yggdrasil`), and there the password too if you stay signed in. Else all of it goes when the app is closed; only
+  while marks, notes or bookmarks are not sent yet do they stay for your next sign-in, with the lists but without
+  the password, the books and the covers. Your settings (local storage `ygg.settings`). Changes that wait to be
+  sent are here too, and the last four safety copies of the profile's lists and marks, taken before the first
+  change is written and then weekly. Signing out can remove the books, the changes and the copies; signing in to
+  another account does, after asking if there are changes or copies. Clearing the site's data removes all.
 - At Cloudflare: the files of the app. The relay keeps and logs nothing, but the password and the books pass through it.
-- On the WebDAV server: nothing new.
+- On the WebDAV server, once it is turned on: marks and notes (`marks/`), bookmarks, places, and this browser's own
+  reading log (`stats/`), in the profile folder and in the form the phone app gives them, with the word in
+  `.changed` that tells the other devices; and beside the profile a small file, `.web-check`, on which is tried
+  whether the server keeps two devices from undoing each other. `src/sync/may.ts` is the whole list.
 
 ## Licence
 

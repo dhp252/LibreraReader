@@ -1,36 +1,8 @@
-import "fake-indexeddb/auto"
-import { IDBFactory } from "fake-indexeddb"
 import { afterEach, beforeEach, expect, test, vi } from "vitest"
-import type { AppData, Login } from "../src/state/contract"
+import type { AppData } from "../src/state/contract"
 import { address, multistatus } from "../src/sync/dav"
 import { marksOf } from "../src/sync/shape"
-import { serve } from "./dav"
-
-// --- what Node lacks of a browser
-
-const store = new Map<string, string>(), held = new Map<string, Promise<unknown>>()
-let page: EventTarget & { hidden: boolean }, channels: BroadcastChannel[] = []
-const define = (on: object, name: string, value: unknown) => Object.defineProperty(on, name, { value, configurable: true, writable: true })
-define(globalThis, "sessionStorage", { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => store.set(k, v), removeItem: (k: string) => store.delete(k) })
-const Channel = BroadcastChannel
-define(globalThis, "BroadcastChannel", class extends Channel {
-	constructor(name: string) {
-		super(name)
-		channels.push(this)
-	}
-})
-define(globalThis, "addEventListener", () => {})
-define(navigator, "locks", {
-	async request(name: string, { ifAvailable, mode }: LockOptions, work: (lock: unknown) => Promise<unknown>) {
-		if (mode === "shared")
-			return void held.set(name, work({})) // until the tab is closed
-		if (held.has(name) && ifAvailable)
-			return work(null)
-		const mine = (held.get(name) ?? Promise.resolve()).then(() => work({}))
-		held.set(name, mine.catch(() => {}))
-		return mine.finally(() => held.delete(name))
-	},
-})
+import { define, ended, failure, fresh, held, login, page, served, server, signedIn as browser, store, tab, text } from "./browser"
 
 const P = "profile.Librera/", MINUTE = 60_000, NFD = "Thơ".normalize("NFD")
 const library = {
@@ -45,41 +17,17 @@ const library = {
 	[P + ".changed"]: "Pixel 8 1",
 }
 
-let server: Awaited<ReturnType<typeof serve>>, data: AppData
-const login = (change: Partial<Login> = {}): Login => ({ url: "app.koofr.net/dav/Koofr/Yggdrasil", user: server.user, password: server.password, ...change })
-/** Opens the app anew: another tab on the same browser. */
-async function tab() {
-	const { createData } = await import("../src/sync")
-	return createData()
-}
-async function signedIn(tree: Record<string, string | object> = library) {
-	server = await serve(tree)
-	define(globalThis, "location", { origin: server.url })
-	data = await tab()
-	await data.start()
-	await data.connect(login(), true)
-	await data.sync()
-	return data
+let data: AppData
+const signedIn = async (tree: Record<string, string | object> = library) => data = await browser(tree)
+/** All tabs were closed. */
+const closed = () => {
+	store.clear()
+	held.delete("ygg.visit")
 }
 const book = (key: string, of = data) => of.get().books.find(b => b.key === key)
-const text = async (f: Blob) => f.text()
-const failure = (p: Promise<unknown>) => p.then(() => "none", e => e.problem?.kind ?? e.name)
 
-beforeEach(() => {
-	vi.resetModules()
-	held.clear()
-	store.clear()
-	page = Object.assign(new EventTarget(), { hidden: false })
-	define(globalThis, "document", page)
-	define(globalThis, "indexedDB", new IDBFactory())
-})
-afterEach(() => {
-	const methods = new Set(server?.log.map(x => x.method))
-	server?.close()
-	channels.splice(0).forEach(c => c.close()) // closes the tabs, as far as they hear of anything
-	vi.restoreAllMocks()
-	expect([...methods].filter(m => m !== "PROPFIND" && m !== "GET")).toEqual([])
-})
+beforeEach(fresh)
+afterEach(() => expect(ended().filter(m => m !== "PROPFIND" && m !== "GET")).toEqual([]))
 
 test("only addresses the relay passes on are taken, and shown as typed", () => {
 	expect(address(" app.koofr.net/dav/Koofr/Thơ của tôi ")).toEqual({ url: "https://app.koofr.net/dav/Koofr/Thơ của tôi/", path: "/dav/Koofr/Th%C6%A1%20c%E1%BB%A7a%20t%C3%B4i/" })
@@ -177,8 +125,7 @@ test("one file the server cannot give does not hold up the others", async () => 
 })
 
 test("the first list shown is the right one already", async () => {
-	server = await serve(library)
-	define(globalThis, "location", { origin: server.url })
+	await served(library)
 	data = await tab()
 	await data.start()
 	const first = new Promise<string[]>(done => data.subscribe(() => data.get().books.length && done(data.get().books.map(b => `${b.key} ${b.place?.p ?? 0}`))))
@@ -336,16 +283,78 @@ test("what is not to be kept is gone at the next start", async () => {
 	await data.sync()
 	expect(JSON.stringify(data.get())).not.toContain(server.password)
 	await data.open("Emma.epub")
+	await data.savePlace("Emma.epub", { p: 0.9, pt: "" }) // no great loss
 	const reloaded = await tab()
 	await reloaded.start()
 	expect(reloaded.get().state).toBe("ready")
-	store.clear() // the tabs were closed
-	held.delete("ygg.visit")
+	closed()
 	server.asked()
 	const next = await tab()
 	await next.start()
-	expect(next.get()).toMatchObject({ state: "signed-out", books: [], account: undefined })
+	expect(next.get()).toMatchObject({ state: "signed-out", books: [], account: undefined, waiting: [] })
 	expect([(await next.usage()).books, server.asked()]).toEqual([0, []])
+}, 10_000)
+
+test("marks that were not sent outlive the visit, for the same person only, and the page can say so", async () => {
+	const mark = (note: string) => ({ t: 5, ct: 5, k: "highlight" as const, col: "#ffd400", q: "words", note, txt: { pre: "", suf: "", pg: 0, pc: 9 } })
+	for (const same of [true, false]) {
+		await fresh()
+		await signedIn({ ...library, [P + "marks/Emma.epub.json"]: { m1: mark("old"), m2: mark("private") }, [P + "marks/Flatland.epub.json"]: { m1: mark("private") }, [P + "ai/Emma.epub.json"]: { version: 2, summaries: [{ key: "a", text: "private" }] } })
+		await data.connect(login(), false)
+		await data.sync()
+		await data.open("Emma.epub")
+		await data.saveMark("Emma.epub", { id: "m1", ...mark("new") }, { id: "m1", ...mark("old") })
+		await data.savePlace("Emma.epub", { p: 0.9, pt: "" })
+		closed()
+		const waiting = [{ kind: "marks", book: "Emma.epub", count: 1 }, { kind: "place" }], next = await tab(), other = await tab(), account = { user: server.user }
+		await Promise.all([next.start(), other.start()])
+		for (const { get } of [next, other])
+			await vi.waitFor(() => expect(get()).toMatchObject({ state: "signed-out", books: [], account, waiting }))
+		const { entries } = await import("../src/sync/store"), here = Object.fromEntries(await Promise.all((["kept", "tags", "copies", "kv"] as const).map(async name => [name, await entries<any>(name)])))
+		expect([here.kept, here.tags, here.copies]).toEqual([[[P + "marks/Emma.epub.json", { m1: mark("old") }]], [], []])
+		expect(here.kv.map(([name]: [string]) => name)).toEqual(["account", "device", "listing"])
+		expect(JSON.stringify(here)).not.toMatch(/private|Austen/)
+		if (!same)
+			server.user = "someone@example.com"
+		await next.connect(login(), true)
+		expect([(await next.marks("Emma.epub")).map(m => m.note), next.get().waiting.length, next.ownPlace("Emma.epub")?.p]).toEqual(same ? [["new"], 2, 0.9] : [[], 0, undefined])
+	}
+}, 10_000)
+
+test("a note that had two texts outlives the visit, and what is left of one can be saved to a file", async () => {
+	const mark = { t: 5, ct: 5, k: "highlight" as const, col: "#ffd400", q: "words", note: "old", txt: { pre: "", suf: "", pg: 0, pc: 9 } }, path = P + "marks/Emma.epub.json"
+	await fresh()
+	await signedIn({ ...library, [path]: { m1: mark } })
+	expect(data.get().account).toMatchObject({ kept: true })
+	await data.connect(login(), false)
+	await data.sync()
+	expect(data.get().account).toMatchObject({ kept: false })
+	const seen = (await data.marks("Emma.epub"))[0]
+	server.put(path, { m1: { ...mark, note: "phone", t: Date.now() + 5000 } })
+	await data.sync()
+	await data.saveMark("Emma.epub", { ...seen, note: "web" }, seen)
+	const next = await tab(), textOf = async () => JSON.parse(await (await next.copy()).text())
+	closed()
+	await next.start()
+	await vi.waitFor(() => expect(next.get()).toMatchObject({ state: "signed-out", account: { user: server.user, kept: false }, waiting: [{ kind: "marks" }], clashes: [{ other: "phone" }] }))
+	expect(await textOf()).toMatchObject({ earlier: [{ other: "phone" }], files: { [path]: { m1: { note: "web" } } } })
+
+	// the pair alone is enough to stay
+	await next.connect(login(), false)
+	await next.sync()
+	const { transaction } = await import("../src/sync/store")
+	await transaction(["outbox"], "readwrite", s => void s.outbox.clear())
+	closed()
+	const last = await tab()
+	await last.start()
+	await vi.waitFor(() => expect(last.get()).toMatchObject({ state: "signed-out", waiting: [], clashes: [{ other: "phone" }] }))
+	expect((await last.usage()).books).toBe(0)
+	await last.connect(login(), true)
+	await last.sync()
+	expect(last.get().clashes).toMatchObject([{ other: "phone", now: "phone" }])
+	await last.signOut(true)
+	expect(last.get()).toMatchObject({ state: "signed-out", account: undefined, waiting: [], clashes: [] })
+	await expect(last.copy()).rejects.toThrow()
 }, 10_000)
 
 test("a tab of an older visit neither sends its password nor ends the newer visit", async () => {
@@ -379,12 +388,16 @@ test("signing out keeps the books for the same person only", async () => {
 	await data.open("Emma.epub")
 	await data.savePlace("Emma.epub", { p: 0.9, pt: "" })
 	await data.signOut(false)
-	expect(data.get()).toMatchObject({ state: "signed-out", books: [], account: { user: server.user } })
+	expect(data.get()).toMatchObject({ state: "signed-out", books: [], account: { user: server.user }, waiting: [{ kind: "place", count: 1 }] })
 	server.asked()
 	await data.sync()
 	const later = await tab()
 	await later.start()
-	expect([later.get().state, server.asked()]).toEqual(["signed-out", []])
+	expect([later.get().state, later.get().waiting.length, server.asked()]).toEqual(["signed-out", 1, []])
+	const { transaction, read } = await import("../src/sync/store"), account = await read<object>("kv", "account"), older = await tab()
+	await transaction(["kv"], "readwrite", s => void s.kv.put({ ...account, waiting: undefined }, "account")) // signed out by a version that did not note it
+	await older.start()
+	expect(older.get()).toMatchObject({ state: "signed-out", account: { user: server.user }, waiting: [{ kind: "place", count: 1 }] })
 	server.user = "Reader@Example.com" // the same person
 	await later.connect(login(), true)
 	expect([book("Emma.epub", later)!.here, later.ownPlace("Emma.epub")!.p]).toEqual([true, 0.9])
@@ -396,7 +409,7 @@ test("signing out keeps the books for the same person only", async () => {
 	await later.sync()
 	expect(book("Emma.epub", later)!.here).toBe(false)
 	await later.signOut(true)
-	expect(later.get()).toMatchObject({ state: "signed-out", account: undefined })
+	expect(later.get()).toMatchObject({ state: "signed-out", account: undefined, waiting: [] })
 })
 
 test("shows the profile last used, and none that was deleted", async () => {
@@ -486,8 +499,7 @@ test("other tabs hear of news and places", async () => {
 
 test("a browser that keeps nothing says so instead of hanging", async () => {
 	define(globalThis, "indexedDB", undefined)
-	server = await serve(library)
-	define(globalThis, "location", { origin: server.url })
+	await served(library)
 	const data = await tab()
 	await data.start()
 	expect(data.get()).toMatchObject({ state: "signed-out", problem: { kind: "space" } })

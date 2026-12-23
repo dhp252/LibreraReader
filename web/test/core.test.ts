@@ -1,5 +1,5 @@
 import { expect, test } from "vitest"
-import { afterClears, chapters, expectedPage, fileName, letters, merge, valid } from "../src/core"
+import { afterClears, anchor, chapters, expectedPage, fileName, isPalm, joined, letters, merge, penWidths, valid } from "../src/core"
 
 test("names of files made from a book's name", () => {
 	expect(fileName("Flatland.epub")).toBe("Flatland.epub.json")
@@ -71,4 +71,18 @@ test("lists are joined by the book's name, tags as sets", () => {
 test("marks: one made here, one made there, one erased, one changed on both", () => {
 	const m = merged("marks/Book.epub.json", { a: { t: 1 }, b: { t: 1 }, e: { t: 1 } }, { a: { t: 1 }, c: { t: 2 }, e: { t: 7, col: "#5fb236" } }, { a: { t: 3, note: "x" }, b: { t: 1 }, d: { t: 2 }, e: { t: 5, col: "#ff6666" } })
 	expect(m).toEqual({ a: { t: 3, note: "x" }, c: { t: 2 }, d: { t: 2 }, e: { t: 7, col: "#5fb236" } })
+})
+
+test("what a new mark keeps is what the phone keeps", () => {
+	const words = "Mr. and Mrs. Dursley, of number four, Privet Drive, were proud to say that they were perfectly nor- mal, thank you very much.".split(" ")
+	expect(anchor(words.slice(0, 7), words.slice(9), 4, 90)).toEqual({ pre: "mrandmrsdursleyofnumberfour".slice(-32), suf: letters(words.slice(9).join(" ")).slice(0, 32), pg: 4, pc: 90 })
+	expect(anchor([], [], 0, 1)).toEqual({ pre: "", suf: "", pg: 0, pc: 1 })
+	expect(joined(["perfectly", "nor-", "mal,", "thank\nyou"])).toBe("perfectly normal, thank you")
+})
+
+test("a pen line is as wide as it is pressed, without flicker, and a palm does not count", () => {
+	expect(penWidths([0.1, 0.1, 0.1, 0.1, 0.5, 0.5, 0.5, 0.5]).map(w => +w.toFixed(1))).toEqual([0.6, 0.6, 0.6, 0.6, 1, 1, 1, 1])
+	expect(penWidths([0.5, 0.5, 0.5, 0.5, 0.9, 0.5, 0.5, 0.5]).map(w => +w.toFixed(1))).toEqual(Array(8).fill(1))
+	expect(penWidths([])).toEqual([])
+	expect([isPalm(true, 0, 1), isPalm(false, 1000, 1299), isPalm(false, 1000, 1300), isPalm(false, 0, 5)]).toEqual([true, true, false, false])
 })

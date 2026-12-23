@@ -1,12 +1,13 @@
-// The data side of the app: a mirror of the phone's WebDAV folder in this browser. It only reads the
-// server; what the reader does here stays here.
-import { fileName } from "../core"
-import { DataError, type AppData, type Login, type Problem, type Snapshot } from "../state/contract"
-import type { Place } from "../types"
+// The data side of the app: a mirror of the phone's WebDAV folder in this browser, compared with it now
+// and then. What the reader changes here is kept and sent by the writer.
+import { DataError, type AppData, type Clash, type Login, type Problem, type Snapshot, type Waiting } from "../state/contract"
+import type { Bookmark, Mark, Place, ReadEvent } from "../types"
 import { address, Dav, type Entry, type Guard } from "./dav"
-import { aiOf, isSound, marksOf, newest, shape } from "./shape"
-import { entries, erase, read, transaction, type Stores } from "./store"
-import { front, library, profileFiles, type Listing } from "./walk"
+import { aboutBook, BOOKMARKS, booksFolder, only, same, touched, type Change, type Json } from "./outbox"
+import { aiOf, isSound, marksOf, newest, object, shape } from "./shape"
+import { ALL, empty, entries, erase, read, transaction, type Stores } from "./store"
+import { choose, front, library, NEW, profileFiles, type Listing } from "./walk"
+import { problemOf, writeAs, Writer } from "./writer"
 
 const MINUTE = 60_000, EVERYTHING = 15 * MINUTE
 /** Minutes to the next try by itself after one, two, ... failures. */
@@ -18,21 +19,28 @@ const VISIT = "ygg.visit"
  * Who is signed in, as kept in IndexedDB. id is the address and the user name: what is kept here
  * belongs to this pair only. at is when they signed in, which tells a new sign-in from an old one.
  * password: only when they stay signed in. refused: the server said 401, so no tab sends anything
- * until they sign in again. out: they signed out, and their books wait for them.
+ * until they sign in again. out: they signed out, and their books and what is `waiting` wait for them.
  */
-interface Account { id: string, at: number, url: string, path: string, user: string, password?: string, refused?: boolean, out?: boolean }
+interface Account { id: string, at: number, url: string, path: string, user: string, password?: string, refused?: boolean, out?: boolean, waiting?: Waiting[] }
 /** The last whole comparison, and the tag of the profile's .changed file then. */
 interface Synced { at: number, marker?: string }
 
 /** Between tabs: read IndexedDB again; a place moved in a profile; who has the password of this sign-in; here it is. */
 type News = "changed" | { place: [profile: string, key: string, place: Place] } | { ask: string } | { visit: string[] }
 
-const NOTHING: Snapshot = { state: "loading", profile: "", profiles: [], books: [], bookmarks: [], elsewhere: [], syncedAt: 0, syncing: false, downloads: {} }
+const NOTHING: Snapshot = { state: "loading", profile: "", profiles: [], books: [], bookmarks: [], elsewhere: [], syncedAt: 0, syncing: false, downloads: {}, changes: 0, waiting: [], writing: { on: false, sending: false }, clashes: [], log: [] }
 const REFUSED: Problem = { kind: "login", status: 401 }
 
-const problemOf = (e: unknown): Problem => e instanceof DataError ? e.problem : { kind: "server", detail: String(e) }
+/** Work of the reader. A place and the reading time wait after each page, and are no great loss. */
+const isWork = ({ kind }: Waiting) => kind === "marks" || kind === "bookmarks"
 /** Not about one book: these are held in memory, the others are read when a book asks for them. */
-const isList = ({ path }: Entry) => !/\/(marks|ai)\//.test(path)
+const isList = ({ path }: { path: string }) => !/\/(marks|ai)\//.test(path)
+/** A hundred-thousandth of a page is far below a pixel; the phone rounds alike. */
+const round = (n: number) => Math.round(n * 1e5) / 1e5
+/** A mark as its file has it, without its name and its times. The phone holds the width of the ink in 32 bits: any other would seem changed there. */
+const entry = ({ id: _, t: _t, ct: _ct, ...mark }: Mark): Json => ({
+	...mark, note: mark.note?.trim() ? mark.note : undefined, pdf: mark.pdf?.map(x => ({ ...x, r: x.r.map(round) })), ink: mark.ink?.map(x => ({ ...x, w: Math.fround(x.w), p: x.p.map(round) })),
+})
 const visit = () => JSON.parse(sessionStorage.getItem(VISIT) ?? "[]") as string[]
 const jsonOf = async (file: Blob): Promise<unknown> => file.text().then(JSON.parse).catch(() => undefined)
 
@@ -42,15 +50,43 @@ class Mirror implements AppData {
 	#news = new BroadcastChannel("yggdrasil")
 	#answered?: () => void
 	#account?: Account
+	/** Of one who is not signed in: what waits, as a file has it. */
+	#unsent?: object
 	#dav?: Dav
 	#listing?: Listing
 	#synced: Synced = { at: 0 }
-	/** JSON files by path, without marks/ and ai/, which are read when a book asks for them. */
+	/** JSON files by path, the lists. */
 	#files = new Map<string, unknown>()
 	#tags = new Map<string, string>()
-	#own = new Map<string, Place>()
 	/** Counts what was kept, for one who was reading meanwhile. */
 	#writes = 0
+	/** Files fetched since the last comparison began. */
+	#got = 0
+	#writer = new Writer({
+		dav: () => this.#account?.refused ? undefined : this.#dav,
+		at: () => this.#account?.at,
+		id: () => this.#account?.id,
+		profile: () => this.#listing?.profile,
+		profiles: () => this.#listing?.profiles ?? [],
+		compared: () => this.#synced.at > 0,
+		show: all => all ? this.#changed() : this.#set(this.#writer.state()),
+		kept: (path, tag, json) => {
+			this.#writes++
+			if (tag)
+				this.#tags.set(path, tag)
+			else
+				this.#tags.delete(path)
+			if (path.startsWith(this.#listing?.profile + "/") && isList({ path }))
+				this.#files.set(path, json)
+		},
+		word: async (profile, before, after) => {
+			// ours is no news here, but one left since the last comparison still is
+			if (profile !== this.#listing?.profile || before !== this.#synced.marker)
+				return
+			this.#synced = { ...this.#synced, marker: after }
+			await this.#write(this.#account!.at, s => s.kv.put(this.#synced, "synced"))
+		},
+	})
 	/** The comparison under way, and the way to end it. */
 	#run?: Promise<void>
 	#cut = new AbortController()
@@ -73,19 +109,39 @@ class Mirror implements AppData {
 	#publish(change: Partial<Snapshot> = {}) {
 		if (!this.#account)
 			return
-		const { url, user } = this.#account, { profile, profiles } = this.#listing ?? NOTHING
+		const { url, user, password } = this.#account, { profile, profiles } = this.#listing ?? NOTHING, bookmarks = profile + BOOKMARKS
+		const files = new Map(this.#files).set(bookmarks, this.#writer.over(bookmarks, this.#files.get(bookmarks)))
 		this.#set({
-			state: "ready", account: { url, user }, profile, profiles, syncedAt: this.#synced.at, books: [], bookmarks: [], elsewhere: [],
-			...this.#listing && shape(this.#listing, this.#files, this.#own, key => this.#tags.has("book/" + key)), ...change,
+			state: "ready", account: { url, user, kept: !!password }, profile, profiles, syncedAt: this.#synced.at, books: [], bookmarks: [], elsewhere: [], ...this.#writer.state(),
+			...this.#listing && shape(this.#listing, files, key => this.#due(key), key => this.#tags.has("book/" + key)), ...change,
 		})
+	}
+	/** Shows what was changed in this tab, and lets the others read it. */
+	#changed() {
+		this.#publish({ changes: this.#now.changes + 1 })
+		this.#tell("changed")
 	}
 	#tell = (news: News) => this.#news.postMessage(news)
 
 	// --- signing in and out
 	async start() {
 		this.#news.onmessage = e => this.#hear(e.data)
-		document.addEventListener("visibilitychange", () => document.hidden || Date.now() - this.#tried < this.#wait() ? this.#plan() : void this.#compare())
-		addEventListener("online", () => this.#now.problem?.kind === "offline" && void this.#compare())
+		document.addEventListener("visibilitychange", () => {
+			if (document.hidden)
+				this.#writer.leave()
+			if (document.hidden || Date.now() - this.#tried < this.#wait())
+				this.#plan()
+			else
+				void this.#compare()
+		})
+		addEventListener("online", () => {
+			if (this.#now.problem?.kind === "offline")
+				void this.#compare()
+			void this.#writer.send(true)
+		})
+		addEventListener("pagehide", () => this.#tell("changed")) // the last change is written down, but this tab may not live to say so
+		// the password would be gone with the last tab, and what waits could not go before the next sign-in
+		addEventListener("beforeunload", e => this.#account && !this.#account.password && this.#now.waiting.some(w => this.#now.writing.on || isWork(w)) && e.preventDefault())
 		await this.#load().catch(e => this.#set({ state: "signed-out", problem: problemOf(e) }))
 		await this.#compare()
 	}
@@ -99,11 +155,11 @@ class Mirror implements AppData {
 	async connect(login: Login, keep: boolean) {
 		const { url, path } = address(login.url), { user, password } = login, id = JSON.stringify([path, user.toLowerCase()]), at = Date.now()
 		await front(new Dav(path, login), async () => undefined)
-		await transaction(["kv", "kept", "tags", "places"], "readwrite", s => {
+		await transaction(ALL, "readwrite", s => {
 			const before = s.kv.get("account")
 			before.onsuccess = () => {
 				if (before.result?.id !== id)
-					Object.values(s).forEach(store => store.clear())
+					empty(s)
 				s.kv.put({ id, at, url, path, user, ...keep && { password } } satisfies Account, "account")
 			}
 		})
@@ -115,30 +171,37 @@ class Mirror implements AppData {
 	}
 
 	async signOut(files: boolean) {
-		const account = this.#account
+		const account = this.#account, { waiting } = this.#now
 		this.#end()
 		if (files)
 			await erase()
 		else if (account)
-			await this.#write(account.at, s => s.kv.put({ ...account, password: undefined, out: true }, "account"))
+			await this.#write(account.at, s => s.kv.put({ ...account, password: undefined, out: true, waiting }, "account"))
 		await this.#load()
 		this.#tell("changed")
 	}
 
 	/** Reads what this browser holds: at start, and when a tab changed it. */
 	async #load(): Promise<void> {
-		const account = await read<Account>("kv", "account"), password = account && !account.out ? account.password ?? await this.#visit(String(account.at)) : undefined
+		const account = await read<Account>("kv", "account")
+		const password = account && !account.out ? account.password ?? await this.#visit(String(account.at)) : undefined
 		if (!account || password === undefined) {
-			// the visit ended with its last tab, and nothing of it stays; a tab that lives may only be slow to answer
-			if (account && !account.out)
-				await navigator.locks.request(VISIT, { ifAvailable: true }, alone => alone && erase())
+			const before = this.#account
+			if (!account || !(+visit()[0] > account.at)) // a newer one is of somebody who signs in here just now
+				sessionStorage.removeItem(VISIT)
+			// the visit ended with its last tab; one that lives may only be slow to answer
+			const left = account && (account.out ? await this.#left(account) : await navigator.locks.request(VISIT, { ifAvailable: true }, alone => alone ? this.#over(account) : undefined))
+			if (this.#account !== before)
+				return // somebody signed in here meanwhile
 			this.#end()
-			sessionStorage.removeItem(VISIT)
-			return this.#set({ ...NOTHING, state: "signed-out", account: account?.out ? { url: account.url, user: account.user } : undefined })
+			this.#unsent = left?.unsent
+			return this.#set({ ...NOTHING, state: "signed-out", account: undefined, ...left && {
+				account: { url: account!.url, user: account!.user, kept: false }, waiting: account!.waiting ?? left.waiting, clashes: left.clashes, // an earlier version did not note what waits
+			} })
 		}
 		const writes = this.#writes, listing = await read<Listing>("kv", "listing"), profile = listing?.profile
-		const [synced, tags, own, ...files] = await Promise.all([
-			read<Synced>("kv", "synced"), entries<string>("tags"), entries<Place>("places", profile + "/"),
+		const [synced, tags, ...files] = await Promise.all([
+			read<Synced>("kv", "synced"), entries<string>("tags"),
 			...["Books/.covers/", ".", ...profile ? [profile + "/app-", profile + "/ai-"] : []].map(start => entries<unknown>("kept", start)),
 		])
 		if (writes !== this.#writes)
@@ -154,10 +217,48 @@ class Mirror implements AppData {
 		this.#listing = listing
 		this.#synced = synced ?? { at: 0 }
 		this.#tags = new Map(tags)
-		this.#own = new Map(own.map(([name, place]) => [name.slice(profile!.length + 1), place]))
 		this.#files = new Map(files.flat())
-		this.#publish({ problem: account.refused ? REFUSED : good ? undefined : this.#now.problem })
+		await this.#writer.refresh()
+		this.#publish({ changes: this.#now.changes + 1, problem: account.refused ? REFUSED : good ? undefined : this.#now.problem })
 		this.#plan()
+	}
+
+	/** What waits for one who is not signed in. Read by a writer of its own, as somebody may be signing in just now. */
+	async #left({ at, id }: Account) {
+		const listing = await read<Listing>("kv", "listing"), { profile, profiles } = listing ?? NOTHING
+		const writer = new Writer({
+			dav: () => undefined, at: () => at, id: () => id, profile: () => profile, profiles: () => profiles,
+			compared: () => false, show: () => {}, kept: () => {}, word: async () => {},
+		})
+		await writer.refresh()
+		const left = { ...writer.state(), unsent: writer.unsent(), profile, profiles, sent: [...writer.places].filter(([, p]) => !p.due) }
+		writer.end()
+		return left
+	}
+
+	/**
+	 * A visit is over. Marks and bookmarks that were not sent wait as after signing out, with the entries they
+	 * go out from, and places and reading time beside them; so do notes with two texts, as the one that lost
+	 * is nowhere else. They are given then.
+	 * Nothing else of it stays.
+	 */
+	async #over(account: Account) {
+		const left = await this.#left(account), { waiting, clashes, profile, profiles, sent } = left
+		if (!waiting.some(isWork) && !clashes.length)
+			return void await erase()
+		const needed = await Promise.all((await entries<Change>("outbox")).map(async ([path, c]) => [path, only(object(await read("kept", path)), touched(c))] as const))
+		await writeAs(account.at, ["kept", "tags", "places", "copies"], s => {
+			s.kv.put({ ...account, out: true, waiting } satisfies Account, "account")
+			s.kv.put({ profile, profiles, books: new Map(), covers: new Map() } satisfies Listing, "listing")
+			for (const name of ["synced", "log"])
+				s.kv.delete(name)
+			for (const store of [s.kept, s.tags, s.copies])
+				store.clear()
+			needed.forEach(([path, json]) => s.kept.put(json, path))
+			sent.forEach(([name]) => s.places.delete(name))
+		})
+		this.#tell("changed") // a tab opened together with this one found the visit neither alive nor over
+		return left
 	}
 
 	/** Stops everything done for the one signed in. */
@@ -166,6 +267,7 @@ class Mirror implements AppData {
 		this.#loads.forEach(l => l.stop.abort())
 		this.#loads.clear()
 		clearTimeout(this.#timer)
+		this.#writer.end()
 		this.#account = this.#dav = this.#listing = undefined
 		this.#fails = this.#tried = 0
 		this.#set({ syncing: false, problem: undefined, downloads: {} })
@@ -201,6 +303,7 @@ class Mirror implements AppData {
 			void Promise.resolve(this.#run).then(() => this.#load()).catch(() => {})
 		else if ("place" in news) {
 			const [profile, key, place] = news.place
+			this.#writer.heard(profile + "/" + key, { ...place, due: true })
 			if (profile === this.#listing?.profile)
 				this.#moved(key, place)
 		} else if ("visit" in news) {
@@ -251,7 +354,8 @@ class Mirror implements AppData {
 		const whole = this.#fails > 0 || Date.now() - this.#synced.at >= EVERYTHING, profile = this.#listing?.profile
 		// a failure is left to the comparison to meet again and to tell
 		const word = () => dav.tag(profile + "/.changed").catch(e => problemOf(e).status === 404 ? undefined : "failed")
-		if (whole || profile && await word() !== this.#synced.marker)
+		// while this browser sends, the word may be its own
+		if (whole || profile && await word() !== this.#synced.marker && !this.#now.writing.sending)
 			void this.#compare()
 		else
 			this.#plan()
@@ -279,6 +383,9 @@ class Mirror implements AppData {
 				this.#fails = 0
 				this.#set({ problem: undefined })
 			})
+			const { kind, status = 0 } = this.#now.writing.problem ?? {}
+			if (kind === "offline" || kind === "server" && status >= 500) // it is there again
+				void this.#writer.send(true)
 		} catch (e) {
 			if (signal.aborted)
 				return
@@ -291,36 +398,47 @@ class Mirror implements AppData {
 	}
 
 	async #look(signal: AbortSignal) {
-		const dav = this.#dav!, { at } = this.#account!, before = this.#listing?.profile
+		const dav = this.#dav!, { at } = this.#account!, before = this.#listing?.profile, tags = new Map(this.#tags)
+		this.#got = 0
 		const there = await front(dav, e => this.#file(e, signal), signal)
-		const profile = [before, "profile.Librera", ...there.profiles].find(p => p && there.profiles.includes(p)) ?? ""
+		const { profiles } = there, profile = choose(profiles, before), first = !this.#listing?.profiles.length
 		// the marker first: what changes from here on moves it again
-		const mine = profile ? await profileFiles(dav, profile, signal) : undefined
+		const mine = profiles.length ? await profileFiles(dav, profile, signal) : undefined
 		const shelf = there.library ? await library(dav, signal) : undefined
 		const files = [...mine?.files ?? [], ...shelf?.files ?? []]
 		// The first list shown shall have the right order, and not the books left out. What fails here is asked for again below.
 		if (!before)
 			await this.#fetch((mine?.files ?? []).filter(isList), signal).catch(() => signal.throwIfAborted())
-		await this.#take(at, { profile, profiles: there.profiles, books: shelf?.books ?? new Map(), covers: shelf?.covers ?? new Map() }, files)
+		// what waited for a phone goes to the profile that is shown now; an earlier version had no name for it
+		for (const none of ["", ...first || !there.deleted.includes(NEW) ? [NEW] : []])
+			if (none !== profile && !profiles.includes(none))
+				await this.#writer.move(none, profile)
+		await this.#take(at, { profile, profiles, books: shelf?.books ?? new Map(), covers: shelf?.covers ?? new Map() }, files, tags)
 		try {
 			await this.#fetch(files, signal)
 			this.#synced = { at: Date.now(), marker: mine?.marker }
 			await this.#write(at, s => s.kv.put(this.#synced, "synced"))
+			if (this.#got)
+				await this.#writer.note({ sent: 0, got: this.#got })
 		} finally {
-			this.#publish()
-			this.#tell("changed")
+			if (!signal.aborted)
+				await this.#writer.refresh() // a note with two texts may say something else now
+			this.#changed()
 		}
 	}
 
-	/** The new listing takes the place of the old one, and what is gone from the server goes here too. */
-	async #take(at: number, listing: Listing, files: Entry[]) {
+	/**
+	 * The new listing takes the place of the old one, and what is gone from the server goes here too.
+	 * `before` are the tags of when it was asked: what was sent since is not in it yet.
+	 */
+	async #take(at: number, listing: Listing, files: Entry[], before: Map<string, string>) {
 		const { books, profile, profiles } = listing, there = new Set([...files.map(e => e.path), ...[...books.keys()].flatMap(key => ["book/" + key, "cover/" + key])])
 		const stays = (name: string) => there.has(name) || name.startsWith(".") || profiles.some(p => p !== profile && name.startsWith(p + "/"))
 			// an emptied library is more likely a fault than a wish: the books kept here outlive it
 			|| !books.size && /^(book|cover|Books)\//.test(name)
 		await this.#write(at, s => {
 			s.kv.put(listing, "listing")
-			for (const name of [...this.#tags.keys()].filter(name => !stays(name))) {
+			for (const name of [...this.#tags].filter(([name, tag]) => before.get(name) === tag && !stays(name)).map(([name]) => name)) {
 				s.kept.delete(name)
 				s.tags.delete(name)
 			}
@@ -352,31 +470,37 @@ class Mirror implements AppData {
 	/** The content of a JSON file, asked of the server only when it changed. A damaged one keeps the last good copy. */
 	async #file(e: Entry, signal: AbortSignal) {
 		if (this.#tags.get(e.path) !== e.tag) {
-			const { at } = this.#account!, got = await this.#dav!.get(e.path, { signal })
+			const { at } = this.#account!, before = this.#tags.get(e.path), got = await this.#dav!.get(e.path, { signal })
 			const json = await jsonOf(got), sound = isSound(e.path, json)
 			signal.throwIfAborted()
 			// damaged, and of another length than listed: it is being written just now, so ask again next time
-			if (sound || got.size === e.size)
-				await this.#keep(at, e.path, e.tag, sound ? json : undefined)
-			if (sound && isList(e))
+			const kept = (sound || got.size === e.size) && await this.#keep(at, e.path, e.tag, sound ? json : undefined, before)
+			this.#got++
+			if (kept && sound && isList(e))
 				this.#files.set(e.path, json)
 		}
 		return this.#files.get(e.path)
 	}
 
-	/** Writes for the sign-in of that time only: what comes late must not land in the data of the next person. */
-	#write = (at: number, work: (s: Stores) => void) => transaction(["kv", "kept", "tags"], "readwrite", (s, tx) => {
-		const account = s.kv.get("account")
-		account.onsuccess = () => account.result?.at === at && !account.result.out ? work(s) : tx.abort()
-	})
-	async #keep(at: number, name: string, tag: string, value: unknown) {
+	#write = (at: number, work: (s: Stores) => void) => writeAs(at, ["kept", "tags"], work)
+	/** Keeps what was fetched, unless its tag here is no longer `before`: then it was sent from here meanwhile, and this is the older one. */
+	async #keep(at: number, name: string, tag: string, value: unknown, before = this.#tags.get(name)): Promise<boolean> {
+		let kept = false
 		await this.#write(at, s => {
-			s.tags.put(tag, name)
-			if (value !== undefined)
-				s.kept.put(value, name)
+			const now = s.tags.get(name)
+			now.onsuccess = () => {
+				if (!(kept = now.result === before))
+					return
+				s.tags.put(tag, name)
+				if (value !== undefined)
+					s.kept.put(value, name)
+			}
 		})
-		this.#writes++
-		this.#tags.set(name, tag)
+		if (kept) {
+			this.#writes++
+			this.#tags.set(name, tag)
+		}
+		return kept
 	}
 
 	// --- books
@@ -456,31 +580,74 @@ class Mirror implements AppData {
 		}
 	}
 
-	#about = (folder: string, key: string) => read<unknown>("kept", `${this.#listing?.profile}/${folder}/${fileName(key)}`)
-	marks = async (key: string) => marksOf(await this.#about("marks", key))
-	ai = async (key: string) => aiOf(key, await this.#about("ai", key), this.#files.get(this.#listing?.profile + "/ai-cleared.json"))
+	#marksOf = (key: string, profile = this.#listing?.profile) => aboutBook(profile, "marks", key)
+	marks = async (key: string) => marksOf(this.#writer.over(this.#marksOf(key), await read("kept", this.#marksOf(key))))
+	ai = async (key: string) => aiOf(key, await read("kept", aboutBook(this.#listing?.profile, "ai", key)), this.#files.get(this.#listing?.profile + "/ai-cleared.json"))
 
 	// --- places
-	ownPlace = (key: string) => this.#own.get(key)
+	#own = (key: string) => this.#writer.places.get(this.#listing?.profile + "/" + key)
+	/** What the server took is in its list; until then it counts from here. */
+	#due(key: string) {
+		const own = this.#own(key)
+		return own?.due && own
+	}
+	ownPlace(key: string): Place | undefined {
+		const { due: _, ...place } = this.#own(key) ?? {}
+		return "t" in place ? place : undefined
+	}
 
 	async savePlace(key: string, { p, pt }: { p: number, pt: string }) {
 		if (!this.#listing)
 			return // signed out in another tab
-		const before = newest([this.#now.books.find(b => b.key === key)?.place, this.#own.get(key)])
+		const before = newest([this.#now.books.find(b => b.key === key)?.place, this.#own(key)])
 		const place: Place = { p, pt, t: Math.max(Date.now(), (before?.t ?? 0) + 1), dv: "Web" }
 		const { profile } = this.#listing
+		const kept = this.#writer.place(profile + "/" + key, place)
 		this.#moved(key, place)
 		this.#tell({ place: [profile, key, place] })
-		// commit() at once: the page may be closing, and then no event comes back to end the transaction
-		await transaction(["places"], "readwrite", (s, tx) => {
-			s.places.put(place, profile + "/" + key)
-			tx.commit()
-		})
+		await kept
 	}
 	#moved(key: string, place: Place) {
-		this.#writes++
-		this.#own.set(key, place)
-		this.#set({ books: this.#now.books.map(b => b.key === key ? { ...b, place, recent: place.t } : b) })
+		this.#set({ books: this.#now.books.map(b => b.key === key ? { ...b, place, recent: place.t } : b), ...this.#writer.state() })
+	}
+
+	// --- marks and bookmarks
+	/** The entry as the phone writes it; what a newer phone added to it stays. */
+	async saveMark(key: string, mark: Mark, was?: Mark, profile?: string) {
+		const t = Date.now(), { id } = mark, now = entry(mark), before = was && entry(was), set = before ? Object.fromEntries(Object.entries(now).filter(([n, v]) => !same(v, before[n]))) : now
+		await this.#writer.edit(this.#marksOf(key, profile), id, { once: { ...now, ct: mark.ct || t }, set: { ...set, t }, was: was?.note ?? "" }, key)
+	}
+	removeMark = (key: string, id: string, was?: Mark, profile?: string) => this.#writer.edit(this.#marksOf(key, profile), id, { was: was && (was.note ?? "") }, key)
+
+	saveBookmark({ t, book, text, pt, p, floating }: Bookmark, profile = this.#listing?.profile) {
+		const path = booksFolder(name => this.#files.get(`${profile}/${name}`)) + (this.#listing?.books.get(book)?.path.slice("Books/".length) ?? book), set = { text, pt, p, isF: floating }
+		return this.#writer.edit(profile + BOOKMARKS, String(t), { once: { path, t }, set })
+	}
+	removeBookmark = (t: number, profile = this.#listing?.profile) => this.#writer.edit(profile + BOOKMARKS, String(t))
+
+	async saveEvents(events: ReadEvent[]) {
+		if (this.#listing)
+			await this.#writer.events(this.#listing.profile, events)
+	}
+
+	// --- writing to the server
+	tryWriting = () => this.#writer.trial(this.#listing?.profile ?? "")
+	async setWriting(on: boolean) {
+		if (on) {
+			await this.sync() // the safety copy shall be of today
+			if (this.#now.problem)
+				throw new DataError(this.#now.problem)
+		}
+		await this.#writer.allow(on, this.#listing?.profile ?? "")
+	}
+	send = () => this.#writer.send(true)
+	settle = (clash: Clash, use: boolean) => this.#writer.settle(clash, use)
+	copies = async () => (await entries<object>("copies")).map(([at, copy]) => ({ at: +at, size: JSON.stringify(copy).length })).sort((a, b) => b.at - a.at)
+	async copy(at?: number) {
+		const copy = at === undefined ? this.#account ? this.#writer.unsent() : this.#unsent : await read<object>("copies", String(at))
+		if (!copy)
+			throw new DataError({ kind: "address", status: 404 })
+		return new File([JSON.stringify(copy, null, "\t")], `yggdrasil-${at === undefined ? "waiting-" : ""}${new Date(at ?? Date.now()).toLocaleDateString("sv")}.json`, { type: "application/json" })
 	}
 
 	async usage() {

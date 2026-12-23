@@ -6,6 +6,7 @@ import { Connect } from "./screens/Connect"
 import { Library } from "./screens/Library"
 import { Recent } from "./screens/Recent"
 import { SettingsScreen } from "./screens/Settings"
+import { SyncScreen } from "./screens/Sync"
 import { useData } from "./state/data"
 import { lang, themeOf, useSettings } from "./state/settings"
 import { Toasts } from "./ui/kit"
@@ -36,6 +37,7 @@ export function App() {
 			: screen === "recent" ? <Recent />
 			: screen === "bookmarks" ? <Bookmarks />
 			: screen === "settings" ? <SettingsScreen />
+			: screen === "sync" ? <SyncScreen />
 			: <Library />}
 		<Toasts />
 	</div>

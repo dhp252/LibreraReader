@@ -51,6 +51,8 @@ export interface Drawn<Picture> {
 	picture: Picture
 	/** The part of the page it shows: [0,0,1,1] unless cropped. All other boxes are shares of the whole page. */
 	view: Box
+	/** Width and height of the whole page in points, 1/72 inch. */
+	points: [number, number]
 }
 
 export interface PageLink {
@@ -89,6 +91,9 @@ export interface Overlay {
 	find: number[][]
 }
 
+/** Words of the book, from one to another (both included): 0-based page, and index in {@link PageWordsOut.words}. */
+export interface Range { from: { page: number, word: number }, to: { page: number, word: number } }
+
 export interface Hit {
 	page: number
 	/** Which occurrence on that page, from 0. */
@@ -116,6 +121,8 @@ export interface BookOps {
 	search(ask: { query: string, from: number, max: number }): SearchResult
 	/** The 0-based page a place or bookmark stands for in this layout: by its words, near its share. */
 	locate(place: Pick<Place | Bookmark, "p" | "pt">): number
+	/** What a mark on these words keeps of them: the words, and where they stand. null when there is no text. */
+	quote(range: Range): Pick<Mark, "q" | "pdf" | "txt"> | null
 	/** 0-based page of each mark in this layout, -1 when it is not found. */
 	markPages(marks: Mark[]): number[]
 	/** What to store for a page: its share of the book and first words. */

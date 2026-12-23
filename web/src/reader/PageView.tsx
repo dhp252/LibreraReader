@@ -4,13 +4,14 @@ import type { PageLink } from "../engine/api"
 import { number, strings } from "../i18n"
 import { settings } from "../state/settings"
 import type { Mark } from "../types"
-import type { NoteAsk } from "./contract"
+import type { MarkAsk, NoteAsk } from "./contract"
 import type { Leaf } from "./leaves"
-import { actionAt, bars, CATEGORIES, categoryOf, colour, GAP, paragraphs, path, place, safeLink, spread, stack, stillWheel, strike, strokeBox, underline, wheel, type Look } from "./pages"
+import { actionAt, bars, CATEGORIES, categoryOf, colour, GAP, inkColour, paragraphs, path, place, polyline, safeLink, spread, stack, stillWheel, strike, underline, wheel, type Look } from "./pages"
 import type { Session, State, View } from "./session"
+import { beside, linesOf, smallest, standing, type Standing } from "./spot"
 
 const t = strings({
-	page: "Page {n}", broken: "This page cannot be shown.", highlight: "Highlight: {q}", underline: "Underlined: {q}", strike: "Struck out: {q}", ink: "Drawing", link: "Link to p. {n}",
+	page: "Page {n}", broken: "This page cannot be shown.", highlight: "Highlight: {q}", underline: "Underlined: {q}", strike: "Strikethrough: {q}", ink: "Drawing", link: "Link to p. {n}",
 }, {
 	page: "Trang {n}", broken: "Không hiện được trang này.", highlight: "Đoạn tô: {q}", underline: "Đoạn gạch chân: {q}", strike: "Đoạn gạch ngang: {q}", ink: "Nét vẽ", link: "Liên kết đến tr. {n}",
 })
@@ -33,7 +34,7 @@ interface Props {
 	lang?: string
 	onTap: () => void
 	onNote: (ask: NoteAsk) => void
-	onMark: (id: string) => void
+	onMark: (ask: MarkAsk) => void
 }
 
 const Picture = memo(function Picture({ bitmap }: { bitmap: ImageBitmap }) {
@@ -54,13 +55,14 @@ const Picture = memo(function Picture({ bitmap }: { bitmap: ImageBitmap }) {
 function Sheet({ page, live, session, state, view: { look, leaves }, lang, onNote, onMark }: { page: number, live: boolean } & Omit<Props, "onTap">) {
 	const leaf = leaves.get(page), pic = leaf.picture
 	// a very tall page has fewer pixels than its room asks for: it is stretched over it
+	const { over, words } = leaf, marks = standing(page, state.marks, over, !!state.opened?.flow), chosen = state.selection && words ? linesOf(state.selection, page, words) : []
 	const wide = look.ask.fit === "width", width = pic && !wide ? pic.width / look.dpr : look.width, height = !pic ? look.height : wide ? look.width * pic.height / pic.width : pic.height / look.dpr
-	return <div className="sheet" role="group" aria-label={t("page", { n: number(page + 1) })} data-printed={pic && look.printed || undefined}
+	return <div className="sheet" data-page={page} role="group" aria-label={t("page", { n: number(page + 1) })} data-printed={pic && look.printed || undefined}
 		style={{ width, height, marginLeft: Math.floor((look.width - width) / 2), marginTop: look.scroll ? 0 : Math.max(0, Math.floor((look.height - height) / 2)) }}>
 		{pic && <Picture bitmap={pic.picture} />}
 		{leaf.broken && <p className="sheet-broken">{t("broken")}</p>}
-		{pic && leaf.over && <Drawings leaf={leaf} marks={state.marks} dark={look.dark} chosen={state.hit?.page === page ? state.hit.nth : -1} width={width} height={height} />}
-		{pic && live && <Targets leaf={leaf} marks={state.marks} go={session.go} onNote={onNote} onMark={onMark} />}
+		{pic && (over || marks.length > 0 || chosen.length > 0) && <Drawings leaf={leaf} marks={marks} selected={chosen} made={state.selection?.made} dark={look.dark} chosen={state.hit?.page === page ? state.hit.nth : -1} width={width} height={height} />}
+		{pic && live && <Targets leaf={leaf} marks={marks} width={width} height={height} go={session.go} onNote={onNote} onMark={onMark} />}
 		{live && leaf.words && <Words words={leaf.words} lang={lang} />}
 	</div>
 }
@@ -69,43 +71,53 @@ const Words = memo(function Words({ words, lang }: { words: NonNullable<Leaf["wo
 	return <div className="sr" lang={lang}>{paragraphs(words).map((p, i) => <p key={i}>{p}</p>)}</div>
 })
 
-const inkBoxes = (strokes: { p: number[] }[] = []) => strokes.flatMap(s => strokeBox(s.p))
+const nothingOver: NonNullable<Leaf["over"]> = { page: 0, marks: [], quotes: [], find: [], passages: [] }
 
-/** Marks, quotes and hits as drawings over the page, in CSS pixels of the whole page; the crop is the part looked at. */
-function Drawings({ leaf, marks, dark, chosen, width, height }: { leaf: Leaf, marks: State["marks"], dark: boolean, chosen: number, width: number, height: number }) {
-	const [x0, y0, x1, y1] = leaf.picture!.view, w = width / (x1 - x0), h = height / (y1 - y0), over = leaf.over!
-	const box = { viewBox: `${x0 * w} ${y0 * h} ${width} ${height}`, "aria-hidden": true }
-	const found = over.marks.flatMap(o => {
-		const mark = marks.find(m => m.mark.id === o.id)?.mark
-		return mark ? [{ ...o, kind: mark.k, fill: colour(mark.col) }] : []
-	})
+/** What is drawn over a page counts in CSS pixels of the whole page; the crop is the part looked at. */
+function canvasOf(leaf: Leaf, width: number, height: number) {
+	const [x0, y0, x1, y1] = leaf.picture!.view, w = width / (x1 - x0), h = height / (y1 - y0)
+	return { w, h, viewBox: `${x0 * w} ${y0 * h} ${width} ${height}` }
+}
+
+/** Marks, quotes, hits and the words selected as drawings over the page. */
+function Drawings({ leaf, marks, selected, made, dark, chosen, width, height }: { leaf: Leaf, marks: Standing[], selected: number[], made?: Mark, dark: boolean, chosen: number, width: number, height: number }) {
+	const { w, h, viewBox } = canvasOf(leaf, width, height), over = leaf.over ?? nothingOver, box = { viewBox, "aria-hidden": true }
+	// the mark just made on the words selected stands there until the engine found it
+	const all = made && selected.length && !marks.some(m => m.mark.id === made.id) ? [...marks, { mark: made, boxes: selected }] : marks
+	const found = all.map(({ mark, ...o }: Standing) => ({ ...o, id: mark.id, kind: mark.k, fill: mark.k === "ink" ? inkColour(mark.col, dark) : colour(mark.col) }))
 	const passages = (whole: boolean) => over.quotes.filter(q => !!over.passages[q.quote].whole === whole).map(q => [CATEGORIES[categoryOf(over.passages[q.quote]) ?? "example"], q.boxes] as const)
 	return <>
 		<svg {...box} className="fills" data-dark={dark || undefined}>
 			{passages(false).map(([fill, boxes], i) => <path key={"q" + i} className="fill-quote" fill={fill} d={path(boxes, w, h)} />)}
 			{found.filter(m => m.kind === "highlight").map(m => <path key={m.id} className="fill-mark" fill={m.fill} d={path(m.boxes, w, h)} />)}
+			{!made && selected.length > 0 && <path className="fill-selected" d={path(selected, w, h)} />}
 			{over.find.map((boxes, i) => <path key={"f" + i} className="fill-find" data-chosen={i === chosen || undefined} d={path(boxes, w, h)} />)}
 		</svg>
 		<svg {...box} className="bars">{passages(true).map(([fill, boxes], i) => <path key={i} fill={fill} d={path(bars(boxes), w, h)} />)}</svg>
 		<svg {...box}>
 			{found.map(m => m.kind === "underline" || m.kind === "strike" ? <path key={m.id} fill={m.fill} d={path(m.boxes, w, h, m.kind === "strike" ? strike : underline)} />
-				: m.ink?.map((s, i) => <polyline key={m.id + i} fill="none" stroke={m.fill} strokeWidth={Math.max(1, s.w * w)} strokeLinecap="round" strokeLinejoin="round" points={s.p.map((v, k) => +(v * (k % 2 ? h : w)).toFixed(2)).join(" ")} />))}
+				: m.ink?.map((s, i) => <polyline key={m.id + i} fill="none" stroke={m.fill} strokeWidth={Math.max(1, s.w * w)} strokeLinecap="round" strokeLinejoin="round" points={polyline(s.p, w, h)} />))}
 			{chosen >= 0 && over.find[chosen] && <path className="line-chosen" d={path(over.find[chosen], w, h)} />}
 		</svg>
 	</>
 }
 
-/** What can be clicked on the page: marks and links, as real buttons and links over their boxes. */
-function Targets({ leaf, marks, go, onNote, onMark }: { leaf: Leaf, marks: State["marks"], go: (page: number) => void, onNote: (ask: NoteAsk) => void, onMark: (id: string) => void }) {
-	const part = leaf.picture!.view, at = (box: number[]) => place(box as PageLink["box"], part)
+/** What can be clicked on the page: marks and links, as real buttons and links over their boxes. A drawing is one near its line only, as words and links lie under it. */
+function Targets({ leaf, marks, width, height, go, onNote, onMark }: { leaf: Leaf, marks: Standing[], width: number, height: number, go: (page: number) => void, onNote: (ask: NoteAsk) => void, onMark: (ask: MarkAsk) => void }) {
+	const part = leaf.picture!.view, { w, h, viewBox } = canvasOf(leaf, width, height), at = (box: number[]) => place(box as PageLink["box"], part)
 	const nameOf = ({ k, q = "" }: Mark) => t(k in { highlight: 1, underline: 1, strike: 1 } ? k : "ink", { q })
 	return <>
-		{leaf.over?.marks.map(({ id, boxes, ink }) => {
-			const mark = marks.find(m => m.mark.id === id)?.mark, all = [...boxes, ...inkBoxes(ink)]
-			return mark && <button key={id} type="button" className="mark" aria-label={nameOf(mark)} onClick={() => onMark(id)}>
-				{Array.from({ length: all.length / 4 }, (_, i) => <span key={i} style={at(all.slice(i * 4, i * 4 + 4))} />)}
-			</button>
-		})}
+		{marks.map(({ mark, boxes, ink }) => <button key={mark.id} type="button" className="mark" data-id={mark.id} aria-label={nameOf(mark)} onClick={e => {
+			// the lines clicked, of all marks there; by keyboard the first
+			const lines = e.detail ? document.elementsFromPoint(e.clientX, e.clientY).filter(s => s.matches(".mark :is(span, polyline)")) : [...e.currentTarget.querySelectorAll("span, polyline")].slice(0, 1)
+			const idOf = (s: Element) => s.closest<HTMLElement>(".mark")!.dataset.id, id = smallest(marks.filter(m => lines.some(s => idOf(s) === m.mark.id)))?.mark.id
+			const line = lines.find(s => idOf(s) === id)
+			if (id && line)
+				onMark({ id, at: beside([...line.closest(".mark")!.querySelectorAll("span, polyline")].map(s => s.getBoundingClientRect()), line.getBoundingClientRect(), innerHeight) })
+		}}>
+			{Array.from({ length: boxes.length / 4 }, (_, i) => at(boxes.slice(i * 4, i * 4 + 4))).map((style, i) => style && <span key={i} style={style} />)}
+			{ink && <svg viewBox={viewBox} aria-hidden>{ink.map((s, i) => <polyline key={i} strokeWidth={s.w * w + 20} points={polyline(s.p, w, h)} />)}</svg>}
+		</button>)}
 		{leaf.words?.links.map((link, i) => {
 			const style = at(link.box), out = link.page < 0 ? safeLink(link.uri) : undefined
 			if (!style || link.page < 0 && !out)
@@ -120,7 +132,7 @@ function Targets({ leaf, marks, go, onNote, onMark }: { leaf: Leaf, marks: State
 export function Paged({ onTap, ...props }: Props) {
 	const { session, view: { look, laid, leaves, on, page } } = props
 	const box = useRef<HTMLDivElement>(null), track = useRef<HTMLDivElement>(null), was = useRef(on), swiped = useRef(false)
-	const drag = useRef<{ x: number, y: number, t: number, on: boolean }>(null)
+	const drag = useRef<{ id: number, x: number, y: number, t: number, on: boolean }>(null)
 	const large = useSyncExternalStore(onZoom, zoomed)
 
 	useLayoutEffect(() => {
@@ -161,7 +173,7 @@ export function Paged({ onTap, ...props }: Props) {
 	}
 	const move = (e: PointerEvent) => {
 		const d = drag.current, x = e.clientX - (d?.x ?? 0), y = e.clientY - (d?.y ?? 0)
-		if (!d || !d.on && Math.hypot(x, y) < 10)
+		if (!d || e.pointerId !== d.id || !d.on && Math.hypot(x, y) < 10)
 			return
 		if (!d.on && Math.abs(x) < Math.abs(y)) {
 			drag.current = null
@@ -175,8 +187,10 @@ export function Paged({ onTap, ...props }: Props) {
 	}
 	const drop = (e: PointerEvent) => {
 		const d = drag.current, x = e.clientX - (d?.x ?? 0), by = x < 0 ? 1 : -1, width = box.current!.clientWidth
+		if (e.pointerId !== d?.id)
+			return
 		drag.current = null
-		if (!d?.on)
+		if (!d.on)
 			return
 		const far = e.type === "pointerup" && (Math.abs(x) > width / 5 || Math.abs(x) / (e.timeStamp - d.t) > .4)
 		if (!far || settings().turn === "none" || !ready(by)) {
@@ -200,8 +214,8 @@ export function Paged({ onTap, ...props }: Props) {
 				session.turn(act)
 		}}
 		onPointerDown={e => {
-			if (e.pointerType !== "mouse" && e.isPrimary && !zoomed())
-				drag.current = { x: e.clientX, y: e.clientY, t: e.timeStamp, on: false }
+			if (e.pointerType !== "mouse" && e.isPrimary && !e.button && !zoomed())
+				drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp, on: false }
 		}}
 		onPointerMove={move} onPointerUp={drop} onPointerCancel={drop}>
 		<div className="track" ref={track}>

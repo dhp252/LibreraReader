@@ -1,0 +1,14 @@
+// What may be written to the folder: the one list, for the app and for the relay in front of the server.
+// Nothing is ever deleted, moved or renamed, and no other profile file, book or setting is touched.
+
+/** Below the folder's root. Places, bookmarks, marks, this browser's own reading log, and a file to try the server with. */
+const FILE = /^(profile\.[^/]+\/(app-(Progress|Bookmarks)\.json|marks\/[^/]+\.json|stats\/[\da-f]{8}\/\d{4}-\d\d\.jsonl)|\.web-check)$/
+/** The word for the other devices that something changed. It alone is written over without a look at what is there. */
+const WORD = /^profile\.[^/]+\/\.changed$/
+/** Folders made when they are missing. */
+const FOLDER = /^profile\.[^/]+\/(marks|stats(\/[\da-f]{8})?)$/
+
+export const mayMake = (path: string) => FOLDER.test(path)
+/** Whether a file may be written: `match` and `none` are the If-Match and If-None-Match it comes with. */
+export const mayWrite = (path: string, match: string | null, none: string | null) =>
+	WORD.test(path) || FILE.test(path) && (none === "*" ? match === null : none === null && !!match && /^"[^"]*"$/.test(match))

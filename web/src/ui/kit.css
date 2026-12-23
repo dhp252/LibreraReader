@@ -31,6 +31,8 @@ body { margin: 0; min-height: 100%; background: var(--bg); }
 h1, h2, h3, p, ul, ol, figure { margin: 0; padding: 0; }
 ul, ol { list-style: none; }
 button, input, select, textarea { font: inherit; color: inherit; }
+/* an iPhone enlarges the page for less, leaves it so, and swiping then turns no pages */
+@media (pointer: coarse) { :root .app :is(input, select, textarea) { font-size: 16px; } }
 button { cursor: pointer; }
 a { color: var(--acc); }
 :focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
@@ -109,5 +111,12 @@ a { color: var(--acc); }
 }
 
 .toasts { position: fixed; z-index: 50; left: 50%; bottom: calc(88px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 8px; width: max-content; max-width: calc(100vw - 32px); transform: translateX(-50%); }
-.toast { display: flex; align-items: center; gap: 16px; min-height: 48px; padding: 6px 8px 6px 18px; border-radius: 12px; background: var(--toast); color: var(--toast-ink); font-size: 14px; box-shadow: var(--shadow); }
-.toast button { min-height: 44px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; color: var(--toast-acc); font-weight: 600; white-space: nowrap; }
+/* On a narrow screen they would lie on the way back in the open book, so they stand above it; and at the top while a note is written, as its field and its button go down to the edge. */
+@media (max-width: 1000px) {
+	.app:has(.reader .stage > .way-back) .toasts { bottom: calc(124px + env(safe-area-inset-bottom)); }
+	@media (max-width: 699px) { .app:has(.reader .stage > .pen-bar ~ .way-back) .toasts { bottom: calc(168px + env(safe-area-inset-bottom)); } } /* the colours of the pen lie below it */
+	@media (max-height: 500px) { .app:has(.reader .stage > .way-back) .toasts { bottom: 100px; } }
+	.app:has(.reader .panel .item-note) .toasts { top: calc(8px + env(safe-area-inset-top)); bottom: auto; }
+}
+.toast { display: flex; align-items: center; gap: 16px; min-height: 48px; padding: 6px 18px; border-radius: 12px; background: var(--toast); color: var(--toast-ink); font-size: 14px; box-shadow: var(--shadow); }
+.toast button { margin-right: -10px; min-height: 44px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; color: var(--toast-acc); font-weight: 600; white-space: nowrap; }

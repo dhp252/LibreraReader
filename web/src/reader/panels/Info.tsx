@@ -10,7 +10,7 @@ const t = strings({
 	file: "File", size: "Size", pages: "Pages", layout: "{n} in this layout", place: "Last read", at: "page {at}, {share}",
 	marks: "{n} mark|{n} marks", bookmarks: "{n} bookmark|{n} bookmarks", ai: "What is stored", about: "Description",
 }, {
-	title: "Về cuốn sách", series: "Bộ sách", year: "Năm", publisher: "Nhà xuất bản", language: "Ngôn ngữ", subject: "Chủ đề", isbn: "ISBN",
+	title: "Thông tin sách", series: "Bộ sách", year: "Năm", publisher: "Nhà xuất bản", language: "Ngôn ngữ", subject: "Chủ đề", isbn: "ISBN",
 	file: "Tệp", size: "Dung lượng", pages: "Số trang", layout: "{n} với cách trình bày này", place: "Đọc gần nhất", at: "trang {at}, {share}",
 	marks: "{n} đánh dấu", bookmarks: "{n} dấu trang", ai: "Nội dung AI đã lưu", about: "Giới thiệu",
 })

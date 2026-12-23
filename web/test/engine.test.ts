@@ -306,3 +306,27 @@ test("other file types open too", async () => {
 	const { opened, book } = await open(zip({ "1.png": png.asPNG(), "2.png": png.asPNG() }), "a.cbz")
 	expect([opened.flow, book.layout(desk).pages]).toEqual([false, 2])
 })
+
+test("a mark made here covers its words in every layout, over a page's edge too", async () => {
+	const { book } = await open(novel()), { pages } = book.layout(desk), n = book.words(5).words.length
+	const kept = [book.quote({ from: { page: 4, word: 10 }, to: { page: 4, word: 22 } })!, book.quote({ from: { page: 5, word: n - 12 }, to: { page: 6, word: 9 } })!]
+	expect(kept[0]).toEqual({ q: textMark(book, pages, 4, 10, 13).q, txt: textMark(book, pages, 4, 10, 13).txt })
+	expect(kept[1].txt).toMatchObject({ pg: 5, pc: pages })
+	const marks = kept.map((k, i): Mark => ({ id: "m" + i, t: 1, ct: 1, k: "highlight", col: "#ffd400", ...k }))
+	expect(book.markPages(marks)).toEqual([4, 5])
+	expect([5, 6].map(page => book.overlay({ page, marks }).marks.map(m => m.id))).toEqual([["m1"], ["m1"]])
+	const small = book.layout(phone).pages, on = marks.map(mark => Array.from({ length: small }, (_, page) => page).filter(page => book.overlay({ page, marks: [mark] }).marks.length))
+	expect(on.map(p => p.length >= 1 && p.length <= 2)).toEqual([true, true])
+	// no letters, no mark; the first and the last word of the book have nothing on one side
+	expect(book.quote({ from: { page: 0, word: 0 }, to: { page: 0, word: 1 } })!.txt!.pre).toBe("")
+	expect(book.quote({ from: { page: 3, word: 5 }, to: { page: 3, word: 4 } })).toBeNull()
+})
+
+test("a mark on a PDF keeps the lines it covers", async () => {
+	const { book } = await open(await pdf(5), "a.pdf")
+	book.layout(desk)
+	const t = book.words(3), got = book.quote({ from: { page: 3, word: 0 }, to: { page: 3, word: 3 } })!
+	expect([got.q, got.txt, got.pdf!.map(p => p.pg), got.pdf![0].r.length % 4]).toEqual(["A RUNNING HEAD Line", undefined, [3], 0])
+	expect(got.pdf![0].r.slice(0, 2).map(x => +x.toFixed(4))).toEqual([...t.boxes.slice(0, 2)].map(x => +x.toFixed(4)))
+	expect(book.overlay({ page: 3, marks: [{ id: "a", t: 1, ct: 1, k: "underline", col: "#ffd400", ...got }] }).marks[0].boxes).toEqual(got.pdf![0].r)
+})

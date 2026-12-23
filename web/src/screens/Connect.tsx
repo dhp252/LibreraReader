@@ -1,12 +1,14 @@
-import { BookOpen, CircleAlert, CircleCheck, Cloud, CodeXml, Eye, EyeOff, HardDrive, LoaderCircle, LockKeyhole } from "lucide-react"
+import { BookOpen, CircleAlert, CircleCheck, Cloud, CodeXml, Download, Eye, EyeOff, HardDrive, LoaderCircle, LockKeyhole, PenLine } from "lucide-react"
 import { useRef, useState, type ComponentProps, type ReactNode } from "react"
 import { clock, strings } from "../i18n"
 import { back, go } from "../router"
 import type { Problem } from "../state/contract"
 import { data, useData } from "../state/data"
-import { PROPOSED } from "../sync/dav"
+import { address, PROPOSED } from "../sync/dav"
 import { Button, IconButton } from "../ui/kit"
-import { problemOf, problemWords, Source, useScreen } from "./Shell"
+import { changes } from "./lists"
+import { setTrial } from "./Settings"
+import { Ask, download, problemOf, problemWords, Source, tell, useScreen } from "./Shell"
 import "./screens.css"
 
 const t = strings({
@@ -14,9 +16,12 @@ const t = strings({
 	same: "Same books, same place", sameX: "It reads the folder your phone already syncs to. Nothing new to upload.",
 	offline: "Works without a connection", offlineX: "Books you open are kept in this browser.",
 	keys: "Your password stays here", keysX: "The app password is saved in this browser only. It reaches your server through this site, which stores nothing.",
-	reads: "Only reads", readsX: "This version never changes your folder.",
+	writes: "You decide what is written", writesX: "Marks, notes, bookmarks, places and reading time go to your profile folder once you allow it in Settings. Your books are never changed.",
+	waits: "{n} change made here is not on the server yet. It waits for you to sign in again as {user}. Signing in to another account deletes it.|{n} changes made here are not on the server yet. They wait for you to sign in again as {user}. Signing in to another account deletes them.",
+	unsent: "{n} change made here is not on the server yet. Signing in to another account deletes it.|{n} changes made here are not on the server yet. Signing in to another account deletes them.",
+	asks: "Sign in to another account?", asksX: "{n} change that waits for {user} is deleted then.|{n} changes that wait for {user} are deleted then.", asksAll: "All that is kept here is deleted, the books and the safety copies too.", asksTwo: "The earlier texts of notes changed in two places go too.", file: "Save to a file", anyway: "Delete and sign in",
 	url: "Folder address", user: "User name", password: "App password", see: "Show the password", hint: "Make a separate one for this browser in Koofr, under Preferences, Password. You can revoke it without touching the others.",
-	keep: "Keep me signed in on this browser", connect: "Connect", connecting: "Connecting…", test: "Test only", testing: "Testing…", cancel: "Cancel",
+	keep: "Keep me signed in on this browser", keepX: "When you close this page, the password, the books and everything else of yours are deleted from this browser. Only marks, notes and bookmarks that were not sent yet stay here until you sign in again.", connect: "Connect", connecting: "Connecting…", test: "Test only", testing: "Testing…", cancel: "Cancel",
 	works: "This works.", books: "{n} book|{n} books", profiles: "{n} profile|{n} profiles",
 	refused: "{who} refused this login.", server: "The server",
 	koofr: "Yggdrasil will not try again by itself: Koofr locks an account for about an hour after repeated wrong passwords, and that would stop your phone too. Check the app password, then press Connect.",
@@ -27,9 +32,12 @@ const t = strings({
 	same: "Cùng sách, cùng trang đang đọc", sameX: "Đọc ngay thư mục mà điện thoại đang đồng bộ, không phải tải gì lên.",
 	offline: "Đọc được khi không có mạng", offlineX: "Sách bạn mở được giữ trong trình duyệt này.",
 	keys: "Mật khẩu chỉ lưu ở đây", keysX: "Mật khẩu ứng dụng chỉ lưu trong trình duyệt này. Nó đi qua trang này đến máy chủ của bạn, và trang không lưu lại gì.",
-	reads: "Chỉ đọc", readsX: "Phiên bản này không bao giờ thay đổi thư mục của bạn.",
+	writes: "Bạn quyết định những gì được ghi", writesX: "Đánh dấu, ghi chú, dấu trang, vị trí đọc và thời gian đọc chỉ được ghi vào thư mục hồ sơ khi bạn cho phép trong Cài đặt. Sách của bạn không bao giờ bị thay đổi.",
+	waits: "{n} thay đổi ở đây chưa có trên máy chủ. Chúng chờ bạn đăng nhập lại bằng tên {user}. Đăng nhập tài khoản khác sẽ xóa chúng.",
+	unsent: "{n} thay đổi ở đây chưa có trên máy chủ. Đăng nhập tài khoản khác sẽ xóa chúng.",
+	asks: "Đăng nhập tài khoản khác?", asksX: "Khi đó, {n} thay đổi đang chờ {user} sẽ bị xóa.", asksAll: "Mọi thứ đang giữ ở đây sẽ bị xóa, kể cả sách và các bản sao an toàn.", asksTwo: "Bản viết trước của các ghi chú được sửa ở hai nơi cũng mất theo.", file: "Lưu vào tệp", anyway: "Xóa và đăng nhập",
 	url: "Địa chỉ thư mục", user: "Tên đăng nhập", password: "Mật khẩu ứng dụng", see: "Hiện mật khẩu", hint: "Hãy tạo mật khẩu riêng cho trình duyệt này trong Koofr, mục Preferences, Password. Khi cần, bạn có thể thu hồi riêng mật khẩu đó.",
-	keep: "Giữ đăng nhập trên trình duyệt này", connect: "Kết nối", connecting: "Đang kết nối…", test: "Thử kết nối", testing: "Đang thử…", cancel: "Hủy",
+	keep: "Giữ đăng nhập trên trình duyệt này", keepX: "Khi bạn đóng trang này, mật khẩu, sách và mọi thứ khác của bạn sẽ bị xóa khỏi trình duyệt. Chỉ còn đánh dấu, ghi chú và dấu trang chưa gửi nằm lại ở đây cho đến khi bạn đăng nhập lại.", connect: "Kết nối", connecting: "Đang kết nối…", test: "Thử kết nối", testing: "Đang thử…", cancel: "Hủy",
 	works: "Kết nối được.", books: "{n} cuốn sách", profiles: "{n} hồ sơ",
 	refused: "{who} từ chối đăng nhập.", server: "Máy chủ",
 	koofr: "Yggdrasil sẽ không tự thử lại: Koofr khóa tài khoản khoảng một giờ nếu nhập sai mật khẩu nhiều lần, và khi đó điện thoại cũng không đồng bộ được. Hãy kiểm tra mật khẩu ứng dụng rồi bấm Kết nối.",
@@ -37,16 +45,19 @@ const t = strings({
 	at: "Bị từ chối lúc {at}. Chưa gửi lại.", noNet: "Hãy kiểm tra kết nối mạng của máy rồi thử lại.",
 })
 
+/** The data side keeps what waits for one folder and one name, however it is written. */
+const isSame = (a: { url: string, user: string }, b: typeof a) => address(a.url).path === address(b.url).path && a.user.toLowerCase() === b.user.toLowerCase()
 const isKoofr = (url: string) => /^https?:\/\/([\w-]+\.)*koofr\.(net|eu)(\/|$)/i.test(url)
 
-interface State { busy?: "test" | "connect", problem?: Problem, at?: number, url: string, found?: { books: number, profiles: number } }
+/** asks: this sign-in would delete what is kept for somebody else, `copies`: safety copies among it. */
+interface State { busy?: "test" | "connect", asks?: { copies: boolean }, problem?: Problem, at?: number, url: string, found?: { books: number, profiles: number } }
 
 export function Connect() {
-	const { account, state, problem: before } = useData(), heading = useScreen(t("page")), form = useRef<HTMLFormElement>(null)
-	const [seen, setSeen] = useState(false), [now, setNow] = useState<State>({ url: account?.url ?? PROPOSED, problem: before?.kind === "login" ? before : undefined })
+	const { account, state, problem: before, waiting, clashes } = useData(), n = changes(waiting), heading = useScreen(t("page")), form = useRef<HTMLFormElement>(null)
+	const [seen, setSeen] = useState(false), [keep, setKeep] = useState(true), [now, setNow] = useState<State>({ url: account?.url ?? PROPOSED, problem: before?.kind === "login" ? before : undefined })
 	const refused = now.problem?.kind === "login", wrong = refused && now.at != null // the password in the box, not an older one
 
-	async function run(busy: "test" | "connect") {
+	async function run(busy: "test" | "connect", sure = false) {
 		if (now.busy || !form.current!.reportValidity())
 			return
 		const f = new FormData(form.current!), typed = String(f.get("url")).trim()
@@ -55,7 +66,13 @@ export function Connect() {
 		try {
 			if (busy === "test")
 				return setNow({ url: login.url, found: await data.test(login) })
+			if (account && !sure && !isSame(login, account)) {
+				const copies = (await data.copies()).length > 0
+				if (n || copies || clashes.length)
+					return setNow({ url: login.url, asks: { copies } })
+			}
 			await data.connect(login, f.has("keep"))
+			setTrial({})
 			go("/", { replace: true })
 		} catch (e) {
 			const problem = problemOf(e)
@@ -67,7 +84,7 @@ export function Connect() {
 
 	const [what, todo] = !now.problem ? [] : refused ? [t("refused", { who: isKoofr(now.url) ? "Koofr" : t("server") }), t(isKoofr(now.url) ? "koofr" : "other")]
 		: now.problem.kind === "offline" ? [problemWords(now.problem)[0], t("noNet")] : problemWords(now.problem)
-	const points = [[Cloud, "same"], [HardDrive, "offline"], [LockKeyhole, "keys"], [Eye, "reads"]] as const
+	const points = [[Cloud, "same"], [HardDrive, "offline"], [LockKeyhole, "keys"], [PenLine, "writes"]] as const
 	return <main className="connect">
 		<header><p><BookOpen size={26} strokeWidth={1.75} aria-hidden />Yggdrasil</p><h1 ref={heading} tabIndex={-1}>{t("h1")}</h1></header>
 		<form ref={form} onSubmit={e => {
@@ -76,11 +93,19 @@ export function Connect() {
 		}}>
 			<h2>{t("h2")}</h2>
 			{what && <div className="banner" role="alert"><CircleAlert size={20} aria-hidden /><div><b>{what}</b> {todo}</div></div>}
+			{n > 0 && <p className="banner banner-info">{t(state === "ready" && before?.kind !== "login" ? "unsent" : "waits", { n, user: account!.user })}</p>}
 			<Field name="url" label={t("url")} defaultValue={now.url} inputMode="url" autoComplete="url" />
 			<Field name="username" label={t("user")} defaultValue={account?.user} autoComplete="username" />
 			<Field name="password" label={t("password")} type={seen ? "text" : "password"} autoComplete="current-password" aria-invalid={wrong || undefined}
 				hint={wrong ? t("at", { at: clock(now.at!) }) : isKoofr(now.url) ? t("hint") : undefined} button={<IconButton icon={seen ? EyeOff : Eye} label={t("see")} aria-pressed={seen} onClick={() => setSeen(!seen)} />} />
-			<label className="keep"><input type="checkbox" name="keep" defaultChecked />{t("keep")}</label>
+			<div>
+				<label className="keep"><input type="checkbox" name="keep" defaultChecked aria-describedby="keep-hint" onChange={e => setKeep(e.target.checked)} />{t("keep")}</label>
+				<small id="keep-hint" role="status">{!keep && t("keepX")}</small>
+			</div>
+			{now.asks && <Ask title={t("asks")} text={[n > 0 && t("asksX", { n, user: account!.user }), clashes.length > 0 && t("asksTwo"), now.asks.copies && t("asksAll")].filter(Boolean).join(" ")} safe={t("cancel")} onCancel={() => setNow({ url: now.url })}>
+				{n + clashes.length > 0 && <Button icon={Download} onClick={() => void data.copy().then(download, tell)}>{t("file")}</Button>}
+				<Button onClick={() => void run("connect", true)}>{t("anyway")}</Button>
+			</Ask>}
 			<div className="buttons">
 				<Button type="submit" kind="solid">{now.busy === "connect" ? <><LoaderCircle size={18} className="spin" aria-hidden />{t("connecting")}</> : t("connect")}</Button>
 				<Button onClick={() => void run("test")}>{now.busy === "test" ? <><LoaderCircle size={18} className="spin" aria-hidden />{t("testing")}</> : t("test")}</Button>

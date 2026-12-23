@@ -118,6 +118,9 @@ export interface Book {
 	recent: number
 }
 
+/** A line of the reading log as the phone writes it (stats/StatsEvent.java); `ts` and `tz` are added when it is saved. */
+export type ReadEvent = { e: "open" | "resume" | "pause" | "close" | "page" | "jump" | "hl" | "note" | "bm" | "search", b: string } & Record<string, string | number>
+
 /** Contents list row. page is 0-based, -1 if the entry leads nowhere. */
 export interface TocRow { title: string, level: number, page: number }
 

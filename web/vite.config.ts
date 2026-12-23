@@ -24,7 +24,7 @@ function commit() {
 export default defineConfig({
 	plugins: [react(), offline()],
 	worker: { format: "es" },
-	define: { COMMIT: JSON.stringify(commit()) },
+	define: { COMMIT: JSON.stringify(commit()), BUILD: String(Date.now()) },
 	build: { target: "es2023", assetsInlineLimit: 0, chunkSizeWarningLimit: 700, license: { fileName: "licenses.md" } },
 	server: {
 		fs: { allow: [".."] }, // the phone app's own style sheet is read from ../app

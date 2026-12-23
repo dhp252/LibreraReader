@@ -1,0 +1,40 @@
+/* The tools of the pen. Nothing may move when they come, as the pen may be writing already: in a tall
+   window they stand in the empty side of the page, else (data-low) they take the place of the footer. */
+.pen-bar { position: absolute; z-index: 1; inset: 0 auto 0 0; width: 48px; height: fit-content; max-height: 100%; overflow-y: auto; margin: auto 0; display: flex; flex-direction: column; align-items: center; padding: 4px 0; border: 1px solid var(--line); border-left: 0; border-radius: 0 14px 14px 0; background: var(--bg); color: var(--ink); }
+.pen-bar > div { display: flex; flex-direction: inherit; }
+.pen-bar :focus-visible { outline-offset: -2px; }
+.pen-bar > div + div { margin-top: 5px; padding-top: 4px; border-top: 1px solid var(--line2); }
+.pen-choices { flex: 0 0 308px; box-sizing: content-box; } /* room for seven, or the buttons would move with every tool */
+.pen-colour { width: 22px; height: 22px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--muted); forced-color-adjust: none; }
+.pen-width { width: 22px; border-radius: 5px; background: currentColor; }
+.pen-bar .pen-done { background: var(--acc); color: var(--on-acc); }
+.pen-bar .pen-done:hover { background: var(--acc2); }
+@media (forced-colors: active) { /* the system takes the backgrounds away */
+	.pen-width { background: ButtonText; }
+	.pen-bar [aria-pressed="true"] { border-bottom: 3px solid; }
+}
+.reader[data-scroll] .pen-bar:not([data-low]) { top: var(--head); bottom: var(--foot); }
+.stage:has(.pen-bar) :is(.paged, .scroller, .mark span, .mark polyline, .link) { cursor: crosshair; }
+.stage:has(.pen-bar) .way-back { left: 64px; }
+
+.pen-live { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.stage[data-pen-near] .scroller { touch-action: none; } /* a pen scrolls on Windows, and sends no touchstart there */
+
+.pen-bar[data-low] { position: fixed; z-index: 3; inset: auto 0 0; width: auto; height: var(--foot); margin: 0; flex-direction: row; justify-content: center; padding: 0 max(4px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(4px, env(safe-area-inset-left)); overflow: visible; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: var(--surf); }
+.pen-bar[data-low] > div + div { margin: 0 0 0 6px; padding: 0 0 0 6px; border: 0; border-left: 1px solid var(--line2); }
+.reader:has(.pen-bar[data-low]) .reader-foot { visibility: hidden; }
+.stage:has(.pen-bar[data-low]) .way-back { left: max(16px, env(safe-area-inset-left)); }
+.app:has(.pen-bar[data-low]) .toasts { bottom: calc(68px + env(safe-area-inset-bottom)); }
+/* Too narrow for all in one row: the colours lie above it, in the empty room below the page. */
+@media (max-width: 699px) {
+	.pen-bar[data-low] { justify-content: space-between; }
+	.pen-bar > div { min-width: 0; }
+	.pen-bar[data-low] > div + div { margin: 0; padding: 0; border: 0; }
+	.pen-bar .icon-btn { flex-shrink: 1; }
+	.pen-bar[data-low] > .pen-choices { position: absolute; inset: auto 0 100%; padding: 0 4px; border-top: 1px solid var(--line); background: var(--surf); }
+	.pen-choices .icon-btn { width: min(44px, 100% / 7); }
+	.pen-choices:empty { display: none; }
+	.stage:has(.pen-bar) .way-back { margin-bottom: 44px; }
+	.reader:has(.pen-bar) .pile { margin-bottom: calc(var(--foot) + 64px); }
+	.app:has(.reader .pen-bar) .toasts { bottom: calc(112px + env(safe-area-inset-bottom)); }
+}

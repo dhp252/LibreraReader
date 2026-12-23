@@ -1,0 +1,103 @@
+// What the page about the sync counts, says and saves, and that what is left of a visit still goes.
+import { afterEach, beforeEach, expect, test, vi } from "vitest"
+import type { AppData } from "../src/state/contract"
+import type { Mark } from "../src/types"
+import { define, ended, failure, fresh, login, served, server, signedIn, tab, text } from "./browser"
+
+const P = "profile.Librera/", EMMA = P + "marks/Emma.epub.json", MINUTE = 60_000
+const mark = (id: string): Mark => ({ id, t: 0, ct: 0, k: "highlight", col: "#ffd400", q: "words", txt: { pre: "a", suf: "b", pg: 0, pc: 9 } })
+const library = { "Books/Emma.epub": "emma", [EMMA]: { m1: mark("m1") }, [P + "app-Progress.json"]: {}, "profile.Demo/app-Progress.json": {} }
+const idle = (data: AppData) => vi.waitFor(() => expect([data.get().writing.sending, data.get().syncing]).toEqual([false, false]))
+async function changed(data: AppData) {
+	await data.savePlace("Emma.epub", { p: 0.4, pt: "words" })
+	await data.saveMark("Emma.epub", mark("m2"))
+	await data.removeMark("Emma.epub", "m1")
+	await data.saveEvents([{ e: "page", b: "Emma.epub", pg: 3, raw: 2 * MINUTE }])
+}
+
+beforeEach(fresh)
+afterEach(() => void ended())
+
+test("counts what waits, says where it is, and saves it to a file", async () => {
+	const data = await signedIn(library)
+	define(globalThis, "location", { origin: server.url, pathname: "/sync", search: "" })
+	const { waitWords, clashWords, problemWords } = await import("../src/screens/Shell"), { setSettings } = await import("../src/state/settings")
+	expect(waitWords(data.get())).toBe("")
+	await changed(data)
+	const now = data.get()
+	expect([waitWords(now), waitWords({ ...now, writing: { on: true, sending: false } }), waitWords({ ...now, waiting: now.waiting.slice(0, 1) })]).toEqual(["4 changes only in this browser", "4 changes waiting", "1 change only in this browser"])
+	setSettings({ lang: "vi" })
+	expect(waitWords(now)).toBe("4 thay đổi chỉ có trong trình duyệt này")
+	setSettings({ lang: "auto" })
+	// without a connection the library speaks of the books, and what waits of itself
+	expect([problemWords({ kind: "offline" })[1], problemWords({ kind: "offline" }, true)[1]]).toEqual([expect.stringContaining("Your books"), expect.stringContaining("is sent when")])
+	// a folder that may only be read is a trouble of sending
+	expect([problemWords({ kind: "server", status: 403 })[1], problemWords({ kind: "server", status: 403 }, true)[1]]).toEqual([expect.stringContaining("usually passes"), expect.stringContaining("read-only")])
+	const clash = { at: 1, profile: "profile.Librera", book: "Emma.epub", id: "m1", mine: true, shown: "a", now: "a", other: "b" }
+	expect([[], [clash], [clash, clash]].map(clashes => clashWords({ ...now, clashes }))).toEqual(["", "1 note changed in two places", "2 notes changed in two places"])
+
+	const file = await data.copy(), { files } = JSON.parse(await text(file)), log = Object.keys(files).find(f => f.includes("/stats/"))!
+	expect(file.name).toMatch(/^yggdrasil-waiting-\d{4}-\d\d-\d\d\.json$/)
+	expect(files).toMatchObject({ [P + "app-Progress.json"]: { "Emma.epub": { p: 0.4, pt: "words" } }, [EMMA]: { m1: null, m2: { q: "words" } } })
+	expect(files[P + "app-Progress.json"]["Emma.epub"]).not.toHaveProperty("due")
+	expect(JSON.parse(files[log])).toMatchObject({ e: "page", pg: 3 })
+})
+
+test("what a visit could not send goes with the next one, the reading time too", async () => {
+	const data = await signedIn(library)
+	await data.setWriting(true)
+	await idle(data)
+	server.fault = method => method === "PUT" ? 500 : undefined
+	await changed(data)
+	await data.send()
+	expect(data.get().waiting.length).toBe(3)
+	server.fault = () => undefined
+	const later = await tab()
+	await later.start()
+	await vi.waitFor(() => expect(later.get()).toMatchObject({ state: "ready", waiting: [] }), 8000)
+	expect([...server.files.keys()].filter(f => f.includes("/stats/")).length).toBe(1)
+}, 15_000)
+
+test("changes of a profile that was deleted wait for nothing and are not counted", async () => {
+	const data = await signedIn(library)
+	await data.useProfile("profile.Demo")
+	await changed(data)
+	expect(data.get().waiting.length).toBe(3)
+	server.put(".deleted-profiles.json", { "profile.Demo": 1 })
+	await data.sync()
+	expect(data.get()).toMatchObject({ profile: "profile.Librera", waiting: [] })
+	await data.connect(login(), true)
+	expect(data.get().waiting).toEqual([])
+})
+
+test("a mark made while the page closes is there at the next visit, once", async () => {
+	const data = await signedIn(library), { transaction } = IDBDatabase.prototype
+	await data.saveMark("Emma.epub", { ...mark("m1"), note: "before" })
+	let asked = 0
+	const closing = vi.spyOn(IDBDatabase.prototype, "transaction").mockImplementation(function (this: IDBDatabase, ...of: Parameters<typeof transaction>) {
+		if (asked++)
+			throw new Error("the page is gone")
+		return transaction.apply(this, of)
+	})
+	await data.saveMark("Emma.epub", { ...mark("m1"), note: "typed last" }).catch(() => {})
+	closing.mockRestore()
+	const later = await tab()
+	await later.start()
+	expect([(await later.marks("Emma.epub")).map(m => m.note), later.get().waiting.map(w => [w.kind, w.count])]).toEqual([["typed last"], [["marks", 1]]])
+	await later.removeMark("Emma.epub", "m1")
+	await data.sync() // the first tab was only slow: it does not bring it back
+	expect(await data.marks("Emma.epub")).toEqual([])
+})
+
+test("trying again finds the phone that was there meanwhile", async () => {
+	await served({ "Books/Emma.epub": "emma" })
+	define(globalThis, "location", { origin: server.url, pathname: "/sync", search: "" })
+	const { data } = await import("../src/state/data"), { lookAgain } = await import("../src/screens/Settings")
+	await data.start()
+	await data.connect(login(), true)
+	await data.sync()
+	expect(await failure(lookAgain().then(data.tryWriting))).toBe("noProfile")
+	server.put(P + "app-Progress.json", {})
+	expect(await failure(data.tryWriting())).toBe("noProfile")
+	expect(await failure(lookAgain().then(data.tryWriting))).toBe("none")
+})

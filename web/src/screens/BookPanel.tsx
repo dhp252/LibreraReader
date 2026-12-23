@@ -9,7 +9,7 @@ import { lang } from "../state/settings"
 import type { Book } from "../types"
 import { Bar, Button, Cover, Panel, toast } from "../ui/kit"
 import { finished, langOf, opensNow, stuck } from "./lists"
-import { problemOf, problemWords } from "./Shell"
+import { download, problemOf, problemWords } from "./Shell"
 
 const t = strings({
 	book: "Book", open: "Open", get: "Download", stop: "Stop", getting: "Getting the book", of: "{part} of {all}", stays: "It opens when it is here, and stays for reading offline.",
@@ -62,13 +62,8 @@ export function BookPanel({ book, onClose }: { book: Book, onClose: () => void }
 	}
 	async function save() {
 		const file = await get()
-		if (!file)
-			return
-		const a = document.createElement("a"), url = URL.createObjectURL(file)
-		a.href = url
-		a.download = book.key
-		a.click()
-		setTimeout(() => URL.revokeObjectURL(url), 60000)
+		if (file)
+			download(file)
 	}
 	async function remove() {
 		buttons.current?.querySelector("a")?.focus() // this button goes away

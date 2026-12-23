@@ -3,13 +3,13 @@
 import { useSyncExternalStore, type AnchorHTMLAttributes, type MouseEvent } from "react"
 
 export interface Route {
-	screen: "library" | "recent" | "bookmarks" | "settings" | "connect" | "read"
+	screen: "library" | "recent" | "bookmarks" | "settings" | "sync" | "connect" | "read"
 	/** The book, on "read". */
 	key?: string
 	query: URLSearchParams
 }
 
-const SCREENS = ["recent", "bookmarks", "settings", "connect"] as const
+const SCREENS = ["recent", "bookmarks", "settings", "sync", "connect"] as const
 
 function parse(): Route {
 	const [, first = "", second = ""] = location.pathname.split("/"), query = new URLSearchParams(location.search)

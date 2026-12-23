@@ -1,6 +1,6 @@
 // Which books and bookmarks the screens show and in what order. No words and no React in here.
 import type { LibraryFilter, LibrarySort } from "../state/settings"
-import type { Problem } from "../state/contract"
+import type { Problem, Waiting } from "../state/contract"
 import type { Book, Bookmark } from "../types"
 
 /** Letters as they are looked for: small, without accents, đ as d, one kind of apostrophe. */
@@ -53,6 +53,9 @@ export function filters(books: Book[], chosen: Filter): [Filter, number][] {
 	const all = [...Object.keys(FITS) as Filter[], ...tags]
 	return all.map((f): [Filter, number] => [f, books.filter(b => fits(b, f)).length]).filter(([f, n]) => n || f === "all" || f === chosen)
 }
+
+/** How many changes wait; the reading log counts as one. */
+export const changes = (waiting: Waiting[]) => waiting.reduce((n, w) => n + (w.kind === "time" ? 1 : w.count), 0)
 
 /** In the order in which the groups first come up. */
 export function grouped<T>(items: T[], of: (x: T) => string): [string, T[]][] {

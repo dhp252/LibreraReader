@@ -33,12 +33,23 @@ export interface Settings {
 	tint: boolean
 	/** Show the passages the AI marked. */
 	quotes: boolean
+	/** Marking: the last colour of each tool; for words `markCol`, for lines under or through them `lineCol`. */
+	markCol: string
+	lineCol: string
+	penCol: string
+	/** 0 thin, 1 usual, 2 thick as on the phone. */
+	penWidth: number
+	/** A finger turns and scrolls and never draws. */
+	fingers: boolean
+	/** The button on the side of the pen swaps pen and highlighter while it is held. */
+	penButton: boolean
 }
 
 export const usual: Settings = {
 	lang: "auto", theme: "auto", sort: "read", view: "grid",
 	mode: "two", size: 19, line: 1.5, width: 520, align: "justify", font: "Literata", paper: "", publisher: true,
 	turn: "slide", crop: true, dropHeaders: true, tint: false, quotes: true,
+	markCol: "#ffd400", lineCol: "#2ea8e5", penCol: "#1c3faa", penWidth: 1, fingers: true, penButton: true,
 }
 
 /** Paper, text and link colour of a page. */

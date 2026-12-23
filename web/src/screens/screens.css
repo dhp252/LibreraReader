@@ -15,20 +15,27 @@
 	.rail a[aria-current] { color: var(--acc2); font-weight: 600; }
 	.rail a[aria-current] > span { background: var(--tint); }
 
-	/* Tools and the state of the sync share the first line. Without tools, and on a phone, the state stands next to the heading. */
-	.screen { flex: 1; min-width: 0; padding: 20px 28px 28px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: start; align-items: center; gap: 20px 12px; }
+	/* Tools and the state of the sync share the first line. Without tools, and where there is no room for both, the state stands next to the heading. */
+	.screen { container-type: inline-size; flex: 1; min-width: 0; padding: 20px 28px 28px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: start; align-items: center; gap: 20px 12px; }
 	.screen > * { grid-column: 1 / -1; min-width: 0; }
 	.screen > .tools { grid-column: 1; display: flex; align-items: center; gap: 12px; }
 	.screen > .sync { grid-column: 2; }
 	.screen[data-plain] > h1 { grid-column: 1; order: 1; }
 	.screen[data-plain] > .sync { order: 2; }
 	.screen[data-plain] > h1 ~ * { order: 3; }
+	@container (width <= 850px) { /* the window at 1000 px, or a wider one with a book's panel */
+		.screen > .tools { grid-column: 1 / -1; }
+		.screen > h1 { grid-column: 1; order: 1; }
+		.screen > .sync { order: 2; }
+		.screen > h1 ~ * { order: 3; }
+	}
 	.search { flex: 1; min-width: 0; }
 	.search .icon-btn { margin-right: -12px; }
 	.search input:placeholder-shown { text-overflow: ellipsis; }
 	.cover { outline: 1px solid rgb(0 0 0 / .15); outline-offset: -1px; } /* a white cover on white */
 	.framed { border: 1px solid var(--line2); }
-	.sync { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; border: 0; border-radius: 12px; background: transparent; color: var(--acc2); font-size: 13px; font-weight: 600; white-space: nowrap; }
+	.sync { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; border: 0; border-radius: 12px; background: transparent; color: var(--acc2); font-size: 13px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+	.sync > svg { flex: none; }
 	.sync:hover { background: var(--surf2); }
 	.sync[data-bad] { border: 1px solid var(--warn-line); background: var(--warn); color: var(--warn-ink); }
 
@@ -90,10 +97,7 @@
 	.grid .names > span { min-height: 1.3em; } /* also without an author */
 	.grid .cover span { margin: 32px 12px 16px; padding: 0; overflow: hidden; font-size: 16px; line-height: 1.25; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 7; }
 	.grid .icon-btn { position: absolute; top: 8px; right: 8px; padding: 7px; border-radius: 22px; background: var(--bg) content-box; filter: drop-shadow(0 0 1px rgb(0 0 0 / .5)); }
-	@media (hover: hover) {
-		.grid .icon-btn:not(:focus-visible) { opacity: 0; }
-		.grid > li:hover .icon-btn, .grid > li[data-chosen] .icon-btn { opacity: 1; }
-	}
+	@media (hover: hover) and (not (any-pointer: coarse)) { .grid > li:not(:hover, :focus-within, [data-chosen]) > .icon-btn { opacity: 0; } }
 
 	.list { border-bottom: 1px solid var(--line); }
 	.list > li { display: flex; align-items: center; border-top: 1px solid var(--line); padding: 4px 0 4px 4px; contain-intrinsic-size: auto 60px; }
@@ -109,8 +113,10 @@
 	.group > .label { padding-bottom: 10px; font-size: 12px; font-weight: 500; }
 	.group + .group { margin-top: 12px; }
 	.lines { max-width: 900px; border-bottom: 1px solid var(--line); }
-	.lines > li { border-top: 1px solid var(--line); }
-	.lines > li > * { display: flex; align-items: center; gap: 16px; min-height: 56px; padding: 10px 4px; color: var(--ink); text-decoration: none; }
+	.lines > li { display: flex; align-items: center; border-top: 1px solid var(--line); }
+	.lines > li > :not(button) { flex: 1; min-width: 0; display: flex; align-items: center; gap: 16px; min-height: 56px; padding: 10px 4px; color: var(--ink); text-decoration: none; }
+	.lines button { color: var(--muted); }
+	@media (hover: hover) and (not (any-pointer: coarse)) { .lines > li:not(:hover, :focus-within) > button { opacity: 0; } }
 	.lines a:hover { background: var(--surf); }
 	.lines .cover { width: 36px; flex: none; border-radius: 5px; }
 	.lines .names { flex: 1; }
@@ -137,8 +143,23 @@
 	.setting .segments button { white-space: nowrap; }
 	.used { display: flex; justify-content: space-between; gap: 16px; font-size: 14px; }
 	.used b, .banner b { font-weight: 600; }
-	.ask { flex-direction: column; align-items: stretch; }
-	.ask > div { flex: none; }
+	.tries { display: flex; align-items: center; gap: 10px; color: var(--acc2); font-size: 14px; font-weight: 600; }
+	.tries:empty { margin-top: -12px; } /* it stands here before it speaks, so that it is read out */
+
+	.lead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; max-width: 1200px; margin-top: -14px; }
+	.lead > p { flex: 1 1 300px; }
+	.event { display: flex; align-items: center; gap: 14px; min-height: 60px; padding: 8px 0; border-top: 1px solid var(--line); }
+	.event > svg { flex: none; color: var(--acc); }
+	.event > div { flex: 1; min-width: 0; font-weight: 500; overflow-wrap: anywhere; }
+	.event small, .clash small { display: block; font-weight: 400; color: var(--muted); }
+	.clash { display: flex; flex-direction: column; gap: 10px; padding-top: 12px; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+	.clash b { display: block; font-weight: 600; }
+	.clash q { color: var(--ink2); font-size: 14px; }
+	.clash > div:not(.buttons) { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border: 1px dashed var(--field); border-radius: 10px; }
+	.clash > div[data-shown] { border: 1px solid var(--tint-line); }
+	.clash div > small:first-child { font-weight: 600; }
+	.clash [data-shown] > small { color: var(--acc2); }
+	.clash div > p { white-space: pre-line; }
 
 	@media (width > 760px) {
 		.panel { position: sticky; top: 0; height: 100dvh; }
@@ -171,6 +192,7 @@
 }
 
 @media (max-width: 760px) {
+	html:has(.shell) { scroll-padding-bottom: calc(90px + env(safe-area-inset-bottom)); } /* what gets the focus stands above the bar */
 	.shell {
 		flex-direction: column;
 
@@ -178,12 +200,10 @@
 		.rail { position: fixed; inset: auto 0 0; width: auto; height: auto; padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); flex-direction: row; gap: 0; border: 0; border-top: 1px solid var(--line); }
 		.rail a { flex: 1; min-width: 0; }
 		.screen { flex: 1; padding: 16px 16px calc(100px + env(safe-area-inset-bottom)); gap: 16px 8px; }
-		.screen > .tools { grid-column: 1 / -1; gap: 8px; }
-		.screen > h1 { grid-column: 1; order: 1; }
-		.screen > .sync { order: 2; margin-right: -12px; }
-		.screen > .sync[data-bad] { margin-right: 0; }
-		.screen > h1 ~ * { order: 3; }
+		.screen > .tools { gap: 8px; }
+		.screen > .sync:not([data-bad]) { margin-right: -12px; }
 		.sync .when { display: none; }
+		.sync:is(a) { max-width: 190px; white-space: normal; }
 
 		.choice[data-icon] { width: 44px; }
 		.choice[data-icon] svg:first-child { left: 12px; }
@@ -211,11 +231,11 @@
 		.grid .pill { padding: 0; background: none; font-weight: 400; white-space: normal; height: auto; }
 		.grid .pill-here { color: var(--acc); }
 		.grid [data-off] .picture { opacity: 1; filter: grayscale(1); } /* here the title stands only on the cover */
-		.grid .icon-btn { top: auto; right: -2px; bottom: -4px; background: none; filter: none; opacity: 1; color: var(--muted); }
+		.grid .icon-btn { top: auto; right: -2px; bottom: -4px; background: none; filter: none; color: var(--muted); }
 
 		.list .state { width: auto; flex-direction: column; align-items: flex-end; gap: 2px; }
 		.card { padding: 16px; }
-		.lines > li > * { gap: 12px; }
+		.lines > li > :not(button) { gap: 12px; }
 	}
 }
 
@@ -232,7 +252,8 @@
 	> ul svg { flex: none; color: var(--acc2); }
 	b { font-weight: 600; color: var(--ink); }
 	.banner b { color: inherit; }
-	.banner { align-items: flex-start; flex-wrap: nowrap; line-height: 1.5; }
+	.banner { align-items: flex-start; flex-wrap: nowrap; line-height: 1.5; overflow-wrap: anywhere; }
+	.ask + .buttons { display: none; } /* till it is answered */
 	.banner svg { flex: none; }
 	form { grid-area: 1 / 2 / 3; align-self: center; width: 100%; max-width: 588px; padding: 48px 64px; display: flex; flex-direction: column; gap: 20px; }
 	.field span { position: relative; display: flex; }
@@ -244,10 +265,12 @@
 	.field .icon-btn { position: absolute; right: 2px; top: 2px; }
 	.keep { display: flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; }
 	.keep input { width: 20px; height: 20px; margin: 0; accent-color: var(--acc); }
+	.keep + small { display: block; padding-left: 32px; font-size: 13px; color: var(--muted); }
 	.buttons { display: flex; flex-wrap: wrap; gap: 12px; }
 	.buttons .btn { min-height: 48px; }
 	.works { display: flex; align-items: center; gap: 10px; min-height: 24px; color: var(--acc2); font-weight: 600; }
 }
+:is(.shell, .connect) .ask { flex-direction: column; align-items: stretch; > div { flex: none; } }
 @media (max-width: 860px) {
 	.connect {
 		display: block;

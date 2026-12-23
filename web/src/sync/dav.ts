@@ -1,6 +1,7 @@
-// The WebDAV folder, read only: PROPFIND and GET and nothing else. The page reaches it through its
-// own origin, where a relay passes /dav/... on to one fixed host.
+// The WebDAV folder. The page reaches it through its own origin, where a relay passes /dav/... on to one
+// fixed host. Only the few files in may.ts are ever written, and only if they are still as last seen.
 import { DataError, type Login, type ProblemKind } from "../state/contract"
+import { mayMake, mayWrite } from "./may"
 
 /** The folder proposed at the first sign-in. The relay speaks to its host only. */
 export const PROPOSED: string = import.meta.env.VITE_DAV_URL ?? "https://app.koofr.net/dav/Koofr/Yggdrasil/"
@@ -20,6 +21,9 @@ export interface Guard { allowed: () => Promise<boolean>, refused: () => Promise
 
 /** progress hears how many bytes have come; `now` does not wait behind the small files, for a reader is waiting. */
 interface Options { signal?: AbortSignal, progress?: (bytes: number) => void, now?: boolean }
+interface Ask extends Options { headers?: Record<string, string>, body?: string }
+/** A file with the tag it had when it was read. */
+export interface Copy { text: string, tag: string }
 
 const decode = (s: string) => {
 	try {
@@ -70,7 +74,12 @@ export function multistatus(xml: string): (Omit<Entry, "path"> & { at: string[] 
 
 /** The kinds of the root folder first: a login page, or this app itself, answers PROPFIND with a page or "no such method". */
 const ROOT: Record<number, ProblemKind> = { 403: "locked", 404: "address", 409: "address", 410: "address", 200: "notWebdav", 405: "notWebdav", 501: "notWebdav" }
-const KINDS: Record<number, ProblemKind> = { 401: "login", 423: "locked", 429: "locked", 507: "locked" }
+const KINDS: Record<number, ProblemKind> = { 401: "login", 423: "locked", 429: "locked", 507: "full" }
+const GOOD = { GET: [200], PROPFIND: [207], PUT: [200, 201, 204], MKCOL: [201, 405] } // 405: there is one already
+/** A tag that If-Match takes: a weak one (W/"...") may stay the same though the file changed. */
+const strong = (tag: string | null | undefined) => tag && /^"[^"]*"$/.test(tag) ? tag : undefined
+const statusOf = (e: unknown) => e instanceof DataError ? e.problem.status : undefined
+const TRIAL = ".web-check"
 
 export class Dav {
 	readonly #root: string
@@ -80,6 +89,8 @@ export class Dav {
 	#refused = false
 	#busy = 0
 	#waiting: (() => void)[] = []
+	/** By how many ms the server's clock is ahead of this one, when it says. */
+	ahead = 0
 
 	constructor(path: string, { user, password }: Omit<Login, "url">, guard?: Guard) {
 		this.#root = path
@@ -97,16 +108,75 @@ export class Dav {
 	}
 
 	tag = async (path: string) => (await this.#find(path, 0))[0].tag
-	get = (path: string, options?: Options) => this.#send("GET", path, options)
+	get = async (path: string, options?: Options) => (await this.#send("GET", path, options)).blob
+
+	/** What a file says now, with the tag to write it back by; undefined when there is none. */
+	async look(path: string): Promise<Copy | undefined> {
+		try {
+			for (let tries = 0; tries < 3; tries++) {
+				const before = tries ? await this.tag(path) : undefined, { blob, tag } = await this.#send("GET", path)
+				// some servers name the tag in listings only: then it must be the same before and after
+				const sure = strong(tag) ?? (tries && await this.tag(path) === before ? strong(before) : undefined)
+				if (sure)
+					return { text: await blob.text(), tag: sure }
+			}
+		} catch (e) {
+			if (statusOf(e) === 404)
+				return undefined
+			throw e
+		}
+		throw new DataError({ kind: "unsafe", detail: "no tag" })
+	}
+
+	/**
+	 * Writes a file if it still has the tag `match`, or, without one, if there is none yet. Gives the new
+	 * tag, or undefined when another device wrote at the same moment. Rejects with status 412 when the file
+	 * is no longer as it was.
+	 */
+	async put(path: string, text: string, match?: string): Promise<string | undefined> {
+		if (!mayWrite(path, match ?? null, match ? null : "*") || !text)
+			throw new Error("may not write " + path)
+		const { tag } = await this.#send("PUT", path, { body: text, headers: match ? { "If-Match": match } : { "If-None-Match": "*" } })
+		if (strong(tag))
+			return tag!
+		const now = await this.look(path)
+		return now?.text === text ? now.tag : undefined
+	}
+	/** Leaves word for the other devices that something changed. */
+	word = async (profile: string, text: string) => void await this.#send("PUT", profile + "/.changed", { body: text })
+	async folder(path: string) {
+		if (!mayMake(path))
+			throw new Error("may not make " + path)
+		await this.#send("MKCOL", path)
+	}
+
+	/** Tries on a file made for it whether the server refuses to write over a file that changed. */
+	async trial(): Promise<boolean> {
+		const text = (n: string) => `Yggdrasil in the browser tried here whether this server keeps two devices from undoing each other. ${n}\n`
+		const refused = (match?: string) => this.put(TRIAL, text("no"), match).then(() => false, e => {
+			if (statusOf(e) === 412)
+				return true
+			throw e
+		})
+		if (!await this.look(TRIAL))
+			await this.put(TRIAL, text("first"))
+		const old = await this.look(TRIAL)
+		if (!old || !await refused() || !await refused('"wrong"'))
+			return false
+		const next = text(old.text.endsWith("again.\n") ? "once more." : "again.")
+		await this.put(TRIAL, next, old.tag)
+		const now = await this.look(TRIAL)
+		return now?.text === next && now.tag !== old.tag && await refused(old.tag)
+	}
 
 	async #find(path: string, depth: 0 | 1, signal?: AbortSignal) {
-		const found = multistatus(await (await this.#send("PROPFIND", path, { signal }, depth)).text())
+		const { blob } = await this.#send("PROPFIND", path, { signal, body: ASK, headers: { Depth: String(depth), "Content-Type": "application/xml; charset=utf-8" } }, depth > 0), found = multistatus(await blob.text())
 		if (!found?.length)
 			throw new DataError({ kind: "notWebdav", detail: "not a whole WebDAV answer" })
 		return found
 	}
 
-	async #send(method: "PROPFIND" | "GET", path: string, { signal, progress, now }: Options = {}, depth?: number): Promise<Blob> {
+	async #send(method: keyof typeof GOOD, path: string, { signal, progress, now, headers, body }: Ask = {}, folder = false): Promise<{ blob: Blob, tag: string | null }> {
 		const queued = !now || !this.#accepted, quiet = new AbortController()
 		if (queued)
 			await this.#turn()
@@ -120,29 +190,31 @@ export class Dav {
 			if (this.#refused || await this.#guard?.allowed() === false)
 				throw new DataError({ kind: "login", status: 401 })
 			alive()
-			const answer = await fetch(location.origin + this.#root + encode(path.split("/")) + (depth && path ? "/" : ""), {
+			const answer = await fetch(location.origin + this.#root + encode(path.split("/")) + (folder && path ? "/" : ""), {
 				method, credentials: "omit", cache: "no-store", redirect: "error", signal: AbortSignal.any([quiet.signal, ...signal ? [signal] : []]),
-				headers: { Authorization: this.#login, ...depth !== undefined && { Depth: String(depth), "Content-Type": "application/xml; charset=utf-8" } },
-				body: depth === undefined ? undefined : ASK,
+				headers: { Authorization: this.#login, ...method === "PUT" && { "Content-Type": "application/octet-stream" }, ...headers }, body,
 			})
-			const { status } = answer
+			const { status } = answer, date = Date.parse(answer.headers.get("date") ?? "")
+			if (date)
+				this.ahead = date - Date.now()
 			if (status === 401) {
 				this.#refused = true
 				await this.#guard?.refused()
 			}
-			if (status !== (method === "GET" ? 200 : 207)) {
+			if (!GOOD[method].includes(status)) {
 				answer.body?.cancel().catch(() => {})
-				throw new DataError({ kind: KINDS[status] ?? (path ? undefined : ROOT[status]) ?? "server", status })
+				// a file that cannot be written is locked by itself: some servers do that after an upload that broke off
+				throw new DataError({ kind: method === "PUT" && status === 423 ? "server" : KINDS[status] ?? (path ? undefined : ROOT[status]) ?? "server", status })
 			}
 			this.#accepted = true
 			this.#next()
-			const parts: BlobPart[] = [], from = answer.body!.getReader()
-			for (let bytes = 0, part = await from.read(); !part.done; part = await from.read()) {
+			const parts: BlobPart[] = [], from = answer.body?.getReader()
+			for (let bytes = 0, part = await from?.read(); part && !part.done; part = await from!.read()) {
 				alive()
 				parts.push(part.value)
 				progress?.(bytes += part.value.length)
 			}
-			return new Blob(parts, { type: answer.headers.get("content-type") ?? "" })
+			return { blob: new Blob(parts, { type: answer.headers.get("content-type") ?? "" }), tag: answer.headers.get("etag") }
 		} catch (e) {
 			signal?.throwIfAborted()
 			throw e instanceof DataError ? e : new DataError({ kind: "offline", detail: quiet.signal.aborted ? "no answer" : undefined }, { cause: e })

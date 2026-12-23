@@ -1,9 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
-import { MEMORY, type Overlay, type OverlayAsk, type PageWordsOut } from "../src/engine/api"
+import { MEMORY, type Overlay, type OverlayAsk, type PageWordsOut, type Range } from "../src/engine/api"
 import { actionAt, bars, categoryOf, firstOf, lookOf, near, nextStep, path, place, safeLink, spread, stack, stillWheel, wheel, type Look } from "../src/reader/pages"
 import { Session, type Tools } from "../src/reader/session"
+import { countWords } from "../src/reader/log"
+import { linesOf, range, spotAt, standing, wordAt } from "../src/reader/spot"
 import { usual } from "../src/state/settings"
-import type { Book, Place } from "../src/types"
+import type { Book, Bookmark, Mark, Place, ReadEvent } from "../src/types"
 
 describe("which pages", () => {
 	it("keeps pairs together, whichever page is asked for", () => {
@@ -77,14 +79,51 @@ describe("over the page", () => {
 	it("knows the phone's categories in any letters", () => expect([" Main ", "caveat", "??", undefined].map(category => categoryOf({ text: "", category }))).toEqual(["main", "caveat", undefined, undefined]))
 })
 
+describe("a point on the screen", () => {
+	const sheet = (page: number, left: number, inert = false) => ({ dataset: { page: String(page) }, closest: () => inert || null, getBoundingClientRect: () => ({ left, top: 0, right: left + 100, bottom: 200, width: 100, height: 200 }) })
+	const stage = { querySelectorAll: () => [sheet(4, 0), sheet(5, 150), sheet(6, 0, true)] } as unknown as Element
+	const leaves = { get: (page: number) => ({ picture: { view: page === 5 ? [.2, .1, .8, .9] : [0, 0, 1, 1] } }) } as never
+	it("is on the nearest page, in shares of all of it", () => {
+		expect(spotAt(stage, leaves, 50, 50)).toEqual({ page: 4, off: 0, x: .5, y: .25, width: 100, height: 200 })
+		const cropped = spotAt(stage, leaves, 200, 100)!
+		expect([cropped.page, cropped.x, cropped.y, cropped.width].map(n => +n.toFixed(3))).toEqual([5, .5, .5, 166.667])
+		expect([spotAt(stage, leaves, 130, 50)!.page, spotAt(stage, leaves, 130, 50, 4)!.off]).toEqual([5, 30])
+	})
+	const text = { words: ["one", "two", "three", "four"], boxes: Float32Array.of(0, 0, .3, .1, .4, 0, .7, .1, 0, .2, .4, .3, .5, .2, .9, .3), lines: Int32Array.of(0, 0, 1, 1), blocks: new Int32Array(4) }
+	it("finds the word there, or the nearest one", () => {
+		const at = (x: number, y: number, most?: number) => wordAt(text, { x, y, width: 100, height: 200 }, most)
+		expect([at(.1, .05), at(.9, .05), at(.45, .9), at(.45, .9, 50)]).toEqual([0, 1, 2, undefined])
+	})
+	it("draws the words selected line by line, whichever way they were selected", () => {
+		const back = range({ page: 2, word: 2 }, { page: 1, word: 1 }), lines = (page: number) => linesOf(back, page, text).map(n => +n.toFixed(2))
+		expect(back.from).toEqual({ page: 1, word: 1 })
+		expect([lines(0), lines(1), lines(2)]).toEqual([[], [.4, 0, .7, .1, 0, .2, .9, .3], [0, 0, .7, .1, 0, .2, .4, .3]])
+	})
+	it("takes the place of a mark on a fixed page from the mark itself", () => {
+		const mark = { id: "m1", t: 1, ct: 1, k: "underline", col: "#000000", pdf: [{ pg: 3, r: [0, 0, 1, .1] }] } satisfies Mark
+		expect([standing(3, [{ mark }], undefined, false)[0].boxes, standing(4, [{ mark }], undefined, false), standing(3, [{ mark }], undefined, true)]).toEqual([[0, 0, 1, .1], [], []])
+	})
+	it("counts words as the phone does", () => expect(countWords(["Đây", "–", "là", "3", "吾輩は", "x猫"])).toBe(8))
+})
+
 describe("an open book", () => {
-	beforeEach(() => void vi.useFakeTimers())
-	afterEach(() => void vi.useRealTimers())
+	beforeEach(() => {
+		vi.useFakeTimers()
+		vi.stubGlobal("document", { hidden: false })
+	})
+	afterEach(() => {
+		vi.useRealTimers()
+		vi.unstubAllGlobals()
+	})
 	const look = (width: number, more: Partial<Look> = {}) => ({ ...lookOf(width, 700, { ...usual, mode: "pages" }, true, 1), ...more })
 
 	/** An engine whose books have more pages when they are narrow; words of a page are its share of the book. */
 	function start(place?: Place, own?: Place) {
-		let pages = 0, quits = 0, profile = "profile.Librera", books = [{ key: "a.epub", place }] as Book[]
+		let pages = 0, quits = 0, profile = "profile.Librera", changes = 0, books = [{ key: "a.epub", place }] as Book[], bookmarks: Bookmark[] = [{ t: 7, book: "a.epub", p: .9, text: "", floating: false }], marks: Mark[] = []
+		const events: ReadEvent[] = [], change = () => {
+			changes++
+			heard.forEach(f => f())
+		}
 		const heard = new Set<() => void>(), saved: number[] = [], said: { text: string, run: () => void }[] = [], drawn: number[] = [], closed: number[] = []
 		const tools = {
 			engine: {
@@ -94,7 +133,8 @@ describe("an open book", () => {
 					drawn.push(page)
 					return { page, width: 1, height: 1, view: [0, 0, 1, 1], picture: { close: () => closed.push(page) } }
 				},
-				words: async (page: number) => ({ page, words: [], links: [] }) as unknown as PageWordsOut,
+				words: async (page: number) => ({ page, words: ["Ten", "–", "words"], links: [] }) as unknown as PageWordsOut,
+				quote: async ({ from }: Range): Promise<Pick<Mark, "q" | "txt"> | null> => ({ q: "words", txt: { pre: "", suf: "", pg: from.page, pc: pages } }),
 				overlay: async ({ page }: OverlayAsk) => ({ page, marks: [], quotes: [], find: [] }) as Overlay,
 				locate: async ({ p }: { p: number }) => Math.max(0, Math.round(p * pages) - 1),
 				markPages: async (_: { id: string }[]): Promise<number[]> => [], place: async (page: number) => ({ p: (page + 1) / pages, pt: "" }), close: async () => {}, quit: () => void quits++,
@@ -104,15 +144,32 @@ describe("an open book", () => {
 					heard.add(f)
 					return () => void heard.delete(f)
 				},
-				get: () => ({ profile, books, bookmarks: [{ t: 7, book: "a.epub", p: .9, text: "", floating: false }], syncedAt: 0 }),
-				open: async () => new File([], "a.epub"), marks: async () => [], ai: async () => null, ownPlace: () => own,
+				get: () => ({ profile, books, bookmarks, changes }),
+				open: async () => new File([], "a.epub"), marks: async () => marks,
+				saveMark: async (_: string, mark: Mark) => {
+					marks = [...marks.filter(m => m.id !== mark.id), mark]
+					change()
+				},
+				removeMark: async (_: string, id: string) => {
+					marks = marks.filter(m => m.id !== id)
+					change()
+				},
+				saveBookmark: async (b: Bookmark) => {
+					bookmarks = [...bookmarks.filter(x => x.t !== b.t), b]
+					change()
+				},
+				removeBookmark: async (t: number) => {
+					bookmarks = bookmarks.filter(b => b.t !== t)
+					change()
+				},
+				saveEvents: async (all: ReadEvent[]) => void events.push(...all), ai: async () => null, ownPlace: () => own,
 				savePlace: async (_: string, { p }: { p: number }) => {
 					saved.push(Math.round(p * pages))
 					sync(own = { p, t: Date.now(), dv: "Web" })
 				},
 			},
 			toast: (text: string, action?: { run: () => void }) => {
-				said.push({ text, run: action!.run })
+				said.push({ text, run: action?.run ?? (() => {}) })
 				return () => {}
 			},
 		}
@@ -121,7 +178,10 @@ describe("an open book", () => {
 			heard.forEach(f => f())
 		}
 		const s = new Session("a.epub", tools as unknown as Tools), wait = (ms = 0) => vi.advanceTimersByTimeAsync(ms)
-		return { s, tools, quits: () => quits, saved, said, drawn, closed, sync, wait, choose: (name: string) => void (profile = name), page: () => s.get().view!.page + 1, async open(mark?: number, l = look(600)) {
+		return { s, tools, events, marks: () => marks, bookmarks: () => bookmarks, set: (all: Mark[]) => {
+			marks = all
+			change()
+		}, quits: () => quits, saved, said, drawn, closed, sync, wait, choose: (name: string) => void (profile = name), page: () => s.get().view!.page + 1, async open(mark?: number, l = look(600)) {
 			await s.open({ mark })
 			await s.arrange(l)
 			await wait(5000)
@@ -280,6 +340,196 @@ describe("an open book", () => {
 		await b.s.arrange({ ...scroll, width: 300 })
 		expect(jump()).toBe(before + 1)
 	})
+	const word = (page: number, word: number) => ({ page, word })
+	it("shows a mark at once, keeps it, and takes changes back one at a time", async () => {
+		const b = start(), shown = () => b.s.get().marks.map(m => [m.mark.col, m.mark.note, m.page])
+		await b.open()
+		b.s.select({ from: word(0, 2), to: word(0, 4) })
+		const made = (await b.s.mark("highlight", "#ffd400"))!
+		expect(made.id).toMatch(/^m[0-9a-f]{16}$/)
+		expect([shown(), b.s.get().selection!.made]).toEqual([[["#ffd400", undefined, 0]], made])
+		await b.wait()
+		expect([b.marks(), b.s.get().selection]).toEqual([[made], undefined]) // the engine has found it
+		b.s.change(made.id, { note: "why" })
+		b.s.erase(made.id)
+		expect([shown(), b.s.get().steps]).toEqual([[], 3])
+		await b.wait()
+		expect(b.marks()).toEqual([])
+		b.s.undo()
+		expect(shown()).toEqual([["#ffd400", "why", undefined]]) // its page is looked for again
+		b.s.undo()
+		b.s.undo()
+		b.s.undo()
+		await b.wait()
+		expect([shown(), b.marks(), b.s.get().steps]).toEqual([[], [], 0])
+		expect(b.events.map(e => e.e)).toEqual(["open", "hl", "note"])
+	})
+	it("keeps what is shown when an older list of marks comes in between, and tells when a change could not be kept", async () => {
+		const b = start(), save = b.tools.data.saveMark, mark = (id: string) => ({ id, t: 1, ct: 1, k: "ink", col: "#000000", ink: [{ pg: 0, w: .01, p: [0, 0, 1, 1] }] }) satisfies Mark
+		await b.open()
+		b.tools.data.saveMark = (book, m) => new Promise(done => setTimeout(() => save(book, m).then(done), 100))
+		b.s.draw(mark("x").ink, "#ff0000")
+		b.set([mark("phone")])
+		await b.wait(50)
+		expect(b.s.get().marks.map(m => m.mark.col).sort()).toEqual(["#000000", "#ff0000"])
+		await b.wait(100)
+		expect(b.marks()).toHaveLength(2)
+		b.tools.data.removeMark = async () => Promise.reject(new Error("full"))
+		b.s.erase("phone")
+		await b.wait()
+		expect([b.s.get().marks.length, b.said.at(-1)!.text]).toEqual([1, "This browser could not keep the change. Free some space, then try again."])
+	})
+	it("says so when there is no text to mark", async () => {
+		const b = start()
+		await b.open()
+		b.tools.engine.quote = async () => null
+		b.s.select({ from: word(0, 0), to: word(0, 0) })
+		expect(await b.s.mark("strike", "#000000")).toBeUndefined()
+		expect([b.said[0].text, b.s.get().selection, b.marks()]).toEqual(["There is no text here to mark.", undefined, []])
+	})
+	it("asks the engine only for the pages of marks it does not know yet", async () => {
+		const b = start(), asked: string[] = [], text = (id: string) => ({ id, t: 1, ct: 1, k: "highlight", col: "#ffd400", txt: { pre: "", suf: "", pg: 3, pc: 9 } }) satisfies Mark
+		b.tools.engine.markPages = async (all: { id: string }[]) => all.map(m => (asked.push(m.id), 3))
+		b.set([text("a"), text("b")])
+		await b.open()
+		expect(asked).toEqual(["a", "b"])
+		b.set([text("a"), text("b"), text("c")])
+		await b.wait()
+		expect([asked, b.s.get().marks.map(m => m.page)]).toEqual([["a", "b", "c"], [3, 3, 3]])
+		await b.s.arrange(look(340))
+		await b.wait()
+		expect(asked.slice(3)).toEqual(["a", "b", "c"])
+	})
+	it("sets a bookmark at the page, and takes it away again", async () => {
+		const b = start({ p: .42, t: 5 })
+		await b.open()
+		await b.s.bookmark()
+		await b.wait()
+		expect([b.bookmarks()[1], b.s.get().bookmarks.map(x => x.page)]).toMatchObject([{ book: "a.epub", p: .42, floating: false }, [41, 89]])
+		await b.s.bookmark()
+		await b.wait()
+		expect([b.bookmarks().length, b.said.at(-1)!.text]).toEqual([1, "Bookmark deleted"])
+		b.said.at(-1)!.run()
+		expect(b.bookmarks()).toHaveLength(2)
+	})
+	const phone = (more: Partial<Mark> = {}): Mark => ({ id: "m1", t: 1, ct: 1, k: "highlight", col: "#ffd400", q: "words", txt: { pre: "", suf: "", pg: 0, pc: 100 }, ...more })
+	it("takes back only its own change of a mark that another device wrote at since", async () => {
+		const b = start(), now = () => b.s.get().marks.map(m => [m.mark.col, m.mark.note])
+		b.set([phone()])
+		await b.open()
+		b.s.change("m1", { col: "#ff6666" })
+		await b.wait()
+		b.set([{ ...b.marks()[0], note: "from the phone" }])
+		await b.wait()
+		b.s.undo()
+		await b.wait()
+		expect([now(), b.marks()[0].note]).toEqual([[["#ffd400", "from the phone"]], "from the phone"])
+		b.s.change("m1", { col: "#ff6666" })
+		b.set([{ ...b.marks()[0], col: "#33a1fd" }])
+		await b.wait()
+		b.s.undo()
+		expect([now(), b.s.get().steps]).toEqual([[["#33a1fd", "from the phone"]], 0]) // nothing of this browser is left there
+	})
+	it("does not take back a mark that got a note on another device", async () => {
+		const b = start()
+		await b.open()
+		b.s.select({ from: word(0, 2), to: word(0, 4) })
+		await b.s.mark("highlight", "#ffd400")
+		await b.wait()
+		b.set([{ ...b.marks()[0], note: "from the phone" }])
+		await b.wait()
+		b.s.undo()
+		await b.wait()
+		expect([b.marks()[0].note, b.said.at(-1)!.text, b.s.get().steps]).toEqual(["from the phone", "This stays: another device wrote a note there.", 0])
+	})
+	it("takes back a bookmark before the mark made earlier, and says what is not seen, with a way back", async () => {
+		const b = start()
+		await b.open()
+		b.s.select({ from: word(0, 2), to: word(0, 4) })
+		await b.s.mark("highlight", "#ffd400", "a long note")
+		b.s.turn(1)
+		await b.wait()
+		await b.s.bookmark()
+		await b.s.bookmark()
+		await b.wait()
+		b.said.length = 0
+		const marks = () => b.bookmarks().filter(x => x.t !== 7).length
+		b.s.undo()
+		await b.wait()
+		expect([marks(), b.marks().length, b.said]).toEqual([1, 1, []])
+		b.s.undo()
+		b.s.undo()
+		await b.wait()
+		expect([marks(), b.marks().length, b.said.map(s => s.text)]).toEqual([0, 0, ["Undone on p. 1"]])
+		b.said[0].run()
+		await b.wait()
+		expect([b.marks()[0].note, b.s.get().steps]).toEqual(["a long note", 1])
+	})
+	it("asks for the words before their pages are laid out anew, and lets none be selected until the new ones are shown", async () => {
+		const b = start(), { layout, quote } = b.tools.engine, done: string[] = []
+		await b.open()
+		b.tools.engine.layout = async look => (done.push("layout"), await new Promise(go => setTimeout(go, 100)), layout(look))
+		b.tools.engine.quote = async range => (done.push("quote"), quote(range))
+		const range = { from: word(4, 2), to: word(4, 4) }
+		b.s.select(range)
+		const laying = b.s.arrange(look(340)), made = b.s.mark("highlight", "#ffd400")
+		b.s.select({ from: word(9, 0), to: word(9, 0) })
+		expect(b.s.get().selection).toBe(range)
+		await b.wait(100)
+		await laying
+		expect([done, (await made)!.txt!.pg]).toEqual([["quote", "layout"], 4])
+	})
+	it("leaves a change on the page that this browser could not keep, and tries it again", async () => {
+		const b = start(), save = b.tools.data.saveMark, asked: unknown[] = []
+		b.set([phone()])
+		await b.open()
+		b.tools.data.saveMark = async () => Promise.reject(new Error("full"))
+		b.s.change("m1", { note: "typed" })
+		await b.wait()
+		b.set([...b.marks(), phone({ id: "m2" })])
+		await b.wait()
+		expect(b.s.get().marks.map(m => m.mark.note).sort()).toEqual(["typed", undefined])
+		b.s.change("m1", { col: "#ff6666" })
+		await b.wait()
+		b.tools.data.saveMark = async (book, mark, was?: Mark) => (asked.push([mark.note, mark.col, was?.note, was?.col]), save(book, mark))
+		b.said.at(-1)!.run()
+		await b.wait()
+		expect([asked, b.marks().find(m => m.id === "m1")?.note]).toEqual([[["typed", "#ff6666", undefined, "#ffd400"]], "typed"])
+	})
+	it("tells which note was written over, when another device changed it meanwhile", async () => {
+		const b = start(), asked: unknown[] = []
+		b.set([phone({ note: "from the phone" })])
+		await b.open()
+		b.tools.data.saveMark = async (_, mark, was?: Mark) => void asked.push([mark.note, was?.note])
+		b.s.change("m1", { note: "typed over the first one" }, false, "first")
+		b.s.change("m1", { note: "typed on" }, true)
+		await b.wait()
+		b.s.undo()
+		expect([asked.slice(0, 2), b.s.get().marks[0].mark.note]).toEqual([[["typed over the first one", "first"], ["typed on", "typed over the first one"]], "from the phone"])
+	})
+	it("writes down how long each page was on the screen, as the phone does", async () => {
+		const b = start(), told = () => b.events.splice(0).map(({ b: _, ...e }) => e)
+		await b.open()
+		expect(told()).toEqual([{ e: "open", ext: "epub", pgs: 100, p: .01 }])
+		b.s.turn(1)
+		await b.wait(3000)
+		expect(told()).toEqual([{ e: "page", pg: 1, pgs: 100, w: 2, raw: 5000, m: "read" }])
+		b.s.seen(false)
+		await b.wait(60000)
+		b.s.seen(true)
+		await b.wait(1000)
+		b.s.go(40)
+		await b.wait()
+		expect(told()).toEqual([{ e: "pause", pg: 2 }, { e: "resume", pg: 2 }, { e: "page", pg: 2, pgs: 100, w: 2, raw: 4000, m: "read" }, { e: "jump", from: 2, to: 41 }])
+		await b.s.arrange(look(340)) // other numbers for the same words
+		await b.wait(2000)
+		expect(told()).toEqual([])
+		b.s.closing()
+		expect(told()).toMatchObject([{ e: "page", pg: 73, pgs: 178, raw: 2000 }, { e: "close", p: .4101 }])
+		b.s.seen(true) // a tab that was only put aside
+		b.s.leave()
+		expect(told().map(e => e.e)).toEqual(["open", "page", "close"])
+	})
 	it("starts the engine again after it ran out of memory", async () => {
 		const b = start()
 		b.tools.engine.draw = () => Promise.reject(new Error(MEMORY))
@@ -294,6 +544,6 @@ describe("an open book", () => {
 		b.tools.engine.overlay = async (ask: OverlayAsk) => (asked.push(ask), { page: ask.page, marks: [], quotes: [], find: [] })
 		await b.open(7)
 		const { page, quotes, marks } = asked.at(-1)!
-		expect([page > 80, quotes, marks!.map(m => m.id)]).toEqual([true, ["one", "two"], ["m1"]])
+		expect([page! > 80, quotes, marks!.map(m => m.id)]).toEqual([true, ["one", "two"], ["m1"]])
 	})
 })

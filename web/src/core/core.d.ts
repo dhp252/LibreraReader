@@ -15,3 +15,8 @@ export function cropMeasure(argb: Int32Array, w: number, h: number): number
 export function cropForget(): void
 export function cropPlan(samples: Int32Array, dropHeaders: boolean): number
 export function cropBox(plan: number, page: number, measure: number, dropHeaders: boolean): Float32Array
+/** {pre, suf, pg, pc} as JSON. */
+export function anchor(before: string, after: string, page: number, of: number): string
+export function join(words: string): string
+export function isPalm(penNear: boolean, lastSeen: number, now: number): boolean
+export function penWidths(pressure: Float32Array): Float32Array
