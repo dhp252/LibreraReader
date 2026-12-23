@@ -139,6 +139,8 @@ export interface AppData {
 	removeBookmark(t: number, was?: Bookmark, profile?: string): Promise<void>
 	/** What the phone's AI wrote about the book, without what was cleared since. */
 	ai(key: string): Promise<AiBook | null>
+	/** Now, by the server's clock where this one is known to be wrong: what is made here is dated by it. */
+	time(): number
 	/** The place this browser itself last read at, however old. */
 	ownPlace(key: string): Place | undefined
 	/**

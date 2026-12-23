@@ -80,7 +80,7 @@ const newId = () => "m" + crypto.randomUUID().replaceAll("-", "").slice(0, 16)
 
 export interface Tools {
 	engine: Pick<Engine, "open" | "layout" | "draw" | "words" | "overlay" | "locate" | "markPages" | "place" | "quote" | "close" | "quit" | "onProgress">
-	data: Pick<AppData, "subscribe" | "get" | "sync" | "open" | "marks" | "saveMark" | "removeMark" | "saveBookmark" | "removeBookmark" | "ai" | "ownPlace" | "savePlace" | "saveEvents">
+	data: Pick<AppData, "subscribe" | "get" | "sync" | "open" | "marks" | "saveMark" | "removeMark" | "saveBookmark" | "removeBookmark" | "ai" | "time" | "ownPlace" | "savePlace" | "saveEvents">
 	toast: (text: string, action?: { label: string, run: () => void }, about?: string) => () => void
 }
 
@@ -451,7 +451,8 @@ export class Session {
 			this.#log?.count("hl")
 		if (more.note?.trim())
 			this.#log?.count("note")
-		return { id: newId(), t: Date.now(), ct: Date.now(), k, col, ...more }
+		const now = this.tools.data.time()
+		return { id: newId(), t: now, ct: now, k, col, ...more }
 	}
 	change = (id: string, change: Partial<Pick<Mark, "col" | "note" | "k">>, goesOn = false, saw?: string) => {
 		const was = this.#state.marks.find(m => m.mark.id === id)
@@ -589,7 +590,7 @@ export class Session {
 		const { p, pt } = await this.tools.engine.place(page).catch(() => ({ p: 0, pt: "" }))
 		if (run !== this.#run || !p || this.#here.length) // set by a second press meanwhile
 			return
-		this.#step({ after: { t: Date.now(), book: this.key, text: pt || "p. " + (page + 1), pt, p, floating: false } }, page)
+		this.#step({ after: { t: this.tools.data.time(), book: this.key, text: pt || "p. " + (page + 1), pt, p, floating: false } }, page)
 		this.#log?.count("bm")
 		this.tools.toast(t("set", { page: page + 1 }), undefined, "bookmark")
 	}
@@ -726,7 +727,7 @@ export class Session {
 
 	/** The reader moved. Nothing else may lead here: only pages turned to are remembered, at most one a second. */
 	#turned() {
-		this.#seen = Math.max(this.#seen, Date.now())
+		this.#seen = Math.max(this.#seen, this.tools.data.time())
 		this.#words = this.tools.engine.place(this.#at) // asked for at once, so that it is at hand when the tab closes
 		this.#words.catch(() => {})
 		this.#timer ??= setTimeout(this.save, 1000)

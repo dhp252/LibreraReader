@@ -82,7 +82,7 @@ describe("an open book", () => {
 		const saveMark = vi.fn(async (_: string, m: Mark) => void (kept = [...kept.filter(k => k.id !== m.id), m]))
 		const s = new Session("a.epub", {
 			engine: { open: async () => ({ flow: true }), close: async () => {}, markPages: async () => [0], quote },
-			data: { subscribe: () => () => {}, get: () => ({ profile: "p", bookmarks: [], changes: 0 }), open: async () => null, marks: async () => kept, ai: async () => null, saveMark },
+			data: { subscribe: () => () => {}, get: () => ({ profile: "p", bookmarks: [], changes: 0 }), open: async () => null, marks: async () => kept, ai: async () => null, time: () => 1, saveMark },
 			toast: () => () => {},
 		} as never)
 		return { s, saveMark, kept: () => kept, notes: () => s.get().marks.map(m => [m.mark.id, m.mark.note]) }

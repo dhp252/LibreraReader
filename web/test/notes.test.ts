@@ -65,7 +65,7 @@ describe("changes in the open book", () => {
 					marks = [...marks.filter(x => x.id !== m.id), there ? { ...there, ...Object.fromEntries(set) } : m]
 				})), removeMark: (_: string, id: string, was?: Mark) => (seen.push(["erased", was?.note]), keep(() => marks = marks.filter(x => x.id !== id))),
 				saveBookmark: (b: Bookmark, was?: Bookmark) => (seen.push([b.text, was?.text]), keep(() => bookmarks = [...bookmarks.filter(x => x.t !== b.t), b])), removeBookmark: (t: number, was?: Bookmark) => (seen.push(["erased", was?.text]), keep(() => bookmarks = bookmarks.filter(x => x.t !== t))),
-				savePlace: async () => {}, saveEvents: async (all: ReadEvent[]) => void events.push(...all),
+				savePlace: async () => {}, saveEvents: async (all: ReadEvent[]) => void events.push(...all), time: () => Date.now(),
 			},
 			toast: (text: string, action?: { run: () => void }) => (said.push({ text, run: action?.run }), () => {}),
 		} as unknown as Tools)

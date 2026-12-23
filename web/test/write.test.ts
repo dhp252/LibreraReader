@@ -750,7 +750,7 @@ test("where the server says that this clock is wrong, the right time is written 
 		await data.savePlace("Emma.epub", { p: 0.7, pt: "" })
 		await data.saveMark("Emma.epub", mark("m3"))
 		await data.saveEvents([{ e: "page", b: "Emma.epub", pg: 3, w: 200, raw: 1000, m: "read" }])
-		expect([place().p, right(place().t + hours * 60 * MINUTE)]).toEqual([0.7, true])
+		expect([place().p, right(place().t + hours * 60 * MINUTE), right(data.time() + hours * 60 * MINUTE)]).toEqual([0.7, true, true])
 		mend()
 		await data.sync()
 		expect(place().p).toBe(0.7)

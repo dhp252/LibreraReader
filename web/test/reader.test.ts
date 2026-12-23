@@ -165,8 +165,9 @@ describe("an open book", () => {
 				saveEvents: async (all: ReadEvent[]) => void events.push(...all), ai: async () => null, ownPlace: () => own,
 				savePlace: async (_: string, { p }: { p: number }) => {
 					saved.push(Math.round(p * pages))
-					sync(own = { p, t: Date.now(), dv: "Web" })
+					sync(own = { p, t: tools.data.time(), dv: "Web" })
 				},
+				time: () => Date.now(),
 			},
 			toast: (text: string, action?: { run: () => void }) => {
 				said.push({ text, run: action?.run ?? (() => {}) })
@@ -240,6 +241,15 @@ describe("an open book", () => {
 		b.said[0].run()
 		await b.wait(1000)
 		expect([b.page(), b.saved]).toEqual([30, [30]])
+	})
+	it("tells of the page another device is on also where this clock runs ahead, and dates a bookmark by the right one", async () => {
+		const b = start({ p: .1, t: 1 }), right = b.tools.data.time = () => Date.now() - 7 * 3_600_000
+		await b.open()
+		b.s.turn(1)
+		await b.wait(2000)
+		b.sync({ p: .5, t: right() + 1, dv: "Tab S9" })
+		await b.s.bookmark()
+		expect([b.said[0].text, b.bookmarks().at(-1)!.t, b.s.add({ k: "highlight", col: "#ffd400" })]).toMatchObject(["Tab S9 is now on p. 50", right(), { t: right(), ct: right() }])
 	})
 	it("tells when another device reads on, and stays", async () => {
 		const b = start({ p: .1, t: 1 })
