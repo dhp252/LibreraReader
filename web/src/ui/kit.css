@@ -33,6 +33,7 @@ ul, ol { list-style: none; }
 button, input, select, textarea { font: inherit; color: inherit; }
 /* an iPhone enlarges the page for less, leaves it so, and swiping then turns no pages */
 @media (pointer: coarse) { :root .app :is(input, select, textarea) { font-size: 16px; } }
+textarea { unicode-bidi: plaintext; } /* each line runs the way its own words do, here and where notes are shown */
 button { cursor: pointer; }
 a { color: var(--acc); }
 :focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }

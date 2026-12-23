@@ -120,7 +120,7 @@
 	.lines a:hover { background: var(--surf); }
 	.lines .cover { width: 36px; flex: none; border-radius: 5px; }
 	.lines .names { flex: 1; }
-	.lines .names > span:first-child { font-size: 15px; line-height: 1.45; color: var(--ink); white-space: normal; overflow-wrap: anywhere; }
+	.lines .names > span:first-child { unicode-bidi: plaintext; font-size: 15px; line-height: 1.45; color: var(--ink); white-space: normal; overflow-wrap: anywhere; }
 	.lines small { color: var(--muted); }
 	.where { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; font-size: 13px; color: var(--muted); }
 	.where > :first-child:not(:last-child) { color: var(--ink2); }
@@ -154,12 +154,12 @@
 	.event small, .clash small { display: block; font-weight: 400; color: var(--muted); }
 	.clash { display: flex; flex-direction: column; gap: 10px; padding-top: 12px; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
 	.clash b { display: block; font-weight: 600; }
-	.clash q { color: var(--ink2); font-size: 14px; }
+	.clash q { color: var(--ink2); font-size: 14px; unicode-bidi: plaintext; }
 	.clash > div:not(.buttons) { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border: 1px dashed var(--field); border-radius: 10px; }
 	.clash > div[data-shown] { border: 1px solid var(--tint-line); }
 	.clash div > small:first-child { font-weight: 600; }
 	.clash [data-shown] > small { color: var(--acc2); }
-	.clash div > p { white-space: pre-line; }
+	.clash div > p { white-space: pre-line; unicode-bidi: plaintext; }
 
 	@media (width > 760px) {
 		.panel { position: sticky; top: 0; height: 100dvh; }
