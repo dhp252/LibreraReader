@@ -191,8 +191,8 @@ class Mirror implements AppData {
 			const before = this.#account
 			if (!account || !(+visit()[0] > account.at)) // a newer one is of somebody who signs in here just now
 				sessionStorage.removeItem(VISIT)
-			// the visit ended with its last tab; one that lives may only be slow to answer
-			const left = account && (account.out ? await this.#left(account) : await navigator.locks.request(VISIT, { ifAvailable: true }, alone => alone ? this.#over(account) : undefined))
+			// the visit ended with its last tab; one that lives may only be slow to answer, or asleep, and what waits there would go with another sign-in all the same
+			const left = account && await navigator.locks.request(VISIT, { ifAvailable: true }, alone => alone && !account.out ? this.#over(account) : this.#left(account))
 			if (this.#account !== before)
 				return // somebody signed in here meanwhile
 			this.#end()

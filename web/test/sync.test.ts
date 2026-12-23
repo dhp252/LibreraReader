@@ -357,6 +357,21 @@ test("a note that had two texts outlives the visit, and what is left of one can 
 	await expect(last.copy()).rejects.toThrow()
 }, 10_000)
 
+test("while the tab of a visit is open but asleep, a new one says what waits there, and takes nothing of it away", async () => {
+	await signedIn()
+	await data.connect(login(), false)
+	await data.sync()
+	await data.saveMark("Emma.epub", { id: "m1", t: 5, ct: 5, k: "highlight", col: "#ffd400", note: "mine", txt: { pre: "", suf: "", pg: 0, pc: 9 } })
+	store.clear() // it does not answer
+	const next = await tab(), there = { state: "ready", waiting: [{ kind: "marks", book: "Emma.epub", count: 1 }] }
+	await next.start()
+	expect(next.get()).toMatchObject({ ...there, state: "signed-out", account: { user: server.user } })
+	expect(await text(await next.copy())).toContain("mine")
+	expect(data.get()).toMatchObject(there)
+	await next.connect(login(), true)
+	expect(next.get()).toMatchObject(there)
+}, 10_000)
+
 test("a tab of an older visit neither sends its password nor ends the newer visit", async () => {
 	await signedIn()
 	await data.connect(login(), false)
