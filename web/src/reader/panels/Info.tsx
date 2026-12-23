@@ -8,11 +8,11 @@ import { Button, Cover, Panel } from "../../ui/kit"
 const t = strings({
 	title: "About the book", series: "Series", year: "Year", publisher: "Publisher", language: "Language", subject: "Subject", isbn: "ISBN",
 	file: "File", size: "Size", pages: "Pages", layout: "{n} in this layout", place: "Last read", at: "page {at}, {share}",
-	marks: "{n} mark|{n} marks", bookmarks: "{n} bookmark|{n} bookmarks", ai: "What is stored", about: "Description",
+	marks: "{n} mark|{n} marks", bookmarks: "{n} bookmark|{n} bookmarks", ai: "AI results", about: "Description",
 }, {
 	title: "Thông tin sách", series: "Bộ sách", year: "Năm", publisher: "Nhà xuất bản", language: "Ngôn ngữ", subject: "Chủ đề", isbn: "ISBN",
 	file: "Tệp", size: "Dung lượng", pages: "Số trang", layout: "{n} với cách trình bày này", place: "Đọc gần nhất", at: "trang {at}, {share}",
-	marks: "{n} đánh dấu", bookmarks: "{n} dấu trang", ai: "Nội dung AI đã lưu", about: "Giới thiệu",
+	marks: "{n} đánh dấu", bookmarks: "{n} dấu trang", ai: "Kết quả AI", about: "Giới thiệu",
 })
 
 export function Info({ r, onClose }: PanelProps) {
