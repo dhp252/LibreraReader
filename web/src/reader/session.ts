@@ -459,7 +459,8 @@ export class Session {
 			return false
 		if (change.note?.trim() && !was.mark.note?.trim())
 			this.#log?.count("note")
-		this.#step({ before: was.mark, after: { ...was.mark, ...change } }, was.page, goesOn, saw)
+		// a note that is cleared is kept as none: undo compares the two
+		this.#step({ before: was.mark, after: { ...was.mark, ...change, note: (change.note ?? was.mark.note) || undefined } }, was.page, goesOn, saw)
 		return true
 	}
 	erase = (id: string) => {

@@ -61,7 +61,7 @@ describe("changes in the open book", () => {
 				get: () => ({ profile: "profile.Librera", books: [{ key: "a.epub" }] as Book[], bookmarks, changes }),
 				open: async () => new File([], "a.epub"), marks: async () => marks, ai: async () => null, ownPlace: () => undefined,
 				saveMark: (_: string, m: Mark, was?: Mark) => (seen.push([m.note, was?.note]), keep(() => {
-					const there = was && marks.find(x => x.id === m.id), set = Object.entries(m).filter(([n, v]) => JSON.stringify(v) !== JSON.stringify(was?.[n as keyof Mark])) // only what is different is written
+					const there = was && marks.find(x => x.id === m.id), set = Object.entries({ ...m, note: m.note || undefined }).filter(([n, v]) => JSON.stringify(v) !== JSON.stringify(was?.[n as keyof Mark])) // only what is different is written, and an empty note not at all
 					marks = [...marks.filter(x => x.id !== m.id), there ? { ...there, ...Object.fromEntries(set) } : m]
 				})), removeMark: (_: string, id: string, was?: Mark) => (seen.push(["erased", was?.note]), keep(() => marks = marks.filter(x => x.id !== id))),
 				saveBookmark: (b: Bookmark, was?: Bookmark) => (seen.push([b.text, was?.text]), keep(() => bookmarks = [...bookmarks.filter(x => x.t !== b.t), b])), removeBookmark: (t: number, was?: Bookmark) => (seen.push(["erased", was?.text]), keep(() => bookmarks = bookmarks.filter(x => x.t !== t))),
@@ -217,6 +217,18 @@ describe("changes in the open book", () => {
 		b.said.at(-1)!.run!()
 		await b.wait()
 		expect([at("a"), b.s.get().marks.map(m => m.mark.id)]).toEqual([undefined, ["b", id]])
+	})
+	it("brings the old note back after it was cleared, kept so, and written anew", async () => {
+		const b = await start()
+		for (const notes of [[""], ["", "new"], ["old and", "", "new"]]) {
+			for (const [n, note] of notes.entries()) {
+				b.s.change("b", { note }, n > 0)
+				await b.wait()
+			}
+			void b.s.undo()
+			await b.wait()
+			expect([b.notes().b, b.marks().find(m => m.id === "b")!.note, b.s.get().steps]).toEqual(["old", "old", 0])
+		}
 	})
 	it("sets a bookmark at the words the reader sees while the book is laid out anew", async () => {
 		const b = await start()
