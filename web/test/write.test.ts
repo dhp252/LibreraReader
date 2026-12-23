@@ -1039,3 +1039,15 @@ test("of changes made at once those there is room for are kept", async () => {
 	expect(await Promise.all(["m3", "m4"].map(id => failure(data.saveMark("Emma.epub", mark(id)))))).toEqual(["none", "space"])
 	expect((await data.marks("Emma.epub")).map(m => m.id)).toEqual(["m1", "m2", "m3"])
 })
+
+test("the open book is told of a change once it is written down, as it shows its own version until then", async () => {
+	await signedIn()
+	let kept = false, { changes } = data.get()
+	const read: boolean[] = []
+	data.subscribe(() => {
+		if (changes !== (changes = data.get().changes))
+			void data.marks("Emma.epub").then(() => read.push(kept))
+	})
+	await data.saveMark("Emma.epub", mark("m3")).then(() => kept = true)
+	await vi.waitFor(() => expect(read.at(-1)).toBe(true))
+})

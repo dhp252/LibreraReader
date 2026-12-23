@@ -218,7 +218,7 @@ export class Writer {
 		await last("kv", name, { ...edit, id, path, key, book, since: Date.now() } satisfies Late)
 		const left = await (this.#joins ??= this.#joining.then(() => {
 			this.#joins = undefined
-			const run = this.refresh().then(() => this.desk.show(true)).then(this.#late)
+			const run = this.refresh().then(this.#late).finally(() => this.desk.show(true)) // last: until this ends the open book shows its own version
 			this.#joining = run.catch(() => {})
 			return run
 		}))
