@@ -55,7 +55,7 @@ const t = strings({
 	oldT: "Một thẻ khác đang mở phiên bản mới hơn của ứng dụng.", oldX: "Hãy tải lại trang này. Những gì bạn thay đổi vẫn được giữ.",
 	damagedT: "Một tệp trên máy chủ bị hỏng.", damagedX: "Ứng dụng không đụng tới tệp đó, thay đổi của bạn chờ ở đây. Hãy mở ứng dụng trên điện thoại: nó sẽ thay bằng bản tốt của nó.",
 	fullT: "Máy chủ đã hết chỗ trống.", fullX: "Hãy dọn bớt trên máy chủ rồi thử lại. Những gì bạn thay đổi vẫn nằm ở đây.",
-	noProfileT: "Hãy đồng bộ với điện thoại một lần trước.", noProfileX: "Chưa có điện thoại nào đồng bộ với thư mục này. Hãy mở ứng dụng trên điện thoại, cho nó đồng bộ với đúng thư mục này, rồi thử lại ở đây. Cho đến lúc đó, những gì bạn thay đổi vẫn chờ trong trình duyệt này.",
+	noProfileT: "Trước hết, hãy đồng bộ với điện thoại một lần.", noProfileX: "Chưa có điện thoại nào đồng bộ với thư mục này. Hãy mở ứng dụng trên điện thoại, cho nó đồng bộ với đúng thư mục này, rồi thử lại ở đây. Cho đến lúc đó, những gì bạn thay đổi vẫn chờ trong trình duyệt này.",
 	goneT: "Đánh dấu hoặc dấu trang này vừa bị xóa.", goneX: "Vì vậy không thể đưa bản viết trước trở lại.",
 })
 
