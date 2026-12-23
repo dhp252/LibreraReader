@@ -32,7 +32,7 @@ const t = strings({
 	place: "Vị trí đọc trong", marks: "{n} thay đổi về đánh dấu trong", bookmarks: "{n} thay đổi về dấu trang",
 	time: "{n} phút đọc sách", short: "Chưa đến một phút đọc sách", file: "Lưu vào tệp",
 	refused: "Chưa nhận", refusedT: "Máy chủ không nhận những thay đổi này.", refusedX: "Máy chủ báo lỗi {status}. Không có gì bị mất: chúng vẫn ở đây và sẽ được gửi lại, sau đó thưa dần.",
-	two: "Thay đổi ở hai nơi", twoX: "Cùng một ghi chú được sửa ở đây và trên thiết bị khác. Bạn đang thấy bản viết sau.",
+	two: "Ghi chú được sửa ở hai nơi", twoX: "Cùng một ghi chú được sửa ở đây và trên thiết bị khác. Bạn đang thấy bản viết sau.",
 	shown: "Đang hiện", blank: "Không có chữ nào", page: "Dấu trang ở", earlier: "Bản viết trước", here: "trình duyệt này", there: "thiết bị khác", days: "Chỉ có trong trình duyệt này, nhiều nhất là 30 ngày", use: "Dùng bản viết trước", leave: "Giữ như hiện tại",
 	goneMark: "Đánh dấu này đã bị xóa nên không thể đưa bản viết trước trở lại. Bạn vẫn có thể sao chép nó từ đây.", goneBookmark: "Dấu trang này đã bị xóa nên không thể đưa bản viết trước trở lại. Bạn vẫn có thể sao chép nó từ đây.",
 	back: "Đây chính là bản viết trước, nên không còn gì phải chọn.", done: "Bỏ khỏi danh sách",
