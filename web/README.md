@@ -64,34 +64,61 @@ They are in the repository ready made; the build does not make them again.
 
 ## Put it on your own Cloudflare account
 
-The free plan is enough, and no domain is needed.
+The free plan is enough, and no domain is needed. All of it is done in the browser.
 
 1. Make an account at [dash.cloudflare.com](https://dash.cloudflare.com/sign-up).
-2. Your folder is not `Yggdrasil` on Koofr? Set `ROOT` in `wrangler.jsonc` to its path, for another server
-   `UPSTREAM` too, and build with the whole address: `VITE_DAV_URL=https://that.server/dav/books/ npm run build`.
-   The path must begin with `/dav/`.
-3. In `web/`:
+2. **Zero Trust**, for the login in front of the app: open it in the menu, choose any team name and the Free plan.
+   Cloudflare asks for a payment card here and says that the Free plan charges nothing. Without a card, leave out this
+   step and step 4.
+3. **The app**: Workers & Pages, "Create application", "GitHub". Allow Cloudflare this one repository and choose it. Then
+   (the fields may be named a little differently):
 
-   ```bash
-   npm ci
-   npm run build
-   npx wrangler@4 login     # opens the browser: allow it
-   npx wrangler@4 deploy    # the first time it asks for a name for your workers.dev address
-   ```
+   | Field | What to put there |
+   | --- | --- |
+   | Name | `yggdrasil`, as in `wrangler.jsonc`; with another name the build fails |
+   | Branch | `master` |
+   | Root directory | `web` |
+   | Build command | `npm run build` |
+   | Deploy command | `npx wrangler deploy`, as it stands there |
 
-4. Open the address it prints, `https://yggdrasil.<your name>.workers.dev`, and install the app before you sign
-   in: "Install" in the address bar of Chrome or Edge; on an iPhone or iPad, Share, then Add to Home Screen; in
-   Safari on a Mac, Share, then Add to Dock. With Safari it matters: it clears what a site keeps when that has not
-   been opened for a while, but not what an installed app keeps. The app also starts empty there, so what was
-   marked in Safari before and not sent stays behind.
-5. Open the installed app and sign in with the e-mail address of your Koofr account and an
+   "Save and Deploy". After a few minutes it shows the address, `https://yggdrasil.<your name>.workers.dev`.
+4. **The login**: open the Worker, then its "Access" tab, "Protect this Worker behind Access", "All traffic". As policy
+   take "Cloudflare account": only who is a member of your Cloudflare account gets in. Set the session duration to a
+   month, the longest there is; it is a day otherwise. "Apply Access". Open the address in a private window: it must
+   ask for the login first.
+5. Open the address and install the app before you sign in: "Install" in the address bar of Chrome or Edge; on an
+   iPhone or iPad, Share, then Add to Home Screen; in Safari on a Mac, Share, then Add to Dock. With Safari it
+   matters: it clears what a site keeps when that has not been opened for a while, but not what an installed app
+   keeps. The app also starts empty there, so what was marked in Safari before and not sent stays behind.
+6. Open the installed app and sign in with the e-mail address of your Koofr account and an
    [app password](https://koofr.eu/help/linking-koofr-with-desktops/how-to-generate-an-application-specific-password-in-koofr/)
    made for this browser, not your main one.
 
-A new version: the same `npm ci`, `npm run build` and `deploy`. Open apps offer it with "Reload".
-To take it down: `npx wrangler@4 delete`.
+From then on each change on `master` is built and put online by itself, and open apps offer it with "Reload". So
+that changes of the phone app alone build nothing: Settings, Build, "Build watch paths", include `web/*` and
+`app/src/main/assets/*`. To take the app down, delete the Worker in its settings.
 
-Anyone who knows the address can open the empty app, but sees no book without your password. A stranger who
+**Another folder or server.** Your folder is not `Yggdrasil` on Koofr? Set `ROOT` in `wrangler.jsonc` to its path, for
+another server `UPSTREAM` too, and give the build the whole address in a build variable:
+`VITE_DAV_URL=https://that.server/dav/books/`. The path must begin with `/dav/`.
+
+**From your own computer** instead of step 3, in `web/`, each time:
+
+```bash
+npm ci
+npm run build
+npx wrangler@4 login     # opens the browser: allow it
+npx wrangler@4 deploy    # the first time it asks for a name for your workers.dev address
+```
+
+### With the login, and without
+
+With it, when the month is over, the app still opens, and so do the books kept in it. It says "This web app is locked."
+and "Unlock" leads to the login and back; what was changed meanwhile waits and is sent then. A new version of the app also
+comes only while it is unlocked. The login is Cloudflare's and has nothing to do with the password of your books, which
+the app asks for as well.
+
+Without it, anyone who knows the address can open the empty app, but sees no book without your password. A stranger who
 finds it could still use up the day's requests (see below) with a script.
 
 ### What the free plan allows
@@ -103,7 +130,9 @@ finds it could still use up the day's requests (see below) with a script.
 | CPU time of a request | 10 ms, waiting not counted | well below 1 ms, as measured in Node |
 | Size of an answer | no limit | a book of any size: it streams through and is never held in the 128 MB of memory |
 
-From Cloudflare's pages on [limits](https://developers.cloudflare.com/workers/platform/limits/),
+From Cloudflare's pages on [Access for Workers](https://developers.cloudflare.com/workers/configuration/cloudflare-access/),
+[setting up Zero Trust](https://developers.cloudflare.com/cloudflare-one/setup/),
+[builds from GitHub](https://developers.cloudflare.com/workers/ci-cd/builds/) (3,000 minutes a month are free), [limits](https://developers.cloudflare.com/workers/platform/limits/),
 [prices](https://developers.cloudflare.com/workers/platform/pricing/) and
 [static files](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/), read in
 December 2026. Past 100,000 requests the relay is refused until midnight UTC; the app and the books in it still open.
