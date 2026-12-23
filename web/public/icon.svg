@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="17 17 74 74" fill="none">
+	<!-- The phone app's icon (ic_yggdrasil_fg.xml, branding/): nine pages of an open book, cut by the rings of a tree. -->
+	<defs>
+		<g id="rings" stroke-width="2.14"><circle cx="54" cy="64.4" r="1.4" stroke-width="2.8"/><circle cx="54" cy="64.4" r="5.20"/><circle cx="54" cy="64.4" r="8.67"/><circle cx="54" cy="64.4" r="12.13"/><circle cx="54" cy="64.4" r="15.60"/><circle cx="54" cy="64.4" r="19.07"/><circle cx="54" cy="64.4" r="22.53"/><circle cx="54" cy="64.4" r="26.00"/><circle cx="54" cy="64.4" r="29.47"/><circle cx="54" cy="64.4" r="32.93"/></g>
+		<clipPath id="crown"><path d="M0 0H108V67.2L81 62.2Q67.5 59.7 55.4 65.2H52.6Q40.5 59.7 27 62.2L0 67.2Z"/></clipPath>
+		<clipPath id="p1"><path id="s1" d="M54 64.4Q41.24 50.59 22.48 51.66Q35.23 65.47 54 64.4Z"/></clipPath>
+		<clipPath id="p2"><path id="s2" d="M54 64.4Q72.77 65.47 85.52 51.66Q66.76 50.59 54 64.4Z"/></clipPath>
+		<clipPath id="p3"><path id="s3" d="M54 64.4Q45.84 47.46 27.58 43Q35.74 59.94 54 64.4Z"/></clipPath>
+		<clipPath id="p4"><path id="s4" d="M54 64.4Q72.26 59.94 80.42 43Q62.16 47.46 54 64.4Z"/></clipPath>
+		<clipPath id="p5"><path id="s5" d="M54 64.4Q51.15 45.82 34.99 36.21Q37.84 54.79 54 64.4Z"/></clipPath>
+		<clipPath id="p6"><path id="s6" d="M54 64.4Q70.16 54.79 73.01 36.21Q56.85 45.82 54 64.4Z"/></clipPath>
+		<clipPath id="p7"><path id="s7" d="M54 64.4Q56.71 45.8 44.06 31.89Q41.35 50.49 54 64.4Z"/></clipPath>
+		<clipPath id="p8"><path id="s8" d="M54 64.4Q66.65 50.49 63.94 31.89Q51.29 45.8 54 64.4Z"/></clipPath>
+		<clipPath id="p9"><path id="s9" d="M54 64.4Q62.03 47.4 54 30.4Q45.97 47.4 54 64.4Z"/></clipPath>
+	</defs>
+	<rect id="tile" x="19" y="19" width="70" height="70" rx="16" fill="#FFF"/>
+	<path stroke="#A9C8B8" stroke-width="2.14" stroke-linecap="round" d="M54 69.4V78.4M54 71Q50.5 74.9 46 76.2M54 71Q57.5 74.9 62 76.2"/>
+	<g clip-path="url(#crown)" stroke="#2E6B4F">
+		<use href="#s1" fill="#FFF" stroke="#FFF" stroke-width="1.2" stroke-linejoin="round"/><g clip-path="url(#p1)"><use href="#rings"/></g>
+		<use href="#s2" fill="#FFF" stroke="#FFF" stroke-width="1.2" stroke-linejoin="round"/><g clip-path="url(#p2)"><use href="#rings"/></g>
+		<use href="#s3" fill="#FFF" stroke="#FFF" stroke-width="1.2" stroke-linejoin="round"/><g clip-path="url(#p3)"><use href="#rings"/></g>
+		<use href="#s4" fill="#FFF" stroke="#FFF" stroke-width="1.2" stroke-linejoin="round"/><g clip-path="url(#p4)"><use href="#rings"/></g>
+		<use href="#s5" fill="#FFF" stroke="#FFF" stroke-width="1.2" stroke-linejoin="round"/><g clip-path="url(#p5)"><use href="#rings"/></g>
+		<use href="#s6" fill="#FFF" stroke="#FFF" stroke-width="1.2" stroke-linejoin="round"/><g clip-path="url(#p6)"><use href="#rings"/></g>
+		<use href="#s7" fill="#FFF" stroke="#FFF" stroke-width="1.2" stroke-linejoin="round"/><g clip-path="url(#p7)"><use href="#rings"/></g>
+		<use href="#s8" fill="#FFF" stroke="#FFF" stroke-width="1.2" stroke-linejoin="round"/><g clip-path="url(#p8)"><use href="#rings"/></g>
+		<use href="#s9" fill="#FFF" stroke="#FFF" stroke-width="1.2" stroke-linejoin="round"/><g clip-path="url(#p9)"><use href="#rings" stroke="#D9961A"/></g>
+	</g>
+	<g stroke="#2E6B4F" stroke-linecap="round">
+		<path stroke-width="2.14" d="M54 64.4V68.6M27 62.2Q40.5 59.7 52.6 65.2M55.4 65.2Q67.5 59.7 81 62.2"/>
+		<path stroke-width="1.32" d="M28.5 66Q41 63.8 52.6 68.8M55.4 68.8Q67 63.8 79.5 66"/>
+	</g>
+</svg>

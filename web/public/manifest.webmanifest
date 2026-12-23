@@ -1,0 +1,18 @@
+{
+	"id": "/",
+	"name": "Yggdrasil",
+	"short_name": "Yggdrasil",
+	"description": "Reads the books of your own WebDAV folder, also without a connection.",
+	"start_url": "/",
+	"scope": "/",
+	"display": "standalone",
+	"background_color": "#FBFAF6",
+	"theme_color": "#FBFAF6",
+	"categories": ["books"],
+	"icons": [
+		{ "src": "/icon.svg", "type": "image/svg+xml", "sizes": "any" },
+		{ "src": "/icons/192.png", "type": "image/png", "sizes": "192x192" },
+		{ "src": "/icons/512.png", "type": "image/png", "sizes": "512x512" },
+		{ "src": "/icons/maskable-512.png", "type": "image/png", "sizes": "512x512", "purpose": "maskable" }
+	]
+}

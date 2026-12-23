@@ -1,0 +1,28 @@
+diff --git a/src/lib/openjp2/j2k.c b/src/lib/openjp2/j2k.c
+index ad76aca..3ca8110 100644
+--- a/src/lib/openjp2/j2k.c
++++ b/src/lib/openjp2/j2k.c
+@@ -5894,7 +5894,8 @@ static OPJ_BOOL opj_j2k_read_mct(opj_j2k_t *p_j2k,
+     if (l_tmp != 0) {
+         opj_event_msg(p_manager, EVT_WARNING,
+                       "Cannot take in charge mct data within multiple MCT records\n");
+-        return OPJ_TRUE;
++        //return OPJ_TRUE;
++        return OPJ_FALSE;
+     }
+ 
+     if (p_header_size <= 6) {
+diff --git a/src/lib/openjp2/pi.c b/src/lib/openjp2/pi.c
+index de4915a..6c73162 100644
+--- a/src/lib/openjp2/pi.c
++++ b/src/lib/openjp2/pi.c
+@@ -244,7 +244,8 @@ static OPJ_BOOL opj_pi_next_lrcp(opj_pi_iterator_t * pi)
+             pi->poc.compno1 >= pi->numcomps + 1) {
+         opj_event_msg(pi->manager, EVT_ERROR,
+                       "opj_pi_next_lrcp(): invalid compno0/compno1\n");
+-        return OPJ_FALSE;
++        //return OPJ_FALSE;
++        goto LABEL_SKIP;
+     }
+ 
+     if (!pi->first) {

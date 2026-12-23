@@ -1,0 +1,73 @@
+--- a/Makefile
++++ b/Makefile
+@@ -238,6 +238,10 @@
+   FONT_BIN := $(filter-out resources/fonts/noto/%.ttf,$(FONT_BIN))
+ endif
+ 
++ifneq ($(filter -DKEEP_SYMBOLS,$(CFLAGS)),)
++  FONT_BIN += $(sort $(wildcard $(addprefix resources/fonts/noto/,NotoSansMath* NotoMusic* NotoSansSymbols* NotoEmoji*)))
++endif
++
+ ifneq ($(filter -DTOFU_SIL,$(CFLAGS)),)
+   FONT_BIN := $(filter-out resources/fonts/sil/%.cff,$(FONT_BIN))
+ endif
+--- a/source/fitz/font-table.h
++++ b/source/fitz/font-table.h
+@@ -268,6 +268,8 @@
+ 
+ #undef DEFNOTO
+ 
++#endif /* TOFU_NOTO */
++
+ #ifndef TOFU_SYMBOL
+ FONT(noto,	NotoSansMath_Regular_otf,	"Noto Sans Math",	MUPDF_SCRIPT_MATH,	FZ_LANG_UNSET,	NO_SUBFONT,	REGULAR)
+ FONT(noto,	NotoMusic_Regular_otf,		"Noto Music",		MUPDF_SCRIPT_MUSIC,	FZ_LANG_UNSET,	NO_SUBFONT,	REGULAR)
+@@ -277,8 +279,6 @@
+ FONT(noto,	NotoEmoji_Regular_ttf,		"Noto Emoji",		MUPDF_SCRIPT_EMOJI,	FZ_LANG_UNSET,	NO_SUBFONT,	REGULAR)
+ #endif
+ 
+-#endif /* TOFU_NOTO */
+-
+ #ifndef TOFU_CJK
+ #ifndef TOFU_CJK_EXT
+ #ifndef TOFU_CJK_LANG
+--- a/source/fitz/font.c
++++ b/source/fitz/font.c
+@@ -2134,6 +2134,18 @@
+ 			return *out_font = font, gid;
+ 	}
+ 
++	/* A sign among letters is asked for by their script: signs have a font of their own. */
++	if (script != UCDN_SCRIPT_COMMON && ucdn_get_script(unicode) == UCDN_SCRIPT_COMMON)
++	{
++		font = fz_load_fallback_font(ctx, UCDN_SCRIPT_COMMON, language, is_serif, is_bold, is_italic);
++		if (font)
++		{
++			gid = fz_encode_character(ctx, font, unicode);
++			if (gid > 0)
++				return *out_font = font, gid;
++		}
++	}
++
+ #ifndef TOFU_CJK_LANG
+ 	if (script == UCDN_SCRIPT_HAN)
+ 	{
+--- a/source/fitz/noto.c
++++ b/source/fitz/noto.c
+@@ -39,6 +39,7 @@
+ 	Define TOFU_CJK to skip DroidSansFallback (and the above).
+ 
+ 	Define TOFU_NOTO to skip ALL non-CJK noto fonts.
++	Define KEEP_SYMBOLS to keep the symbol and emoji fonts all the same.
+ 	Define TOFU_SYMBOL to skip symbol fonts.
+ 	Define TOFU_EMOJI to skip emoji/extended symbol font.
+ 
+@@ -62,7 +63,7 @@
+ #define TOFU_SIL
+ #endif
+ 
+-#ifdef TOFU_NOTO
++#if defined(TOFU_NOTO) && !defined(KEEP_SYMBOLS)
+ #define TOFU_SYMBOL
+ #define TOFU_EMOJI
+ #endif

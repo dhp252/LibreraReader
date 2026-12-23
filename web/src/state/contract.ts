@@ -1,0 +1,179 @@
+// What the screens may ask of the data side (src/sync). They import `data` and `useData` from
+// ./data and never touch the server, IndexedDB or the raw files themselves.
+//
+// Every change is kept in this browser first and shown at once; it is sent afterwards, and only while
+// the reader allows this browser to write to the folder (Snapshot.writing.on).
+import type { AiBook, Book, Bookmark, Mark, Place, ReadEvent } from "../types"
+
+export interface Snapshot {
+	/** "loading" until the last known library is read from this browser. */
+	state: "loading" | "signed-out" | "ready"
+	/** `kept`: stays signed in when the last tab is closed. */
+	account?: { url: string, user: string, kept: boolean }
+	/**
+	 * The profile shown, "profile.Librera", and all there are. In a folder without any, `profile` is what a
+	 * new phone will name its own: changes wait for the profile that is shown once a phone was there.
+	 */
+	profile: string
+	profiles: string[]
+	/** Every book of the server, without those left out on the phone, in no order. */
+	books: Book[]
+	bookmarks: Bookmark[]
+	/** Books another device read lately that are not in the library folder; they cannot be opened here. */
+	elsewhere: { key: string, recent: number }[]
+	/** When the last full comparison with the server ended well, ms, 0 for never. */
+	syncedAt: number
+	syncing: boolean
+	/** Why the last try failed; undefined after a good one. */
+	problem?: Problem
+	/** Downloads under way: book key to share 0..1 (or -1 when the size is unknown). */
+	downloads: Record<string, number>
+	/** Goes up whenever a mark or bookmark changed, here, in another tab or on the server: ask for them again. */
+	changes: number
+	/** What was changed here and is not on the server yet, the oldest first. Signed out: what is kept for the next sign-in of `account`, and goes when another signs in. */
+	waiting: Waiting[]
+	writing: Writing
+	/** Notes changed here and on another device since they last agreed, the newest first, for 30 days. Signed out as `waiting`. */
+	clashes: Clash[]
+	/** The last times something was sent or fetched, the newest first, at most 20. */
+	log: { at: number, sent: number, got: number }[]
+}
+
+export interface Waiting {
+	kind: "place" | "marks" | "bookmarks" | "time"
+	/** The book it is in; none for "time", and for "bookmarks" as they share one file. */
+	book?: string
+	/** Entries added, changed or removed. For "time": minutes read. */
+	count: number
+	/** When the oldest of them was made, ms. */
+	since: number
+	/** The last answer of the server when it did not take them. */
+	status?: number
+}
+
+/**
+ * Whether this browser may write to the folder, and how it goes. problem: why nothing is sent now;
+ * what waits is kept, and tried again at `next` unless that is missing.
+ */
+export interface Writing { on: boolean, sending: boolean, problem?: Problem, next?: number }
+
+/** One note, or text of a bookmark, that was two. The later one won; `other` is only here. */
+export interface Clash {
+	/** When it was found, ms; also its name. */
+	at: number
+	profile: string
+	book: string
+	/** The mark the note belongs to, or the time of the bookmark. */
+	id: string
+	/** The words marked, or the first ones of the page. */
+	q?: string
+	/** Whether the text that won was written here. */
+	mine: boolean
+	/** The text that won then, and the one there is now, which may be a third; none when the mark is gone. */
+	shown: string
+	now?: string
+	other: string
+}
+
+/**
+ * offline: no connection. login: wrong name or password; nothing more is sent until the reader
+ * signs in again, as Koofr locks an account after repeated wrong ones. locked: too many tries.
+ * full: the server has no room left. address: no such folder. host: the address is not one this site may pass on.
+ * notWebdav: something else answered. server: any other failure. space: this browser is full.
+ * Only when writing: unsafe: the server writes over a file that changed meanwhile, so two devices could
+ * undo each other. clock: this computer's time is wrong by more than two minutes. old: a newer version of
+ * this app is open in another tab. damaged: the file on the server (detail) is cut off; a phone mends it.
+ * noProfile: no phone has synced to this folder yet. gone: the mark of a note with two texts was deleted.
+ */
+/** "door": the login that the owner of the app put in front of the relay (Cloudflare Access) lets nobody by just now; the folder was not asked. */
+export type ProblemKind = "offline" | "door" | "login" | "locked" | "address" | "host" | "notWebdav" | "server" | "space" | "unsafe" | "clock" | "old" | "damaged" | "full" | "noProfile" | "gone"
+export interface Problem { kind: ProblemKind, status?: number, detail?: string }
+
+/** What every method here rejects with; an aborted download rejects with an AbortError instead. */
+export class DataError extends Error {
+	constructor(readonly problem: Problem, options?: ErrorOptions) {
+		super(problem.detail ?? problem.kind, options)
+		this.name = "DataError"
+	}
+}
+
+export interface Login { url: string, user: string, password: string }
+
+export interface AppData {
+	/** For useSyncExternalStore: the snapshot is a new object whenever anything in it changed. */
+	subscribe: (changed: () => void) => () => void
+	get: () => Snapshot
+	/** Once at start: shows what this browser holds, then compares with the server and keeps doing so. */
+	start(): Promise<void>
+
+	/** Tries an address without keeping anything. */
+	test(login: Login): Promise<{ books: number, profiles: number }>
+	/** Signs in. keep: the password stays in this browser; else it and the books are deleted at the first start after the last tab was closed, not before. Marks and bookmarks not sent yet, and notes that had two texts, wait then, and with them only places and reading time. */
+	connect(login: Login, keep: boolean): Promise<void>
+	/** Forgets the password, and with `files` also all books and data kept here. */
+	signOut(files: boolean): Promise<void>
+	/** The page is about to go to the login in front of the app and to come back: nothing is asked, and the visit is not over. */
+	leaving(): void
+	useProfile(profile: string): Promise<void>
+
+	/** Compares now; joins a run that is under way. Its failure is in the snapshot, not thrown. */
+	sync(): Promise<void>
+	/** The book's file, downloaded if it is not here yet. Progress is in snapshot.downloads. `older`: an older copy will do when the download is stopped. */
+	open(key: string, older?: boolean): Promise<File>
+	/** Stops a download; its open() rejects with an AbortError. */
+	stop(key: string): void
+	/** Takes the book's file out of this browser. */
+	remove(key: string): Promise<void>
+	/** The cover picture, or null. Cached for good; many calls at once are fine. */
+	cover(key: string): Promise<Blob | null>
+	/** The marks of all devices, with what was changed here. */
+	marks(key: string): Promise<Mark[]>
+	/**
+	 * Adds a mark, or changes the one with its id. With `was`, the mark as the reader saw it, only what is
+	 * different now is written, over what other devices wrote since; one that is gone comes back whole.
+	 * Without, the reader saw none: a note that is there all the same is told of. The time is set here.
+	 * `profile`, here and below: the one it belongs to, should another have been chosen meanwhile.
+	 */
+	saveMark(key: string, mark: Mark, was?: Mark, profile?: string): Promise<void>
+	/** With `was`, the mark as the reader saw it, one that another device wrote a note at since stays. */
+	removeMark(key: string, id: string, was?: Mark, profile?: string): Promise<void>
+	/** Adds a bookmark, or changes the one of that time; both go by `was` as with marks. */
+	saveBookmark(bookmark: Bookmark, was?: Bookmark, profile?: string): Promise<void>
+	removeBookmark(t: number, was?: Bookmark, profile?: string): Promise<void>
+	/** What the phone's AI wrote about the book, without what was cleared since. */
+	ai(key: string): Promise<AiBook | null>
+	/** Now, by the server's clock where this one is known to be wrong: what is made here is dated by it. */
+	time(): number
+	/** The place this browser itself last read at, however old. */
+	ownPlace(key: string): Place | undefined
+	/**
+	 * Remembers a place. Only for a page the reader turned to: opening a book, or following another
+	 * device, must not call it, as it would win over the page read last on that device.
+	 */
+	savePlace(key: string, place: { p: number, pt: string }): Promise<void>
+	/** Adds lines to this browser's own reading log, which the phone's statistics count too. */
+	saveEvents(events: ReadEvent[]): Promise<void>
+
+	/**
+	 * Tries on a file of its own whether the server refuses to write over a file that changed, and looks
+	 * at the clock; rejects with "unsafe" or "clock" when writing would not be safe, and with "noProfile"
+	 * in a folder no phone has synced to yet. `old`: a device that wrote last and still has a version of
+	 * the phone app without the fixes this needs.
+	 */
+	tryWriting(): Promise<{ old?: string }>
+	/** Allows this browser to write, after {@link tryWriting} and a safety copy, or ends it. What waits stays. */
+	setWriting(on: boolean): Promise<void>
+	/** Sends what waits now, or after the first whole comparison. Its failure is in the snapshot, not thrown. */
+	send(): Promise<void>
+	/**
+	 * Forgets the pair. With `use` writes the text that lost into the note first, as a new change; a third
+	 * text it had by now is then in a new pair. Rejects with "gone", and keeps the pair, when the mark is.
+	 */
+	settle(clash: Clash, use: boolean): Promise<void>
+	/** The safety copies of the profile, the newest first: taken before the first write and then weekly. */
+	copies(): Promise<{ at: number, size: number }[]>
+	/** One of them as a file to keep; without `at` what waits to be sent, in the same form, and the texts of notes that lost. Signed out too. */
+	copy(at?: number): Promise<File>
+	/** What this browser holds, in bytes. */
+	usage(): Promise<{ books: number, other: number, quota: number }>
+}
