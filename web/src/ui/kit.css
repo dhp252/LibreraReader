@@ -51,7 +51,7 @@ a { color: var(--acc); }
 .icon-btn { width: 44px; height: 44px; flex: none; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 12px; padding: 0; background: transparent; color: var(--ink); text-decoration: none; }
 .icon-btn:hover { background: var(--surf2); }
 .icon-btn[aria-pressed="true"], .icon-btn[aria-expanded="true"] { background: var(--tint); color: var(--acc); }
-.icon-btn[disabled] { opacity: .4; cursor: default; }
+.icon-btn[aria-disabled="true"] { opacity: .4; cursor: default; }
 
 .label { font: 500 11px/1.4 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 .pill { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px; border-radius: 999px; background: var(--surf2); color: var(--ink2); font-size: 12px; font-weight: 600; white-space: nowrap; }

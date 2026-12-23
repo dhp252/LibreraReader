@@ -65,7 +65,7 @@ export function Pen({ stage, session, steps, open, setOpen, onNote }: Props) {
 				{ink && ([0, 1, 2] as const).map(i => <Choice key={i} label={t(i)} chosen={s.penWidth === i} onChoose={() => setSettings({ penWidth: i })}><i className="pen-width" style={{ height: WIDTHS[i] }} /></Choice>)}
 			</div>
 			<div>
-				<IconButton icon={Undo2} label={t("undo")} disabled={!steps} onClick={session.undo} />
+				<IconButton icon={Undo2} label={t("undo")} aria-disabled={!steps} onClick={session.undo} />
 				<IconButton icon={Check} label={t("done")} className="pen-done" onClick={() => setOpen(false)} />
 			</div>
 		</div>}

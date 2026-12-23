@@ -35,12 +35,13 @@ export function Segments<T extends string>({ label, value, options, onChange }: 
 	</div>
 }
 
+/** At an end its button stays one that can have the focus, or the keys would go to the page behind. */
 export function Stepper({ label, value, show = String(value), min, max, step, onChange }: { label: string, value: number, show?: string, min: number, max: number, step: number, onChange: (v: number) => void }) {
 	const to = (by: number) => onChange(Math.min(max, Math.max(min, Math.round((value + by) * 100) / 100)))
 	return <div className="row"><span>{label}</span><span className="stepper" role="group" aria-label={label}>
-		<IconButton icon={Minus} label={t("less", { what: label })} disabled={value <= min} onClick={() => to(-step)} />
+		<IconButton icon={Minus} label={t("less", { what: label })} aria-disabled={value <= min} onClick={() => to(-step)} />
 		<output aria-live="polite">{show}</output>
-		<IconButton icon={Plus} label={t("more", { what: label })} disabled={value >= max} onClick={() => to(step)} />
+		<IconButton icon={Plus} label={t("more", { what: label })} aria-disabled={value >= max} onClick={() => to(step)} />
 	</span></div>
 }
 
