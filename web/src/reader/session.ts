@@ -480,9 +480,15 @@ export class Session {
 			if (now === next)
 				this.tools.toast(t("stays"), undefined, "undo")
 			else if (page == null || !this.#state.view?.shown.includes(page) || said(now) && !said(next))
-				this.#toasts.push(this.tools.toast(page == null || page < 0 ? t("undone") : t("undoneOn", { page: page + 1 }), { label: t("redo"), run: () => this.#step({ before: next, after: now }, page) }, "undo"))
+				this.#toasts.push(this.tools.toast(page == null || page < 0 ? t("undone") : t("undoneOn", { page: page + 1 }), { label: t("redo"), run: () => this.#redo({ before: now, after: next }, page) }, "undo"))
 			return
 		}
+	}
+	/** Does again what `undid` took back, and no more: another device may have been there since. */
+	#redo(undid: Step, page?: number) {
+		const before = this.#there((undid.after ?? undid.before)!).now, after = undone(undid, before)
+		if (before !== after)
+			this.#step({ before, after }, page)
 	}
 	/** One change, also when others followed it. Gives what was there and what is now, or nothing when that is the same. */
 	#takeBack(step: Step) {
@@ -498,9 +504,10 @@ export class Session {
 	/** A step that `goesOn` is one with the last, when that was about the same thing. */
 	#step(step: Step, page?: number, goesOn = false, saw?: string) {
 		const { before, after } = step, last = this.#steps.at(-1)
-		if (goesOn && last?.after && after && nameOf(last.after) === nameOf(after))
+		if (goesOn && last?.after && after && nameOf(last.after) === nameOf(after)) {
+			last.before &&= differing([last.before, before], last.after) // what another device did in between is not taken back with it
 			last.after = after
-		else
+		} else
 			this.#steps = [...this.#steps.slice(-99), step]
 		this.#set({ steps: this.#steps.length })
 		this.#put(after ?? before!, after, page, saw)

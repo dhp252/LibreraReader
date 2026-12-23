@@ -64,7 +64,7 @@ describe("changes in the open book", () => {
 					const there = was && marks.find(x => x.id === m.id), set = Object.entries(m).filter(([n, v]) => JSON.stringify(v) !== JSON.stringify(was?.[n as keyof Mark])) // only what is different is written
 					marks = [...marks.filter(x => x.id !== m.id), there ? { ...there, ...Object.fromEntries(set) } : m]
 				})), removeMark: (_: string, id: string, was?: Mark) => (seen.push(["erased", was?.note]), keep(() => marks = marks.filter(x => x.id !== id))),
-				saveBookmark: (b: Bookmark) => keep(() => bookmarks = [...bookmarks.filter(x => x.t !== b.t), b]), removeBookmark: (t: number) => keep(() => bookmarks = bookmarks.filter(x => x.t !== t)),
+				saveBookmark: (b: Bookmark, was?: Bookmark) => (seen.push([b.text, was?.text]), keep(() => bookmarks = [...bookmarks.filter(x => x.t !== b.t), b])), removeBookmark: (t: number, was?: Bookmark) => (seen.push(["erased", was?.text]), keep(() => bookmarks = bookmarks.filter(x => x.t !== t))),
 				savePlace: async () => {}, saveEvents: async (all: ReadEvent[]) => void events.push(...all),
 			},
 			toast: (text: string, action?: { run: () => void }) => (said.push({ text, run: action?.run }), () => {}),
@@ -74,7 +74,14 @@ describe("changes in the open book", () => {
 		await s.open()
 		void lay(19)
 		await wait()
-		return { s, lay, said, events, seen, wait, marks: () => marks, bookmarks: () => bookmarks, fill: (is = true) => full = is, notes: () => Object.fromEntries(s.get().marks.map(m => [m.mark.id, m.mark.note])) }
+		/** The phone changes a mark, or erases it. */
+		const phone = async (id: string, change?: Partial<Mark>) => {
+			marks = marks.flatMap(m => m.id !== id ? m : change ? { ...m, ...change } : [])
+			changes++
+			heard.forEach(f => f())
+			await wait()
+		}
+		return { s, lay, said, events, seen, wait, phone, marks: () => marks, bookmarks: () => bookmarks, fill: (is = true) => full = is, notes: () => Object.fromEntries(s.get().marks.map(m => [m.mark.id, m.mark.note])) }
 	}
 
 	it("puts back the mark the message is about, whatever was changed since, and only once", async () => {
@@ -167,6 +174,49 @@ describe("changes in the open book", () => {
 		await b.s.bookmark()
 		await b.wait()
 		expect([shown(), b.said.at(-1)!.text]).toEqual([[], "This browser could not keep the change. Free some space, then try again."])
+	})
+	it("says what the reader saw at a bookmark, also when another device has changed it since", async () => {
+		const b = await start(), save = (text: string, saw?: string) => (b.s.saveBookmark({ ...b.s.get().bookmarks[0].bookmark, text }, saw), b.wait())
+		await b.s.bookmark()
+		await b.wait()
+		await save("mine")
+		await save("mine too", "") // typed since before "mine" came from somewhere
+		await b.s.bookmark()
+		await b.wait()
+		expect(b.seen).toEqual([["words", undefined], ["mine", "words"], ["mine too", ""], ["erased", "mine too"]])
+	})
+	it("takes back what the reader changed and nothing that another device did, before or after", async () => {
+		const b = await start(), at = (id: string) => b.marks().filter(m => m.id === id).map(m => [m.col, m.note])[0], undo = () => (void b.s.undo(), b.wait())
+		b.s.change("a", { note: "one" })
+		await b.phone("a", { col: "#ff6666" })
+		b.s.change("a", { note: "one two" }, true)
+		await b.wait()
+		await undo()
+		expect([at("a"), b.s.get().steps]).toEqual([["#ff6666", undefined], 0])
+		// and again only that
+		b.s.go(20)
+		b.s.change("a", { col: "#ffffff" })
+		await b.wait()
+		await undo()
+		await b.phone("a", { note: "phone" })
+		b.said.at(-1)!.run!()
+		await b.wait()
+		expect([at("a"), b.said.at(-1)!.text]).toEqual([["#ffffff", "phone"], "Undone on p. 1"])
+		// a mark that was made comes back, one that the phone erased meanwhile does not
+		const { id } = b.s.add({ k: "ink", col: "#000000", ink: [{ pg: 0, w: .01, p: [0, 0, 1, 1] }] })
+		await b.wait()
+		await undo()
+		expect(at(id)).toBeUndefined()
+		b.said.at(-1)!.run!()
+		await b.wait()
+		expect(at(id)).toEqual(["#000000", undefined])
+		b.s.change("a", { col: "#000000" })
+		await b.wait()
+		await undo()
+		await b.phone("a")
+		b.said.at(-1)!.run!()
+		await b.wait()
+		expect([at("a"), b.s.get().marks.map(m => m.mark.id)]).toEqual([undefined, ["b", id]])
 	})
 	it("sets a bookmark at the words the reader sees while the book is laid out anew", async () => {
 		const b = await start()
