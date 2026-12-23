@@ -14,7 +14,7 @@ import { Choice, Empty, panelPath, SearchBox, Shell } from "./Shell"
 const t = strings({
 	library: "Library", search: "Search title, author or @tag", sort: "Sort by", read: "Last read", title: "Title", author: "Author", new: "Newest file",
 	list: "Show as a list", grid: "Show as covers", going: "Continue reading", go: "Continue", show: "Show",
-	all: "All", here: "On this device", reading: "Reading", favourites: "Favourites", epub: "EPUB", pdf: "PDF",
+	all: "All", here: "In this browser", reading: "Reading", favourites: "Favourites", epub: "EPUB", pdf: "PDF",
 	isHere: "Here", server: "Server", away: "Needs a connection", isNew: "New", finished: "Finished", phone: "Opens on the phone", getting: "Getting it", more: "More about {title}",
 	found: "{n} book|{n} books", none: "Nothing found", noneX: "No book fits. Try fewer words, or look in all books.", showAll: "Show all books",
 	first: "Getting the list of your books…", firstX: "The first time takes a moment. After that the list opens at once.",
