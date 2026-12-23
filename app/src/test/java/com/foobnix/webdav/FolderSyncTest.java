@@ -249,6 +249,25 @@ public class FolderSyncTest {
     }
 
     @Test
+    public void aServerFolderThatWasLostTakesNoAiResultsWithIt() throws IOException {
+        for (int i = 0; i < 12; i++) {
+            write("f" + i + ".json", "{" + i + "}", 10_000);
+        }
+        write("ai/assist/book.json", "{\"xray:c#0\":{\"t\":1},\"xray:c#1\":{\"t\":1}}", 10_000);
+        sync(FolderSync.Mode.MIRROR).withMerger(ProfileMerge.MERGER).sync();
+        // one result more, not sent yet, when the folder on the server is moved or emptied
+        write("ai/assist/book.json", "{\"xray:c#0\":{\"t\":1},\"xray:c#1\":{\"t\":1},\"xray:c#2\":{\"t\":2}}", 20_000);
+        remote.files.clear();
+
+        sync(FolderSync.Mode.MIRROR).withMerger(ProfileMerge.MERGER).sync();
+
+        for (String there : new String[]{read("ai/assist/book.json"), remote.get("Yggdrasil/ai/assist/book.json")}) {
+            assertTrue(there, there.contains("c#0") && there.contains("c#1") && there.contains("c#2"));
+        }
+        assertEquals("{4}", remote.get("Yggdrasil/f4.json"));
+    }
+
+    @Test
     public void newServerFileIsDownloadedOnlyInMirrorMode() throws IOException {
         remote.put("Yggdrasil/new.json", "{n}");
 
