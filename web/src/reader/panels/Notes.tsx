@@ -204,9 +204,11 @@ export function Field({ note, onKeep, className }: { note: string, onKeep: Keep,
 		box.current!.setSelectionRange(value.length, value.length)
 		box.current!.scrollIntoView({ block: "nearest" }) // all of it, not only the line written in
 		document.addEventListener("visibilitychange", hidden)
-		addEventListener("pagehide", away)
+		addEventListener("beforeunload", away) // what is written only in pagehide is lost now and then, as the page goes with it
+		addEventListener("pagehide", away) // the one that phones and tablets have
 		return () => {
 			document.removeEventListener("visibilitychange", hidden)
+			removeEventListener("beforeunload", away)
 			removeEventListener("pagehide", away)
 			leave()
 		}
