@@ -19,7 +19,7 @@ const t = strings({
 	writes: "You decide what is written", writesX: "Marks, notes, bookmarks, places and reading time go to your profile folder once you allow it in Settings. Your books are never changed.",
 	waits: "{n} change made here is not on the server yet. It waits for you to sign in again as {user}. Signing in to another account deletes it.|{n} changes made here are not on the server yet. They wait for you to sign in again as {user}. Signing in to another account deletes them.",
 	unsent: "{n} change made here is not on the server yet. Signing in to another account deletes it.|{n} changes made here are not on the server yet. Signing in to another account deletes them.",
-	asks: "Sign in to another account?", asksX: "{n} change that waits for {user} is deleted then.|{n} changes that wait for {user} are deleted then.", asksAll: "All that is kept here is deleted, the books and the safety copies too.", asksTwo: "The earlier texts of notes changed in two places go too.", file: "Save to a file", anyway: "Delete and sign in",
+	asks: "Sign in to another account?", asksAll: "Everything this browser keeps for {user} is deleted then, with any books and safety copies.", asksX: "{n} change is not on the server yet and would be lost.|{n} changes are not on the server yet and would be lost.", asksTwo: "The earlier texts of notes changed in two places are only here and would be lost.", file: "Save to a file", anyway: "Delete and sign in",
 	url: "Folder address", user: "User name", password: "App password", see: "Show the password", hint: "Make a separate one for this browser in Koofr, under Preferences, Password. You can revoke it without touching the others.",
 	keep: "Keep me signed in on this browser", keepX: "When you close this page, the password, the books and everything else of yours are deleted from this browser. Only marks, notes and bookmarks that were not sent yet stay here until you sign in again.", connect: "Connect", connecting: "Connecting…", test: "Test only", testing: "Testing…", cancel: "Cancel",
 	works: "This works.", books: "{n} book|{n} books", profiles: "{n} profile|{n} profiles",
@@ -35,7 +35,7 @@ const t = strings({
 	writes: "Bạn quyết định những gì được ghi", writesX: "Đánh dấu, ghi chú, dấu trang, vị trí đọc và thời gian đọc chỉ được ghi vào thư mục hồ sơ khi bạn cho phép trong Cài đặt. Sách của bạn không bao giờ bị thay đổi.",
 	waits: "{n} thay đổi ở đây chưa có trên máy chủ. Chúng chờ bạn đăng nhập lại bằng tên {user}. Đăng nhập tài khoản khác sẽ xóa chúng.",
 	unsent: "{n} thay đổi ở đây chưa có trên máy chủ. Đăng nhập tài khoản khác sẽ xóa chúng.",
-	asks: "Đăng nhập tài khoản khác?", asksX: "Khi đó, {n} thay đổi đang chờ {user} sẽ bị xóa.", asksAll: "Mọi thứ đang giữ ở đây sẽ bị xóa, kể cả sách và các bản sao an toàn.", asksTwo: "Bản viết trước của các ghi chú được sửa ở hai nơi cũng mất theo.", file: "Lưu vào tệp", anyway: "Xóa và đăng nhập",
+	asks: "Đăng nhập tài khoản khác?", asksAll: "Khi đó, mọi thứ trình duyệt này đang giữ cho {user} sẽ bị xóa, kể cả sách và các bản sao an toàn (nếu có).", asksX: "{n} thay đổi chưa có trên máy chủ sẽ mất.", asksTwo: "Bản viết trước của các ghi chú được sửa ở hai nơi chỉ có ở đây nên sẽ mất.", file: "Lưu vào tệp", anyway: "Xóa và đăng nhập",
 	url: "Địa chỉ thư mục", user: "Tên đăng nhập", password: "Mật khẩu ứng dụng", see: "Hiện mật khẩu", hint: "Hãy tạo mật khẩu riêng cho trình duyệt này trong Koofr, mục Preferences, Password. Khi cần, bạn có thể thu hồi riêng mật khẩu đó.",
 	keep: "Giữ đăng nhập trên trình duyệt này", keepX: "Khi bạn đóng trang này, mật khẩu, sách và mọi thứ khác của bạn sẽ bị xóa khỏi trình duyệt. Chỉ còn đánh dấu, ghi chú và dấu trang chưa gửi nằm lại ở đây cho đến khi bạn đăng nhập lại.", connect: "Kết nối", connecting: "Đang kết nối…", test: "Thử kết nối", testing: "Đang thử…", cancel: "Hủy",
 	works: "Kết nối được.", books: "{n} cuốn sách", profiles: "{n} hồ sơ",
@@ -49,8 +49,8 @@ const t = strings({
 const isSame = (a: { url: string, user: string }, b: typeof a) => address(a.url).path === address(b.url).path && a.user.toLowerCase() === b.user.toLowerCase()
 const isKoofr = (url: string) => /^https?:\/\/([\w-]+\.)*koofr\.(net|eu)(\/|$)/i.test(url)
 
-/** asks: this sign-in would delete what is kept for somebody else, `copies`: safety copies among it. */
-interface State { busy?: "test" | "connect", asks?: { copies: boolean }, problem?: Problem, at?: number, url: string, found?: { books: number, profiles: number } }
+/** asks: this sign-in would delete what is kept for somebody else. */
+interface State { busy?: "test" | "connect", asks?: boolean, problem?: Problem, at?: number, url: string, found?: { books: number, profiles: number } }
 
 export function Connect() {
 	const { account, state, problem: before, waiting, clashes } = useData(), n = changes(waiting), heading = useScreen(t("page")), form = useRef<HTMLFormElement>(null)
@@ -66,11 +66,8 @@ export function Connect() {
 		try {
 			if (busy === "test")
 				return setNow({ url: login.url, found: await data.test(login) })
-			if (account && !sure && !isSame(login, account)) {
-				const copies = (await data.copies()).length > 0
-				if (n || copies || clashes.length)
-					return setNow({ url: login.url, asks: { copies } })
-			}
+			if (account && !sure && !isSame(login, account) && (n || clashes.length || (await data.copies()).length))
+				return setNow({ url: login.url, asks: true })
 			await data.connect(login, f.has("keep"))
 			setTrial({})
 			go("/", { replace: true })
@@ -102,7 +99,7 @@ export function Connect() {
 				<label className="keep"><input type="checkbox" name="keep" defaultChecked aria-describedby="keep-hint" onChange={e => setKeep(e.target.checked)} />{t("keep")}</label>
 				<small id="keep-hint" role="status">{!keep && t("keepX")}</small>
 			</div>
-			{now.asks && <Ask title={t("asks")} text={[n > 0 && t("asksX", { n, user: account!.user }), clashes.length > 0 && t("asksTwo"), now.asks.copies && t("asksAll")].filter(Boolean).join(" ")} safe={t("cancel")} onCancel={() => setNow({ url: now.url })}>
+			{now.asks && <Ask title={t("asks")} text={[t("asksAll", { user: account!.user }), n > 0 && t("asksX", { n }), clashes.length > 0 && t("asksTwo")].filter(Boolean).join(" ")} safe={t("cancel")} onCancel={() => setNow({ url: now.url })}>
 				{n + clashes.length > 0 && <Button icon={Download} onClick={() => void data.copy().then(download, tell)}>{t("file")}</Button>}
 				<Button onClick={() => void run("connect", true)}>{t("anyway")}</Button>
 			</Ask>}
