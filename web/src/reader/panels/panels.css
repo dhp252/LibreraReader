@@ -68,7 +68,7 @@ button.toc-entry:hover { background: var(--surf2); }
 .places h3 { position: sticky; top: 104px; margin: 0 -20px; padding: 8px 20px; background: var(--surf); }
 .places .entry { scroll-margin-top: 140px; }
 .items .entry, .item { scroll-margin-top: 110px; }
-@media (max-width: 760px) { .panel:has(.find) { height: 78dvh; } }
+@media (max-width: 760px) { .panel:has(.find, .chips) { height: 78dvh; } } /* else what is above a list moves with its length */
 
 /* the filter of the notes: the kit's choice, as separate buttons that go on in a new line */
 @media (max-height: 500px) { /* a phone held sideways has no room to spare */
