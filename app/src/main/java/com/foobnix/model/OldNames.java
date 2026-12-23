@@ -1,5 +1,7 @@
 package com.foobnix.model;
 
+import java.util.Collection;
+
 /**
  * What folders and files made before the app was called Yggdrasil still carry. Only read, so that
  * nothing made then is lost: everything new is written with the new name.
@@ -20,6 +22,18 @@ public final class OldNames {
     public static final String GENRE = "librera:user_metadata:#genre";
 
     private OldNames() {
+    }
+
+    /**
+     * The name of a profile as the reader sees it. The first profile of an older install keeps its
+     * folder, on this device and on the server, and is called after the app; one that really has
+     * the app's name beside it (a new device starts in one) is then the second.
+     */
+    public static String profile(String name, Collection<String> all) {
+        if (FOLDER.equals(name)) {
+            return StoragePaths.NEW_NAME;
+        }
+        return StoragePaths.NEW_NAME.equals(name) && all.contains(FOLDER) ? name + " 2" : name;
     }
 
     /** The name today of a book style saved in the settings: the two built-in ones were renamed. */

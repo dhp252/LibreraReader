@@ -75,6 +75,7 @@ import com.foobnix.ext.CacheZipUtils;
 import com.foobnix.model.AppProfile;
 import com.foobnix.model.AppSP;
 import com.foobnix.model.AppState;
+import com.foobnix.model.OldNames;
 import com.foobnix.pdf.info.AppsConfig;
 import com.foobnix.pdf.info.BookmarksData;
 import com.foobnix.pdf.info.Clouds;
@@ -207,7 +208,7 @@ public class PrefFragment2 extends UIFragment {
         }
 
         if (profileLetter != null && getActivity() != null) {
-            final String p = AppProfile.getCurrent();
+            final String p = AppProfile.shownName(AppProfile.getCurrent());
             profileLetter.setText(TxtUtils.getFirstLetter(p));
             profileLetter.setBackgroundDrawable(AppProfile.getProfileColorDrawable(getActivity(), TintUtil.color));
             profileLetter.setContentDescription(p + " " + getString(R.string.profile));
@@ -2632,12 +2633,12 @@ public class PrefFragment2 extends UIFragment {
 
         profileLetter = inflate.findViewById(R.id.profileLetter);
 
-        final String p = AppProfile.getCurrent();
+        final String p = AppProfile.shownName(AppProfile.getCurrent());
 
         profileLetter.setText(TxtUtils.getFirstLetter(p));
         profileLetter.setBackgroundDrawable(AppProfile.getProfileColorDrawable(
 
-                getActivity(), p));
+                getActivity(), AppProfile.getCurrent()));
 
         onProfile.setText(p);
 
@@ -2666,10 +2667,11 @@ public class PrefFragment2 extends UIFragment {
             List<String> all = AppProfile.getAllProfiles();
             for (String profile : all) {
 
+                final String shown = OldNames.profile(profile, all);
                 popup.getMenu()
-                     .setDrawable(TxtUtils.getFirstLetter(profile),
+                     .setDrawable(TxtUtils.getFirstLetter(shown),
                              AppProfile.getProfileColorDrawable(getActivity(), profile))
-                     .add(profile)
+                     .add(shown)
                      .setOnMenuItemClickListener(menu -> {
                          {
                              if (!profile.equals(AppProfile.getCurrent())) {

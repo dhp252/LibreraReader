@@ -261,8 +261,13 @@ public class AppProfile {
 
     }
 
+    /** A profile's name for the screen ({@link OldNames#profile}); everything else uses its folder's name. */
+    public static String shownName(String name) {
+        return OldNames.profile(name, getAllProfiles());
+    }
+
     public static List<String> getAllProfiles() {
-        final File[] files = SYNC_FOLDER_ROOT.listFiles();
+        final File[] files = SYNC_FOLDER_ROOT == null ? null : SYNC_FOLDER_ROOT.listFiles();
         if (files == null) {
             return Collections.emptyList();
         }
@@ -348,12 +353,13 @@ public class AppProfile {
                 new BaseItemLayoutAdapter<String>(a, R.layout.tag_item_text, profiles) {
                     @Override public void populateView(View layout, final int position, final String tagName) {
                         TextView text = layout.findViewById(R.id.text1);
-                        text.setText(tagName);
+                        final String shown = OldNames.profile(tagName, profiles);
+                        text.setText(shown);
 
                         // The profile's letter on its theme colour, as the profile menu has it.
                         TextView letter = layout.findViewById(R.id.profileLetter);
                         letter.setVisibility(View.VISIBLE);
-                        letter.setText(TxtUtils.getFirstLetter(tagName));
+                        letter.setText(TxtUtils.getFirstLetter(shown));
                         letter.setBackgroundDrawable(getProfileColorDrawable(a, tagName));
 
                         ImageView delete = (ImageView) layout.findViewById(R.id.delete1);
@@ -374,7 +380,7 @@ public class AppProfile {
                                 final String everywhere = com.foobnix.webdav.WebDav.isEnabled(a)
                                         ? "\n\n" + a.getString(R.string.profile_delete_everywhere) : "";
                                 AlertDialogs.showOkDialog(a,
-                                        a.getString(R.string.do_you_want_to_delete_) + " " + tagName + everywhere, new Runnable() {
+                                        a.getString(R.string.do_you_want_to_delete_) + " " + shown + everywhere, new Runnable() {
 
                                             @Override public void run() {
 
@@ -509,7 +515,12 @@ public class AppProfile {
                           return;
                       }
 
-                      if (getAllProfiles().contains(text)) {
+                      final List<String> all = getAllProfiles();
+                      boolean taken = all.contains(text);
+                      for (String name : all) {
+                          taken |= OldNames.profile(name, all).equals(text);
+                      }
+                      if (taken) {
                           Toast.makeText(a, R.string.incorrect_value, Toast.LENGTH_SHORT)
                                .show();
                           return;
