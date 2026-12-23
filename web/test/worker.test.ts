@@ -83,6 +83,14 @@ test("answers this app's own code only", async () => {
 	expect(await status({ origin: SITE })).toBe(200)
 })
 
+test("every answer says it is the relay's, and the way out of a login in front leads to the app", async () => {
+	server.mockResolvedValue(new Response("no", { status: 401 }))
+	for (const [path, more] of [[ROOT], [ROOT + "a", { method: "DELETE" }], ["/dav/x"], [ROOT + "a", { headers: {} }]] as const)
+		expect((await ask(path, more)).headers.get("x-relay")).toBe("1")
+	const out = await ask("/dav/door", { headers: { "sec-fetch-site": "cross-site", "sec-fetch-dest": "document" } })
+	expect([out.status, out.headers.get("location")]).toEqual([303, "/"])
+})
+
 test("does not follow the server elsewhere, and says so when it is gone", async () => {
 	server.mockResolvedValue(new Response(null, { status: 302, headers: { location: "https://evil.example/" } }))
 	const answer = await ask(ROOT + "a")

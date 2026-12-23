@@ -75,7 +75,8 @@ test("answers with the kept page and files, and leaves the data alone", async ()
 	expect(b.asked).toEqual([])
 	for (const path of ["/dav/Koofr/Yggdrasil/a", "/robots.txt", "https://other.example/icon.svg"])
 		expect(await app.get(path)).toBeUndefined()
-	expect(await app.get("/dav/x", { mode: "navigate" })).toBeUndefined()
+	for (const path of ["/dav/x", "/cdn-cgi/access/authorized"]) // the ways to a login in front and back
+		expect(await app.get(path, { mode: "navigate" })).toBeUndefined()
 	expect(await app.get("/icon.svg", { method: "POST" })).toBeUndefined()
 })
 

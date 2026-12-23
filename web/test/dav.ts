@@ -5,8 +5,8 @@ import type { AddressInfo } from "node:net"
 
 const ROOT = "/dav/Koofr/Yggdrasil/"
 export interface File { body: Uint8Array, tag?: string, modified: number }
-/** A status, "drop": the line breaks, "cut": it breaks half way, "silent": no answer, "short": less than there is, "lost": it does what it was asked and the line breaks before it says so, "page": something in between answers with a page of its own. */
-export type Fault = number | "drop" | "cut" | "silent" | "short" | "lost" | "page" | undefined
+/** A status, "drop": the line breaks, "cut": it breaks half way, "silent": no answer, "short": less than there is, "lost": it does what it was asked and the line breaks before it says so, "page": something in between answers with a page of its own, "door": the login in front lets nobody by, "moved": it sends to its page. */
+export type Fault = number | "drop" | "cut" | "silent" | "short" | "lost" | "page" | "door" | "moved" | undefined
 
 const xml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;")
 const href = (path: string) => path.split("/").map(encodeURIComponent).join("/")
@@ -59,6 +59,7 @@ export async function serve(tree: Record<string, string | Uint8Array | object> =
 			line.status = status
 			if (fault === "lost")
 				return void ask.socket.destroy()
+			answer.setHeader("x-relay", "1")
 			answer.setHeader("date", new Date(Date.now() + server.ahead).toUTCString())
 			const bytes = Buffer.from(body as string)
 			if (fault === "cut") {
@@ -71,6 +72,10 @@ export async function serve(tree: Record<string, string | Uint8Array | object> =
 			return void ask.socket.destroy()
 		if (fault === "silent")
 			return
+		if (fault === "door")
+			return void answer.writeHead(ask.headers["x-requested-with"] ? 401 : 302, { location: "https://login.example/" }).end()
+		if (fault === "moved")
+			return void answer.writeHead(302, { location: "https://login.example/" }).end()
 		if (ask.headers.authorization !== "Basic " + Buffer.from(server.user + ":" + server.password).toString("base64"))
 			return send(401)
 		if (typeof fault === "number")

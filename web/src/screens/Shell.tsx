@@ -5,6 +5,7 @@ import { clock, strings, when } from "../i18n"
 import { Link, route, useRoute } from "../router"
 import { DataError, type Problem, type Snapshot } from "../state/contract"
 import { data, useData } from "../state/data"
+import { DOOR } from "../sync/may"
 import { Button, IconButton, toast } from "../ui/kit"
 import { changes } from "./lists"
 import "./screens.css"
@@ -18,6 +19,7 @@ const t = strings({
 	offline: "This is the last listing, from {at}. The one book kept here opens as usual; the others need the server.|This is the last listing, from {at}. The {n} books kept here open as usual; the others need the server.",
 	offlineX: "What you changed stays here and is sent when the connection is back.",
 	offlineNone: "This is the last listing, from {at}. No book is kept in this browser yet, so they open again when the connection is back.",
+	doorT: "This web app is locked.", doorX: "Unlock it, then it goes on. Your books and what you changed stay in this browser.", unlock: "Unlock",
 	loginT: "Your server refused the login.", loginX: "Your books and changes stay in this browser. Nothing more is sent until you sign in again, so the account does not get locked.",
 	lockedT: "The server has closed the account for now.", lockedX: "This happens after too many wrong passwords. Wait an hour, then try again.",
 	addressT: "The folder was not found.", addressX: "Check the address. It is the folder that holds Books, the same one your phone syncs to.",
@@ -42,6 +44,7 @@ const t = strings({
 	offline: "Đây là danh sách từ {at}. {n} cuốn đã tải về vẫn mở được như thường; các cuốn khác cần có mạng.",
 	offlineX: "Những gì bạn thay đổi vẫn nằm ở đây và sẽ được gửi khi có mạng trở lại.",
 	offlineNone: "Đây là danh sách từ {at}. Chưa có cuốn nào được tải về, nên phải chờ có mạng mới mở được.",
+	doorT: "Ứng dụng web này đang khóa.", doorX: "Hãy mở khóa rồi dùng tiếp. Sách và những gì bạn thay đổi vẫn nằm trong trình duyệt này.", unlock: "Mở khóa",
 	loginT: "Máy chủ từ chối đăng nhập.", loginX: "Sách và những thay đổi của bạn vẫn còn trong trình duyệt này. Ứng dụng không gửi gì thêm cho đến khi bạn đăng nhập lại, để tài khoản không bị khóa.",
 	lockedT: "Máy chủ đang tạm khóa tài khoản.", lockedX: "Thường là do nhập sai mật khẩu nhiều lần. Hãy chờ khoảng một giờ rồi thử lại.",
 	addressT: "Không tìm thấy thư mục.", addressX: "Hãy kiểm tra địa chỉ. Đó là thư mục chứa Books, cũng là thư mục điện thoại đang đồng bộ.",
@@ -170,6 +173,9 @@ function Trouble() {
 	return problem && <Banner problem={problem} words={problemWords(problem)} busy={syncing} onRetry={() => void data.sync()} />
 }
 
+/** Leaves the app for the login in front of it, which leads back here. */
+export const Unlock = () => <a className="btn" href={DOOR}>{t("unlock")}</a>
+
 /** What went wrong, and the way out of it. */
 export function Banner({ problem: { kind }, words: [what, todo], busy, onRetry }: { problem: Problem, words: [string, string], busy: boolean, onRetry: () => void }) {
 	const { screen } = useRoute()
@@ -178,6 +184,7 @@ export function Banner({ problem: { kind }, words: [what, todo], busy, onRetry }
 		<div><b>{what}</b> {todo}</div>
 		{kind === "login" || kind === "address" || kind === "host" ? <Link className="btn" to="/connect">{t(kind === "login" ? "login" : "address")}</Link>
 			: kind === "space" ? screen !== "settings" && <Link className="btn" to="/settings">{t("space")}</Link>
+			: kind === "door" ? <Unlock />
 			: kind === "old" ? <Button onClick={() => location.reload()}>{t("load")}</Button>
 			: <Button onClick={onRetry}>{t(busy ? "syncing" : "again")}</Button>}
 	</div>

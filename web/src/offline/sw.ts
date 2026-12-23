@@ -1,5 +1,6 @@
 // The service worker: keeps every file of the app, so it starts and reads without a connection.
-// It never touches /dav/ (books and data are kept by src/sync) or anything but GET on its own address.
+// It never touches /dav/ (books and data are kept by src/sync), /cdn-cgi/ (where a login of Cloudflare in
+// front of the app comes back to) or anything but GET on its own address.
 // scripts/offline.ts turns it into dist/sw.js, with VERSION and FILES in front.
 declare const VERSION: string
 /** Every file by its address, with the checksum the browser compares it to. */
@@ -42,7 +43,7 @@ worker.addEventListener("activate", e => e.waitUntil(takeOver()))
 worker.addEventListener("message", e => void (e.data === "take over" && worker.skipWaiting()))
 worker.addEventListener("fetch", e => {
 	const { method, mode, url } = e.request, { origin, pathname } = new URL(url)
-	if (method !== "GET" || origin !== location.origin || pathname.startsWith("/dav/"))
+	if (method !== "GET" || origin !== location.origin || /^\/(dav|cdn-cgi)\//.test(pathname))
 		return
 	// every address of the app is the same page
 	const file = mode === "navigate" ? "/" : pathname

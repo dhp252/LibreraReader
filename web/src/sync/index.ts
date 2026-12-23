@@ -386,7 +386,7 @@ class Mirror implements AppData {
 				this.#set({ problem: undefined })
 			})
 			const { kind, status = 0 } = this.#now.writing.problem ?? {}
-			if (kind === "offline" || kind === "server" && status >= 500) // it is there again
+			if (kind === "offline" || kind === "door" || kind === "server" && status >= 500) // it is there again
 				void this.#writer.send(true)
 		} catch (e) {
 			if (signal.aborted)

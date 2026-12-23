@@ -4,7 +4,7 @@ import { percent, size, strings } from "../i18n"
 import { Link } from "../router"
 import { useData } from "../state/data"
 import type { Book } from "../types"
-import { problemWords } from "../screens/Shell"
+import { problemWords, Unlock } from "../screens/Shell"
 import { Bar, Button, Cover } from "../ui/kit"
 import type { Fault } from "./session"
 
@@ -80,7 +80,7 @@ export function Failed({ book, fault, onRetry }: { book: Book, fault?: Fault, on
 		{why && <p>{why}</p>}
 		{fault?.kind === "other" && fault.detail && <p className="notice-detail">{fault.detail}</p>}
 		<div className="notice-acts">
-			{fault?.kind === "login" ? <Link to="/connect" className="btn btn-solid">{t("signIn")}</Link> : book.readable && <Button kind="solid" onClick={onRetry}>{t("again")}</Button>}
+			{fault?.kind === "door" ? <Unlock /> : fault?.kind === "login" ? <Link to="/connect" className="btn btn-solid">{t("signIn")}</Link> : book.readable && <Button kind="solid" onClick={onRetry}>{t("again")}</Button>}
 			<Link to="/" className="btn">{t("library")}</Link>
 		</div>
 	</div>

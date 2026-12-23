@@ -1,6 +1,11 @@
 // What may be written to the folder: the one list, for the app and for the relay in front of the server.
 // Nothing is ever deleted, moved or renamed, and no other profile file, book or setting is touched.
 
+/** Where the browser goes to log in when a login stands in front of /dav/: the relay sends it back to the app. */
+export const DOOR = "/dav/door"
+/** The relay puts it on every answer: one without it comes from what stands in front. */
+export const RELAY = "x-relay"
+
 /** Below the folder's root. Places, bookmarks, marks, this browser's own reading log, and a file to try the server with. */
 const FILE = /^(profile\.[^/]+\/(app-(Progress|Bookmarks)\.json|marks\/[^/]+\.json|stats\/[\da-f]{8}\/\d{4}-\d\d\.jsonl)|\.web-check)$/
 /** The word for the other devices that something changed. It alone is written over without a look at what is there. */

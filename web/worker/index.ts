@@ -3,7 +3,7 @@
 // in src/sync/may.ts, and those only when they are still as the app last saw them.
 // The files of the app do not come this way: Cloudflare sends them itself, with public/_headers.
 
-import { mayMake, mayWrite } from "../src/sync/may"
+import { DOOR, mayMake, mayWrite, RELAY } from "../src/sync/may"
 
 interface Env {
 	/** The files in dist/. */
@@ -20,6 +20,7 @@ const SEND = ["authorization", "content-type", "depth", "if-match", "if-none-mat
 const BACK = ["date", "content-type", "content-encoding", "content-length", "etag", "last-modified", "retry-after"]
 // what is in the folder was written by others: opened as a page, it must not run on the app's address
 const ALWAYS = {
+	[RELAY]: "1",
 	"cache-control": "no-store",
 	"content-security-policy": "default-src 'none'; frame-ancestors 'none'; sandbox",
 	"cross-origin-resource-policy": "same-origin",
@@ -63,6 +64,8 @@ export default {
 		// an older version: with the page in its place, the browser would keep that under its name.
 		if (!pathname.startsWith("/dav/"))
 			return pathname.startsWith("/assets/") ? refuse(404) : ASSETS.fetch(new URL("/", origin))
+		if (pathname === DOOR) // who gets here is past the login in front, or there is none
+			return refuse(303, { location: "/" })
 		if (!METHODS.includes(request.method))
 			return refuse(405, { allow: METHODS.join(", ") })
 		if (!own(request.headers, origin))

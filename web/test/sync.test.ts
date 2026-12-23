@@ -159,6 +159,19 @@ test("after one 401 nothing is sent, by any tab, until the next sign-in", async 
 	expect(await text(await later.open("Emma.epub"))).toBe("emma")
 })
 
+test("a login in front of the relay is not a refused password: nothing is lost, and it goes on after it", async () => {
+	await signedIn()
+	for (const fault of ["door", "moved"] as const) {
+		server.fault = () => fault
+		await data.sync()
+		expect([data.get().problem?.kind, data.get().state, data.get().books.length]).toEqual(["door", "ready", 2])
+		expect(await failure(data.test(login()))).toBe("door")
+		server.fault = () => undefined
+		await data.sync()
+		expect(data.get().problem).toBeUndefined()
+	}
+})
+
 test("a wrong password is sent once, however much is waiting", async () => {
 	await signedIn({ ...library, ...Object.fromEntries([1, 2, 3, 4, 5, 6].flatMap(n => [[`Books/${n}.epub`, "x"], [`Books/.covers/${n}.epub.jpg`, "x"]])) })
 	server.password = "changed"

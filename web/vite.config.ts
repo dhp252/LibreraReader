@@ -2,6 +2,7 @@ import { execSync } from "node:child_process"
 import react from "@vitejs/plugin-react"
 import { defineConfig } from "vitest/config"
 import { offline } from "./scripts/offline.ts"
+import { RELAY } from "./src/sync/may.ts"
 
 // In development /dav goes to a WebDAV server on this computer (DAV=http://...), as the relay does
 // it in production (worker/). The password question of the browser itself is kept away the same way.
@@ -9,11 +10,16 @@ const dav = {
 	"/dav": {
 		target: process.env.DAV ?? "http://127.0.0.1:8801", changeOrigin: true,
 		configure: (proxy: { on(e: "proxyRes", f: (res: { headers: Record<string, unknown> }) => void): void }) =>
-			proxy.on("proxyRes", res => { delete res.headers["www-authenticate"] }),
+			proxy.on("proxyRes", res => {
+				delete res.headers["www-authenticate"]
+				res.headers[RELAY] = "1"
+			}),
 	},
 }
 /** What the link to the source leads to. */
 function commit() {
+	if (process.env.WORKERS_CI_COMMIT_SHA) // built by Cloudflare
+		return process.env.WORKERS_CI_COMMIT_SHA
 	try {
 		return execSync("git rev-parse HEAD", { stdio: ["ignore", "pipe", "ignore"], encoding: "utf8" }).trim()
 	} catch {

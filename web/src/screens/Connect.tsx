@@ -8,7 +8,7 @@ import { address, PROPOSED } from "../sync/dav"
 import { Button, IconButton } from "../ui/kit"
 import { changes } from "./lists"
 import { setTrial } from "./Settings"
-import { Ask, download, problemOf, problemWords, Source, tell, useScreen } from "./Shell"
+import { Ask, download, problemOf, problemWords, Source, tell, Unlock, useScreen } from "./Shell"
 import "./screens.css"
 
 const t = strings({
@@ -89,7 +89,7 @@ export function Connect() {
 			void run("connect")
 		}}>
 			<h2>{t("h2")}</h2>
-			{what && <div className="banner" role="alert"><CircleAlert size={20} aria-hidden /><div><b>{what}</b> {todo}</div></div>}
+			{what && <div className="banner" role="alert"><CircleAlert size={20} aria-hidden /><div><b>{what}</b> {todo}</div>{now.problem?.kind === "door" && <Unlock />}</div>}
 			{n > 0 && <p className="banner banner-info">{t(state === "ready" && before?.kind !== "login" ? "unsent" : "waits", { n, user: account!.user })}</p>}
 			<Field name="url" label={t("url")} defaultValue={now.url} inputMode="url" autoComplete="url" />
 			<Field name="username" label={t("user")} defaultValue={account?.user} autoComplete="username" />

@@ -1,7 +1,7 @@
 // The WebDAV folder. The page reaches it through its own origin, where a relay passes /dav/... on to one
 // fixed host. Only the few files in may.ts are ever written, and only if they are still as last seen.
 import { DataError, type Login, type ProblemKind } from "../state/contract"
-import { mayMake, mayWrite } from "./may"
+import { mayMake, mayWrite, RELAY } from "./may"
 
 /** The folder proposed at the first sign-in. The relay speaks to its host only. */
 export const PROPOSED: string = import.meta.env.VITE_DAV_URL ?? "https://app.koofr.net/dav/Koofr/Yggdrasil/"
@@ -199,10 +199,14 @@ export class Dav {
 				throw new DataError({ kind: "login", status: 401 })
 			alive()
 			const answer = await fetch(location.origin + this.#root + encode(path.split("/")) + (folder && path ? "/" : ""), {
-				method, credentials: "omit", cache: "no-store", redirect: "error", signal: AbortSignal.any([quiet.signal, ...signal ? [signal] : []]),
-				headers: { Authorization: this.#login, ...method === "PUT" && { "Content-Type": "application/octet-stream" }, ...headers }, body,
+				// cookies only for a login in front, which the relay does not pass on; asked this way it says 401 and shows no page
+				method, credentials: "same-origin", cache: "no-store", redirect: "manual", signal: AbortSignal.any([quiet.signal, ...signal ? [signal] : []]),
+				headers: { Authorization: this.#login, "X-Requested-With": "XMLHttpRequest", ...method === "PUT" && { "Content-Type": "application/octet-stream" }, ...headers }, body,
 			})
-			const { status } = answer, date = Date.parse(answer.headers.get("date") ?? "")
+			const { status } = answer, moved = answer.type === "opaqueredirect" || status >= 300 && status < 400
+			if (moved || [401, 403].includes(status) && !answer.headers.has(RELAY))
+				throw new DataError({ kind: "door" })
+			const date = Date.parse(answer.headers.get("date") ?? "")
 			if (date)
 				this.off = Math.abs(date - Date.now()) > CLOSE ? date - Date.now() : 0
 			if (status === 401) {

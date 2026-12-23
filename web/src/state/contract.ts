@@ -85,7 +85,8 @@ export interface Clash {
  * this app is open in another tab. damaged: the file on the server (detail) is cut off; a phone mends it.
  * noProfile: no phone has synced to this folder yet. gone: the mark of a note with two texts was deleted.
  */
-export type ProblemKind = "offline" | "login" | "locked" | "address" | "host" | "notWebdav" | "server" | "space" | "unsafe" | "clock" | "old" | "damaged" | "full" | "noProfile" | "gone"
+/** "door": the login that the owner of the app put in front of the relay (Cloudflare Access) lets nobody by just now; the folder was not asked. */
+export type ProblemKind = "offline" | "door" | "login" | "locked" | "address" | "host" | "notWebdav" | "server" | "space" | "unsafe" | "clock" | "old" | "damaged" | "full" | "noProfile" | "gone"
 export interface Problem { kind: ProblemKind, status?: number, detail?: string }
 
 /** What every method here rejects with; an aborted download rejects with an AbortError instead. */
