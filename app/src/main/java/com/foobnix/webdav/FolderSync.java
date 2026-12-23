@@ -514,7 +514,9 @@ public class FolderSync {
      * A file synced before and now missing on one side is deleted on the other, except when most
      * of what was synced is missing on that side at once, or all of it: that is not the reader
      * deleting files, it is a fresh install, a moved or cleared Yggdrasil folder, a folder emptied on
-     * the server. Those files are then treated as never synced, so they are copied back instead.
+     * the server. Those files are then treated as never synced, so they are copied back instead;
+     * on a server that lost them, so are the ones changed here since, or a book's AI results
+     * would be taken for cleared there and only the newest kept ({@link #dropCleared}).
      */
     private void keepFromMassDeletion(Map<String, Record> state, Map<String, File> localFiles,
                                       Map<String, WebDavClient.Entry> remoteFiles, boolean remoteMissing, Result result) {
@@ -552,6 +554,7 @@ public class FolderSync {
             for (String path : goneThere) {
                 state.remove(path);
             }
+            state.keySet().removeIf(path -> accept(path) && localFiles.containsKey(path) && !remoteFiles.containsKey(path));
             result.keptHere += goneThere.size();
         }
     }

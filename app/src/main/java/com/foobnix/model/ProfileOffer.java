@@ -81,11 +81,12 @@ public final class ProfileOffer {
             return;
         }
         showing = true;
+        final String shown = AppProfile.shownName(current);
         final AlertDialog d = new AlertDialog.Builder(a)
                 .setTitle(R.string.profile_offer_title)
-                .setMessage(a.getString(R.string.profile_offer_message, fuller, current))
+                .setMessage(a.getString(R.string.profile_offer_message, AppProfile.shownName(fuller), shown))
                 .setPositiveButton(R.string.profile_offer_switch, (dialog, w) -> switchTo(a, fuller))
-                .setNegativeButton(a.getString(R.string.profile_offer_keep, current), (dialog, w) -> {
+                .setNegativeButton(a.getString(R.string.profile_offer_keep, shown), (dialog, w) -> {
                     AppSP.get().profileOfferDeclined = fuller;
                     AppSP.get().save();
                 })
@@ -96,7 +97,7 @@ public final class ProfileOffer {
             // sentence case would write the profile's name in lower case: Keep "demo"
             final android.widget.Button keep = d.getButton(AlertDialog.BUTTON_NEGATIVE);
             if (keep != null) {
-                keep.setText(a.getString(R.string.profile_offer_keep, current));
+                keep.setText(a.getString(R.string.profile_offer_keep, shown));
             }
         }
     }

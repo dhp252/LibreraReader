@@ -254,4 +254,14 @@ public class StoragePathsTest {
         assertEquals("app-Librera-2.css", OldNames.css("app-Librera-2.css"));
         assertEquals("mine.css", OldNames.css("mine.css"));
     }
+
+    @Test
+    public void theFirstProfileOfAnOlderInstallIsCalledAfterTheApp() {
+        assertEquals("Yggdrasil", OldNames.profile("Librera", Arrays.asList("Librera", "work")));
+        assertEquals("work", OldNames.profile("work", Arrays.asList("Librera", "work")));
+        // a new device made its own before the older one arrived from the server
+        assertEquals("Yggdrasil", OldNames.profile("Librera", Arrays.asList("Librera", "Yggdrasil")));
+        assertEquals("Yggdrasil 2", OldNames.profile("Yggdrasil", Arrays.asList("Librera", "Yggdrasil")));
+        assertEquals("Yggdrasil", OldNames.profile("Yggdrasil", Collections.singletonList("Yggdrasil")));
+    }
 }
