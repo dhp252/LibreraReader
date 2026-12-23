@@ -5,8 +5,8 @@ import type { AddressInfo } from "node:net"
 
 const ROOT = "/dav/Koofr/Yggdrasil/"
 export interface File { body: Uint8Array, tag?: string, modified: number }
-/** A status, "drop": the line breaks, "cut": it breaks half way, "silent": no answer, "short": less than there is, "lost": it does what it was asked and the line breaks before it says so. */
-export type Fault = number | "drop" | "cut" | "silent" | "short" | "lost" | undefined
+/** A status, "drop": the line breaks, "cut": it breaks half way, "silent": no answer, "short": less than there is, "lost": it does what it was asked and the line breaks before it says so, "page": something in between answers with a page of its own. */
+export type Fault = number | "drop" | "cut" | "silent" | "short" | "lost" | "page" | undefined
 
 const xml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;")
 const href = (path: string) => path.split("/").map(encodeURIComponent).join("/")
@@ -75,6 +75,10 @@ export async function serve(tree: Record<string, string | Uint8Array | object> =
 			return send(401)
 		if (typeof fault === "number")
 			return send(fault)
+		if (fault === "page") {
+			answer.setHeader("etag", '"page"')
+			return send(200, "<!DOCTYPE html>\n<p>Please accept the terms\n")
+		}
 		if (method === "PROPFIND" && ["0", "1"].includes(String(ask.headers.depth))) {
 			const found = list(path, String(ask.headers.depth))
 			return found ? send(207, found) : send(404)

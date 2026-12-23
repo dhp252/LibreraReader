@@ -261,6 +261,42 @@ test("when the answer is lost, the next try repeats nothing", async () => {
 	expect(data.get().clashes).toEqual([])
 })
 
+test("what something between the server and this browser answers does not count as sent", async () => {
+	await writing()
+	const read = (n: number) => data.saveEvents([{ e: "page", b: "Emma.epub", pg: n, raw: MINUTE }]), all = [{ kind: "marks", count: 1 }, { kind: "place" }, { kind: "time", count: 1 }]
+	const log = () => server.text([...server.files.keys()].find(f => f.includes("/stats/"))!)!, pages = () => log().trim().split("\n").map(l => JSON.parse(l).pg)
+	const change = async (n: number) => {
+		await data.saveMark("Emma.epub", mark("m3", { note: "web " + n }), await find("m3"))
+		await data.savePlace("Emma.epub", { p: n / 10, pt: "" })
+		await read(n)
+	}
+	const well = async (n: number) => {
+		server.fault = () => undefined
+		await data.send()
+		expect([data.get().waiting, server.json(EMMA).m3.note, server.json(PLACES)["Emma.epub"].p, pages()]).toEqual([[], "web " + n, n / 10, [undefined, ...Array.from({ length: n }, (_, i) => i + 1)]])
+	}
+	await change(1)
+	server.fault = method => method === "PUT" ? "page" : undefined
+	await data.send()
+	expect([data.get().waiting, data.get().writing.problem?.kind]).toMatchObject([all, "server"])
+	await well(1)
+	// the log is only added to: what comes in its place, or comes cut off, is not it
+	for (const [n, fault] of [[2, "page"], [3, "short"]] as const) {
+		await change(n)
+		const before = log()
+		server.fault = (method, path) => method === "GET" && path.includes("/stats/") ? fault : undefined
+		await data.send()
+		expect([log(), data.get().waiting, data.get().writing.problem?.kind]).toMatchObject([before, [{ kind: "time" }], "damaged"])
+		await well(n)
+	}
+	// one that is so on the server is gone on with, as nobody else would mend it
+	const path = [...server.files.keys()].find(f => f.includes("/stats/"))!, cut = log().slice(0, -9)
+	server.put(path, cut)
+	await read(4)
+	await data.send()
+	expect([log().startsWith(cut + "\n{"), data.get().waiting]).toEqual([true, []])
+})
+
 test("what is taken back after a lost answer stays taken back, on the server too", async () => {
 	await writing()
 	const [m1, m2] = [(await find("m1"))!, (await find("m2"))!], [bookmark] = data.get().bookmarks, red = { ...m1, col: "#ff6666" }, noted = { ...m2, note: "typed" }, renamed = { ...bookmark, text: "renamed" }

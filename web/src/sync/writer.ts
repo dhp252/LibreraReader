@@ -478,10 +478,10 @@ export class Writer {
 	 * is) and writes that if the file is still the same, three times at most. Gives what the server has
 	 * then, or undefined for no file. `loud` runs before it is written over what `there` is.
 	 */
-	async #put(dav: Dav, path: string, make: (theirs?: string) => string | undefined, loud?: (there?: Copy) => Promise<void>): Promise<Partial<Copy> & { wrote: boolean } | undefined> {
+	async #put(dav: Dav, path: string, make: (theirs?: string) => string | undefined | Promise<string | undefined>, loud?: (there?: Copy) => Promise<void>): Promise<Partial<Copy> & { wrote: boolean } | undefined> {
 		for (let tries = 1; ; tries++) {
 			const there = await dav.look(path)
-			let text = make(there?.text)
+			let text = await make(there?.text)
 			inTime(dav)
 			if (text === undefined)
 				return there && { ...there, wrote: false }
@@ -569,7 +569,10 @@ export class Writer {
 
 	/** Only this browser writes this file. A line that is there already came through although its answer was lost. */
 	async #time(dav: Dav, at: number, path: string, lines: [string, Lines][]) {
-		await this.#put(dav, path, theirs => {
+		await this.#put(dav, path, async theirs => {
+			// a page in its place, or an answer that was cut off: written back, it would be all there is
+			if (theirs && !/^\{[^]*\n$/.test(theirs) && bytes(theirs) !== await dav.size(path))
+				throw new DataError({ kind: "damaged", detail: path })
 			const there = new Set(theirs?.split("\n")), more = lines.flatMap(([, l]) => l.text.split("\n")).filter(l => l && !there.has(l))
 			if (!more.length)
 				return

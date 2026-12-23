@@ -108,6 +108,7 @@ export class Dav {
 	}
 
 	tag = async (path: string) => (await this.#find(path, 0))[0].tag
+	size = async (path: string) => (await this.#find(path, 0))[0].size
 	get = async (path: string, options?: Options) => (await this.#send("GET", path, options)).blob
 
 	/** What a file says now, with the tag to write it back by; undefined when there is none. */
@@ -131,16 +132,21 @@ export class Dav {
 	/**
 	 * Writes a file if it still has the tag `match`, or, without one, if there is none yet. Gives the new
 	 * tag, or undefined when another device wrote at the same moment. Rejects with status 412 when the file
-	 * is no longer as it was.
+	 * is no longer as it was. A 200 may come from something in between that never passed the file on: a server
+	 * has 201 or 204 for it, so then only the file itself counts.
 	 */
 	async put(path: string, text: string, match?: string): Promise<string | undefined> {
 		if (!mayWrite(path, match ?? null, match ? null : "*") || !text)
 			throw new Error("may not write " + path)
-		const { tag } = await this.#send("PUT", path, { body: text, headers: match ? { "If-Match": match } : { "If-None-Match": "*" } })
-		if (strong(tag))
+		const { tag, status } = await this.#send("PUT", path, { body: text, headers: match ? { "If-Match": match } : { "If-None-Match": "*" } })
+		if (strong(tag) && status !== 200)
 			return tag!
 		const now = await this.look(path)
-		return now?.text === text ? now.tag : undefined
+		if (now?.text === text)
+			return now.tag
+		if (status === 200 || now?.tag === match)
+			throw new DataError({ kind: "server", detail: "not written" })
+		return undefined
 	}
 	/** Leaves word for the other devices that something changed. */
 	word = async (profile: string, text: string) => void await this.#send("PUT", profile + "/.changed", { body: text })
@@ -176,7 +182,7 @@ export class Dav {
 		return found
 	}
 
-	async #send(method: keyof typeof GOOD, path: string, { signal, progress, now, headers, body }: Ask = {}, folder = false): Promise<{ blob: Blob, tag: string | null }> {
+	async #send(method: keyof typeof GOOD, path: string, { signal, progress, now, headers, body }: Ask = {}, folder = false): Promise<{ blob: Blob, tag: string | null, status: number }> {
 		const queued = !now || !this.#accepted, quiet = new AbortController()
 		if (queued)
 			await this.#turn()
@@ -214,7 +220,7 @@ export class Dav {
 				parts.push(part.value)
 				progress?.(bytes += part.value.length)
 			}
-			return { blob: new Blob(parts, { type: answer.headers.get("content-type") ?? "" }), tag: answer.headers.get("etag") }
+			return { blob: new Blob(parts, { type: answer.headers.get("content-type") ?? "" }), tag: answer.headers.get("etag"), status }
 		} catch (e) {
 			signal?.throwIfAborted()
 			throw e instanceof DataError ? e : new DataError({ kind: "offline", detail: quiet.signal.aborted ? "no answer" : undefined }, { cause: e })
