@@ -14,7 +14,7 @@ export const mupdf = () => made ??= (async () => {
 	const font = (key: string, file: string) => fonts.get(key) ?? fonts.set(key, new m.Font(key, readFileSync(at("fonts/" + file)))).get(key)!
 	m.installLoadFontFunction(((name: string, script: string, bold: boolean, italic: boolean) => {
 		if (script !== "undefined")
-			return ["Common", "Latin", "Greek", "Cyrillic"].includes(script) ? font("fallback", "NotoSerif-Regular.ttf") : null
+			return script === "Common" ? font("signs", "NotoSerif-Signs.ttf") : ["Latin", "Greek", "Cyrillic"].includes(script) ? font("fallback", "NotoSerif-Regular.ttf") : null
 		return name === "Literata" ? font(name + +bold + +italic, `Literata-${bold ? italic ? "BoldItalic" : "Bold" : italic ? "Italic" : "Regular"}.ttf`) : null
 	}) as never)
 	return m

@@ -51,9 +51,9 @@ function inside(path: string, root: string) {
 	}
 }
 
-/** Whether a request changes nothing but what the app may change. An empty file is never meant. */
-function harmless({ method, headers }: Request, path: string, body: ArrayBuffer | null) {
-	return method === "MKCOL" ? mayMake(path.replace(/\/$/, "")) : method !== "PUT" || !!body?.byteLength && mayWrite(path, headers.get("if-match"), headers.get("if-none-match"))
+/** Whether a request changes nothing but what the app may change. */
+function harmless({ method, headers }: Request, path: string) {
+	return method === "MKCOL" ? mayMake(path.replace(/\/$/, "")) : method !== "PUT" || mayWrite(path, headers.get("if-match"), headers.get("if-none-match"))
 }
 
 export default {
@@ -69,10 +69,12 @@ export default {
 			return refuse(403)
 		if (!inside(pathname, ROOT) || search)
 			return refuse(404) // the app reads it as "no such folder", which is what it means to the reader
+		if (!harmless(request, decodeURIComponent(pathname).slice(ROOT.length)))
+			return refuse(403) // before its body is read, which may be long
 
 		const body = ["PROPFIND", "PUT"].includes(request.method) ? await request.arrayBuffer() : null
-		if (!harmless(request, decodeURIComponent(pathname).slice(ROOT.length), body))
-			return refuse(403)
+		if (request.method === "PUT" && !body?.byteLength)
+			return refuse(403) // an empty file is never meant
 		const answer = await fetch(UPSTREAM + pathname, {
 			method: request.method,
 			headers: pick(request.headers, SEND),

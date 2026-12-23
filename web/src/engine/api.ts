@@ -134,8 +134,8 @@ export interface BookOps {
 
 /** Errors a screen may want to tell apart: error.message is one of these, else the engine's own words. */
 export const PASSWORD = "password", BROKEN = "broken", MEMORY = "memory"
-/** Whether the engine ran out of memory: it says so in several ways. */
-export const outOfMemory = (e: unknown) => /memory|unreachable|abort|alloc|inflateInit/i.test(e instanceof Error ? e.message : String(e))
+/** Whether the engine ran out of memory, which it says in several ways, or broke off: either way it must start anew. */
+export const outOfMemory = (e: unknown) => e instanceof WebAssembly.RuntimeError || /memory|unreachable|abort|alloc|inflateInit/i.test(e instanceof Error ? e.message : String(e))
 
 /** Whether the engine can open a file, by its name. */
 export const opens = (name: string) => /\.(epub|pdf|fb2|mobi|prc|azw|txt|x?html?|cbz|xps|oxps)$/i.test(name)

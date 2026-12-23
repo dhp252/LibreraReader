@@ -91,13 +91,14 @@ The free plan is enough, and no domain is needed.
 A new version: the same `npm ci`, `npm run build` and `deploy`. Open apps offer it with "Reload".
 To take it down: `npx wrangler@4 delete`.
 
-Anyone who knows the address can open the empty app, but sees no book without your password.
+Anyone who knows the address can open the empty app, but sees no book without your password. A stranger who
+finds it could still use up the day's requests (see below) with a script.
 
 ### What the free plan allows
 
 | | Allowed | Here |
 | --- | --- | --- |
-| Files of the app | free, without a count; 20,000 files of 25 MiB | about 60 files, 10 MB, the largest 7 MB |
+| Files of the app | free, without a count; 20,000 files of 25 MiB | about 60 files, 12 MB, the largest 9 MB |
 | Requests to the relay | 100,000 a day | one a minute while the app is open, about ten more each quarter of an hour, one for each new book or cover, five to ten each time changes are sent, which is also about ten seconds after a page is turned |
 | CPU time of a request | 10 ms, waiting not counted | well below 1 ms, as measured in Node |
 | Size of an answer | no limit | a book of any size: it streams through and is never held in the 128 MB of memory |
@@ -128,6 +129,6 @@ December 2026. Past 100,000 requests the relay is refused until midnight UTC; th
 MuPDF, is. Whoever lets others use a changed version must offer them its source. The link to the source, on
 the sign-in and the Settings screen, leads to the commit that was built: build only what is on GitHub.
 The build writes the licences of the JavaScript packages to `licenses.md`.
-Fonts of the books: Literata and Noto Sans are under the SIL Open Font License (`src/engine/fonts/OFL.txt`),
-Noto Serif under the Apache License 2.0 (`src/engine/fonts/Apache-2.0.txt`). Fonts of the screens: Instrument Sans,
+Fonts of the books: Literata, Noto Sans and `NotoSerif-Signs.ttf` are under the SIL Open Font License
+(`src/engine/fonts/OFL.txt`), `NotoSerif-Regular.ttf` under the Apache License 2.0 (`src/engine/fonts/Apache-2.0.txt`). Fonts of the screens: Instrument Sans,
 JetBrains Mono, Be Vietnam Pro and Literata, all under the SIL Open Font License.

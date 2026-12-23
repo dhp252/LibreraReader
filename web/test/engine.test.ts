@@ -284,7 +284,7 @@ test("a lack of memory is not taken for a broken file", async () => {
 	})
 	expect(() => book.open({ file: new Blob([]), name: "a.epub" }, new Uint8Array(1))).toThrow("malloc")
 	vi.restoreAllMocks()
-	expect(["malloc (1600 bytes) failed", "zlib inflateInit2 error: (null)", "out of memory", "unreachable"].map(outOfMemory)).toEqual([true, true, true, true])
+	expect(["malloc (1600 bytes) failed", "zlib inflateInit2 error: (null)", "out of memory", "unreachable", new WebAssembly.RuntimeError("index out of bounds")].map(outOfMemory)).toEqual([true, true, true, true, true])
 	expect(["cycle in page tree", "Invalid number of pages", BROKEN].map(outOfMemory)).toEqual([false, false, false])
 })
 
@@ -305,6 +305,29 @@ test("other file types open too", async () => {
 	}
 	const { opened, book } = await open(zip({ "1.png": png.asPNG(), "2.png": png.asPNG() }), "a.cbz")
 	expect([opened.flow, book.layout(desk).pages]).toEqual([false, 2])
+	const rel = (type: string, to: string) => `<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="r" Type="http://schemas.microsoft.com/xps/2005/06/${type}" Target="${to}"/></Relationships>`
+	const xps = await open(zip({
+		"_rels/.rels": rel("fixedrepresentation", "/s.fdseq"),
+		"s.fdseq": '<FixedDocumentSequence xmlns="http://schemas.microsoft.com/xps/2005/06"><DocumentReference Source="/d.fdoc"/></FixedDocumentSequence>',
+		"d.fdoc": '<FixedDocument xmlns="http://schemas.microsoft.com/xps/2005/06"><PageContent Source="/1.fpage" Width="300" Height="400"/></FixedDocument>',
+		"1.fpage": '<FixedPage xmlns="http://schemas.microsoft.com/xps/2005/06" Width="300" Height="400" xml:lang="en"/>',
+	}), "a.xps")
+	expect([xps.opened.flow, xps.book.layout(desk).pages]).toEqual([false, 1])
+})
+
+test("signs and emoji have a shape, not an empty box", async () => {
+	const signs = [..."✓✗★☆①②⑩→↗⇒≈≡∈∴∀₀₁₃¹⸺⸻※⁂❦☞♠♯𝄞☺😀🎉⏰"], m = await mupdf(), doc = m.Document.openDocument(epub({ title: "", chapters: [{ body: `<p>${signs.join("")}</p>` }] }), "x.epub"), seen: boolean[] = []
+	doc.layout(500, 500, 18)
+	doc.loadPage(0).toStructuredText("").walk({ onChar: (_c, _at, font) => void seen.push(font.encodeCharacter(signs[seen.length].codePointAt(0)!) > 0) })
+	expect(signs.filter((_, i) => !seen[i])).toEqual([])
+})
+
+test("deeply nested parts do not use up the engine's stack", async () => {
+	// lists move in with every step: at 60 the words stand beside the page
+	for (const [n, from, to, words] of [[90, "<div>", "</div>", "Words at the"], [20, "<table><tr><td>", "</td></tr></table>", "Words at the"], [60, "<ul><li>", "</li></ul>", "•"]] as const) {
+		const { book } = await open(epub({ title: "Deep", chapters: [{ body: `${from.repeat(n)}<p>Words at the bottom.</p>${to.repeat(n)}` }] }))
+		expect([from, book.layout(phone).pages, book.words(0).words.join(" ")]).toEqual([from, 1, expect.stringContaining(words)])
+	}
 })
 
 test("a mark made here covers its words in every layout, over a page's edge too", async () => {

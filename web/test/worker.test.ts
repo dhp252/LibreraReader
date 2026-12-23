@@ -59,6 +59,8 @@ test("and no other write", async () => {
 	for (const path of [ROOT, ROOT + "Books/x", ROOT + "profile.New", P + "ai", P + "marks/x"])
 		expect((await ask(path, { method: "MKCOL" })).status).toBe(403)
 	expect(server).not.toHaveBeenCalled()
+	const long = new Request(SITE + ROOT + "Books/a.epub", { method: "PUT", headers: { ...OWN, ...NEW }, body: "a book of 60 MB" })
+	expect([(await relay.fetch(long, env)).status, long.bodyUsed]).toEqual([403, false])
 })
 
 test.each([

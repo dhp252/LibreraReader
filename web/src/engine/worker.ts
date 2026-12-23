@@ -3,6 +3,7 @@
 import { MEMORY, outOfMemory, type BookOps, type Drawn } from "./api"
 import { Book, type Engine } from "./book"
 import fallbackUrl from "./fonts/NotoSerif-Regular.ttf?url"
+import signsUrl from "./fonts/NotoSerif-Signs.ttf?url"
 import wasmUrl from "./lib/mupdf-wasm.wasm?url"
 import { FONTS } from "./style"
 
@@ -35,23 +36,25 @@ async function bytes(url: string, onPart?: (n: number, of: number) => void): Pro
 const fonts = new Map<string, InstanceType<Engine["Font"]>>()
 let started: Promise<Book> | undefined, engine: Engine
 
-/** Loads the engine once, about 8 MB; later visits have it in the browser's store. */
+/** Loads the engine once, about 9 MB; later visits have it in the browser's store. */
 function start() {
 	return started ??= (async () => {
-		const [wasmBinary, fallback] = await Promise.all([bytes(wasmUrl, (n, of) => post({ progress: of ? Math.min(1, n / of) : 0 })), bytes(fallbackUrl)])
+		const [wasmBinary, fallback, signs] = await Promise.all([bytes(wasmUrl, (n, of) => post({ progress: of ? Math.min(1, n / of) : 0 })), bytes(fallbackUrl), bytes(signsUrl)])
 		;(globalThis as Record<string, unknown>).$libmupdf_wasm_Module = { wasmBinary }
 		engine = await import("./lib/mupdf.js")
 		engine.setLog(null as never)
 		// Fonts asked for by name come with script "undefined". For letters a font lacks (the engine's
 		// own has few Vietnamese ones) it asks by script and keeps the first answer, so it is always
-		// the regular one, as in the phone app.
+		// the regular one, as in the phone app. Signs have no script of their own: "Common".
 		engine.installLoadFontFunction(((name: string, script: string, bold: boolean, italic: boolean) => {
 			if (script === "undefined")
 				return fonts.get(name + (bold ? 1 : 0) + (italic ? 1 : 0)) ?? null
 			if (!["Common", "Latin", "Greek", "Cyrillic"].includes(script))
 				return null
-			return fonts.get("") ?? fonts.set("", new engine.Font("Noto Serif", fallback)).get("")!
+			const file = script === "Common" ? signs : fallback, key = file === signs ? "signs" : "letters"
+			return fonts.get(key) ?? fonts.set(key, new engine.Font("Noto Serif", file)).get(key)!
 		}) as never)
+		post({ progress: 1 })
 		return new Book(engine)
 	})().catch(e => {
 		started = undefined // no connection: the next try may have one

@@ -6,16 +6,19 @@
 Sources, from https://github.com/google/fonts (SIL Open Font License, see src/engine/fonts/OFL.txt):
     ofl/literata  Literata[opsz,wght].ttf, Literata-Italic[opsz,wght].ttf
     ofl/notosans  NotoSans[wdth,wght].ttf, NotoSans-Italic[wdth,wght].ttf
+    ofl/notoserif NotoSerif[wdth,wght].ttf
 
 The page engine takes only fixed styles, so each source gives a regular and a bold file, with the
 letters of Latin (Vietnamese included), Greek and Cyrillic. The font for letters the others lack is
-the phone app's own (Builder/fonts/ttf, Noto Serif 1.03, Apache License 2.0), whole.
+the phone app's own (Builder/fonts/ttf, Noto Serif 1.03, Apache License 2.0), whole. For signs, which
+belong to no script, it is a newer Noto Serif: 1.03 has no ⸺, ※ or ₁.
 """
 import sys
 from pathlib import Path
 
 from fontTools import subset
 from fontTools.ttLib import TTFont
+from fontTools.unicodedata import script
 from fontTools.varLib import instancer
 
 WEB = Path(__file__).resolve().parent.parent
@@ -34,12 +37,12 @@ LETTERS = [
 NO_WIDTH = [0x061C, *range(0x2060, 0x2070), *range(0xFE00, 0xFE10)]
 
 
-def cut(font):
-	"""Leaves the letters above, and what makes them stand well together."""
+def cut(font, letters):
+	"""Leaves these letters, and what makes them stand well together."""
 	options = subset.Options(hinting=False, notdef_outline=True, name_IDs=["*"],
 		layout_features=["kern", "liga", "mark", "mkmk", "ccmp", "locl", "calt"])
 	cutter = subset.Subsetter(options)
-	cutter.populate(unicodes=[c for first, last in LETTERS for c in range(first, last + 1)])
+	cutter.populate(unicodes=letters)
 	cutter.subset(font)
 
 
@@ -71,11 +74,15 @@ def main(sources, out):
 	for source, axes, family, italic in SOURCES:
 		for weight in (400, 700):
 			font = instancer.instantiateVariableFont(TTFont(sources / source), {**axes, "wght": weight})
-			cut(font)
+			cut(font, [c for first, last in LETTERS for c in range(first, last + 1)])
 			mend(font)
 			name_style(font, weight, italic)
 			style = ("Bold" if weight == 700 else "") + ("Italic" if italic else "")
 			save(font, out / f"{family}-{style or 'Regular'}.ttf")
+	font = instancer.instantiateVariableFont(TTFont(sources / "NotoSerif[wdth,wght].ttf"), {"wdth": 100, "wght": 400})
+	cut(font, [c for c in font.getBestCmap() if script(chr(c)) == "Zyyy"])
+	mend(font)
+	save(font, out / "NotoSerif-Signs.ttf")
 	font = TTFont(FALLBACK)
 	mend(font)
 	save(font, out / FALLBACK.name)

@@ -1,6 +1,6 @@
 Literata: Copyright 2017 The Literata Project Authors (https://github.com/googlefonts/literata)
-Noto Sans: Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic)
-(Noto Serif is under another licence: Apache-2.0.txt)
+Noto Sans, NotoSerif-Signs.ttf: Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic)
+(NotoSerif-Regular.ttf is under another licence: Apache-2.0.txt)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
