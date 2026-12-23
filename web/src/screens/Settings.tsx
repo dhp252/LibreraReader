@@ -7,7 +7,7 @@ import type { Problem } from "../state/contract"
 import { data, useData } from "../state/data"
 import { setSettings, useSettings } from "../state/settings"
 import { Bar, Button, Segments, Switch, toast } from "../ui/kit"
-import { changes, langOf } from "./lists"
+import { changes, langOf, profileName } from "./lists"
 import { Ask, Choice, clashWords, download, problemOf, problemWords, Shell, Source, tell, useFive, waitWords } from "./Shell"
 
 const t = strings({
@@ -72,7 +72,7 @@ const Line = ({ name, children }: { name: string, children: ReactNode }) => <div
 
 function Account({ copies }: { copies: Copy[] }) {
 	const { account, profile, profiles, waiting, clashes, problem } = useData(), [asks, setAsks] = useState(false), n = changes(waiting), refused = problem?.kind === "login"
-	const name = (p: string) => p.replace(/^profile\./, "")
+	const name = (p: string) => profileName(p, profiles)
 	return <section className="card">
 		<h2>{t("account")}</h2>
 		<Line name={t("folder")}><span>{account?.url.replace(/^https?:\/\/|\/$/g, "")}</span></Line>

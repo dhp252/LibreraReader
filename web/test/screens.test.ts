@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest"
 import { strings, when } from "../src/i18n"
-import { current, dayGroup, filters, finder, fits, foundMarks, grouped, langOf, opensNow, readLately, sorted, textOf } from "../src/screens/lists"
+import { current, dayGroup, filters, finder, fits, foundMarks, grouped, langOf, opensNow, profileName, readLately, sorted, textOf } from "../src/screens/lists"
 import { paperOf, setSettings, usual } from "../src/state/settings"
 import type { Book, Bookmark } from "../src/types"
 
@@ -78,4 +78,11 @@ test("numbers in a text are written as the language does, and one is still one",
 test("the paper follows the colours around the books until one is chosen", () => {
 	const paper = (theme: "auto" | "light" | "dark", paper = "") => paperOf({ ...usual, theme, paper }).id
 	expect([paper("auto"), paper("light"), paper("dark"), paper("dark", "sepia"), paper("light", "grey"), paper("dark", "gone")]).toEqual(["cream", "cream", "night", "sepia", "grey", "cream"])
+})
+
+test("a profile has the name the phone shows", () => {
+	const names = (...all: string[]) => all.map(p => profileName("profile." + p, all.map(p => "profile." + p)))
+	expect(names("Librera")).toEqual(["Yggdrasil"])
+	expect(names("Librera", "Yggdrasil", "Work")).toEqual(["Yggdrasil", "Yggdrasil 2", "Work"])
+	expect(names("Yggdrasil", "Work")).toEqual(["Yggdrasil", "Work"])
 })

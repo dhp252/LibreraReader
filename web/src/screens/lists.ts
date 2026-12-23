@@ -92,3 +92,9 @@ export function foundMarks(marks: Bookmark[], books: Map<string, Book>, query: s
 
 /** A text with letters only Vietnamese has is set in the Vietnamese typeface, also between English words. */
 export const langOf = (text: string) => /[ăđơư\u1EA0-\u1EF9]/i.test(text.normalize()) ? "vi" : undefined
+
+/** The name of a profile as the phone shows it: the folder of an older install goes by the app's name (OldNames.java), and one that really has that name beside it is the second. */
+export function profileName(folder: string, all: string[]) {
+	const name = folder.replace(/^profile\./, ""), app = "Yggdrasil", old = "Librera"
+	return name === old ? app : name === app && all.includes("profile." + old) ? app + " 2" : name
+}
