@@ -53,7 +53,8 @@ function browser() {
 			async get(path: string, { method = "GET", mode = "cors" } = {}) {
 				let answer: Promise<Response> | undefined
 				on.fetch({ request: { method, mode, url: new URL(path, SITE).href }, respondWith: (r: Promise<Response>) => answer = r })
-				return (await answer)?.text()
+				const a = await answer
+				return a?.headers.get("location") ?? a?.text()
 			},
 		}
 	}
@@ -75,9 +76,15 @@ test("answers with the kept page and files, and leaves the data alone", async ()
 	expect(b.asked).toEqual([])
 	for (const path of ["/dav/Koofr/Yggdrasil/a", "/robots.txt", "https://other.example/icon.svg"])
 		expect(await app.get(path)).toBeUndefined()
-	for (const path of ["/dav/x", "/cdn-cgi/access/authorized"]) // the ways to a login in front and back
+	for (const path of ["/dav/x", "/cdn-cgi/access/authorized"]) // the second is the way back from a login in front
 		expect(await app.get(path, { mode: "navigate" })).toBeUndefined()
 	expect(await app.get("/icon.svg", { method: "POST" })).toBeUndefined()
+})
+
+test("the way to a login in front of the app goes to the server, and back to the app without a connection", async () => {
+	const door = SITE + "/dav/door", b = browser(), app = await b.start({ ...FIRST, [door.slice(1)]: "login" }), off = await b.start(FIRST, { broken: door })
+	expect([await app.get("/dav/door", { mode: "navigate" }), await app.get("/dav/door")]).toEqual(["login", undefined])
+	expect(await off.get("/dav/door", { mode: "navigate" })).toBe(SITE + "/")
 })
 
 test("a new version fetches only what changed and then takes the place of the old one", async () => {

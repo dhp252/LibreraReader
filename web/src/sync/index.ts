@@ -12,6 +12,8 @@ import { problemOf, writeAs, Writer } from "./writer"
 const MINUTE = 60_000, EVERYTHING = 15 * MINUTE
 /** Minutes to the next try by itself after one, two, ... failures. */
 const WAITS = [1, 2, 5, 15]
+/** How long somebody may take at the login in front of the app, ms. */
+const AT_DOOR = 60 * 60_000
 /** In sessionStorage, the password of someone who does not stay signed in, after the `at` of that sign-in. A lock of this name is held by every tab of the visit. */
 const VISIT = "ygg.visit"
 
@@ -20,8 +22,9 @@ const VISIT = "ygg.visit"
  * belongs to this pair only. at is when they signed in, which tells a new sign-in from an old one.
  * password: only when they stay signed in. refused: the server said 401, so no tab sends anything
  * until they sign in again. out: they signed out, and their books and what is `waiting` wait for them.
+ * door: when the last tab of a visit left for the login in front of the app.
  */
-interface Account { id: string, at: number, url: string, path: string, user: string, password?: string, refused?: boolean, out?: boolean, waiting?: Waiting[] }
+interface Account { id: string, at: number, url: string, path: string, user: string, password?: string, refused?: boolean, out?: boolean, waiting?: Waiting[], door?: number }
 /** The last whole comparison, and the tag of the profile's .changed file then. */
 interface Synced { at: number, marker?: string }
 
@@ -64,6 +67,8 @@ class Mirror implements AppData {
 	#writes = 0
 	/** Files fetched since the last comparison began. */
 	#got = 0
+	/** On the way to the login in front of the app. */
+	#leaves = false
 	#writer = new Writer({
 		dav: () => this.#account?.refused ? undefined : this.#dav,
 		at: () => this.#account?.at,
@@ -143,9 +148,23 @@ class Mirror implements AppData {
 		})
 		addEventListener("pagehide", () => this.#tell("changed")) // the last change is written down, but this tab may not live to say so
 		// the password would be gone with the last tab, and what waits could not go before the next sign-in
-		addEventListener("beforeunload", e => this.#account && !this.#account.password && this.#now.waiting.some(w => this.#now.writing.on || isWork(w)) && e.preventDefault())
+		addEventListener("beforeunload", e => !this.#leaves && this.#account && !this.#account.password && this.#now.waiting.some(w => this.#now.writing.on || isWork(w)) && e.preventDefault())
 		await this.#load().catch(e => this.#set({ state: "signed-out", problem: problemOf(e) }))
+		await this.#atDoor() // it is back
 		await this.#compare()
+	}
+
+	leaving() {
+		this.#leaves = true
+		setTimeout(() => this.#leaves = false, 1000) // it may not come to it
+		if (!this.#account?.password)
+			void this.#atDoor(Date.now())
+	}
+	/** Notes in IndexedDB, for another tab, since when this visit is at the login in front, or that it is not. */
+	async #atDoor(door?: number) {
+		const account = this.#account
+		if (account && account.door !== door)
+			await this.#write(account.at, s => s.kv.put({ ...account, door }, "account")).then(() => this.#account === account && (this.#account = { ...account, door }), () => {})
 	}
 
 	async test(login: Login) {
@@ -192,7 +211,7 @@ class Mirror implements AppData {
 			if (!account || !(+visit()[0] > account.at)) // a newer one is of somebody who signs in here just now
 				sessionStorage.removeItem(VISIT)
 			// the visit ended with its last tab; one that lives may only be slow to answer, or asleep, and what waits there would go with another sign-in all the same
-			const left = account && await navigator.locks.request(VISIT, { ifAvailable: true }, alone => alone && !account.out ? this.#over(account) : this.#left(account))
+			const left = account && await navigator.locks.request(VISIT, { ifAvailable: true }, alone => alone && !account.out && !(Date.now() - (account.door ?? 0) < AT_DOOR) ? this.#over(account) : this.#left(account))
 			if (this.#account !== before)
 				return // somebody signed in here meanwhile
 			this.#end()
@@ -222,6 +241,8 @@ class Mirror implements AppData {
 		this.#files = new Map(files.flat())
 		await this.#writer.refresh()
 		this.#publish({ changes: this.#now.changes + 1, problem: account.refused ? REFUSED : good ? undefined : this.#now.problem })
+		if (good)
+			this.#there()
 		this.#plan()
 	}
 
@@ -382,12 +403,9 @@ class Mirror implements AppData {
 				if (!lock)
 					return
 				await this.#look(signal)
-				this.#fails = 0
 				this.#set({ problem: undefined })
+				this.#there()
 			})
-			const { kind, status = 0 } = this.#now.writing.problem ?? {}
-			if (kind === "offline" || kind === "door" || kind === "server" && status >= 500) // it is there again
-				void this.#writer.send(true)
 		} catch (e) {
 			if (signal.aborted)
 				return
@@ -397,6 +415,14 @@ class Mirror implements AppData {
 		} finally {
 			this.#set({ syncing: false })
 		}
+	}
+
+	/** The server answered, here or in another tab: what could not be sent need not wait longer. */
+	#there() {
+		this.#fails = 0
+		const { kind, status = 0 } = this.#now.writing.problem ?? {}
+		if (kind === "offline" || kind === "door" || kind === "server" && status >= 500)
+			void this.#writer.send(true)
 	}
 
 	async #look(signal: AbortSignal) {

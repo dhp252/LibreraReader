@@ -21,6 +21,16 @@ function parse(): Route {
 	return { screen: SCREENS.find(s => s === first) ?? "library", query }
 }
 
+/** In sessionStorage: where the reader was when they left for the login in front of the app, which leads back to "/". */
+const WAY = "ygg.way"
+export const markWay = () => sessionStorage.setItem(WAY, location.pathname + location.search)
+if (typeof location !== "undefined") {
+	const way = sessionStorage.getItem(WAY)
+	if (way && location.pathname === "/")
+		history.replaceState(null, "", location.origin + way)
+	sessionStorage.removeItem(WAY)
+}
+
 const hearers = new Set<() => void>()
 let now: Route = typeof location === "undefined" ? { screen: "library", query: new URLSearchParams() } : parse()
 const changed = () => {

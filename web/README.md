@@ -114,9 +114,14 @@ npx wrangler@4 deploy    # the first time it asks for a name for your workers.de
 ### With the login, and without
 
 With it, when the month is over, the app still opens, and so do the books kept in it. It says "This web app is locked."
-and "Unlock" leads to the login and back; what was changed meanwhile waits and is sent then. A new version of the app also
-comes only while it is unlocked. The login is Cloudflare's and has nothing to do with the password of your books, which
-the app asks for as well.
+and "Unlock" leads to the login and back to the same screen; what was changed meanwhile waits and is sent then. A new
+version of the app also comes only while it is unlocked. The login is Cloudflare's and has nothing to do with the
+password of your books, which the app asks for as well.
+
+An iPhone, an iPad and Safari on a Mac may show a letter in place of the app's icon, as they ask for it without the
+login. If that matters: Zero Trust, Access controls, Applications, add a self-hosted one for the same address with the
+path `icons` and a policy with the action "Bypass" for everyone (the folder holds four pictures), then install the app
+again.
 
 Without it, anyone who knows the address can open the empty app, but sees no book without your password. A stranger who
 finds it could still use up the day's requests (see below) with a script.

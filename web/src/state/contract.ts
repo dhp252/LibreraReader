@@ -112,6 +112,8 @@ export interface AppData {
 	connect(login: Login, keep: boolean): Promise<void>
 	/** Forgets the password, and with `files` also all books and data kept here. */
 	signOut(files: boolean): Promise<void>
+	/** The page is about to go to the login in front of the app and to come back: nothing is asked, and the visit is not over. */
+	leaving(): void
 	useProfile(profile: string): Promise<void>
 
 	/** Compares now; joins a run that is under way. Its failure is in the snapshot, not thrown. */

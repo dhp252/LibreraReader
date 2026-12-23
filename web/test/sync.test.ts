@@ -2,7 +2,7 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest"
 import type { AppData } from "../src/state/contract"
 import { address, multistatus } from "../src/sync/dav"
 import { marksOf } from "../src/sync/shape"
-import { define, ended, failure, fresh, held, login, page, served, server, signedIn as browser, store, tab, text } from "./browser"
+import { define, ended, failure, fresh, happens, held, login, page, served, server, signedIn as browser, store, tab, text } from "./browser"
 
 const P = "profile.Librera/", MINUTE = 60_000, NFD = "Thơ".normalize("NFD")
 const library = {
@@ -383,6 +383,30 @@ test("while the tab of a visit is open but asleep, a new one says what waits the
 	expect(data.get()).toMatchObject(there)
 	await next.connect(login(), true)
 	expect(next.get()).toMatchObject(there)
+}, 10_000)
+
+test("while a visit is at the login in front of the app, another tab takes nothing of it away", async () => {
+	await signedIn()
+	await data.connect(login(), false)
+	await data.sync()
+	await data.open("Emma.epub")
+	await data.savePlace("Emma.epub", { p: 0.9, pt: "" })
+	await data.saveMark("Emma.epub", { id: "m1", t: 5, ct: 5, k: "highlight", col: "#ffd400", txt: { pre: "", suf: "", pg: 0, pc: 9 } })
+	const { read } = await import("../src/sync/store"), door = async () => (await read<{ door?: number }>("kv", "account"))!.door
+	expect(happens("beforeunload")).toBe(false)
+	data.leaving()
+	expect(happens("beforeunload")).toBe(true) // nothing is asked on that way
+	await vi.waitFor(async () => expect(await door()).toBeGreaterThan(0))
+	const own = store.get("ygg.visit")!
+	held.delete("ygg.visit") // the page is gone
+	store.clear()
+	const other = await tab()
+	await other.start()
+	expect(other.get()).toMatchObject({ state: "signed-out", waiting: [{ kind: "place" }, { kind: "marks" }] })
+	store.set("ygg.visit", own)
+	const back = await tab()
+	await back.start()
+	expect([back.get().state, back.ownPlace("Emma.epub")!.p, book("Emma.epub", back)!.here, await door()]).toEqual(["ready", 0.9, true, undefined])
 }, 10_000)
 
 test("a tab of an older visit neither sends its password nor ends the newer visit", async () => {

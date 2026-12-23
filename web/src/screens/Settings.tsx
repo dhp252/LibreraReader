@@ -8,7 +8,7 @@ import { data, useData } from "../state/data"
 import { setSettings, useSettings } from "../state/settings"
 import { Bar, Button, Segments, Switch, toast } from "../ui/kit"
 import { changes, langOf, profileName } from "./lists"
-import { Ask, Choice, clashWords, download, problemOf, problemWords, Shell, Source, tell, useFive, waitWords } from "./Shell"
+import { Ask, Choice, clashWords, download, problemOf, problemWords, Shell, Source, tell, Unlock, useFive, waitWords } from "./Shell"
 
 const t = strings({
 	settings: "Settings", hint: "These belong to this browser. Your phone keeps its own.",
@@ -19,7 +19,7 @@ const t = strings({
 	keep: "Sign out, keep the books", all: "Sign out, remove everything",
 	mine: "Changes made here", send: "Send my changes to the folder", sendX: "Your marks, notes, bookmarks, places and reading time go into your profile folder, where your other devices find them; the books are never changed.",
 	trying: "Trying this with your server. It takes a few seconds.", nothing: "Nothing is waiting", sync: "Sync",
-	offline: "There was no connection, so sending is still off.", offlineX: "Nothing is wrong and nothing is lost. Turn it on again when you are online.",
+	offline: "There was no connection, so sending is still off.", offlineX: "Nothing is wrong and nothing is lost. Turn it on again when you are online.", door: "So sending is still off. Unlock it, then turn it on here again.",
 	old: "{device} still has an older version of the phone app.", oldX: "When you open a book on it, its old page can win over the page you read here, and you lose your place. Update the app on it first and read a page there.", not: "Leave it off", anyway: "Send anyway",
 	copies: "Safety copy", copiesX: "What the server had before this browser wrote anything to it, then once a week. The last four stay.", file: "Save to a file",
 	pen: "Pen", fingers: "Fingers scroll, the pen draws", fingersX: "Turn off to draw with a finger", penButton: "Pen button switches to the highlighter", penButtonX: "Windows pens only",
@@ -37,7 +37,7 @@ const t = strings({
 	keep: "Đăng xuất, giữ sách", all: "Đăng xuất, xóa hết",
 	mine: "Những thay đổi ở đây", send: "Gửi thay đổi của tôi vào thư mục", sendX: "Đánh dấu, ghi chú, dấu trang, vị trí đọc và thời gian đọc được ghi vào thư mục hồ sơ để các thiết bị khác của bạn cùng thấy; sách không bao giờ bị thay đổi.",
 	trying: "Đang thử với máy chủ của bạn. Việc này mất vài giây.", nothing: "Không có gì đang chờ", sync: "Đồng bộ",
-	offline: "Lúc bật không có mạng nên việc gửi vẫn đang tắt.", offlineX: "Không có gì hỏng hay bị mất. Hãy bật lại khi có mạng.",
+	offline: "Lúc bật không có mạng nên việc gửi vẫn đang tắt.", offlineX: "Không có gì hỏng hay bị mất. Hãy bật lại khi có mạng.", door: "Vì vậy việc gửi vẫn đang tắt. Hãy mở khóa rồi bật lại ở đây.",
 	old: "{device} vẫn dùng phiên bản cũ của ứng dụng trên điện thoại.", oldX: "Khi bạn mở sách trên máy đó, trang cũ của nó có thể thay cho trang bạn đọc ở đây, và bạn mất chỗ đang đọc. Hãy cập nhật ứng dụng trên máy đó trước rồi đọc một trang.", not: "Không bật", anyway: "Vẫn gửi",
 	copies: "Bản sao an toàn", copiesX: "Những gì có trên máy chủ trước khi trình duyệt này ghi vào đó, sau đó mỗi tuần một lần. Bốn bản gần nhất được giữ lại.", file: "Lưu vào tệp",
 	pen: "Bút", fingers: "Ngón tay cuộn trang, bút để vẽ", fingersX: "Tắt để vẽ bằng ngón tay", penButton: "Nút trên bút chuyển sang bút tô", penButtonX: "Chỉ với bút trên Windows",
@@ -123,12 +123,12 @@ export function Sending({ children }: { children?: ReactNode }) {
 		if (writing.on && to === undefined)
 			setTrial({})
 	}, [writing.on])
-	const [what, todo] = !problem ? [] : problem.kind === "offline" ? [t("offline"), t("offlineX")] : problemWords(problem, true)
+	const [what, todo] = !problem ? [] : problem.kind === "offline" ? [t("offline"), t("offlineX")] : problem.kind === "door" ? [problemWords(problem)[0], t("door")] : problemWords(problem, true)
 	return <section className="card">
 		<h2>{t("mine")}</h2>
 		<Switch label={t("send")} hint={t("sendX")} checked={to ?? writing.on} onChange={on => to === undefined && void turn(on)} />
 		<p className="tries" role="status">{to && <><LoaderCircle size={18} className="spin" aria-hidden />{t("trying")}</>}</p>
-		{what && <div className="banner" role="alert"><div><b>{what}</b> {todo}</div></div>}
+		{what && <div className="banner" role="alert"><div><b>{what}</b> {todo}</div>{problem?.kind === "door" && <Unlock />}</div>}
 		{old && <Ask title={t("old", { device: old })} text={t("oldX")} safe={t("not")} onCancel={() => setTrial({})}>
 			<Button onClick={() => void turn(true, true)}>{t("anyway")}</Button>
 		</Ask>}

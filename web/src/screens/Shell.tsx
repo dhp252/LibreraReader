@@ -2,7 +2,7 @@
 import { Bookmark, ChevronDown, Clock, CloudAlert, CloudCheck, CloudOff, CloudUpload, HardDrive, Library, RefreshCw, Search, Settings, StickyNote, X, type LucideIcon } from "lucide-react"
 import { useEffect, useId, useRef, useState, type ReactNode } from "react"
 import { clock, strings, when } from "../i18n"
-import { Link, route, useRoute } from "../router"
+import { Link, markWay, route, useRoute } from "../router"
 import { DataError, type Problem, type Snapshot } from "../state/contract"
 import { data, useData } from "../state/data"
 import { DOOR } from "../sync/may"
@@ -173,8 +173,12 @@ function Trouble() {
 	return problem && <Banner problem={problem} words={problemWords(problem)} busy={syncing} onRetry={() => void data.sync()} />
 }
 
-/** Leaves the app for the login in front of it, which leads back here. */
-export const Unlock = () => <a className="btn" href={DOOR}>{t("unlock")}</a>
+/** Leaves the app for the login in front of it, which leads back to this very screen. */
+export const Unlock = ({ onLeave }: { onLeave?: () => void }) => <a className="btn" href={DOOR} onClick={() => {
+	markWay()
+	data.leaving()
+	onLeave?.()
+}}>{t("unlock")}</a>
 
 /** What went wrong, and the way out of it. */
 export function Banner({ problem: { kind }, words: [what, todo], busy, onRetry }: { problem: Problem, words: [string, string], busy: boolean, onRetry: () => void }) {

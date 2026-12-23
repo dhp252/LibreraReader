@@ -654,6 +654,22 @@ test("after a refused login everything waits for the next one", async () => {
 	await vi.waitFor(() => expect(Object.keys(server.json(EMMA))).toContain("m4"), 5000)
 }, 15_000)
 
+test("what waits behind a login in front goes as soon as another tab got through", async () => {
+	await writing()
+	await data.saveMark("Emma.epub", mark("m3"))
+	server.fault = () => "door"
+	for (let i = 0; i < 4; i++) { // by now it would wait a quarter of an hour
+		await data.send()
+		await data.sync()
+	}
+	expect(data.get()).toMatchObject({ problem: { kind: "door" }, writing: { problem: { kind: "door" } }, waiting: [{ kind: "marks" }] })
+	server.fault = () => undefined
+	const other = await tab()
+	await other.start()
+	await vi.waitFor(() => expect(data.get()).toMatchObject({ problem: undefined, writing: { problem: undefined }, waiting: [] }), 5000)
+	expect(Object.keys(server.json(EMMA))).toContain("m3")
+}, 15_000)
+
 test("only a server that keeps two devices apart is written to, and only with the right time", async () => {
 	await signedIn()
 	server.careful = false

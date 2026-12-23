@@ -1,8 +1,8 @@
 import { BookOpen, CircleAlert, CircleCheck, Cloud, CodeXml, Download, Eye, EyeOff, HardDrive, LoaderCircle, LockKeyhole, PenLine } from "lucide-react"
-import { useRef, useState, type ComponentProps, type ReactNode } from "react"
+import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from "react"
 import { clock, strings } from "../i18n"
 import { back, go } from "../router"
-import type { Problem } from "../state/contract"
+import type { Login, Problem } from "../state/contract"
 import { data, useData } from "../state/data"
 import { address, PROPOSED } from "../sync/dav"
 import { Button, IconButton } from "../ui/kit"
@@ -26,7 +26,7 @@ const t = strings({
 	refused: "{who} refused this login.", server: "The server",
 	koofr: "Yggdrasil will not try again by itself: Koofr locks an account for about an hour after repeated wrong passwords, and that would stop your phone too. Check the app password, then press Connect.",
 	other: "Yggdrasil will not try again by itself, because many servers lock an account after repeated wrong passwords. Check the user name and the password, then press Connect.",
-	at: "Refused at {at}. Not sent again.", noNet: "Check that this device is online, then try again.",
+	at: "Refused at {at}. Not sent again.", noNet: "Check that this device is online, then try again.", door: "Unlock it, then press Connect again. What you typed is still here then.",
 }, {
 	page: "Kết nối", h1: "Thư viện của bạn, mở trên mọi trình duyệt", h2: "Kết nối với thư mục WebDAV",
 	same: "Cùng sách, cùng trang đang đọc", sameX: "Đọc ngay thư mục mà điện thoại đang đồng bộ, không phải tải gì lên.",
@@ -42,33 +42,44 @@ const t = strings({
 	refused: "{who} từ chối đăng nhập.", server: "Máy chủ",
 	koofr: "Yggdrasil sẽ không tự thử lại: Koofr khóa tài khoản khoảng một giờ nếu nhập sai mật khẩu nhiều lần, và khi đó điện thoại cũng không đồng bộ được. Hãy kiểm tra mật khẩu ứng dụng rồi bấm Kết nối.",
 	other: "Yggdrasil sẽ không tự thử lại, vì nhiều máy chủ khóa tài khoản nếu nhập sai mật khẩu nhiều lần. Hãy kiểm tra tên đăng nhập và mật khẩu rồi bấm Kết nối.",
-	at: "Bị từ chối lúc {at}. Chưa gửi lại.", noNet: "Hãy kiểm tra kết nối mạng của máy rồi thử lại.",
+	at: "Bị từ chối lúc {at}. Chưa gửi lại.", noNet: "Hãy kiểm tra kết nối mạng của máy rồi thử lại.", door: "Hãy mở khóa rồi bấm Kết nối lần nữa. Những gì bạn đã nhập vẫn còn.",
 })
 
 /** The data side keeps what waits for one folder and one name, however it is written. */
 const isSame = (a: { url: string, user: string }, b: typeof a) => address(a.url).path === address(b.url).path && a.user.toLowerCase() === b.user.toLowerCase()
 const isKoofr = (url: string) => /^https?:\/\/([\w-]+\.)*koofr\.(net|eu)(\/|$)/i.test(url)
 
+/** In sessionStorage: the form, while the reader is at the login in front of the app. Taken out as soon as the app is back. */
+const FORM = "ygg.form"
+interface Typed extends Login { keep: boolean }
+let typed: Typed | undefined = JSON.parse(globalThis.sessionStorage?.getItem(FORM) ?? "null") ?? undefined
+globalThis.sessionStorage?.removeItem(FORM)
+
 /** asks: this sign-in would delete what is kept for somebody else. */
 interface State { busy?: "test" | "connect", asks?: boolean, problem?: Problem, at?: number, url: string, found?: { books: number, profiles: number } }
 
 export function Connect() {
 	const { account, state, problem: before, waiting, clashes } = useData(), n = changes(waiting), heading = useScreen(t("page")), form = useRef<HTMLFormElement>(null)
-	const [seen, setSeen] = useState(false), [keep, setKeep] = useState(true), [now, setNow] = useState<State>({ url: account?.url ?? PROPOSED, problem: before?.kind === "login" ? before : undefined })
+	const [seen, setSeen] = useState(false), [was] = useState(typed), [keep, setKeep] = useState(was?.keep ?? true), [now, setNow] = useState<State>({ url: was?.url ?? account?.url ?? PROPOSED, problem: before?.kind === "login" ? before : undefined })
 	const refused = now.problem?.kind === "login", wrong = refused && now.at != null // the password in the box, not an older one
 
+	useEffect(() => { typed = undefined }, []) // once is enough
+	/** The form as it stands. */
+	function read(): Typed {
+		const f = new FormData(form.current!), url = String(f.get("url")).trim()
+		return { url: /^\w+:\/\//.test(url) ? url : "https://" + url, user: String(f.get("username")).trim(), password: String(f.get("password")), keep: f.has("keep") }
+	}
 	async function run(busy: "test" | "connect", sure = false) {
 		if (now.busy || !form.current!.reportValidity())
 			return
-		const f = new FormData(form.current!), typed = String(f.get("url")).trim()
-		const login = { url: /^\w+:\/\//.test(typed) ? typed : "https://" + typed, user: String(f.get("username")).trim(), password: String(f.get("password")) }
+		const { keep, ...login } = read()
 		setNow({ busy, url: login.url })
 		try {
 			if (busy === "test")
 				return setNow({ url: login.url, found: await data.test(login) })
 			if (account && !sure && !isSame(login, account) && (n || clashes.length || (await data.copies()).length))
 				return setNow({ url: login.url, asks: true })
-			await data.connect(login, f.has("keep"))
+			await data.connect(login, keep)
 			setTrial({})
 			go("/", { replace: true })
 		} catch (e) {
@@ -80,7 +91,7 @@ export function Connect() {
 	}
 
 	const [what, todo] = !now.problem ? [] : refused ? [t("refused", { who: isKoofr(now.url) ? "Koofr" : t("server") }), t(isKoofr(now.url) ? "koofr" : "other")]
-		: now.problem.kind === "offline" ? [problemWords(now.problem)[0], t("noNet")] : problemWords(now.problem)
+		: now.problem.kind === "offline" ? [problemWords(now.problem)[0], t("noNet")] : now.problem.kind === "door" ? [problemWords(now.problem)[0], t("door")] : problemWords(now.problem)
 	const points = [[Cloud, "same"], [HardDrive, "offline"], [LockKeyhole, "keys"], [PenLine, "writes"]] as const
 	return <main className="connect">
 		<header><p><BookOpen size={26} strokeWidth={1.75} aria-hidden />Yggdrasil</p><h1 ref={heading} tabIndex={-1}>{t("h1")}</h1></header>
@@ -89,14 +100,14 @@ export function Connect() {
 			void run("connect")
 		}}>
 			<h2>{t("h2")}</h2>
-			{what && <div className="banner" role="alert"><CircleAlert size={20} aria-hidden /><div><b>{what}</b> {todo}</div>{now.problem?.kind === "door" && <Unlock />}</div>}
+			{what && <div className="banner" role="alert"><CircleAlert size={20} aria-hidden /><div><b>{what}</b> {todo}</div>{now.problem?.kind === "door" && <Unlock onLeave={() => sessionStorage.setItem(FORM, JSON.stringify(read()))} />}</div>}
 			{n > 0 && <p className="banner banner-info">{t(state === "ready" && before?.kind !== "login" ? "unsent" : "waits", { n, user: account!.user })}</p>}
 			<Field name="url" label={t("url")} defaultValue={now.url} inputMode="url" autoComplete="url" />
-			<Field name="username" label={t("user")} defaultValue={account?.user} autoComplete="username" />
-			<Field name="password" label={t("password")} type={seen ? "text" : "password"} autoComplete="current-password" aria-invalid={wrong || undefined}
+			<Field name="username" label={t("user")} defaultValue={was?.user ?? account?.user} autoComplete="username" />
+			<Field name="password" label={t("password")} type={seen ? "text" : "password"} defaultValue={was?.password} autoComplete="current-password" aria-invalid={wrong || undefined}
 				hint={wrong ? t("at", { at: clock(now.at!) }) : isKoofr(now.url) ? t("hint") : undefined} button={<IconButton icon={seen ? EyeOff : Eye} label={t("see")} aria-pressed={seen} onClick={() => setSeen(!seen)} />} />
 			<div>
-				<label className="keep"><input type="checkbox" name="keep" defaultChecked aria-describedby="keep-hint" onChange={e => setKeep(e.target.checked)} />{t("keep")}</label>
+				<label className="keep"><input type="checkbox" name="keep" defaultChecked={was?.keep ?? true} aria-describedby="keep-hint" onChange={e => setKeep(e.target.checked)} />{t("keep")}</label>
 				<small id="keep-hint" role="status">{!keep && t("keepX")}</small>
 			</div>
 			{now.asks && <Ask title={t("asks")} text={[t("asksAll", { user: account!.user }), n > 0 && t("asksX", { n }), clashes.length > 0 && t("asksTwo")].filter(Boolean).join(" ")} safe={t("cancel")} onCancel={() => setNow({ url: now.url })}>
