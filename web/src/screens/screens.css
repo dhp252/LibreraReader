@@ -250,6 +250,7 @@
 	> ul { grid-row: 2; gap: 20px; padding-top: 32px; padding-bottom: 48px; color: var(--ink2); }
 	> ul li { display: flex; gap: 14px; max-width: 440px; }
 	> ul svg { flex: none; color: var(--acc2); }
+	> ul a { margin: -12px 0; padding: 12px 0; } /* 44 px to touch */
 	b { font-weight: 600; color: var(--ink); }
 	.banner b { color: inherit; }
 	.banner { align-items: flex-start; flex-wrap: nowrap; line-height: 1.5; overflow-wrap: anywhere; }
