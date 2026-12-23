@@ -4,7 +4,7 @@
 import { DataError, type Clash, type Problem, type Snapshot, type Waiting } from "../state/contract"
 import type { Place, ReadEvent } from "../types"
 import type { Copy, Dav } from "./dav"
-import { aboutBook, again, apply, BOOKMARKS, change, clashes, left, profileOf, same, still, textOf, touched, withPlaces, type Change, type Json } from "./outbox"
+import { aboutBook, again, apply, BOOKMARKS, change, clashes, left, only, profileOf, same, still, textOf, touched, withPlaces, type Change, type Json } from "./outbox"
 import { isSound, object } from "./shape"
 import { entries, read, transaction, type StoreName, type Stores } from "./store"
 import { NEW } from "./walk"
@@ -66,8 +66,9 @@ const fileOf = ({ profile, book, id }: Omit<Clash, "at">) => +id ? profile + BOO
 /** The pairs of texts found when a change is joined into `theirs`, which gives `now`. */
 const pairs = (path: string, change: Change, theirs: Json, now: Json) => clashes(change, theirs, now).map(c =>
 	({ ...c, profile: profileOf(path), book: change.book ?? String(object(now[c.id]).path).split("/").pop()! }))
-/** With more pairs, each under a time of its own. */
-const told = (all: Clash[] = [], more: Omit<Clash, "at">[]) => more.reduce<Clash[]>((list, c) => [{ ...c, at: Math.max(Date.now(), (list[0]?.at ?? 0) + 1) }, ...list], all)
+/** With more pairs, each under a time of its own, and without those `known` to the reader. */
+const told = (all: Clash[] = [], more: Omit<Clash, "at">[], known: (c: Omit<Clash, "at">) => boolean = () => false) =>
+	more.filter(c => !known(c)).reduce<Clash[]>((list, c) => [{ ...c, at: Math.max(Date.now(), (list[0]?.at ?? 0) + 1) }, ...list], all.filter(c => !known(c)))
 
 export class Writer {
 	on = false
@@ -83,6 +84,10 @@ export class Writer {
 	#device = ""
 	/** Counts what was put in memory first, for one who was reading meanwhile. */
 	#writes = 0
+	#names = 0
+	/** Reading and joining what was written down, and the next time, for all that is written down until it begins. Gives what could not be joined. */
+	#joining: Promise<unknown> = Promise.resolve()
+	#joins?: Promise<string[]>
 	#good = false
 	#problem?: Problem
 	#fails = 0
@@ -97,9 +102,12 @@ export class Writer {
 
 	/** Reads what this browser keeps: other tabs change it too. */
 	async refresh(): Promise<void> {
-		for (const [name] of await entries<Late>("kv", LATE))
-			if (!await this.#join(name).then(() => true, () => false))
-				break // no room for it: those after it wait, as they were made over it, and what is kept can be read all the same
+		const late = await this.#late()
+		if (late.length)
+			await this.#join(IDBKeyRange.bound(LATE, LATE + "\uffff")).catch(async () => {
+				for (const name of late)
+					await this.#join(name)
+			}).catch(() => {}) // no room for it: those after it wait, as they were made over it, and what is kept can be read all the same
 		const writes = this.#writes
 		if (!this.#device) {
 			await this.#write([], s => update<string>(s.kv, "device", id => this.#device = id ?? crypto.randomUUID().slice(0, 8))).catch(() => {})
@@ -208,46 +216,63 @@ export class Writer {
 			throw new DataError({ kind: "login" })
 		const name = LATE + this.#name()
 		await last("kv", name, { ...edit, id, path, key, book, since: Date.now() } satisfies Late)
-		await this.refresh()
-		let late: IDBRequest | undefined
-		await this.#write([], s => {
-			late = s.kv.get(name)
-			s.kv.delete(name)
-		})
-		if (late?.result)
-			throw new DataError({ kind: "space" })
-		this.desk.show(true)
+		const left = await (this.#joins ??= this.#joining.then(() => {
+			this.#joins = undefined
+			const run = this.refresh().then(() => this.desk.show(true)).then(this.#late)
+			this.#joining = run.catch(() => {})
+			return run
+		}))
+		if (left.includes(name)) {
+			let late: IDBRequest | undefined
+			await this.#write([], s => {
+				late = s.kv.get(name)
+				s.kv.delete(name)
+			})
+			if (late?.result)
+				throw new DataError({ kind: "space" })
+		}
 		this.#soon(TOUCHED)
 	}
+	#late = async () => (await entries("kv", LATE)).map(([name]) => name)
 
-	/** Another tab, or the next visit, may have done it already. One made for another account, whose tab was still open, goes nowhere. */
-	#join = (name: string) => this.#write(["kept", "outbox"], s => {
-		const late = s.kv.get(name) as IDBRequest<Late | undefined>
+	/**
+	 * All of it in one step: while one is under way nothing else can be written down, and a sweep of the eraser
+	 * makes hundreds. Another tab, or the next visit, may have done it already. What was made for another account,
+	 * whose tab was still open, goes nowhere.
+	 */
+	#join = (names: IDBKeyRange | string) => this.#write(["kept", "outbox"], s => {
+		const clashes = s.kv.get("clashes") as IDBRequest<Clash[] | undefined>, late = s.kv.getAll(names) as IDBRequest<Late[]>
 		late.onsuccess = () => {
-			if (!late.result)
-				return
-			const { id, path, key, once, set, was, book, since } = late.result
-			s.kv.delete(name)
-			if (id && id !== this.desk.id())
-				return
-			const kept = s.kept.get(path)
-			kept.onsuccess = () => update<Change>(s.outbox, path, waits => {
-				const there = object(kept.result), now = waits ? apply(path, waits, there) : there, before = now[key], text = textOf(before)
-				const next = set && { ...before ? object(before) : once, ...set, t: +key || Math.max(Number(set.t), (Number(object(before).t) || 0) + 1) }
-				// nothing is changed, or a device wrote something at it that the reader did not see: then it stays
-				if (before && (next ? still(next, before) : was !== undefined && text && text !== textOf({ note: was })))
+			s.kv.delete(names)
+			let all = clashes.result
+			for (const [path, edits] of grouped(late.result.filter(({ id }) => !id || id === this.desk.id()), l => l.path)) {
+				const kept = s.kept.get(path)
+				kept.onsuccess = () => update<Change>(s.outbox, path, waits => {
+					for (const { key, once, set, was, book, since } of edits) {
+						const there = only(object(kept.result), [key]), mine = waits && { ...waits, base: only(waits.base, [key]), mine: only(waits.mine, [key]), tried: only(waits.tried ?? {}, [key]) }
+						const now = mine ? apply(path, mine, there) : there, before = now[key], text = textOf(before)
+						const next = set && { ...before ? object(before) : once, ...set, t: +key || Math.max(Number(set.t), (Number(object(before).t) || 0) + 1) }
+						// nothing is changed, or a device wrote something at it that the reader did not see: then it stays
+						if (before && (next ? still(next, before) : was !== undefined && text && text !== textOf({ note: was })))
+							continue
+						const over = !set || "note" in set ? was?.trim() : undefined // the reader had it before them, and wrote on
+						all = told(all, [
+							...mine ? pairs(path, mine, there, now) : [], // from here on it is a change of what is there now
+							...was === undefined ? [] : pairs(path, { base: { [key]: { note: was } }, mine: { [key]: next }, book, since }, now, { [key]: next }), // it came when it could not be seen yet
+						], c => c.id === key && c.other === over && fileOf(c) === path)
+						waits = change(waits, there, key, next, { book, since })
+					}
+					if (all?.length)
+						s.kv.put(all, "clashes")
+					else
+						s.kv.delete("clashes")
 					return waits
-				const over = !set || "note" in set ? was?.trim() : undefined // the reader had it before them, and wrote on
-				tell(s, [
-					...waits ? pairs(path, waits, there, now).filter(c => c.id === key) : [], // from here on it is a change of what is there now
-					...was === undefined ? [] : pairs(path, { base: { [key]: { note: was } }, mine: { [key]: next }, book, since }, now, { [key]: next }), // it came when it could not be seen yet
-				], c => c.id === key && c.other === over && fileOf(c) === path)
-				return change(waits, there, key, next, { book, since })
-			})
+				})
+			}
 		}
 	})
 	/** In the order of the day. */
-	#name = () => `${Date.now()} ${String(++this.#writes).padStart(9, "0")} ${crypto.randomUUID()}`
+	#name = () => `${Date.now()} ${String(++this.#names).padStart(9, "0")} ${crypto.randomUUID()}`
 
 	/** Remembers a place. */
 	place(name: string, place: Place) {
@@ -270,6 +295,7 @@ export class Writer {
 			ms: events.reduce((sum, e) => sum + Math.min(5 * MINUTE, Number(e.raw) || 0), 0), // the most the phone counts for a page
 			text: events.map(({ e, ...rest }) => JSON.stringify({ ts: at, tz: -now.getTimezoneOffset(), e, ...rest }) + "\n").join(""),
 		}
+		this.#writes++
 		this.#lines.set(key, lines)
 		if (events.some(({ e }) => e === "close" || e === "pause"))
 			this.leave()
@@ -532,7 +558,7 @@ export class Writer {
 			const was = sent, more = found
 			update<Change>(s.outbox, path, c => {
 				const since = c && again(path, c, was, now)
-				tell(s, [...more, ...since ? pairs(path, since, now, apply(path, since, now)) : []])
+				update<Clash[]>(s.kv, "clashes", all => told(all, [...more, ...since ? pairs(path, since, now, apply(path, since, now)) : []]))
 				return left(path, c, was, now, theirs)
 			})
 			// from here on it goes out from what is there now, and what was found is not found again
@@ -589,12 +615,6 @@ function update<T>(store: IDBObjectStore, key: string, change: (now: T | undefin
 			store.put(next, key)
 	}
 }
-/** Notes pairs of texts, without those `known` to the reader. */
-const tell = (s: Stores, found: Omit<Clash, "at">[], known: (c: Omit<Clash, "at">) => boolean = () => false) =>
-	update<Clash[]>(s.kv, "clashes", (all = []) => {
-		const next = told(all.filter(c => !known(c)), found.filter(c => !known(c)))
-		return next.length ? next : undefined
-	})
 /** Keeps one thing while the page may be closing: without commit() the transaction would wait for an event that never comes. */
 const last = (store: StoreName, key: string, value: unknown) => transaction([store], "readwrite", (s, tx) => {
 	s[store].put(value, key)

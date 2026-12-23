@@ -893,3 +893,23 @@ test("many lines of the reading log are kept as few, and none twice", async () =
 	const [log] = [...server.files.keys()].filter(f => f.includes("/stats/"))
 	expect(server.text(log)!.trim().split("\n").map(l => JSON.parse(l).pg)).toEqual([undefined, ...Array(130).keys()])
 })
+
+test("a sweep of the eraser is written down at once and joined in one go", async () => {
+	const ids = Array.from({ length: 100 }, (_, n) => "m" + n)
+	await signedIn({ ...library, [EMMA]: Object.fromEntries(ids.map(id => [id, theirs])) })
+	const steps = vi.spyOn(IDBDatabase.prototype, "transaction")
+	await Promise.all(ids.map(id => data.removeMark("Emma.epub", id)))
+	expect([await data.marks("Emma.epub"), data.get().waiting]).toMatchObject([[], [{ kind: "marks", count: 100 }]])
+	expect(steps.mock.calls.length).toBeLessThan(150) // what is written down next waits behind them, and is lost with a tab that closes then
+})
+
+test("of changes made at once those there is room for are kept", async () => {
+	await signedIn()
+	const { put } = IDBObjectStore.prototype
+	vi.spyOn(IDBObjectStore.prototype, "put").mockImplementation(function (this: IDBObjectStore, value, key) {
+		const done = put.call(this, value, key)
+		return this.name === "outbox" && value.mine.m4 ? this.add(value, key) : done
+	})
+	expect(await Promise.all(["m3", "m4"].map(id => failure(data.saveMark("Emma.epub", mark(id)))))).toEqual(["none", "space"])
+	expect((await data.marks("Emma.epub")).map(m => m.id)).toEqual(["m1", "m2", "m3"])
+})
