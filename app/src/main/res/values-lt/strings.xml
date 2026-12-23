@@ -57,7 +57,6 @@
    <string name="version">Versija</string>
    <string name="licence_gnu_gpl_v3_0">Licensija: GNU GPL v3.0</string>
    <string name="licenses_for_libraries">Kitos licensijos</string>
-   <string name="autor_ivan_ivanenko">Autorius: Ivan Ivanenko</string>
    <string name="support">Pagalba</string>
    <string name="web">Internetinis adresas</string>
    <string name="archive">Archyvas</string>
@@ -379,8 +378,6 @@
    <string name="clear_all_marked">Išvalyti visus  žymėjimus?</string>
    <string name="application_cannot_open_the_book">Programa negali atidaryti šios knygos</string>
    <string name="musician">Slinkimas</string>
-   <string name="banner_slogan_LIRBI_READER">Patikima ir profesionali skaityklė skaityti visų tipų knygoms</string>
-   <string name="banner_slogan_PRO_LIRBI_READER_1">Geriausios elektroninių knygų skaityklės mokama versija</string>
    <string name="banner_slogan_EPUB_READER">Patogiausia elektroninių knygų skaityklė</string>
    <string name="banner_slogan_PDF_READER">Patogiausia PDF dokumentų skaityklė</string>
    <string name="books">Knygos</string>

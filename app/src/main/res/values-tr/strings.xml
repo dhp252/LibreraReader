@@ -57,7 +57,6 @@
    <string name="version">Sürüm</string>
    <string name="licence_gnu_gpl_v3_0">Lisans: GNU GPL v3.0</string>
    <string name="licenses_for_libraries">Kütüphaneler için lisanslar</string>
-   <string name="autor_ivan_ivanenko">Tasarım: İvan İvanenko</string>
    <string name="support">Destek</string>
    <string name="web">Ana sayfa</string>
    <string name="archive">Arşiv</string>
@@ -379,8 +378,6 @@
    <string name="clear_all_marked">Bütün işaretlenmişleri temizle</string>
    <string name="application_cannot_open_the_book">Kitap açılamıyor</string>
    <string name="musician">Müzisyen</string>
-   <string name="banner_slogan_LIRBI_READER">Bütün e-kitap biçimlerini okumak için güvenilir ve bol özellikli bir uygulama</string>
-   <string name="banner_slogan_PRO_LIRBI_READER_1">Andorid cihazlar için en iyi e-kitap okuyucu programın ücretli sürümü</string>
    <string name="banner_slogan_EPUB_READER">En özelleştirilebilir, çok amaçlı e-kitap okuyucusu</string>
    <string name="banner_slogan_PDF_READER">PDF ve DjVu belgelerini rahatça okumak için en uygun program</string>
    <string name="books">Kitaplar</string>

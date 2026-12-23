@@ -57,7 +57,6 @@
    <string name="version">نسخه</string>
    <string name="licence_gnu_gpl_v3_0">مجوز: GNU GPL V3.0</string>
    <string name="licenses_for_libraries">مجوز برای کتابخانه ها</string>
-   <string name="autor_ivan_ivanenko">نویسنده: ایوان Ivanenko</string>
    <string name="support">حمایت کردن</string>
    <string name="web">وب</string>
    <string name="archive">بایگانی</string>
@@ -379,8 +378,6 @@
    <string name="clear_all_marked">پاک کردن همه مشخص شده اند</string>
    <string name="application_cannot_open_the_book">نرم افزار می توانید کتاب را باز کرد</string>
    <string name="musician">نوازنده</string>
-   <string name="banner_slogan_LIRBI_READER">برنامه قابل اعتماد و حرفه ای برای خواندن همه کتاب</string>
-   <string name="banner_slogan_PRO_LIRBI_READER_1">نسخه پرداخت شده از بهترین برنامه کتاب خوان</string>
    <string name="banner_slogan_EPUB_READER">خواننده راحت ترین برای خواندن کتاب های الکترونیکی</string>
    <string name="banner_slogan_PDF_READER">راحت ترین "PDF خوان" برای خواندن اسناد الکترونیکی</string>
    <string name="books">کتاب ها</string>

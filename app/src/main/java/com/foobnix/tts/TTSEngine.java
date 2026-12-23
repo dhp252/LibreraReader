@@ -57,7 +57,7 @@ public class TTSEngine {
 
     public static final String FINISHED_SIGNAL = "Finished";
     public static final String STOP_SIGNAL = "Stoped";
-    public static final String UTTERANCE_ID_DONE = "LirbiReader";
+    public static final String UTTERANCE_ID_DONE = "Yggdrasil";
     public static final String WAV = ".wav";
     public static final String MP3 = ".mp3";
     private static final String TAG = "TTSEngine";

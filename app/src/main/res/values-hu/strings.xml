@@ -57,7 +57,6 @@
    <string name="version">Verzió</string>
    <string name="licence_gnu_gpl_v3_0">Licenc: GNU GPL v3.0</string>
    <string name="licenses_for_libraries">Könyvtári engedélyek</string>
-   <string name="autor_ivan_ivanenko">Készítő: Ivan Ivanenko</string>
    <string name="support">Támogatás</string>
    <string name="web">Weboldal</string>
    <string name="archive">Archívum</string>
@@ -379,8 +378,6 @@
    <string name="clear_all_marked">Összes megjelölt törlése</string>
    <string name="application_cannot_open_the_book">Nem sikerült megnyitni a könyvet</string>
    <string name="musician">Zenész</string>
-   <string name="banner_slogan_LIRBI_READER">Pontos és megbízható program az összes könyvformátum olvasására</string>
-   <string name="banner_slogan_PRO_LIRBI_READER_1">A legjobb e-könyv olvasó fizetős változata Android eszközökre</string>
    <string name="banner_slogan_EPUB_READER">A legkényelmesebb megoldás elektronikus könyvek olvasására</string>
    <string name="banner_slogan_PDF_READER">A legkényelmesebb PDF olvasó elektronikus dokumentumok olvasására</string>
    <string name="books">Könyvek</string>

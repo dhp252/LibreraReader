@@ -57,7 +57,6 @@
    <string name="version">Bertsioa</string>
    <string name="licence_gnu_gpl_v3_0">Lizentzia: GNU GPL v3.0</string>
    <string name="licenses_for_libraries">Biblioteketarako lizentziak</string>
-   <string name="autor_ivan_ivanenko">Autorea: Ivan Ivanenko</string>
    <string name="support">Laguntza</string>
    <string name="web">Webgunea</string>
    <string name="archive">Fitxategia</string>
@@ -379,8 +378,6 @@
    <string name="clear_all_marked">Ezabatu markatutako guztiak</string>
    <string name="application_cannot_open_the_book">Ezin da liburua ireki</string>
    <string name="musician">Musikaria</string>
-   <string name="banner_slogan_LIRBI_READER">Era guztietako liburuak irakurtzeko programa fidagarria eta profesionala</string>
-   <string name="banner_slogan_PRO_LIRBI_READER_1">Liburu elektronikoen irakurgailu onenaren ordainpeko bertsioa</string>
    <string name="banner_slogan_EPUB_READER">Liburu elektronikoak irakurgailurik erosoena</string>
    <string name="banner_slogan_PDF_READER">PDF eta DjVu dokumentuak irakurgailurik erosoena</string>
    <string name="books">Liburuak</string>

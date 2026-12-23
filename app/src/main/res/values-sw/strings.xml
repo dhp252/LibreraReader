@@ -57,7 +57,6 @@
    <string name="version">Toleo</string>
    <string name="licence_gnu_gpl_v3_0">Leseni: GNU GPL v3.0</string>
    <string name="licenses_for_libraries">Leseni kwa ajili ya maktaba</string>
-   <string name="autor_ivan_ivanenko">Mwandishi: Ivan Ivanenko</string>
    <string name="support">Usaidizi</string>
    <string name="web">Mtandao</string>
    <string name="archive">Kumbukumbu</string>
@@ -379,8 +378,6 @@
    <string name="clear_all_marked">Wazi kila alama</string>
    <string name="application_cannot_open_the_book">Maombi hawezi kufungua kitabu</string>
    <string name="musician">Mwanamuziki</string>
-   <string name="banner_slogan_LIRBI_READER">Kuaminika na mtaalamu mpango kwa ajili ya kusoma vitabu vyote</string>
-   <string name="banner_slogan_PRO_LIRBI_READER_1">Toleo la kulipwa wa bora eBook msomaji mpango</string>
    <string name="banner_slogan_EPUB_READER">Msomaji rahisi zaidi kwa ajili kusoma vitabu vya elektroniki</string>
    <string name="banner_slogan_PDF_READER">Rahisi zaidi "PDF Reader" kwa kusoma hati za elektroniki</string>
    <string name="books">Vitabu</string>

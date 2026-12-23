@@ -57,7 +57,6 @@
    <string name="version">Version</string>
    <string name="licence_gnu_gpl_v3_0">Lizenz: GNU GPL v3.0</string>
    <string name="licenses_for_libraries">Lizenzen für Bibliotheken</string>
-   <string name="autor_ivan_ivanenko">Entwickler: Ivan Ivanenko</string>
    <string name="support">Unterstützen</string>
    <string name="web">Internet</string>
    <string name="archive">Archivieren</string>
@@ -379,8 +378,6 @@
    <string name="clear_all_marked">Alle markierten löschen</string>
    <string name="application_cannot_open_the_book">Die Anwendung kann das Dokument nicht öffnen</string>
    <string name="musician">Musiker</string>
-   <string name="banner_slogan_LIRBI_READER">Zuverlässiges und professionelles Programm zum Lesen aller Bücher</string>
-   <string name="banner_slogan_PRO_LIRBI_READER_1">Kostenpflichtige Version des besten eBook-Readers</string>
    <string name="banner_slogan_EPUB_READER">Bequemste App zum Lesen elektronischer Bücher</string>
    <string name="banner_slogan_PDF_READER">Bequemster PDF-Reader</string>
    <string name="books">Bücher</string>

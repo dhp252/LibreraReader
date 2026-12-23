@@ -57,7 +57,6 @@
    <string name="version">גִרְסָה</string>
    <string name="licence_gnu_gpl_v3_0">רישיון: v3.0 ה- GNU GPL</string>
    <string name="licenses_for_libraries">רשיונות לספריות</string>
-   <string name="autor_ivan_ivanenko">Autor: איוון Ivanenko</string>
    <string name="support">תמיכה</string>
    <string name="web">אינטרנט</string>
    <string name="archive">ארכיון</string>
@@ -379,8 +378,6 @@
    <string name="clear_all_marked">נקה הכל המסומנות</string>
    <string name="application_cannot_open_the_book">היישום אינו יכול לפתוח את הספר</string>
    <string name="musician">מוסיקאי</string>
-   <string name="banner_slogan_LIRBI_READER">תכנית אמינה ומקצועית לקריאה כל הספרים</string>
-   <string name="banner_slogan_PRO_LIRBI_READER_1">הגרסה בתשלום של תכנית קורא ebook הטובה ביותר</string>
    <string name="banner_slogan_EPUB_READER">הקורא הנוח ביותר לקריאת ספרים אלקטרוניים</string>
    <string name="banner_slogan_PDF_READER">את "קורא PDF" הנוח ביותר עבור קריאת מסמכים אלקטרוניים</string>
    <string name="books">ספרים</string>

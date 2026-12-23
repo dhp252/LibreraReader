@@ -57,7 +57,6 @@
    <string name="version">Versió</string>
    <string name="licence_gnu_gpl_v3_0">Llicència: GNU GPL v3.0</string>
    <string name="licenses_for_libraries">Llicències de les biblioteques</string>
-   <string name="autor_ivan_ivanenko">Desenvolupador: Ivan Ivanenko</string>
    <string name="support">Suport</string>
    <string name="web">Pàgina web</string>
    <string name="archive">Arxiu</string>
@@ -379,8 +378,6 @@
    <string name="clear_all_marked">Neteja tots els marcats</string>
    <string name="application_cannot_open_the_book">No s\'ha pogut obrir el llibre</string>
    <string name="musician">Músic</string>
-   <string name="banner_slogan_LIRBI_READER">Una aplicació fiable i rica en funcionalitats per llegir tots els formats d\'e-book</string>
-   <string name="banner_slogan_PRO_LIRBI_READER_1">Una versió de pagament del millor lector d\'e-books per a dispositius Android</string>
    <string name="banner_slogan_EPUB_READER">El lector més personalitzable i versàtil per a e-books</string>
    <string name="banner_slogan_PDF_READER">El lector més còmode per a documents PDF i DjVu</string>
    <string name="books">Llibres</string>

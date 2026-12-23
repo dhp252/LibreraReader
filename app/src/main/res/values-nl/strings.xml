@@ -57,7 +57,6 @@
    <string name="version">Versie</string>
    <string name="licence_gnu_gpl_v3_0">Licentie: GNU GPL v3.0</string>
    <string name="licenses_for_libraries">Licenties voor opensource bibliotheken</string>
-   <string name="autor_ivan_ivanenko">Auteur: Ivan Ivanenko</string>
    <string name="support">Ondersteuning</string>
    <string name="web">Website</string>
    <string name="archive">Archief</string>
@@ -379,8 +378,6 @@
    <string name="clear_all_marked">Wis alle gemarkeerde</string>
    <string name="application_cannot_open_the_book">De toepassing kan het boek niet openen</string>
    <string name="musician">Musicus</string>
-   <string name="banner_slogan_LIRBI_READER">Betrouwbare en professionele programma voor het lezen van alle boeken</string>
-   <string name="banner_slogan_PRO_LIRBI_READER_1">De betaalde versie van de beste ebook reader-programma</string>
    <string name="banner_slogan_EPUB_READER">De meest geschikte lezer voor het lezen van elektronische boeken</string>
    <string name="banner_slogan_PDF_READER">De meest handige "PDF Reader" voor het lezen van elektronische documenten</string>
    <string name="books">Boeken</string>

@@ -57,7 +57,6 @@
    <string name="version">버전</string>
    <string name="licence_gnu_gpl_v3_0">라이센스 : GNU GPL 버전 3.0</string>
    <string name="licenses_for_libraries">라이브러리 라이센스</string>
-   <string name="autor_ivan_ivanenko">제작자 : 이반 이바넨코</string>
    <string name="support">지원</string>
    <string name="web">홈페이지</string>
    <string name="archive">아카이브</string>
@@ -379,8 +378,6 @@
    <string name="clear_all_marked">마크된 것들 모두 지우기</string>
    <string name="application_cannot_open_the_book">프로그램이 책을 열 수 없습니다</string>
    <string name="musician">뮤지션</string>
-   <string name="banner_slogan_LIRBI_READER">모든 책을 읽을 수 있는 리더 프로그램</string>
-   <string name="banner_slogan_PRO_LIRBI_READER_1">최고의 전자 책 리더 프로그램의 유료 버전</string>
    <string name="banner_slogan_EPUB_READER">전자 책을 읽기위한 가장 편리한 리더</string>
    <string name="banner_slogan_PDF_READER">전자 문서를 읽기위한 가장 편리한 "PDF 리더"</string>
    <string name="books">서적</string>

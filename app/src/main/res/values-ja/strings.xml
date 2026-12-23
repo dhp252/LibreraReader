@@ -57,7 +57,6 @@
    <string name="version">バージョン</string>
    <string name="licence_gnu_gpl_v3_0">Licence: GNU GPL v3.0</string>
    <string name="licenses_for_libraries">ライブラリのライセンス</string>
-   <string name="autor_ivan_ivanenko">Autor: Ivan Ivanenko</string>
    <string name="support">サポート</string>
    <string name="web">ウェブ</string>
    <string name="archive">アーカイブ</string>
@@ -379,8 +378,6 @@
    <string name="clear_all_marked">マークをすべてクリア</string>
    <string name="application_cannot_open_the_book">本を開けません</string>
    <string name="musician">ミュージシャン</string>
-   <string name="banner_slogan_LIRBI_READER">あらゆる電子書籍形式に対応した信頼性と機能性に優れたアプリ</string>
-   <string name="banner_slogan_PRO_LIRBI_READER_1">最高の電子書籍リーダーアプリの有料版</string>
    <string name="banner_slogan_EPUB_READER">電子書籍を読むための最も便利なリーダー</string>
    <string name="banner_slogan_PDF_READER">電子文書を読み取るための最も便利な「PDFリーダー」</string>
    <string name="books">書籍</string>

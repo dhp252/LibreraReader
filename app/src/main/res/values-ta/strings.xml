@@ -57,7 +57,6 @@
    <string name="version">பதிப்பு</string>
    <string name="licence_gnu_gpl_v3_0">உரிமம்: குனு ஜிபிஎல் வி 3.0</string>
    <string name="licenses_for_libraries">நூலகங்கள் \\ உரிமங்கள்</string>
-   <string name="autor_ivan_ivanenko">டெவலப்பர்: இவான் இவானென்கோ</string>
    <string name="support">ஆதரவு</string>
    <string name="web">முகப்பு பக்கம்</string>
    <string name="archive">காப்பகம்</string>
@@ -379,8 +378,6 @@
    <string name="clear_all_marked">குறிக்கப்பட்ட அனைத்தையும் அழிக்கவும்</string>
    <string name="application_cannot_open_the_book">புத்தகத்தைத் திறக்க முடியவில்லை</string>
    <string name="musician">இசைக்கலைஞரின்</string>
-   <string name="banner_slogan_LIRBI_READER">அனைத்து மின் புத்தக வடிவங்களையும் படிக்க நம்பகமான மற்றும் அம்சம் நிறைந்த பயன்பாடு</string>
-   <string name="banner_slogan_PRO_LIRBI_READER_1">அன்றொஇட் சாதனங்களுக்கான சிறந்த மின்-புத்தக வாசகரின் கட்டண பதிப்பு</string>
    <string name="banner_slogan_EPUB_READER">மின் புத்தகங்களுக்கான மிகவும் தனிப்பயனாக்கக்கூடிய மற்றும் பல்துறை வாசகர்</string>
    <string name="banner_slogan_PDF_READER">பி.டி.எஃப் (PDF) மற்றும் DjVu ஆவணங்களுக்கு மிகவும் வசதியான வாசகர்</string>
    <string name="books">புத்தகங்கள்</string>

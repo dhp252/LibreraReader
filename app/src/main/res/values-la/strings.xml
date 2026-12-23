@@ -57,7 +57,6 @@
    <string name="version">Formulationis</string>
    <string name="licence_gnu_gpl_v3_0">Licentia: GNU GPL v3.0</string>
    <string name="licenses_for_libraries">Licentiae bibliothecarum</string>
-   <string name="autor_ivan_ivanenko">Creator: Ivan Ivanenco\nInterpres: Constantine Vorobyov\nAnimadversiones: extreemator@gmail.com</string>
    <string name="support">Auxilium artificialis</string>
    <string name="web">Situs</string>
    <string name="archive">Praeterita</string>
@@ -379,8 +378,6 @@
    <string name="clear_all_marked">Vacuefacere lacinam discernatium</string>
    <string name="application_cannot_open_the_book">Application cannot open this book</string>
    <string name="musician">Notae</string>
-   <string name="banner_slogan_LIRBI_READER">Reliable and professional program for reading all books</string>
-   <string name="banner_slogan_PRO_LIRBI_READER_1">The paid version of the best ebook reader program</string>
    <string name="banner_slogan_EPUB_READER">The most convenient reader for reading electronic books</string>
    <string name="banner_slogan_PDF_READER">The most convenient PDF Reader for reading electronic documents</string>
    <string name="books">Libri</string>

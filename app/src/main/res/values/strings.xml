@@ -58,7 +58,6 @@
    <string name="version">Version</string>
    <string name="licence_gnu_gpl_v3_0">License: GNU GPL v3.0</string>
    <string name="licenses_for_libraries">Libraries\' Licenses</string>
-   <string name="autor_ivan_ivanenko">Developer: Ivan Ivanenko</string>
    <string name="support">Support</string>
    <string name="web">Home page</string>
    <string name="archive">Archive</string>
@@ -380,8 +379,6 @@
    <string name="clear_all_marked">Clear all marked</string>
    <string name="application_cannot_open_the_book">Unable to open book</string>
    <string name="musician">Musician\'s</string>
-   <string name="banner_slogan_LIRBI_READER">A reliable and feature-rich application for reading all e-book formats</string>
-   <string name="banner_slogan_PRO_LIRBI_READER_1">A paid version of the best e-book reader for Android devices</string>
    <string name="banner_slogan_EPUB_READER">The most customizable and versatile reader for e-books</string>
    <string name="banner_slogan_PDF_READER">The most comfortable reader for PDF and DjVu documents</string>
    <string name="books">Books</string>

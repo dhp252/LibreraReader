@@ -57,7 +57,6 @@
    <string name="version">Verzia</string>
    <string name="licence_gnu_gpl_v3_0">Licencia: GNU GPL v3.0</string>
    <string name="licenses_for_libraries">Licencie knižníc</string>
-   <string name="autor_ivan_ivanenko">Autor: Ivan Ivanenko</string>
    <string name="support">Podpora</string>
    <string name="web">Domovská stránka</string>
    <string name="archive">Archív</string>
@@ -379,8 +378,6 @@
    <string name="clear_all_marked">Vymazať všetko označené</string>
    <string name="application_cannot_open_the_book">Knihu nie je možné otvoriť</string>
    <string name="musician">Hudobník</string>
-   <string name="banner_slogan_LIRBI_READER">Spoľahlivá a funkčne bohatá aplikácia na čítanie všetkých formátov e-kníh</string>
-   <string name="banner_slogan_PRO_LIRBI_READER_1">Platená verzia najlepšej čítačky elektronických kníh pre zariadenia s Androidom</string>
    <string name="banner_slogan_EPUB_READER">Najviac prispôsobiteľná a všestranná čítačka elektronických kníh</string>
    <string name="banner_slogan_PDF_READER">Najpohodlnejšia čítačka dokumentov PDF a DjVu</string>
    <string name="books">Knihy</string>

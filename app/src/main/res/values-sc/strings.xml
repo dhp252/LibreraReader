@@ -57,7 +57,6 @@
    <string name="version">Versione</string>
    <string name="licence_gnu_gpl_v3_0">Litzèntzia: GNU GPL v3.0</string>
    <string name="licenses_for_libraries">Litzèntzias pro sas bibliotecas</string>
-   <string name="autor_ivan_ivanenko">Isvilupadore: Ivan Ivanenko</string>
    <string name="support">Suportu</string>
    <string name="web">Pàgina printzipale</string>
    <string name="archive">Archìviu</string>
@@ -379,8 +378,6 @@
    <string name="clear_all_marked">Isboida totu sos marcados</string>
    <string name="application_cannot_open_the_book">Non faghet a abèrrere su libru</string>
    <string name="musician">Musitzista</string>
-   <string name="banner_slogan_LIRBI_READER">Un\'aplicatzione afidàbile e rica de funtzionalidades pro lèghere totu sos formados de libros eletrònicos</string>
-   <string name="banner_slogan_PRO_LIRBI_READER_1">Una versione a pagamentu de su mègius leghidore de libros eletrònicos pro sos dispositivos Android</string>
    <string name="banner_slogan_EPUB_READER">Su leghidore de libros eletrònicos prus personalizàbile e versàtile</string>
    <string name="banner_slogan_PDF_READER">Su leghidore prus discansosu pro sos documentos PDF e DjVu</string>
    <string name="books">Libros</string>

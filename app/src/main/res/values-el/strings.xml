@@ -57,7 +57,6 @@
    <string name="version">Εκδοχή</string>
    <string name="licence_gnu_gpl_v3_0">Άδεια: gnu gpl v3.0</string>
    <string name="licenses_for_libraries">Άδειες βιβλιοθηκών</string>
-   <string name="autor_ivan_ivanenko">Προγραμματιστής: ivan ivanenko</string>
    <string name="support">Υποστήριξη</string>
    <string name="web">Αρχική σελίδα</string>
    <string name="archive">Αρχείο</string>
@@ -379,8 +378,6 @@
    <string name="clear_all_marked">Διαγραφή όλων σημειωμένων</string>
    <string name="application_cannot_open_the_book">Αδυναμία ανοίγματος βιβλίου</string>
    <string name="musician">Μουσικός</string>
-   <string name="banner_slogan_LIRBI_READER">Μια αξιόπιστη και πλούσια σε χαρακτηριστικά εφαρμογή για ανάγνωση όλων των μορφών e-book</string>
-   <string name="banner_slogan_PRO_LIRBI_READER_1">Μια πληρωμένη έκδοση του καλύτερου προγράμματος ανάγνωσης e-book για συσκευές Android</string>
    <string name="banner_slogan_EPUB_READER">Ο πιο προσαρμόσιμος και ευέλικτος αναγνώστης για ηλεκτρονικά βιβλία</string>
    <string name="banner_slogan_PDF_READER">Ο πιο άνετος αναγνώστης για έγγραφα pdf και djvu</string>
    <string name="books">Βιβλία</string>

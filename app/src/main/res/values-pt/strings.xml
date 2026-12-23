@@ -57,7 +57,6 @@
    <string name="version">Versão</string>
    <string name="licence_gnu_gpl_v3_0">Licença: GNU GPL v3.0</string>
    <string name="licenses_for_libraries">Licenças de bibliotecas</string>
-   <string name="autor_ivan_ivanenko">Autor: Ivan Ivanenko</string>
    <string name="support">Apoie este app</string>
    <string name="web">Página inicial</string>
    <string name="archive">Arquivo</string>
@@ -379,8 +378,6 @@
    <string name="clear_all_marked">Limpar marcados</string>
    <string name="application_cannot_open_the_book">O app não pode abrir este livro</string>
    <string name="musician">Músico</string>
-   <string name="banner_slogan_LIRBI_READER">O app estável e profissional para a leitura de todos os livros</string>
-   <string name="banner_slogan_PRO_LIRBI_READER_1">A versão paga do melhor app de leitura de ebook</string>
    <string name="banner_slogan_EPUB_READER">O leitor mais conveniente para ler livros eletrônicos</string>
    <string name="banner_slogan_PDF_READER">O mais conveniente leitor de PDF e documentos electrónicos</string>
    <string name="books">Livros</string>

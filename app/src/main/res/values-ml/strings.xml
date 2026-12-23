@@ -57,7 +57,6 @@
    <string name="version">പതിപ്പ്</string>
    <string name="licence_gnu_gpl_v3_0">ലൈസൻസ്: gnu gpl v3.0</string>
    <string name="licenses_for_libraries">ലൈബ്രറികളുടെ ലൈസൻസുകൾ</string>
-   <string name="autor_ivan_ivanenko">ഡവലപ്പർ: ഇവാൻ ഇവാനെങ്കോ</string>
    <string name="support">പിന്തുണ</string>
    <string name="web">ഹോം പേജ്</string>
    <string name="archive">ശേഖരം</string>
@@ -379,8 +378,6 @@
    <string name="clear_all_marked">അടയാളപ്പെടുത്തിയ എല്ലാം മായ്‌ക്കുക</string>
    <string name="application_cannot_open_the_book">പുസ്തകം തുറക്കാൻ കഴിയുന്നില്ല</string>
    <string name="musician">സംഗീതജ്ഞൻ</string>
-   <string name="banner_slogan_LIRBI_READER">എല്ലാ ഇ-ബുക്ക് ഫോർമാറ്റുകളും വായിക്കുന്നതിനുള്ള വിശ്വസനീയവും സവിശേഷത നിറഞ്ഞതുമായ ആപ്ലിക്കേഷൻ</string>
-   <string name="banner_slogan_PRO_LIRBI_READER_1">Android ഉപകരണങ്ങൾക്കായുള്ള മികച്ച ഇ-ബുക്ക് റീഡറിന്റെ പണമടച്ചുള്ള പതിപ്പ്</string>
    <string name="banner_slogan_EPUB_READER">ഇ-ബുക്കുകൾക്കായി ഏറ്റവും ഇഷ്ടാനുസൃതമാക്കാവുന്നതും വൈവിധ്യമാർന്നതുമായ വായനക്കാരൻ</string>
    <string name="banner_slogan_PDF_READER">പി‌ഡി‌എഫ്, ഡി‌ജെ‌വി പ്രമാണങ്ങൾ‌ക്കായുള്ള ഏറ്റവും സുഖപ്രദമായ റീഡർ‌</string>
    <string name="books">പുസ്തകങ്ങൾ</string>

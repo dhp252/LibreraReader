@@ -57,7 +57,6 @@
    <string name="version">Versjon</string>
    <string name="licence_gnu_gpl_v3_0">Lisens: GNU GPL v3.0</string>
    <string name="licenses_for_libraries">Lisenser for biblioteker</string>
-   <string name="autor_ivan_ivanenko">Forfatter: Ivan Ivanenko</string>
    <string name="support">Brukerstøtte</string>
    <string name="web">Web</string>
    <string name="archive">Arkiv</string>
@@ -379,8 +378,6 @@
    <string name="clear_all_marked">Fjern alt merket</string>
    <string name="application_cannot_open_the_book">Søknad kan ikke åpne boken</string>
    <string name="musician">Musiker</string>
-   <string name="banner_slogan_LIRBI_READER">Pålitelig og profesjonelt program for å lese alle bøker</string>
-   <string name="banner_slogan_PRO_LIRBI_READER_1">Den betalte versjonen av det beste ebook-leserprogrammet</string>
    <string name="banner_slogan_EPUB_READER">Den mest praktiske leseren for lesing av elektroniske bøker</string>
    <string name="banner_slogan_PDF_READER">Den mest praktiske "PDF Reader" for å lese elektroniske dokumenter</string>
    <string name="books">Bøker</string>

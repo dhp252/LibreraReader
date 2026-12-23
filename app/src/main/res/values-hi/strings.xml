@@ -57,7 +57,6 @@
    <string name="version">संस्करण</string>
    <string name="licence_gnu_gpl_v3_0">लाइसेंस: जीएनयू जीपीएल v3.0</string>
    <string name="licenses_for_libraries">पुस्तकालयों के लिए लाइसेंस</string>
-   <string name="autor_ivan_ivanenko">लेखक: इवान Ivanenko</string>
    <string name="support">समर्थन</string>
    <string name="web">वेब</string>
    <string name="archive">संग्रह</string>
@@ -379,8 +378,6 @@
    <string name="clear_all_marked">स्पष्ट सभी चिह्नित</string>
    <string name="application_cannot_open_the_book">आवेदन किताब नहीं खोल सकता</string>
    <string name="musician">संगीतकार</string>
-   <string name="banner_slogan_LIRBI_READER">सभी पुस्तकों को पढ़ने के लिए विश्वसनीय और पेशेवर कार्यक्रम</string>
-   <string name="banner_slogan_PRO_LIRBI_READER_1">सबसे अच्छा पाठक कार्यक्रम का भुगतान किया संस्करण</string>
    <string name="banner_slogan_EPUB_READER">इलेक्ट्रॉनिक किताबें पढ़ने के लिए सबसे सुविधाजनक पाठक</string>
    <string name="banner_slogan_PDF_READER">इलेक्ट्रॉनिक दस्तावेजों को पढ़ने के लिए सबसे सुविधाजनक "पीडीएफ रीडर"</string>
    <string name="books">पुस्तकें</string>

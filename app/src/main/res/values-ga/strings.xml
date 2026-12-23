@@ -57,7 +57,6 @@
    <string name="version">Leagan</string>
    <string name="licence_gnu_gpl_v3_0">Ceadúnas: gnu gpl v3.0</string>
    <string name="licenses_for_libraries">Ceadúnais leabharlanna</string>
-   <string name="autor_ivan_ivanenko">Forbróir: ivan ivanenko</string>
    <string name="support">Tacaíocht</string>
    <string name="web">Leathanach baile</string>
    <string name="archive">Cartlann</string>
@@ -379,8 +378,6 @@
    <string name="clear_all_marked">Soiléir marcáilte ar fad</string>
    <string name="application_cannot_open_the_book">In ann leabhar a oscailt</string>
    <string name="musician">Ceoltóir</string>
-   <string name="banner_slogan_LIRBI_READER">Feidhmchlár iontaofa agus saibhir ó thaobh gné de chun gach formáid ríomhleabhair a léamh</string>
-   <string name="banner_slogan_PRO_LIRBI_READER_1">Leagan íoctha den léitheoir ríomhleabhair is fearr le haghaidh feistí android</string>
    <string name="banner_slogan_EPUB_READER">An léitheoir is inúsáidte agus is ilúsáidte do r-leabhair</string>
    <string name="banner_slogan_PDF_READER">An léitheoir is compordaí do dhoiciméid pdf agus djvu</string>
    <string name="books">Leabhair</string>

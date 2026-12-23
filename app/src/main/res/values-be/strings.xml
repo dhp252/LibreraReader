@@ -57,7 +57,6 @@
    <string name="version">Версія</string>
    <string name="licence_gnu_gpl_v3_0">Ліцэнзія: gnu gpl v3.0</string>
    <string name="licenses_for_libraries">Ліцэнзіі бібліятэк</string>
-   <string name="autor_ivan_ivanenko">Распрацоўшчык: іван іваненка</string>
    <string name="support">Падтрымка</string>
    <string name="web">Хатняя старонка</string>
    <string name="archive">Архіў</string>
@@ -379,8 +378,6 @@
    <string name="clear_all_marked">Ачысціць усе адзначаныя</string>
    <string name="application_cannot_open_the_book">Немагчыма адкрыць кнігу</string>
    <string name="musician">Музыканта</string>
-   <string name="banner_slogan_LIRBI_READER">Надзейнае і шматфункцыянальнае прыкладанне для чытання ўсіх фарматаў электронных кніг</string>
-   <string name="banner_slogan_PRO_LIRBI_READER_1">Платная версія лепшай праграмы для чытання электронных кніг для прылад Android</string>
    <string name="banner_slogan_EPUB_READER">Самая наладжвальная і універсальная праграма для чытання электронных кніг</string>
    <string name="banner_slogan_PDF_READER">Самая зручная праграма для чытання дакументаў pdf і djvu</string>
    <string name="books">Кнігі</string>

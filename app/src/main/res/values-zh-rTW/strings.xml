@@ -57,7 +57,6 @@
    <string name="version">當前版本</string>
    <string name="licence_gnu_gpl_v3_0">授權方式: GNU GPL v3.0</string>
    <string name="licenses_for_libraries">授權許可</string>
-   <string name="autor_ivan_ivanenko">作者: Ivan Ivanenko</string>
    <string name="support">郵箱</string>
    <string name="web">官網</string>
    <string name="archive">檔案</string>
@@ -379,8 +378,6 @@
    <string name="clear_all_marked">清空標記</string>
    <string name="application_cannot_open_the_book">打開失敗</string>
    <string name="musician">演奏樂譜</string>
-   <string name="banner_slogan_LIRBI_READER">專業先進的多格式閱讀器</string>
-   <string name="banner_slogan_PRO_LIRBI_READER_1">專業電子書閱讀器</string>
    <string name="banner_slogan_EPUB_READER">方便閱讀EPUB電子書</string>
    <string name="banner_slogan_PDF_READER">方便閱讀PDF文檔</string>
    <string name="books">書籍</string>

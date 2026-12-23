@@ -1860,7 +1860,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dip"
                 android:background="@drawable/bg_search_second"
-                android:text="Product: Lirbi Free" />
+                android:text="Product: Yggdrasil" />
 
             <TextView
                 android:id="@+id/pVersion"

@@ -57,7 +57,6 @@
    <string name="version">Нұсқа</string>
    <string name="licence_gnu_gpl_v3_0">Лицензия: GNU GPL v3.0</string>
    <string name="licenses_for_libraries">Кітапханалар \ \'Лицензиялары</string>
-   <string name="autor_ivan_ivanenko">Әзірлеуші: Иван Иваненко</string>
    <string name="support">Қолдау</string>
    <string name="web">Басты бет</string>
    <string name="archive">Мұрағат</string>
@@ -379,8 +378,6 @@
    <string name="clear_all_marked">Белгіленгендердің бәрін тазалаңыз</string>
    <string name="application_cannot_open_the_book">Кітап ашу мүмкін емес</string>
    <string name="musician">Музыкант</string>
-   <string name="banner_slogan_LIRBI_READER">Барлық электрондық кітап пішімдерін оқуға арналған сенімді және өте бай бағдарлама</string>
-   <string name="banner_slogan_PRO_LIRBI_READER_1">Android құрылғылары үшін ең жақсы электрондық кітап оқырманының ақылы нұсқасы</string>
    <string name="banner_slogan_EPUB_READER">Электронды кітаптар үшін ең қолайлы және әмбебап оқырман</string>
    <string name="banner_slogan_PDF_READER">PDF және DjVu құжаттары үшін ең қолайлы оқырман</string>
    <string name="books">Кітаптар</string>

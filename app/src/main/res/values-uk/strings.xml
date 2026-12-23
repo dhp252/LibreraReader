@@ -57,7 +57,6 @@
    <string name="version">Версія</string>
    <string name="licence_gnu_gpl_v3_0">Ліцензія: GNU GPL v3.0</string>
    <string name="licenses_for_libraries">Ліцензії для бібліотек</string>
-   <string name="autor_ivan_ivanenko">Автор: Іван Іваненко</string>
    <string name="support">Підтримка</string>
    <string name="web">Web</string>
    <string name="archive">Архів версій</string>
@@ -379,8 +378,6 @@
    <string name="clear_all_marked">Очистити всі позначені</string>
    <string name="application_cannot_open_the_book">Застосунок не може відкрити файл</string>
    <string name="musician">Музикант</string>
-   <string name="banner_slogan_LIRBI_READER">Надійний і професійний застосунок для читання електронних книжок</string>
-   <string name="banner_slogan_PRO_LIRBI_READER_1">Платна версія найкращої програми для читання електронних книжок</string>
    <string name="banner_slogan_EPUB_READER">Найзручніший рідер для читання електронних книжок</string>
    <string name="banner_slogan_PDF_READER">Найзручніший "PDF Reader" для читання електронних документів</string>
    <string name="books">Книжки</string>
