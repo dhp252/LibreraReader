@@ -27,6 +27,14 @@ test("gives back the named headers only, and never a password question", async (
 	expect(answer.headers.has("www-authenticate") || answer.headers.has("set-cookie")).toBe(false)
 })
 
+test("repeats a file's tag where nothing on the way weakens it, and gives no length that is not true", async () => {
+	const head = { etag: '"v1"', "content-length": "20", "content-encoding": "gzip" }
+	server.mockResolvedValueOnce(new Response("unpacked by the runtime", { headers: head })).mockResolvedValueOnce(new Response("a book", { headers: { "content-length": "6" } }))
+	const packed = await ask(ROOT + "a.json"), plain = await ask(ROOT + "a.epub")
+	expect([packed.headers.get("x-tag"), packed.headers.has("content-encoding"), packed.headers.has("content-length")]).toEqual(['"v1"', false, false])
+	expect([plain.headers.get("x-tag"), plain.headers.get("content-length")]).toEqual([null, "6"])
+})
+
 test.each(["DELETE", "MOVE", "COPY", "PROPPATCH", "LOCK", "POST", "PATCH", "HEAD", "OPTIONS"])("%s is refused", async method => {
 	expect((await ask(ROOT + "a", { method })).status).toBe(405)
 	expect(server).not.toHaveBeenCalled()

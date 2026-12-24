@@ -168,6 +168,15 @@ test("sends what changed, in the phone's own shape, and leaves everything else a
 	expect(server.text(log)!.split("\n").length).toBe(5)
 })
 
+test("a tag made weak on the way costs no second look", async () => {
+	await writing()
+	server.packed = true
+	await data.saveMark("Emma.epub", mark("m3"))
+	server.asked()
+	await data.send()
+	expect([server.asked().filter(a => a.endsWith(EMMA)), server.json(EMMA).m3.q, data.get().waiting]).toEqual([["GET " + EMMA, "PUT " + EMMA], "words", []])
+})
+
 test("folders and files that are missing are made", async () => {
 	await writing({ "Books/Emma.epub": "emma", [P + "app-State.json"]: {} })
 	await data.saveMark("Emma.epub", mark("m3"))

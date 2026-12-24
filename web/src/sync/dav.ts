@@ -1,7 +1,7 @@
 // The WebDAV folder. The page reaches it through its own origin, where a relay passes /dav/... on to one
 // fixed host. Only the few files in may.ts are ever written, and only if they are still as last seen.
 import { DataError, type Login, type ProblemKind } from "../state/contract"
-import { mayMake, mayWrite, RELAY } from "./may"
+import { mayMake, mayWrite, RELAY, TAG } from "./may"
 
 /** The folder proposed at the first sign-in. The relay speaks to its host only. */
 export const PROPOSED: string = import.meta.env.VITE_DAV_URL ?? "https://app.koofr.net/dav/Koofr/Yggdrasil/"
@@ -226,7 +226,7 @@ export class Dav {
 				parts.push(part.value)
 				progress?.(bytes += part.value.length)
 			}
-			return { blob: new Blob(parts, { type: answer.headers.get("content-type") ?? "" }), tag: answer.headers.get("etag"), status }
+			return { blob: new Blob(parts, { type: answer.headers.get("content-type") ?? "" }), tag: answer.headers.get(TAG) ?? answer.headers.get("etag"), status }
 		} catch (e) {
 			signal?.throwIfAborted()
 			throw e instanceof DataError ? e : new DataError({ kind: "offline", detail: quiet.signal.aborted ? "no answer" : undefined }, { cause: e })

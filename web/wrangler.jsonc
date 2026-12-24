@@ -4,7 +4,9 @@
 	"main": "worker/index.ts",
 	"compatibility_date": "2026-12-01",
 	"workers_dev": true,
+	// a branch is built as a check only: it gets no address, as that one would stand open. Without "previews" its build fails
 	"preview_urls": false,
+	"previews": {},
 	"assets": {
 		"directory": "dist",
 		"binding": "ASSETS",

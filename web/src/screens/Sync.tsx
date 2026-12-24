@@ -18,6 +18,7 @@ const t = strings({
 	place: "Your place in", marks: "{n} change to your marks in|{n} changes to your marks in", bookmarks: "{n} change to your bookmarks|{n} changes to your bookmarks",
 	time: "{n} minute of reading time|{n} minutes of reading time", short: "Less than a minute of reading time", file: "Save them to a file",
 	refused: "Not taken", refusedT: "The server did not take these changes.", refusedX: "It answered with error {status}. Nothing is lost: they stay here and are tried again, then less often.",
+	bigX: "The marks of a book are more than fits through at once (error {status}). Nothing is lost: they stay here.",
 	two: "Changed in two places", twoX: "The same note was changed here and on another device. The later text is the one you see.",
 	shown: "Shown now", blank: "No text", page: "Bookmark at", earlier: "Earlier text", here: "this browser", there: "another device", days: "Kept only in this browser, for 30 days at most", use: "Use the earlier text", leave: "Keep it as it is",
 	goneMark: "This mark was deleted, so the text cannot be put back. You can still copy it from here.", goneBookmark: "This bookmark was deleted, so the text cannot be put back. You can still copy it from here.",
@@ -32,6 +33,7 @@ const t = strings({
 	place: "Vị trí đọc trong", marks: "{n} thay đổi về đánh dấu trong", bookmarks: "{n} thay đổi về dấu trang",
 	time: "{n} phút đọc sách", short: "Chưa đến một phút đọc sách", file: "Lưu vào tệp",
 	refused: "Chưa nhận", refusedT: "Máy chủ không nhận những thay đổi này.", refusedX: "Máy chủ báo lỗi {status}. Không có gì bị mất: chúng vẫn ở đây và sẽ được gửi lại, sau đó thưa dần.",
+	bigX: "Phần đánh dấu của một cuốn sách quá lớn để gửi trong một lần (lỗi {status}). Không có gì bị mất: chúng vẫn ở đây.",
 	two: "Ghi chú được sửa ở hai nơi", twoX: "Cùng một ghi chú được sửa ở đây và trên thiết bị khác. Bạn đang thấy bản viết sau.",
 	shown: "Đang hiện", blank: "Không có chữ nào", page: "Dấu trang ở", earlier: "Bản viết trước", here: "trình duyệt này", there: "thiết bị khác", days: "Chỉ có trong trình duyệt này, nhiều nhất là 30 ngày", use: "Dùng bản viết trước", leave: "Giữ như hiện tại",
 	goneMark: "Đánh dấu này đã bị xóa nên không thể đưa bản viết trước trở lại. Bạn vẫn có thể sao chép nó từ đây.", goneBookmark: "Dấu trang này đã bị xóa nên không thể đưa bản viết trước trở lại. Bạn vẫn có thể sao chép nó từ đây.",
@@ -52,7 +54,7 @@ export function SyncScreen() {
 				<Waits />
 				{/* the same trouble with the library already stands above */}
 				{writing.problem && writing.problem.kind !== problem?.kind && <Banner problem={writing.problem} busy={writing.sending} onRetry={send}
-					words={writing.problem.kind === "server" && refused(writing.problem.status) && writing.problem.status !== 403 ? [t("refusedT"), t("refusedX", { status: String(writing.problem.status) })] : problemWords(writing.problem, true)} />}
+					words={writing.problem.kind === "server" && refused(writing.problem.status) && writing.problem.status !== 403 ? [t("refusedT"), t(writing.problem.status === 413 ? "bigX" : "refusedX", { status: String(writing.problem.status) })] : problemWords(writing.problem, true)} />}
 				<Sending />
 			</div>
 			<div><Clashes /><Log /></div>

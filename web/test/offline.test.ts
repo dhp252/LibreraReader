@@ -76,7 +76,8 @@ test("answers with the kept page and files, and leaves the data alone", async ()
 	expect(b.asked).toEqual([])
 	for (const path of ["/dav/Koofr/Yggdrasil/a", "/robots.txt", "https://other.example/icon.svg"])
 		expect(await app.get(path)).toBeUndefined()
-	for (const path of ["/dav/x", "/cdn-cgi/access/authorized"]) // the second is the way back from a login in front
+	// but for the first, ways back from a login in front
+	for (const path of ["/dav/x", "/cdn-cgi/access/authorized", "/_vercel/x", "/.well-known/vercel/x?a=b", "/?_vercel_jwt=x", "/read/x?panel=search&_vercel_share=x", "/?x-vercel-protection-bypass=x&x-vercel-set-bypass-cookie=true"])
 		expect(await app.get(path, { mode: "navigate" })).toBeUndefined()
 	expect(await app.get("/icon.svg", { method: "POST" })).toBeUndefined()
 })

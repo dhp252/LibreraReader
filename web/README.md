@@ -7,8 +7,9 @@ places and reading time, into the profile folder. Books are never changed, and n
 
 - `src/`: the screens, the reader, the page engine and the data side. React, Vite, TypeScript.
 - `src/offline/sw.ts`, `scripts/offline.ts`: keep the app itself in the browser.
-- `worker/`, `wrangler.jsonc`, `public/_headers`: the small server part, for Cloudflare. A page may not
-  speak to a WebDAV server by itself, so the app asks its own address, and `worker/` passes that on.
+- `worker/`: the small server part. A page may not speak to a WebDAV server by itself, so the app asks its own
+  address, and `worker/` passes that on. `vercel.json` and `api/` let Vercel run it, `wrangler.jsonc` and
+  `public/_headers` let Cloudflare.
 - `engine/`: what the page engine was changed by, to build it again.
 - `core/`: the phone app's own rules (chapters, marks, quotes, margins), taken from its Java code.
 
@@ -62,7 +63,29 @@ They are in the repository ready made; the build does not make them again.
 | `src/engine/fonts/` | Google Fonts, and the phone app's Noto Serif | `python3 scripts/fonts.py` |
 | `public/icon.svg` | the phone app's icon (`branding/`) | by hand; `public/icons/` are pictures of it |
 
-## Put it on your own Cloudflare account
+## Put it online
+
+Vercel or Cloudflare, one of the two: both do it for nothing, build it anew from GitHub on each change, and can ask
+for a login before anything is shown. Vercel needs no payment card for that. Cloudflare allows more (see "What the
+free plan allows").
+
+### On Vercel
+
+1. Make an account at [vercel.com](https://vercel.com/signup) with your GitHub account, on the Hobby plan.
+2. **The app**: "Add New", "Project". Allow Vercel this one repository and import it. Choose `web` as Root Directory;
+   all else is in `vercel.json`. "Deploy". Settings, Domains then shows the address, `https://<project>.vercel.app`.
+   Use only this one: the longer ones with random letters stay for ever at the version they were made for.
+3. **The login**: in the project, Settings, Deployment Protection. "Vercel Authentication" is on already, but leaves the
+   address from step 2 open to everyone: choose "All Deployments", then "Save". Only who is a member of your Vercel
+   account gets in. Open the address in a private window: it must ask for the login first.
+4. Go on with "On each device" below.
+
+From then on each change on `master` is built and put online by itself, and open apps offer it with "Reload". Any other
+branch and each pull request gets an address of its own to try it, behind the same login; the "Vercel Toolbar" that
+Vercel puts on those can be turned off in Settings, General. Changes of the phone app alone build nothing, but for the
+first push of a new branch. To take the app down, delete the project in its settings.
+
+### On Cloudflare
 
 The free plan is enough, and no domain is needed. All of it is done in the browser.
 
@@ -86,21 +109,12 @@ The free plan is enough, and no domain is needed. All of it is done in the brows
    take "Cloudflare account": only who is a member of your Cloudflare account gets in. Set the session duration to a
    month, the longest there is; it is a day otherwise. "Apply Access". Open the address in a private window: it must
    ask for the login first.
-5. Open the address and install the app before you sign in: "Install" in the address bar of Chrome or Edge; on an
-   iPhone or iPad, Share, then Add to Home Screen; in Safari on a Mac, Share, then Add to Dock. With Safari it
-   matters: it clears what a site keeps when that has not been opened for a while, but not what an installed app
-   keeps. The app also starts empty there, so what was marked in Safari before and not sent stays behind.
-6. Open the installed app and sign in with the e-mail address of your Koofr account and an
-   [app password](https://koofr.eu/help/linking-koofr-with-desktops/how-to-generate-an-application-specific-password-in-koofr/)
-   made for this browser, not your main one.
+5. Go on with "On each device" below.
 
 From then on each change on `master` is built and put online by itself, and open apps offer it with "Reload". So
 that changes of the phone app alone build nothing: Settings, Build, "Build watch paths", include `web/*` and
-`app/src/main/assets/*`. To take the app down, delete the Worker in its settings.
-
-**Another folder or server.** Your folder is not `Yggdrasil` on Koofr? Set `ROOT` in `wrangler.jsonc` to its path, for
-another server `UPSTREAM` too, and give the build the whole address in a build variable:
-`VITE_DAV_URL=https://that.server/dav/books/`. The path must begin with `/dav/`.
+`app/src/main/assets/*`. Other branches are built too, as a check, but get no address: it would stand open. To take
+the app down, delete the Worker in its settings.
 
 **From your own computer** instead of step 3, in `web/`, each time:
 
@@ -111,22 +125,67 @@ npx wrangler@4 login     # opens the browser: allow it
 npx wrangler@4 deploy    # the first time it asks for a name for your workers.dev address
 ```
 
+### On each device
+
+1. Open the address and install the app before you sign in: "Install" in the address bar of Chrome or Edge; on an
+   iPhone or iPad, Share, then Add to Home Screen; in Safari on a Mac, Share, then Add to Dock. With Safari it
+   matters: it clears what a site keeps when that has not been opened for a while, but not what an installed app
+   keeps. The app also starts empty there, so what was marked in Safari before and not sent stays behind.
+2. Open the installed app and sign in with the e-mail address of your Koofr account and an
+   [app password](https://koofr.eu/help/linking-koofr-with-desktops/how-to-generate-an-application-specific-password-in-koofr/)
+   made for this browser, not your main one.
+
+What the app keeps belongs to its address: at another address, or at the other service, it starts empty.
+
+### Another folder or server
+
+Your folder is not `Yggdrasil` on Koofr? Then set these three; the path must begin with `/dav/`:
+
+| | For example | |
+| --- | --- | --- |
+| `ROOT` | `/dav/books/` | the path, with a slash at both ends |
+| `UPSTREAM` | `https://that.server` | the server, without a slash at the end; only if it is not Koofr |
+| `VITE_DAV_URL` | `https://that.server/dav/books/` | both together, which the sign-in screen proposes |
+
+On Vercel they are environment variables of the project: give them before the first "Deploy", or later in Settings and
+then "Redeploy" the newest one under Deployments. For Cloudflare the first two stand in `wrangler.jsonc`, the third is a
+build variable.
+
 ### With the login, and without
 
-With it, when the month is over, the app still opens, and so do the books kept in it. It says "This web app is locked."
-and "Unlock" leads to the login and back to the same screen; what was changed meanwhile waits and is sent then. A new
-version of the app also comes only while it is unlocked. The login is Cloudflare's and has nothing to do with the
-password of your books, which the app asks for as well.
+With it, when it has run out (Cloudflare: after a month), the app still opens, and so do the books kept in it. It says
+"This web app is locked." and "Unlock" leads to the login and back to the same screen; what was changed meanwhile waits
+and is sent then. A new version of the app also comes only while it is unlocked. The login is Vercel's or Cloudflare's
+and has nothing to do with the password of your books, which the app asks for as well.
 
 An iPhone, an iPad and Safari on a Mac may show a letter in place of the app's icon, as they ask for it without the
-login. If that matters: Zero Trust, Access controls, Applications, add a self-hosted one for the same address with the
-path `icons` and a policy with the action "Bypass" for everyone (the folder holds four pictures), then install the app
-again.
+login. On Cloudflare, if that matters: Zero Trust, Access controls, Applications, add a self-hosted one for the same
+address with the path `icons` and a policy with the action "Bypass" for everyone (the folder holds four pictures), then
+install the app again.
 
 Without it, anyone who knows the address can open the empty app, but sees no book without your password. A stranger who
-finds it could still use up the day's requests (see below) with a script.
+finds it could still use up what the plan allows (see below) with a script.
 
 ### What the free plan allows
+
+**Vercel** (Hobby), a month, for all projects of the account together:
+
+| | Allowed | Here |
+| --- | --- | --- |
+| Data to your devices | 100 GB | each book once per browser, and about 12 MB for the app |
+| Data the relay handles | 10 GB | each book counts here again |
+| Requests to the relay | 1,000,000 | see the table below: some ten thousands |
+| Size of an answer | none, but 300 seconds | a book streams through; one of 60 MB was tried |
+| Size of what is written | 4.5 MB for each file | the marks of one book are one file: with some ten thousand strokes of the pen in it, it is too large, and what is marked here then stays here. Cloudflare takes it |
+
+Past a limit Vercel can pause the account, with every project in it, mostly for 30 days, and it does not start again by
+itself; the app and the books in it still open. Vercel's
+[rules of fair use](https://vercel.com/docs/limits/fair-use-guidelines) name proxies among what its plans are not for.
+This relay passes only your own books on to you, but that is for Vercel to judge; if it objects, use Cloudflare.
+From Vercel's pages on [limits](https://vercel.com/docs/limits) and
+[Deployment Protection](https://vercel.com/docs/deployment-protection), read in December 2026.
+
+**Cloudflare**:
 
 | | Allowed | Here |
 | --- | --- | --- |
@@ -155,7 +214,9 @@ December 2026. Past 100,000 requests the relay is refused until midnight UTC; th
   next sign-in. So on a computer that is not yours, choose "Sign out, remove everything" in Settings when you are
   done. A browser that opens its last tabs again would bring you back signed in, and its own files can hold traces
   of what was deleted for a while; a private window leaves neither.
-- At Cloudflare: the files of the app. The relay keeps and logs nothing, but the password and the books pass through it.
+- At Vercel or Cloudflare: the files of the app. The relay keeps and logs nothing, but the password and the books pass
+  through it. Vercel itself keeps for some hours (its Logs one hour, its list of requests twelve), for who is in your
+  account, which addresses were asked for; the names of your books stand in them, the password does not.
 - On the WebDAV server, once it is turned on: marks and notes (`marks/`), bookmarks, places, and this browser's own
   reading log (`stats/`), in the profile folder and in the form the phone app gives them, with the word in
   `.changed` that tells the other devices; and beside the profile a small file, `.web-check`, on which is tried
