@@ -3,7 +3,7 @@ import { useSyncExternalStore } from "react"
 
 export type Lang = "en" | "vi"
 export type LibrarySort = "read" | "title" | "author" | "new"
-export type LibraryFilter = "all" | "here" | "reading" | "favourites" | "epub" | "pdf"
+export type LibraryFilter = "folders" | "all" | "here" | "reading" | "favourites" | "epub" | "pdf"
 
 export interface Settings {
 	lang: "auto" | Lang
@@ -11,6 +11,8 @@ export interface Settings {
 	theme: "auto" | "light" | "dark"
 	sort: LibrarySort
 	view: "grid" | "list"
+	/** Says above the books, and at the sign-in, that what is read here can go to the folder: until the reader says no. */
+	offer: boolean
 	/** Reading. */
 	mode: "pages" | "two" | "scroll"
 	/** Text size in CSS pixels. */
@@ -46,7 +48,7 @@ export interface Settings {
 }
 
 export const usual: Settings = {
-	lang: "auto", theme: "auto", sort: "read", view: "grid",
+	lang: "auto", theme: "auto", sort: "read", view: "grid", offer: true,
 	mode: "two", size: 19, line: 1.5, width: 520, align: "justify", font: "Literata", paper: "", publisher: true,
 	turn: "slide", crop: true, dropHeaders: true, tint: false, quotes: true,
 	markCol: "#ffd400", lineCol: "#2ea8e5", penCol: "#1c3faa", penWidth: 1, fingers: true, penButton: true,

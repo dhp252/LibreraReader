@@ -2,7 +2,7 @@
 .shell {
 	display: flex; min-height: 100dvh;
 
-	h1 { font-size: 24px; line-height: 1.2; font-weight: 600; letter-spacing: -.01em; outline: 0; }
+	h1 { font-size: 24px; line-height: 1.2; font-weight: 600; letter-spacing: -.01em; outline: 0; overflow-wrap: anywhere; }
 	h2 { font-size: 17px; font-weight: 600; }
 	h2:focus { outline: 0; }
 	small { font-size: 13px; }
@@ -70,6 +70,24 @@
 	.chips button > :last-child { font-weight: 500; color: var(--muted); }
 	.chips button[aria-pressed="true"] { border-color: var(--acc); background: var(--tint); color: var(--acc2); }
 	.chips button[aria-pressed="true"] > :last-child { color: inherit; }
+
+	.offer { display: flex; flex-direction: column; gap: 12px; }
+	.offer .tries:empty { display: contents; }
+
+	.way { display: flex; flex-wrap: wrap; align-items: center; gap: 0 4px; margin: -10px 0 -18px; color: var(--muted); font-size: 14px; }
+	.way a { display: inline-flex; align-items: center; min-width: 0; min-height: 44px; color: var(--acc2); font-weight: 600; text-decoration: none; overflow-wrap: anywhere; }
+	.way a:hover { text-decoration: underline; }
+	.way svg { flex: none; }
+
+	.folders { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+	.folders[data-view="list"] { grid-template-columns: 1fr; gap: 0; border-bottom: 1px solid var(--line); }
+	.folders[data-view="list"]:has(+ .list) { margin-bottom: -20px; border-bottom: 0; } /* one list with the books */
+	.folders > li { min-width: 0; }
+	.folders a { display: flex; align-items: center; gap: 14px; min-height: 60px; padding: 8px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surf); color: var(--ink); text-decoration: none; }
+	.folders a:hover { background: var(--surf2); }
+	.folders[data-view="list"] a { padding: 8px 4px; border-width: 1px 0 0; border-radius: 0; background: none; }
+	.folders svg { flex: none; color: var(--acc); }
+	.folders b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; overflow-wrap: anywhere; }
 
 	/* The room for rings and outlines is inside each book, as what stands out of it is cut off. */
 	.grid, .list { align-self: start; }
@@ -220,6 +238,11 @@
 		.going .btn svg { display: block; }
 
 		.chips { flex-wrap: nowrap; margin: -4px -16px; padding: 4px 16px; overflow-x: auto; scrollbar-width: none; }
+
+		.way { margin: -8px 0 -14px; }
+		.folders:not([data-view="list"]) { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+		.folders:not([data-view="list"]) a { gap: 10px; padding: 8px 12px; }
+		.folders[data-view="list"]:has(+ .list) { margin-bottom: -16px; }
 
 		.grid { margin: -6px; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 4px 0; }
 		.grid > li { padding: 6px; contain-intrinsic-size: auto 172px; }

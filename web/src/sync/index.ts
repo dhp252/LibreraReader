@@ -31,7 +31,7 @@ interface Synced { at: number, marker?: string }
 /** Between tabs: read IndexedDB again; a place moved in a profile; who has the password of this sign-in; here it is. */
 type News = "changed" | { place: [profile: string, key: string, place: Place] } | { ask: string } | { visit: string[] }
 
-const NOTHING: Snapshot = { state: "loading", profile: "", profiles: [], books: [], bookmarks: [], elsewhere: [], syncedAt: 0, syncing: false, downloads: {}, changes: 0, waiting: [], writing: { on: false, sending: false }, clashes: [], log: [] }
+const NOTHING: Snapshot = { state: "loading", profile: "", profiles: [], books: [], doubles: [], bookmarks: [], elsewhere: [], syncedAt: 0, syncing: false, downloads: {}, changes: 0, waiting: [], writing: { on: false, sending: false }, clashes: [], log: [] }
 const REFUSED: Problem = { kind: "login", status: 401 }
 
 /** Work of the reader. A place and the reading time wait after each page, and are no great loss. */
@@ -119,7 +119,7 @@ class Mirror implements AppData {
 		const { url, user, password } = this.#account, { profile, profiles } = this.#listing ?? NOTHING, bookmarks = profile + BOOKMARKS
 		const files = new Map(this.#files).set(bookmarks, this.#writer.over(bookmarks, this.#files.get(bookmarks)))
 		this.#set({
-			state: "ready", account: { url, user, kept: !!password }, profile, profiles, syncedAt: this.#synced.at, books: [], bookmarks: [], elsewhere: [], ...this.#writer.state(),
+			state: "ready", account: { url, user, kept: !!password }, profile, profiles, syncedAt: this.#synced.at, books: [], doubles: [], bookmarks: [], elsewhere: [], ...this.#writer.state(),
 			...this.#listing && shape(this.#listing, files, key => this.#due(key), key => this.#tags.has("book/" + key), this.time()), ...change,
 		})
 	}
@@ -441,7 +441,7 @@ class Mirror implements AppData {
 		for (const none of ["", ...first || !there.deleted.includes(NEW) ? [NEW] : []])
 			if (none !== profile && !profiles.includes(none))
 				await this.#writer.move(none, profile)
-		await this.#take(at, { profile, profiles, books: shelf?.books ?? new Map(), covers: shelf?.covers ?? new Map() }, files, tags)
+		await this.#take(at, { profile, profiles, books: shelf?.books ?? new Map(), doubles: shelf?.doubles, covers: shelf?.covers ?? new Map() }, files, tags)
 		try {
 			await this.#fetch(files, signal)
 			this.#synced = { at: Date.now(), marker: mine?.marker }
@@ -663,13 +663,18 @@ class Mirror implements AppData {
 
 	// --- writing to the server
 	tryWriting = () => this.#writer.trial(this.#listing?.profile ?? "")
-	async setWriting(on: boolean) {
-		if (on) {
-			await this.sync() // the safety copy shall be of today
-			if (this.#now.problem)
-				throw new DataError(this.#now.problem)
+	async setWriting(on: boolean, wanted = () => true) {
+		const at = this.#account?.at, still = () => this.#account?.at === at && wanted()
+		try {
+			if (on) {
+				await this.sync() // the safety copy shall be of today
+				if (this.#now.problem)
+					throw new DataError(this.#now.problem)
+			}
+			await this.#writer.allow(on, this.#listing?.profile ?? "", still)
+		} catch (e) {
+			throw still() ? e : new DOMException("no longer wanted", "AbortError") // what stopped it is not what went wrong
 		}
-		await this.#writer.allow(on, this.#listing?.profile ?? "")
 	}
 	send = () => this.#writer.send(true)
 	settle = (clash: Clash, use: boolean) => this.#writer.settle(clash, use)

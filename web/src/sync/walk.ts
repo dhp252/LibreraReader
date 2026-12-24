@@ -6,9 +6,10 @@ import { isBook, object } from "./shape"
 
 /**
  * What is on the server, as last seen whole, and the profile shown here. Books go by their file name,
- * which is all that names them on the phone; covers has the tags of their pictures.
+ * which is all that names them on the phone; covers has the tags of their pictures. Of files with one name
+ * the newest is the book, and the others (which an older version did not keep) are in `doubles`.
  */
-export interface Listing { profile: string, profiles: string[], books: Map<string, Entry>, covers: Map<string, string> }
+export interface Listing { profile: string, profiles: string[], books: Map<string, Entry>, doubles?: Entry[], covers: Map<string, string> }
 
 /** What a new phone names its profile. While there is none, what is changed here waits under that name. */
 export const NEW = "profile.Yggdrasil"
@@ -43,17 +44,19 @@ export async function profileFiles(dav: Dav, profile: string, signal?: AbortSign
 
 /** All books, the cover pictures, and the JSON files that describe books. */
 export async function library(dav: Dav, signal?: AbortSignal) {
-	const top = await dav.list("Books", signal), books = new Map<string, Entry>()
+	const top = await dav.list("Books", signal), books = new Map<string, Entry>(), doubles: Entry[] = []
 	const below = async (list: Entry[]): Promise<Entry[]> => (await Promise.all(list.filter(e => !skipped(e.name)).map(async e =>
 		e.dir ? below(await dav.list(e.path, signal)) : isBook(e.name) ? [e] : []))).flat()
 	for (const e of await below(top)) {
 		const other = books.get(e.name)
 		if (!other || e.modified > other.modified)
 			books.set(e.name, e)
+		if (other)
+			doubles.push(e.modified > other.modified ? other : e)
 	}
 	const beside = top.some(e => e.dir && e.name === ".covers") ? await dav.list("Books/.covers", signal) : []
 	return {
-		books,
+		books, doubles,
 		covers: new Map(beside.filter(e => !e.dir && e.name.endsWith(".jpg")).map(e => [e.name.slice(0, -".jpg".length), e.tag])),
 		files: beside.filter(e => isJson(e) && books.has(e.name.slice(0, -".json".length))),
 	}

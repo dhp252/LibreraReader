@@ -7,7 +7,7 @@ import { DataError, type Problem, type Snapshot } from "../state/contract"
 import { data, useData } from "../state/data"
 import { DOOR } from "../sync/may"
 import { Button, IconButton, toast } from "../ui/kit"
-import { changes } from "./lists"
+import { changes, langOf } from "./lists"
 import "./screens.css"
 
 const t = strings({
@@ -96,23 +96,26 @@ const PLACES: ["library" | "recent" | "bookmarks" | "settings", string, LucideIc
 let popped: unknown, visit = route()
 addEventListener("popstate", e => popped = e.state, true)
 
-/** Names the browser tab, and starts a new screen at its heading. Drawn anew in another language it stays where it is. */
+/** Names the browser tab, and starts a new screen or folder at its heading. Drawn anew in another language it stays where it is. */
 export function useScreen(title: string) {
-	const heading = useRef<HTMLHeadingElement>(null), { screen } = useRoute()
+	const heading = useRef<HTMLHeadingElement>(null), here = useRoute(), { screen } = here, folder = here.query.get("in")
 	useEffect(() => {
 		document.title = title + " · Yggdrasil"
-		if (visit === route())
+		if (visit === here)
 			return
-		visit = route()
-		heading.current?.focus({ preventScroll: true })
+		if (!document.activeElement?.closest(".panel")) // one that is open there
+			heading.current?.focus({ preventScroll: true })
 		if (popped !== history.state)
 			scrollTo(0, 0)
-	}, [title, screen])
+	}, [title, screen, folder])
+	useEffect(() => { visit = here }, [here]) // also with a book's panel, which is no new screen
 	return heading
 }
 
-/** The library with a book's panel. It has an address, so the back button of a phone closes the panel. */
-export const panelPath = (key: string) => "/?book=" + encodeURIComponent(key)
+/** A folder of the library. It has an address, so the back button of a phone leads up again. */
+export const folderPath = (folder: string) => folder ? "/?in=" + encodeURIComponent(folder).replaceAll("%2F", "/") : "/"
+/** The library, or a folder, with a book's panel, which the back button closes. */
+export const panelPath = (key: string, folder = "") => folderPath(folder) + (folder ? "&" : "?") + "book=" + encodeURIComponent(key)
 
 export function Shell({ title, tools, first, panel, children }: { title: string, tools?: ReactNode, first?: ReactNode, panel?: ReactNode, children: ReactNode }) {
 	const heading = useScreen(title), { screen } = useRoute()
@@ -125,7 +128,7 @@ export function Shell({ title, tools, first, panel, children }: { title: string,
 			{screen !== "settings" && screen !== "sync" && <SyncState />}
 			<Trouble />
 			{first}
-			<h1 ref={heading} tabIndex={-1}>{title}</h1>
+			<h1 ref={heading} tabIndex={-1} lang={langOf(title)}>{title}</h1>
 			{children}
 		</main>
 		{panel}
@@ -194,19 +197,24 @@ export function Banner({ problem: { kind }, words: [what, todo], busy, onRetry }
 	</div>
 }
 
-/** A question on the spot. It takes the focus; Escape and Cancel give it back. `safe`: other words for Cancel, as the answer to give. */
-export function Ask({ title, text, safe, onCancel, children }: { title: string, text: string, safe?: string, onCancel: () => void, children: ReactNode }) {
+/**
+ * A question on the spot. It takes the focus; Escape and Cancel give it back. `safe`: other words for Cancel, as
+ * the answer to give. `late`: it may come by itself, and then leaves whoever types or scrolls alone.
+ */
+export function Ask({ title, text, safe, late, onCancel, children }: { title: string, text: string, safe?: string, late?: boolean, onCancel: () => void, children: ReactNode }) {
 	const box = useRef<HTMLDivElement>(null), words = useId(), [before] = useState(() => document.activeElement as HTMLElement | null)
+	const [takes] = useState(() => !late || !before || before.matches("body, h1"))
 	useEffect(() => {
-		box.current?.focus()
+		if (takes)
+			box.current?.focus({ preventScroll: late })
 		return () => {
 			if (document.activeElement !== document.body)
 				return
 			const back = before !== document.body && before?.isConnected ? before : document.querySelector("h1") // asked on another screen
 			back?.focus({ preventScroll: back !== before })
 		}
-	}, [before])
-	return <div className="banner ask" role="alertdialog" aria-label={title} aria-describedby={words} tabIndex={-1} ref={box} onKeyDown={e => e.key === "Escape" && onCancel()}>
+	}, [before, takes, late])
+	return <div className="banner ask" role={takes ? "alertdialog" : "alert"} aria-label={title} aria-describedby={words} tabIndex={-1} ref={box} onKeyDown={e => e.key === "Escape" && onCancel()}>
 		<div><b>{title}</b> <span id={words}>{text}</span></div>
 		<div className="buttons">{safe && <Button kind="solid" onClick={onCancel}>{safe}</Button>}{children}{!safe && <Button onClick={onCancel}>{t("cancel")}</Button>}</div>
 	</div>

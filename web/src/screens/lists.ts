@@ -1,7 +1,8 @@
 // Which books and bookmarks the screens show and in what order. No words and no React in here.
 import type { LibraryFilter, LibrarySort } from "../state/settings"
 import type { Problem, Waiting } from "../state/contract"
-import type { Book, Bookmark } from "../types"
+import { titleOf } from "../sync/shape"
+import type { Book, Bookmark, Double } from "../types"
 
 /** Letters as they are looked for: small, without accents, đ as d, one kind of apostrophe. */
 export const fold = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/đ/g, "d").replace(/[‘’]/g, "'")
@@ -43,16 +44,52 @@ export function sorted(books: Book[], by: LibrarySort, lang: string): Book[] {
 /** One of the fixed ones, or "@" and a tag. */
 export type Filter = LibraryFilter | `@${string}`
 const FITS: Record<LibraryFilter, (b: Book) => boolean> = {
-	all: () => true, here: b => b.here, reading, favourites: b => b.favourite, epub: b => b.type === "EPUB", pdf: b => b.type === "PDF",
+	folders: () => true, all: () => true, here: b => b.here, reading, favourites: b => b.favourite, epub: b => b.type === "EPUB", pdf: b => b.type === "PDF",
 }
 export const fits = (b: Book, f: Filter) => f in FITS ? FITS[f as LibraryFilter](b) : b.tags.includes(f.slice(1))
 
-/** The filters worth showing, with how many books each has. */
+/** The books, and the other files with the name of one: those of its size are the same book, the rest open on the phone only. */
+export function everywhere(books: Book[], doubles: Double[]): Book[] {
+	const byKey = new Map(books.map(b => [b.key, b]))
+	return [...books, ...doubles.flatMap((file): Book[] => {
+		const book = byKey.get(file.key)
+		return !book ? [] : [file.size === book.size ? { ...book, ...file, copy: true } : {
+			...file, type: book.type, readable: false, title: titleOf(file.key), author: "", cover: false, here: false, favourite: false, tags: [], recent: 0, instead: book.path,
+		}]
+	})]
+}
+/** Tells the rows of the library apart: the name of a book, or the path of a second file with that name. */
+export const idOf = (b: Book) => b.copy || b.instead ? "/" + b.path : b.key
+
+/** The filters worth showing, with how many books each has; the folders with how many there are at the top. */
 export function filters(books: Book[], chosen: Filter): [Filter, number][] {
 	const tags = [...new Set(books.flatMap(b => b.tags))].sort((a, b) => a.localeCompare(b)).map((t): Filter => `@${t}`)
 	const all = [...Object.keys(FITS) as Filter[], ...tags]
-	return all.map((f): [Filter, number] => [f, books.filter(b => fits(b, f)).length]).filter(([f, n]) => n || f === "all" || f === chosen)
+	return all.map((f): [Filter, number] => [f, f === "folders" ? folders(books, "", "en").length : books.filter(b => !b.copy && fits(b, f)).length]).filter(([f, n]) => n || f === "all" || f === chosen)
 }
+
+// Folders are named as on the server, below Books/: "Novels/Austen", and "" for Books/ itself.
+const above = (path: string) => path.slice(0, Math.max(path.lastIndexOf("/"), 0))
+/** Whether a book is in a folder or anywhere below it. */
+export const within = (folder: string) => (b: Book) => !folder || b.path.startsWith(folder + "/")
+/** Whether a book is right in a folder. */
+export const rightIn = (folder: string) => (b: Book) => above(b.path) === folder
+/** A folder, or if no book is left in it the nearest one above that has some. */
+export const nearest = (books: Book[], folder: string): string => !folder || books.some(within(folder)) ? folder : nearest(books, above(folder))
+
+export interface Folder { path: string, name: string, books: number }
+/** The folders right in a folder, by name, with how many books are in and below each. One without books is not known here. */
+export function folders(books: Book[], folder: string, lang: string): Folder[] {
+	const found = new Map<string, number>(), from = folder ? folder.length + 1 : 0, { compare } = new Intl.Collator(lang, { numeric: true })
+	for (const { path } of books.filter(within(folder))) {
+		const sub = path.slice(0, Math.max(path.indexOf("/", from), 0))
+		if (sub)
+			found.set(sub, (found.get(sub) ?? 0) + 1)
+	}
+	return [...found].map(([path, books]) => ({ path, name: path.slice(from), books })).sort((a, b) => compare(a.name, b.name))
+}
+/** A folder and those above it, the outermost first. */
+export const way = (folder: string) => folder.split("/").filter(Boolean).map((name, i, all) => ({ name, path: all.slice(0, i + 1).join("/") }))
 
 /** How many changes wait; the reading log counts as one. */
 export const changes = (waiting: Waiting[]) => waiting.reduce((n, w) => n + (w.kind === "time" ? 1 : w.count), 0)
