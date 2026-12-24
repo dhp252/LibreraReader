@@ -1,6 +1,6 @@
 // The service worker: keeps every file of the app, so it starts and reads without a connection.
-// It leaves alone /dav/ (books and data are kept by src/sync), /cdn-cgi/ (where a login of Cloudflare in
-// front of the app comes back to) and all but GET on its own address.
+// It leaves alone /dav/ (books and data are kept by src/sync), the addresses a login in front of the app comes
+// back to (Cloudflare's, Vercel's) and all but GET on its own address.
 // scripts/offline.ts turns it into dist/sw.js, with VERSION and FILES in front.
 declare const VERSION: string
 /** Every file by its address, with the checksum the browser compares it to. */
@@ -19,6 +19,8 @@ const worker = self as unknown as {
 }
 
 const OURS = "yggdrasil-app-", NAME = OURS + VERSION
+/** Answered with the page of the app, a login would never be done and the app stay locked for ever. */
+const NOT_OURS = /^\/(dav|cdn-cgi|_vercel|\.well-known)\/|[?&]_vercel_/
 
 /** Any file that fails, or is not the one of this version, ends it: the version before stays, and the browser tries again later. */
 async function install() {
@@ -42,12 +44,12 @@ worker.addEventListener("install", e => e.waitUntil(install()))
 worker.addEventListener("activate", e => e.waitUntil(takeOver()))
 worker.addEventListener("message", e => void (e.data === "take over" && worker.skipWaiting()))
 worker.addEventListener("fetch", e => {
-	const { method, mode, url } = e.request, { origin, pathname } = new URL(url)
+	const { method, mode, url } = e.request, { origin, pathname, search } = new URL(url)
 	if (method !== "GET" || origin !== location.origin)
 		return
 	if (pathname === "/dav/door" && mode === "navigate") // the way to that login: without a connection it leads back, else the app would be gone
 		return e.respondWith(fetch(e.request).catch(() => Response.redirect(origin + "/")))
-	if (/^\/(dav|cdn-cgi)\//.test(pathname))
+	if (NOT_OURS.test(pathname + search))
 		return
 	// every address of the app is the same page
 	const file = mode === "navigate" ? "/" : pathname

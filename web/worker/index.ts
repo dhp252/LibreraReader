@@ -2,8 +2,9 @@
 // through here, on the app's own address. It keeps nothing and logs nothing, writes only the few files
 // in src/sync/may.ts, and those only when they are still as the app last saw them.
 // The files of the app do not come this way: Cloudflare sends them itself, with public/_headers.
+// On Vercel it is called by api/dav.ts.
 
-import { DOOR, mayMake, mayWrite, RELAY } from "../src/sync/may"
+import { DOOR, mayMake, mayWrite, RELAY, TAG } from "../src/sync/may.ts"
 
 interface Env {
 	/** The files in dist/. */
@@ -17,7 +18,7 @@ interface Env {
 const METHODS = ["GET", "PROPFIND", "PUT", "MKCOL"]
 const SEND = ["authorization", "content-type", "depth", "if-match", "if-none-match"]
 // www-authenticate stays out: the browser would open a password window of its own
-const BACK = ["date", "content-type", "content-encoding", "content-length", "etag", "last-modified", "retry-after"]
+const BACK = ["date", "content-type", "etag", "last-modified", "retry-after"]
 // what is in the folder was written by others: opened as a page, it must not run on the app's address
 const ALWAYS = {
 	[RELAY]: "1",
@@ -83,10 +84,13 @@ export default {
 			headers: pick(request.headers, SEND),
 			body,
 			redirect: "manual", // following one would carry the password to wherever it points
-			cache: "no-store", // else Cloudflare might keep a book for whoever asks next
+			cache: "no-store", // else a book might be kept here for whoever asks next
 		}).catch(() => null)
 		if (!answer || (answer.status >= 300 && answer.status < 400))
 			return refuse(502)
-		return new Response(answer.body, { status: answer.status, headers: [...pick(answer.headers, BACK), ...Object.entries(ALWAYS)] })
+		const { body: content, status, headers } = answer, tag = headers.get("etag")
+		// what came packed (gzip) is unpacked by now, and longer than was said
+		const back = pick(headers, headers.has("content-encoding") ? BACK : [...BACK, "content-length"])
+		return new Response(content, { status, headers: [...back, ...Object.entries({ ...ALWAYS, ...tag && { [TAG]: tag } })] })
 	},
 }

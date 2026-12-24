@@ -20,6 +20,8 @@ export async function serve(tree: Record<string, string | Uint8Array | object> =
 		fault: (() => undefined) as (method: string, path: string) => Fault,
 		/** Whether it sends ETags; else a time and size have to do. */
 		tags: true,
+		/** Whether its answers are packed on the way, as Vercel does: that makes a weak tag, and the relay's own is the one to go by. */
+		packed: false,
 		/** Whether it minds If-Match and If-None-Match. */
 		careful: true,
 		/** How far its clock is ahead, ms. */
@@ -55,6 +57,11 @@ export async function serve(tree: Record<string, string | Uint8Array | object> =
 		const path = decodeURIComponent(ask.url!.slice(ROOT.length)).replace(/\/$/, ""), method = ask.method!, fault = server.fault(method, path)
 		const line = { method, path, status: 0 }
 		log.push(line)
+		const tagged = (tag: string) => {
+			answer.setHeader("etag", server.packed ? "W/" + tag : tag)
+			if (server.packed)
+				answer.setHeader("x-tag", tag)
+		}
 		const send = (status: number, body: string | Uint8Array = "") => {
 			line.status = status
 			if (fault === "lost")
@@ -91,7 +98,7 @@ export async function serve(tree: Record<string, string | Uint8Array | object> =
 		const file = files.get(path), up = path.slice(0, Math.max(0, path.lastIndexOf("/"))), { "if-match": match, "if-none-match": none } = ask.headers
 		if (method === "GET") {
 			if (file && server.tags)
-				answer.setHeader("etag", file.tag!)
+				tagged(file.tag!)
 			return file ? send(200, file.body) : send(404)
 		}
 		if (method !== "PUT" && method !== "MKCOL")
@@ -107,7 +114,7 @@ export async function serve(tree: Record<string, string | Uint8Array | object> =
 				return send(412)
 			server.put(path, Buffer.concat(parts))
 			if (server.tags)
-				answer.setHeader("etag", files.get(path)!.tag!)
+				tagged(files.get(path)!.tag!)
 			send(now ? 204 : 201)
 		})
 	})

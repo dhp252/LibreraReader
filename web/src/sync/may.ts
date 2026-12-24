@@ -5,6 +5,8 @@
 export const DOOR = "/dav/door"
 /** The relay puts it on every answer: one without it comes from what stands in front. */
 export const RELAY = "x-relay"
+/** It repeats a file's tag (ETag) there: whoever packs an answer smaller on its way makes a weak tag of the first. */
+export const TAG = "x-tag"
 
 /** Below the folder's root. Places, bookmarks, marks, this browser's own reading log, and a file to try the server with. */
 const FILE = /^(profile\.[^/]+\/(app-(Progress|Bookmarks)\.json|marks\/[^/]+\.json|stats\/[\da-f]{8}\/\d{4}-\d\d\.jsonl)|\.web-check)$/
