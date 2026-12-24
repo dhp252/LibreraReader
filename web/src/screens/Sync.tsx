@@ -8,7 +8,7 @@ import { Button } from "../ui/kit"
 import { langOf } from "./lists"
 import { lookAgain } from "./sending"
 import { Sending } from "./Settings"
-import { Banner, download, problemWords, Shell, tell, useAging, useFive, waitWords } from "./Shell"
+import { Banner, download, numberOf, problemWords, Shell, tell, useAging, useFive, waitWords } from "./Shell"
 
 const t = strings({
 	sync: "Sync", hint: "What this browser still has to send, and what came in from your other devices.", now: "Sync now", syncing: "Syncing…",
@@ -55,7 +55,7 @@ export function SyncScreen() {
 				<Waits />
 				{/* the same trouble with the library already stands above */}
 				{writing.problem && writing.problem.kind !== problem?.kind && <Banner problem={writing.problem} busy={writing.sending} onRetry={send}
-					words={writing.problem.kind === "server" && refused(writing.problem.status) && writing.problem.status !== 403 ? [t("refusedT"), t(writing.problem.status === 413 ? "bigX" : "refusedX", { status: String(writing.problem.status) })] : problemWords(writing.problem, true)} />}
+					words={writing.problem.kind === "server" && refused(writing.problem.status) && writing.problem.status !== 403 ? [t("refusedT"), t(writing.problem.status === 413 ? "bigX" : "refusedX", { status: numberOf(writing.problem) })] : problemWords(writing.problem, true)} />}
 				<Sending />
 			</div>
 			<div><Clashes /><Log /></div>

@@ -4,7 +4,8 @@
 // The files of the app do not come this way: Cloudflare sends them itself, with public/_headers.
 // On Vercel it is called by api/dav.ts.
 
-import { DOOR, mayMake, mayWrite, RELAY, TAG } from "../src/sync/may.ts"
+import { DOOR, isGuarded, mayMake, mayWrite, RELAY, TAG, WHY } from "../src/sync/may.ts"
+import { put, tagOf } from "./koofr.ts"
 
 interface Env {
 	/** The files in dist/. */
@@ -13,6 +14,8 @@ interface Env {
 	UPSTREAM: string
 	/** The one folder there that can be reached, with a slash at its end. The app asks for it by the same path. */
 	ROOT: string
+	/** Where Koofr's own interface is, "" for another server; see koofr.ts. */
+	KOOFR?: string
 }
 
 const METHODS = ["GET", "PROPFIND", "PUT", "MKCOL"]
@@ -59,7 +62,7 @@ function harmless({ method, headers }: Request, path: string) {
 }
 
 export default {
-	async fetch(request: Request, { ASSETS, UPSTREAM, ROOT }: Env): Promise<Response> {
+	async fetch(request: Request, { ASSETS, UPSTREAM, ROOT, KOOFR = UPSTREAM === "https://app.koofr.net" ? UPSTREAM : "" }: Env): Promise<Response> {
 		const { origin, pathname, search } = new URL(request.url)
 		// No file has this name, so it is an address inside the app, which is one page. Not so a file of
 		// an older version: with the page in its place, the browser would keep that under its name.
@@ -73,12 +76,17 @@ export default {
 			return refuse(403)
 		if (!inside(pathname, ROOT) || search)
 			return refuse(404) // the app reads it as "no such folder", which is what it means to the reader
-		if (!harmless(request, decodeURIComponent(pathname).slice(ROOT.length)))
+		const path = decodeURIComponent(pathname), guarded = isGuarded(path.slice(ROOT.length))
+		if (!harmless(request, path.slice(ROOT.length)))
 			return refuse(403) // before its body is read, which may be long
 
 		const body = ["PROPFIND", "PUT"].includes(request.method) ? await request.arrayBuffer() : null
 		if (request.method === "PUT" && !body?.byteLength)
 			return refuse(403) // an empty file is never meant
+		if (KOOFR && guarded && request.method === "PUT") {
+			const { status, tag, why } = await put(KOOFR, path.slice("/dav/".length), body!, request.headers.get("authorization") ?? "", request.headers.get("if-match"))
+			return refuse(status, { ...tag && { [TAG]: tag }, ...why && { [WHY]: why } })
+		}
 		const answer = await fetch(UPSTREAM + pathname, {
 			method: request.method,
 			headers: pick(request.headers, SEND),
@@ -88,7 +96,10 @@ export default {
 		}).catch(() => null)
 		if (!answer || (answer.status >= 300 && answer.status < 400))
 			return refuse(502)
-		const { body: content, status, headers } = answer, tag = headers.get("etag")
+		const { status, headers } = answer, whole = KOOFR && guarded && request.method === "GET" && status === 200 ? await answer.arrayBuffer().catch(() => null) : undefined
+		if (whole === null)
+			return refuse(502) // it broke off
+		const content = whole ?? answer.body, tag = whole ? tagOf(whole) : headers.get("etag")
 		// what came packed (gzip) is unpacked by now, and longer than was said
 		const back = pick(headers, headers.has("content-encoding") ? BACK : [...BACK, "content-length"])
 		return new Response(content, { status, headers: [...back, ...Object.entries({ ...ALWAYS, ...tag && { [TAG]: tag } })] })

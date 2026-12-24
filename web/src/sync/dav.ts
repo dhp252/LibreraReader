@@ -1,7 +1,7 @@
 // The WebDAV folder. The page reaches it through its own origin, where a relay passes /dav/... on to one
 // fixed host. Only the few files in may.ts are ever written, and only if they are still as last seen.
 import { DataError, type Login, type ProblemKind } from "../state/contract"
-import { mayMake, mayWrite, RELAY, TAG } from "./may"
+import { mayMake, mayWrite, RELAY, TAG, WHY } from "./may"
 
 /** The folder proposed at the first sign-in. The relay speaks to its host only. */
 export const PROPOSED: string = import.meta.env.VITE_DAV_URL ?? "https://app.koofr.net/dav/Koofr/Yggdrasil/"
@@ -158,10 +158,10 @@ export class Dav {
 		await this.#send("MKCOL", path)
 	}
 
-	/** Tries on a file made for it whether the server refuses to write over a file that changed. */
-	async trial(): Promise<boolean> {
+	/** Tries on a file made for it whether the server refuses to write over a file that changed. Names the step that went wrong, if any. */
+	async trial(): Promise<string | undefined> {
 		const text = (n: string) => `Yggdrasil in the browser tried here whether this server keeps two devices from undoing each other. ${n}\n`
-		const refused = (match?: string) => this.put(TRIAL, text("no"), match).then(() => false, e => {
+		const refused = (match?: string, words = "no") => this.put(TRIAL, text(words), match).then(() => false, e => {
 			if (statusOf(e) === 412)
 				return true
 			throw e
@@ -169,12 +169,20 @@ export class Dav {
 		if (!await this.look(TRIAL))
 			await this.put(TRIAL, text("first"))
 		const old = await this.look(TRIAL)
-		if (!old || !await refused() || !await refused('"wrong"'))
-			return false
-		const next = text(old.text.endsWith("again.\n") ? "once more." : "again.")
-		await this.put(TRIAL, next, old.tag)
+		if (!old)
+			return "first"
+		if (!await refused())
+			return "new"
+		const other = old.tag.replace(/[\da-f]/gi, c => c === "0" ? "1" : "0") // it looks like a tag of this server
+		if (!await refused(other === old.tag ? '"wrong"' : other))
+			return "wrong"
+		const next = old.text.endsWith("again.\n") ? "once more." : "again."
+		if (await refused(old.tag, next))
+			return "right"
 		const now = await this.look(TRIAL)
-		return now?.text === next && now.tag !== old.tag && await refused(old.tag)
+		if (now?.text !== text(next) || now.tag === old.tag)
+			return "changed"
+		return await refused(old.tag) ? undefined : "old"
 	}
 
 	async #find(path: string, depth: 0 | 1, signal?: AbortSignal) {
@@ -216,7 +224,7 @@ export class Dav {
 			if (!GOOD[method].includes(status)) {
 				answer.body?.cancel().catch(() => {})
 				// a file that cannot be written is locked by itself: some servers do that after an upload that broke off
-				throw new DataError({ kind: method === "PUT" && status === 423 ? "server" : KINDS[status] ?? (path ? undefined : ROOT[status]) ?? "server", status })
+				throw new DataError({ kind: method === "PUT" && status === 423 ? "server" : KINDS[status] ?? (path ? undefined : ROOT[status]) ?? "server", status, detail: answer.headers.get(WHY) ?? undefined })
 			}
 			this.#accepted = true
 			this.#next()
