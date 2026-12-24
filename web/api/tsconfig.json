@@ -1,6 +1,6 @@
 {
 	// Vercel compiles this folder by itself, where it does not find the types of Node and Vite
 	"extends": "../tsconfig.json",
-	"compilerOptions": { "types": [] },
+	"compilerOptions": { "types": [], "rewriteRelativeImportExtensions": true },
 	"include": ["."]
 }
