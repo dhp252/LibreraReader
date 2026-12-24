@@ -113,9 +113,8 @@ The free plan is enough, and no domain is needed. All of it is done in the brows
 
 From then on each change on `master` is built and put online by itself, and open apps offer it with "Reload". So
 that changes of the phone app alone build nothing: Settings, Build, "Build watch paths", include `web/*` and
-`app/src/main/assets/*`. There, under "Branch control", turn "Enable Preview Builds" off: such an address of a branch
-would stand open, so `wrangler.jsonc` is not made for them, and each would only be reported as failed. To take the app
-down, delete the Worker in its settings.
+`app/src/main/assets/*`. Other branches are built too, as a check, but get no address: it would stand open. To take
+the app down, delete the Worker in its settings.
 
 **From your own computer** instead of step 3, in `web/`, each time:
 
