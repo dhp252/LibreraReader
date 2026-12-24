@@ -58,7 +58,7 @@ export async function serve(tree: Record<string, string | Uint8Array | object> =
 		const names = file || depth === "0" ? [] : [...new Set(below.map(p => p.slice(start.length).split("/")[0]))]
 		return `<?xml version="1.0"?>\n<x:multistatus xmlns:x="DAV:">${entry(path, file)}${names.map(n => entry(start + n, files.get(start + n))).join("")}</x:multistatus>`
 	}
-	/** Koofr's own interface as github.com/koofr/go-koofrclient speaks to it: what is not as it was told to be is a conflict. */
+	/** Koofr's own interface as github.com/koofr/go-koofrclient speaks to it: a file that is not as it was told to be is a conflict (409), and a name that is taken a bad request (400), as rclone and OpenDAL found. */
 	async function koofr(request: Request): Promise<Response> {
 		const { pathname, searchParams: q } = new URL(request.url), line = { method: request.method, path: pathname, status: 0 }
 		log.push(line)
@@ -73,16 +73,20 @@ export async function serve(tree: Record<string, string | Uint8Array | object> =
 			return send(fault)
 		if (pathname === "/api/v2/mounts")
 			return send(200, { mounts: server.mounts })
-		const [, id] = /^\/content\/api\/v2\/mounts\/([^/]+)\/files\/put$/.exec(pathname) ?? []
-		if (request.method !== "POST" || !server.mounts!.find(m => m.id === id)?.isPrimary)
+		const [, id, act] = /^(?:\/content)?\/api\/v2\/mounts\/([^/]+)\/files\/(info|put)$/.exec(pathname) ?? [], md5 = (b: Uint8Array) => createHash("md5").update(b).digest("hex")
+		if (request.method !== (act === "put" ? "POST" : "GET") || !server.mounts!.find(m => m.id === id)?.isPrimary)
 			return send(404)
-		const folder = (q.get("path") + "/").replace(/^\/Yggdrasil\//, ""), path = folder + q.get("filename"), now = files.get(path), md5 = (b: Uint8Array) => createHash("md5").update(b).digest("hex")
+		if (act === "info") {
+			const name = q.get("path")!.replace(/^\/Yggdrasil\//, ""), file = files.get(name)
+			return file ? send(200, { name: name.split("/").pop(), type: "file", size: file.body.length, hash: md5(file.body) }) : send(404)
+		}
+		const folder = (q.get("path") + "/").replace(/^\/Yggdrasil\//, ""), path = folder + q.get("filename"), now = files.get(path)
 		const part = (await request.formData()).get("file") as Blob, bytes = new Uint8Array(await part.arrayBuffer()), match = q.get("overwriteIfHash")
 		if (!list(folder.replace(/\/$/, ""), "0"))
 			return send(404)
 		const free = match === null ? !now : !!now && match === md5(now.body)
 		if (!free && !server.careless)
-			return send(409)
+			return match === null ? send(400, { error: "Bad request" }) : send(409)
 		const name = free || server.careless === "over" ? path : path.replace(/(\.\w+)?$/, " (1)$1")
 		server.put(name, bytes)
 		return send(200, { name: name.slice(folder.length), size: bytes.length, hash: md5(bytes) })

@@ -498,7 +498,7 @@ export class Writer {
 				const status = statusOf(e)
 				if (tries === 3 || status !== 412 && (there || status !== 404 && status !== 409))
 					throw e
-				if (status !== 412 || !there && tries > 1) { // the folder is missing; Koofr's own interface may call that a conflict too
+				if (status !== 412) { // the folder is missing
 					const names = path.split("/")
 					for (let n = 2; n < names.length; n++)
 						await dav.folder(names.slice(0, n).join("/"))

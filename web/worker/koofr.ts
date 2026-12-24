@@ -9,8 +9,8 @@ interface Place { id: string, name: string, isPrimary?: boolean }
 /** What a WebDAV server would have answered; `why`: what Koofr did, for whoever reads the message. */
 interface Answer { status: number, tag?: string, why?: string }
 
-/** Koofr's own word for what it minds, from {"error":{"code":"..."}}; it names no file, and can stand in a header. */
-const codeOf = async (answer: Response) => /"code"\s*:\s*"?([\w.-]{1,40})/.exec(await answer.text().catch(() => ""))?.[1] ?? ""
+/** The beginning of what Koofr says about a refusal, as it can stand in a header. */
+const saying = async (answer: Response) => (await answer.text().catch(() => "")).replace(/["{}]/g, "").replace(/<[^>]*>|[^ -~]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 100)
 /** The name of a file however its letters are put together, as a server may give it back. */
 const plain = (name: string) => name.normalize("NFC").toLowerCase()
 
@@ -24,7 +24,7 @@ export const tagOf = (bytes: ArrayBuffer) => `"${hash(bytes)}"`
 export async function put(api: string, path: string, body: ArrayBuffer, authorization: string, match: string | null): Promise<Answer> {
 	const ask = (way: string, more: RequestInit = {}) =>
 		fetch(api + way, { ...more, headers: { authorization, accept: "application/json" }, redirect: "manual", cache: "no-store" }).catch(() => null)
-	const why = async (what: string, answer: Response) => `${what} ${answer.status} ${await codeOf(answer)}`.trim()
+	const why = async (what: string, answer: Response) => `${what} ${answer.status} ${await saying(answer)}`.trim()
 	const [top, ...names] = path.split("/"), name = names.pop()!
 
 	// Never 401 from here: WebDAV took the password, and the app would sign the reader out. After "too many" and
@@ -40,16 +40,29 @@ export async function put(api: string, path: string, body: ArrayBuffer, authoriz
 	if (!place)
 		return { status: 502, why: "no mount" }
 
-	const query = new URLSearchParams({ path: "/" + names.join("/"), filename: name, info: "true", autorename: "false" }), form = new FormData()
+	const mount = `/api/v2/mounts/${encodeURIComponent(place.id)}/files/`, folder = "/" + names.join("/")
+	const query = new URLSearchParams({ path: folder, filename: name, info: "true", autorename: "false" }), form = new FormData()
 	if (match)
 		query.set("overwriteIfHash", match.slice(1, -1))
 	form.set("file", new Blob([body]), name)
-	const answer = await ask(`/content/api/v2/mounts/${encodeURIComponent(place.id)}/files/put?${query}`, { method: "POST", body: form })
+	const answer = await ask(`/content${mount}put?${query}`, { method: "POST", body: form })
 	if (!answer)
 		return { status: 502, why: "put no answer" }
 	const { status } = answer
-	if (status !== 200) // with 409 it is another one by now, or gone
-		return { status: status === 409 || status === 404 && match ? 412 : status === 401 || status < 400 ? 502 : status, why: await why("put", answer) }
+	if (status !== 200) {
+		const said = await why("put", answer)
+		// It has 400 for a name that is taken, 409 for a file that changed, and 400 for much else besides. It wrote
+		// nothing, and what is there now tells which it was. No file and none expected: the folder is missing.
+		if ([400, 404, 409].includes(status)) {
+			const now = await ask(`${mount}info?${new URLSearchParams({ path: folder.replace(/\/$/, "") + "/" + name })}`)
+			if (now?.status === 404)
+				return { status: match ? 412 : 404, why: said }
+			const { hash } = (now?.status === 200 && await now.json().catch(() => null) || {}) as { hash?: string }
+			if (now?.status === 200 ? !match || hash !== match.slice(1, -1) : status === 409)
+				return { status: 412, why: said }
+		}
+		return { status: status === 401 || status < 400 ? 502 : status, why: said }
+	}
 	const now = (await answer.json().catch(() => null) ?? {}) as { name?: string, hash?: string }
 	if (now.name !== undefined && plain(now.name) !== plain(name))
 		return { status: 502, why: "put renamed" }
