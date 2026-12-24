@@ -1,5 +1,6 @@
 // A small WebDAV server for tests: a tree in memory below /dav/Koofr/Yggdrasil/ that writes down what
 // it was asked and can be told to fail.
+import { createHash } from "node:crypto"
 import { createServer } from "node:http"
 import type { AddressInfo } from "node:net"
 
@@ -24,6 +25,10 @@ export async function serve(tree: Record<string, string | Uint8Array | object> =
 		packed: false,
 		/** Whether it minds If-Match and If-None-Match. */
 		careful: true,
+		/** The places of Koofr's own interface, which it has beside WebDAV then, and which minds what a file must still be. */
+		mounts: undefined as { id: string, name: string, isPrimary: boolean }[] | undefined,
+		/** Koofr's interface writes whatever the file is, or gives the new one another name. */
+		careless: undefined as "over" | "renames" | undefined,
 		/** How far its clock is ahead, ms. */
 		ahead: 0,
 		/** What a JSON file holds now. */
@@ -53,7 +58,41 @@ export async function serve(tree: Record<string, string | Uint8Array | object> =
 		const names = file || depth === "0" ? [] : [...new Set(below.map(p => p.slice(start.length).split("/")[0]))]
 		return `<?xml version="1.0"?>\n<x:multistatus xmlns:x="DAV:">${entry(path, file)}${names.map(n => entry(start + n, files.get(start + n))).join("")}</x:multistatus>`
 	}
+	/** Koofr's own interface as github.com/koofr/go-koofrclient speaks to it: what is not as it was told to be is a conflict. */
+	async function koofr(request: Request): Promise<Response> {
+		const { pathname, searchParams: q } = new URL(request.url), line = { method: request.method, path: pathname, status: 0 }
+		log.push(line)
+		const send = (status: number, json: object = {}) => {
+			line.status = status
+			return Response.json(json, { status })
+		}
+		if (request.headers.get("authorization") !== "Basic " + Buffer.from(server.user + ":" + server.password).toString("base64"))
+			return send(401)
+		const fault = server.fault(request.method, pathname)
+		if (typeof fault === "number")
+			return send(fault)
+		if (pathname === "/api/v2/mounts")
+			return send(200, { mounts: server.mounts })
+		const [, id] = /^\/content\/api\/v2\/mounts\/([^/]+)\/files\/put$/.exec(pathname) ?? []
+		if (request.method !== "POST" || !server.mounts!.find(m => m.id === id)?.isPrimary)
+			return send(404)
+		const folder = (q.get("path") + "/").replace(/^\/Yggdrasil\//, ""), path = folder + q.get("filename"), now = files.get(path), md5 = (b: Uint8Array) => createHash("md5").update(b).digest("hex")
+		const part = (await request.formData()).get("file") as Blob, bytes = new Uint8Array(await part.arrayBuffer()), match = q.get("overwriteIfHash")
+		if (!list(folder.replace(/\/$/, ""), "0"))
+			return send(404)
+		const free = match === null ? !now : !!now && match === md5(now.body)
+		if (!free && !server.careless)
+			return send(409)
+		const name = free || server.careless === "over" ? path : path.replace(/(\.\w+)?$/, " (1)$1")
+		server.put(name, bytes)
+		return send(200, { name: name.slice(folder.length), size: bytes.length, hash: md5(bytes) })
+	}
 	const http = createServer((ask, answer) => {
+		if (server.mounts && /^\/(content\/)?api\//.test(ask.url!)) {
+			const parts: Buffer[] = []
+			return void ask.on("data", part => parts.push(part)).on("end", () => void koofr(new Request("http://x" + ask.url, { method: ask.method, headers: ask.headers as Record<string, string>, body: parts.length ? Buffer.concat(parts) : undefined })).then(async r =>
+				answer.writeHead(r.status, { "content-type": "application/json" }).end(await r.text())))
+		}
 		const path = decodeURIComponent(ask.url!.slice(ROOT.length)).replace(/\/$/, ""), method = ask.method!, fault = server.fault(method, path)
 		const line = { method, path, status: 0 }
 		log.push(line)

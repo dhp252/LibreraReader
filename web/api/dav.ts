@@ -6,9 +6,10 @@ declare const process: { env: Record<string, string | undefined> }
 // They are typed by hand, and the relay needs the path between slashes and the address without one at its end.
 const UPSTREAM = (process.env.UPSTREAM || "https://app.koofr.net").trim().replace(/\/+$/, "")
 const ROOT = `/${process.env.ROOT || "/dav/Koofr/Yggdrasil"}/`.replace(/\s*\/[\s/]*/g, "/")
+const KOOFR = process.env.KOOFR?.trim().replace(/\/+$/, "")
 /** The files of the app are sent by Vercel itself: who gets here without /dav/ asked for this function by its own name. */
 const ASSETS = { fetch: async () => new Response(null, { status: 404 }) }
 
 export default {
-	fetch: (request: Request) => relay.fetch(request, { ASSETS, UPSTREAM, ROOT }),
+	fetch: (request: Request) => relay.fetch(request, { ASSETS, UPSTREAM, ROOT, KOOFR }),
 }

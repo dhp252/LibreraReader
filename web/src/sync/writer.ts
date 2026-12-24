@@ -354,8 +354,9 @@ export class Writer {
 		const { dav } = this.#who()
 		if (!this.desk.profiles().length)
 			throw new DataError({ kind: "noProfile" })
-		if (!await navigator.locks.request("ygg.send", {}, () => dav.trial()))
-			throw new DataError({ kind: "unsafe" })
+		const wrong = await navigator.locks.request("ygg.send", {}, () => dav.trial())
+		if (wrong)
+			throw new DataError({ kind: "unsafe", detail: wrong })
 		inTime(dav)
 		const word = await ifThere(dav.get(profile + "/.changed")), [, old] = /^(.+) \d{13}$/.exec((await word?.text() ?? "").trim()) ?? []
 		this.#good = true
@@ -497,7 +498,7 @@ export class Writer {
 				const status = statusOf(e)
 				if (tries === 3 || status !== 412 && (there || status !== 404 && status !== 409))
 					throw e
-				if (status !== 412) { // the folder is missing
+				if (status !== 412 || !there && tries > 1) { // the folder is missing; Koofr's own interface may call that a conflict too
 					const names = path.split("/")
 					for (let n = 2; n < names.length; n++)
 						await dav.folder(names.slice(0, n).join("/"))

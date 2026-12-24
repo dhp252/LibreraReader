@@ -7,6 +7,8 @@ export const DOOR = "/dav/door"
 export const RELAY = "x-relay"
 /** It repeats a file's tag (ETag) there: whoever packs an answer smaller on its way makes a weak tag of the first. */
 export const TAG = "x-tag"
+/** What stands behind a status the relay gave itself, in a few words. */
+export const WHY = "x-why"
 
 /** Below the folder's root. Places, bookmarks, marks, this browser's own reading log, and a file to try the server with. */
 const FILE = /^(profile\.[^/]+\/(app-(Progress|Bookmarks)\.json|marks\/[^/]+\.json|stats\/[\da-f]{8}\/\d{4}-\d\d\.jsonl)|\.web-check)$/
@@ -15,6 +17,8 @@ const WORD = /^profile\.[^/]+\/\.changed$/
 /** Folders made when they are missing. */
 const FOLDER = /^profile\.[^/]+\/(marks|stats(\/[\da-f]{8})?)$/
 
+/** Whether a file is written only while it is as it was last seen. */
+export const isGuarded = (path: string) => FILE.test(path)
 export const mayMake = (path: string) => FOLDER.test(path)
 /** Whether a file may be written: `match` and `none` are the If-Match and If-None-Match it comes with. */
 export const mayWrite = (path: string, match: string | null, none: string | null) =>

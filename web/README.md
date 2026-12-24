@@ -32,7 +32,8 @@ rclone serve webdav --read-only --addr 127.0.0.1:8801 --baseurl /dav/Koofr/Yggdr
 ```
 
 Such a server serves for reading. The app writes only to one that refuses to write over a file that changed
-meanwhile (`If-Match`), and rclone's does not. [WsgiDAV](https://wsgidav.readthedocs.io/) does; here the copy
+meanwhile (`If-Match`), and rclone's does not; nor does Koofr's own WebDAV, so there the relay writes another way
+(see [below](#writing-to-koofr)). [WsgiDAV](https://wsgidav.readthedocs.io/) does; here the copy
 of the folder stands in `~/try/dav/Koofr/Yggdrasil`:
 
 ```bash
@@ -152,6 +153,21 @@ Your folder is not `Yggdrasil` on Koofr? Then set these three; the path must beg
 On Vercel they are environment variables of the project: give them before the first "Deploy", or later in Settings and
 then "Redeploy" the newest one under Deployments. For Cloudflare the first two stand in `wrangler.jsonc`, the third is a
 build variable.
+
+### Writing to Koofr
+
+The app writes to a file only while it is still as it was last seen, so that two devices cannot undo each other. Koofr's
+WebDAV does not mind that condition: told to write only if there is no such file yet, it wrote over one (December 2026).
+Its own interface has such a condition, by the file's hash, and takes the same app password. So with Koofr as `UPSTREAM`
+the relay writes places, bookmarks, marks and the reading log there (`worker/koofr.ts`); all else stays WebDAV. Before the
+first change the app tries on `.web-check` whether it holds. If not, nothing is written, and the message names the step
+that failed: `new` (it wrote over a file that is there), `wrong` and `old` (over one that had changed), `right` (it
+refused although nothing had changed), `first` or `changed` (what was written could not be read back).
+
+`KOOFR`, set like `UPSTREAM`, is the address of that interface if the server is a Koofr under another address.
+
+The phone app still writes by WebDAV. If it sends a file in the very seconds in which the browser does, it can put back
+what was there before, as two phones there can to each other.
 
 ### With the login, and without
 

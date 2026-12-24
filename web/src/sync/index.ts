@@ -499,11 +499,12 @@ class Mirror implements AppData {
 	async #file(e: Entry, signal: AbortSignal) {
 		if (this.#tags.get(e.path) !== e.tag) {
 			const { at } = this.#account!, before = this.#tags.get(e.path), got = await this.#dav!.get(e.path, { signal })
-			const json = await jsonOf(got), sound = isSound(e.path, json)
+			const json = await jsonOf(got), sound = isSound(e.path, json), known = await read<unknown>("kept", e.path)
 			signal.throwIfAborted()
 			// damaged, and of another length than listed: it is being written just now, so ask again next time
 			const kept = (sound || got.size === e.size) && await this.#keep(at, e.path, e.tag, sound ? json : undefined, before)
-			this.#got++
+			if (!sound || known === undefined || !same(json, known)) // else it is what was sent from here: Koofr has another tag for it
+				this.#got++
 			if (kept && sound && isList(e))
 				this.#files.set(e.path, json)
 		}

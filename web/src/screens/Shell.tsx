@@ -25,7 +25,7 @@ const t = strings({
 	addressT: "The folder was not found.", addressX: "Check the address. It is the folder that holds Books, the same one your phone syncs to.",
 	hostT: "This site is not allowed to connect to that server.", hostX: "It only connects to servers its owner allowed. Check the address, or ask the owner to add this one.",
 	notWebdavT: "This address does not answer as a WebDAV folder.", notWebdavX: "Check the address. The sign-in page of a public Wi-Fi can also get in the way.",
-	serverT: "The server did not answer as it should.", serverX: "This usually passes. Try again in a few minutes.", status: "(Error {status})",
+	serverT: "The server did not answer as it should.", serverX: "This usually passes. Try again in a few minutes.", status: "(Error {status})", check: "(Check: {step})",
 	readOnlyT: "The server does not let you write to this folder.", readOnlyX: "Check in your account there that the folder is not read-only, then try again. What you changed stays in this browser.",
 	spaceT: "This browser has no space left, or is not allowed to keep anything for this site.", spaceX: "Remove some books from it in Settings, free some space on this device, or leave the private window.",
 	unsafeT: "This server could let two devices undo each other.", unsafeX: "So nothing is written to it. What you change stays in this browser.",
@@ -50,7 +50,7 @@ const t = strings({
 	addressT: "Không tìm thấy thư mục.", addressX: "Hãy kiểm tra địa chỉ. Đó là thư mục chứa Books, cũng là thư mục điện thoại đang đồng bộ.",
 	hostT: "Trang này không được phép kết nối tới máy chủ đó.", hostX: "Trang chỉ kết nối tới những máy chủ mà chủ trang cho phép. Hãy kiểm tra địa chỉ, hoặc nhờ chủ trang thêm máy chủ này.",
 	notWebdavT: "Địa chỉ này không phải là thư mục WebDAV.", notWebdavX: "Hãy kiểm tra địa chỉ. Trang đăng nhập của Wi-Fi công cộng cũng có thể gây ra lỗi này.",
-	serverT: "Máy chủ đang gặp lỗi.", serverX: "Thường sẽ sớm hết. Hãy thử lại sau vài phút.", status: "(Lỗi {status})",
+	serverT: "Máy chủ đang gặp lỗi.", serverX: "Thường sẽ sớm hết. Hãy thử lại sau vài phút.", status: "(Lỗi {status})", check: "(Bước thử: {step})",
 	readOnlyT: "Máy chủ không cho bạn ghi vào thư mục này.", readOnlyX: "Hãy kiểm tra trong tài khoản trên máy chủ xem thư mục có bị đặt chỉ đọc không, rồi thử lại. Những gì bạn thay đổi vẫn nằm trong trình duyệt này.",
 	spaceT: "Trình duyệt đã hết chỗ trống, hoặc không được lưu gì cho trang này.", spaceX: "Hãy xóa bớt sách đã tải về trong Cài đặt, giải phóng dung lượng máy, hoặc thoát cửa sổ ẩn danh.",
 	unsafeT: "Trên máy chủ này, hai thiết bị có thể xóa mất thay đổi của nhau.", unsafeX: "Vì vậy ứng dụng không ghi gì lên đó. Những gì bạn thay đổi vẫn nằm trong trình duyệt này.",
@@ -68,6 +68,9 @@ export const problemOf = (e: unknown): Problem => e instanceof DataError ? e.pro
 /** Says briefly that something did not work. */
 export const tell = (e: unknown) => void toast(problemWords(problemOf(e))[0])
 
+/** The number of an error, and what is behind it. */
+export const numberOf = ({ status, detail }: Problem) => [status, detail].filter(Boolean).join(", ")
+
 /** What happened, and what to do about it. `sending`: it held up what was changed here, not the library. */
 export function problemWords(p: Problem, sending = false): [string, string] {
 	const { syncedAt, books } = data.get(), n = books.filter(b => b.here).length
@@ -75,9 +78,11 @@ export function problemWords(p: Problem, sending = false): [string, string] {
 		const today = new Date(syncedAt).toDateString() === new Date().toDateString()
 		return [t("offlineT"), syncedAt ? t(n ? "offline" : "offlineNone", { n, at: today ? clock(syncedAt) : when(syncedAt) }) : t("offlineFirst")]
 	}
+	const number = t("status", { status: numberOf(p) })
 	if (sending && p.kind === "server" && p.status === 403)
-		return [t("readOnlyT"), t("readOnlyX")]
-	return [t(`${p.kind}T`), t(`${p.kind}X`) + (p.kind === "server" && p.status ? " " + t("status", { status: p.status }) : "")]
+		return [t("readOnlyT"), t("readOnlyX") + " " + number]
+	const more = p.kind === "server" && p.status ? number : p.kind === "unsafe" && p.detail ? t("check", { step: p.detail }) : ""
+	return [t(`${p.kind}T`), t(`${p.kind}X`) + (more && " " + more)]
 }
 
 /** "3 changes waiting", or "" when all is sent. */
