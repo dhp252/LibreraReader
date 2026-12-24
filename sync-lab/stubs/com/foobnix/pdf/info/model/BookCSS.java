@@ -1,0 +1,2 @@
+package com.foobnix.pdf.info.model;
+public class BookCSS { static final BookCSS i = new BookCSS(); public static BookCSS get() { return i; } public transient boolean isSyncWifiOnly; public int marginTop = 5; public void load1(android.content.Context c) { com.foobnix.android.utils.IO.readObj(com.foobnix.model.AppProfile.syncCSS, this); } public void save(android.content.Context c) { } public void resetToDefault(android.content.Context c) { } }

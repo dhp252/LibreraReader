@@ -1,0 +1,14 @@
+# The tablet turns a page while its one-thread queue draws a page image, so the write waits; a sync
+# brings the phone's bookmark and its page of another book meanwhile. The late write must not undo them.
+phone open Emma.pdf slow
+phone turn 50
+phone full
+tablet full
+tablet open Dune.epub slow
+tablet push
+phone turn 400
+phone push
+tablet busy
+tablet turn 20
+tablet full
+tablet idle

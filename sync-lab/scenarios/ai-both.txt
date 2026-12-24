@@ -1,0 +1,5 @@
+# known: AI_LOST a book's AI file is synced whole, the newer one wins (design/server_layout.md), so the other
+# device's summaries of that book go.
+# Both devices make an AI summary of the same book before they hear from each other.
+phone ai+ a2 Dune.epub
+tablet ai+ a3 Dune.epub

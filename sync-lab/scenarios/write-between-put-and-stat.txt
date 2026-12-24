@@ -1,0 +1,8 @@
+# known: BOOKMARK_LOST FolderSync.upload asks for the ETag after the upload and takes the answer for its own file.
+# The tablet's sync lands between the phone's upload and the phone asking for its new ETag: the phone
+# must not take the tablet's file for its own and send over it later.
+phone bookmark+ b1 Dune.epub
+tablet bookmark+ b2 Dune.epub
+phone push @3 tablet full
+phone bookmark+ b3 Dune.epub
+phone push

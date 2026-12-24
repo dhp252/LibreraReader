@@ -1,0 +1,9 @@
+# known: BOOKMARK_CAME_BACK plan/issues.md, sync faults of 2026-12-22, number 1: the clear writes [] and is not sent.
+# "Clear all bookmarks", then a change from the other device.
+phone bookmark+ b1 Dune.epub
+phone push
+tablet full
+phone bookmarks0
+phone push
+tablet bookmark+ b2 Dune.epub
+tablet push

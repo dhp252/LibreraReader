@@ -1,0 +1,7 @@
+# A profile deleted on one device goes from the server and the other device, and no sync brings it back.
+phone profile+ Demo
+phone full
+tablet full
+phone profile- Demo
+tablet full
+phone full
