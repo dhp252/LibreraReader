@@ -1,9 +1,11 @@
 # Yggdrasil for the browser
 
 Reads the books of the WebDAV folder that the Android app keeps in sync, in a browser or installed
-like an app, also without a connection. What the reader marks and reads here is kept in the browser. Only once
-"Send my changes to the folder" is turned on in Settings is it written to the server too: marks, notes, bookmarks,
-places and reading time, into the profile folder. Books are never changed, and no file is ever deleted there.
+like an app, also without a connection. The library shows the folders below `Books/` as they are on the server. What
+the reader marks and reads here is kept in the browser and, if the reader agrees, written to the server too: marks,
+notes, bookmarks, places and reading time, into the profile folder. The sign-in asks for that with a box ticked
+beforehand, the library offers it as long as it is off, and "Send my changes to the folder" in Settings changes it at
+any time. Books are never changed, and no file is ever deleted there.
 
 - `src/`: the screens, the reader, the page engine and the data side. React, Vite, TypeScript.
 - `src/offline/sw.ts`, `scripts/offline.ts`: keep the app itself in the browser.

@@ -362,11 +362,14 @@ export class Writer {
 		return { old } // the phone writes "name time", and with the fixes "name time v1.2.3"
 	}
 
-	async allow(on: boolean, profile: string) {
+	async allow(on: boolean, profile: string, wanted: () => boolean) {
 		if (on) {
-			if (!this.#good)
+			if (wanted() && !this.#good)
 				await this.trial(profile)
-			await this.#copy(DAY)
+			if (wanted())
+				await this.#copy(DAY)
+			if (!wanted())
+				throw new DOMException("no longer wanted", "AbortError")
 		}
 		await this.#write([], s => s.kv.put(on, "writing"))
 		this.#problem = undefined

@@ -118,7 +118,13 @@ export interface Book {
 	tags: string[]
 	/** When it was last opened on some device, ms, or 0. */
 	recent: number
+	/** The same file once more, in another folder. */
+	copy?: true
+	/** Another file has this name too and is newer, at this path below Books/. Places, marks and what is kept here go by the name, so that one opens and not this. */
+	instead?: string
 }
+/** A file in the library whose name a newer one in another folder has too. */
+export type Double = Pick<Book, "key" | "path" | "size" | "modified">
 
 /** A line of the reading log as the phone writes it (stats/StatsEvent.java); `ts` and `tz` are added when it is saved. */
 export type ReadEvent = { e: "open" | "resume" | "pause" | "close" | "page" | "jump" | "hl" | "note" | "bm" | "search", b: string } & Record<string, string | number>

@@ -92,7 +92,7 @@ test("a mark made while the page closes is there at the next visit, once", async
 test("trying again finds the phone that was there meanwhile", async () => {
 	await served({ "Books/Emma.epub": "emma" })
 	define(globalThis, "location", { origin: server.url, pathname: "/sync", search: "" })
-	const { data } = await import("../src/state/data"), { lookAgain } = await import("../src/screens/Settings")
+	const { data } = await import("../src/state/data"), { lookAgain } = await import("../src/screens/sending")
 	await data.start()
 	await data.connect(login(), true)
 	await data.sync()
@@ -100,4 +100,43 @@ test("trying again finds the phone that was there meanwhile", async () => {
 	server.put(P + "app-Progress.json", {})
 	expect(await failure(data.tryWriting())).toBe("noProfile")
 	expect(await failure(lookAgain().then(data.tryWriting))).toBe("none")
+})
+
+test("sending turned on at the sign-in waits for the first look, and says what was in its way", async () => {
+	await served({ "Books/Emma.epub": "emma", [P + "app-Progress.json"]: {} })
+	define(globalThis, "location", { origin: server.url, pathname: "/connect", search: "" })
+	const { data } = await import("../src/state/data"), { lookAgain, turn } = await import("../src/screens/sending")
+	await data.start()
+	await data.connect(login(), true)
+	expect(data.get().profiles).toEqual([])
+	await turn(true)
+	expect([data.get().writing.on, data.get().profiles]).toEqual([true, ["profile.Librera"]])
+	await data.savePlace("Emma.epub", { p: 0.4, pt: "words" })
+	await data.send()
+	expect(server.json(P + "app-Progress.json")["Emma.epub"].p).toBe(0.4)
+	await data.signOut(true)
+	expect(data.get().writing.on).toBe(false)
+	server.fault = (_, path) => path === "Books" ? 500 : undefined
+	await data.connect(login(), true)
+	expect(await failure(lookAgain())).toBe("server") // not that no phone has been here
+})
+
+test("a no, or another sign-in, ends a trial that is under way", async () => {
+	await served({ "Books/Emma.epub": "emma", [P + "app-Progress.json"]: {} })
+	define(globalThis, "location", { origin: server.url, pathname: "/connect", search: "" })
+	const { data } = await import("../src/state/data"), { turn } = await import("../src/screens/sending"), { settings } = await import("../src/state/settings")
+	await data.start()
+	await data.connect(login(), true)
+	const trying = turn(true)
+	await turn(false)
+	await trying
+	expect([data.get().writing.on, settings().offer]).toEqual([false, false])
+	expect(await failure(data.setWriting(true, () => false))).toBe("AbortError")
+	const before = failure(data.setWriting(true))
+	await data.connect(login(), true)
+	expect(["AbortError", "login"]).toContain(await before) // a request on its way is told that its sign-in is over
+	await idle(data)
+	expect(data.get().writing.on).toBe(false)
+	await turn(true)
+	expect([data.get().writing.on, settings().offer]).toEqual([true, true])
 })

@@ -3,7 +3,7 @@
 //
 // Every change is kept in this browser first and shown at once; it is sent afterwards, and only while
 // the reader allows this browser to write to the folder (Snapshot.writing.on).
-import type { AiBook, Book, Bookmark, Mark, Place, ReadEvent } from "../types"
+import type { AiBook, Book, Bookmark, Double, Mark, Place, ReadEvent } from "../types"
 
 export interface Snapshot {
 	/** "loading" until the last known library is read from this browser. */
@@ -16,8 +16,10 @@ export interface Snapshot {
 	 */
 	profile: string
 	profiles: string[]
-	/** Every book of the server, without those left out on the phone, in no order. */
+	/** Every book of the server, without those left out on the phone, in no order. Of files with one name it is the newest. */
 	books: Book[]
+	/** The others. */
+	doubles: Double[]
 	bookmarks: Bookmark[]
 	/** Books another device read lately that are not in the library folder; they cannot be opened here. */
 	elsewhere: { key: string, recent: number }[]
@@ -161,8 +163,11 @@ export interface AppData {
 	 * the phone app without the fixes this needs.
 	 */
 	tryWriting(): Promise<{ old?: string }>
-	/** Allows this browser to write, after {@link tryWriting} and a safety copy, or ends it. What waits stays. */
-	setWriting(on: boolean): Promise<void>
+	/**
+	 * Allows this browser to write, after {@link tryWriting} and a safety copy, or ends it. What waits stays.
+	 * Rejects with an AbortError if somebody signed in meanwhile, or `wanted` says no at the last moment.
+	 */
+	setWriting(on: boolean, wanted?: () => boolean): Promise<void>
 	/** Sends what waits now, or after the first whole comparison. Its failure is in the snapshot, not thrown. */
 	send(): Promise<void>
 	/**

@@ -6,7 +6,8 @@ import type { Clash, Waiting } from "../state/contract"
 import { data, useData } from "../state/data"
 import { Button } from "../ui/kit"
 import { langOf } from "./lists"
-import { lookAgain, Sending } from "./Settings"
+import { lookAgain } from "./sending"
+import { Sending } from "./Settings"
 import { Banner, download, problemWords, Shell, tell, useAging, useFive, waitWords } from "./Shell"
 
 const t = strings({
@@ -42,7 +43,7 @@ const t = strings({
 })
 
 export function SyncScreen() {
-	const { syncing, problem, writing } = useData(), send = () => void lookAgain().then(data.send)
+	const { syncing, problem, writing } = useData(), send = () => void lookAgain().catch(() => {}).then(data.send)
 	useAging()
 	return <Shell title={t("sync")}>
 		<div className="lead"><p className="hint">{t("hint")}</p><Button kind="solid" icon={RefreshCw} onClick={() => {

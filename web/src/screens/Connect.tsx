@@ -4,10 +4,11 @@ import { clock, strings } from "../i18n"
 import { back, go } from "../router"
 import type { Login, Problem } from "../state/contract"
 import { data, useData } from "../state/data"
+import { setSettings, settings } from "../state/settings"
 import { address, PROPOSED } from "../sync/dav"
 import { Button, IconButton } from "../ui/kit"
 import { changes } from "./lists"
-import { setTrial } from "./Settings"
+import { setTrial, turn } from "./sending"
 import { Ask, download, problemOf, problemWords, Source, tell, Unlock, useScreen } from "./Shell"
 import "./screens.css"
 
@@ -16,11 +17,12 @@ const t = strings({
 	same: "Same books, same place", sameX: "It reads the folder your phone already syncs to. Nothing new to upload.",
 	offline: "Works without a connection", offlineX: "Books you open are kept in this browser.",
 	keys: "Your password stays here", keysX: "The app password is saved in this browser only. It reaches your server through this site, which stores nothing.",
-	writes: "You decide what is written", writesX: "Marks, notes, bookmarks, places and reading time go to your profile folder once you allow it in Settings. Your books are never changed.",
+	writes: "You decide what is written", writesX: "Marks, notes, bookmarks, places and reading time go to your profile folder, if you want that. Your books are never changed.",
 	waits: "{n} change made here is not on the server yet. It waits for you to sign in again as {user}. Signing in to another account deletes it.|{n} changes made here are not on the server yet. They wait for you to sign in again as {user}. Signing in to another account deletes them.",
 	unsent: "{n} change made here is not on the server yet. Signing in to another account deletes it.|{n} changes made here are not on the server yet. Signing in to another account deletes them.",
 	asks: "Sign in to another account?", asksAll: "Everything this browser keeps for {user} is deleted then, with any books and safety copies.", asksX: "{n} change is not on the server yet and would be lost.|{n} changes are not on the server yet and would be lost.", asksTwo: "The earlier texts of notes changed in two places are only here and would be lost.", file: "Save to a file", anyway: "Delete and sign in",
 	url: "Folder address", user: "User name", password: "App password", see: "Show the password", hint: "Make a separate one for this browser in Koofr, under Preferences, Password. You can revoke it without touching the others.",
+	send: "Send my places, marks and notes to the folder", sendX: "So your phone and other devices go on where you stopped here. You can change this in Settings.",
 	keep: "Keep me signed in on this browser", keepX: "Not your computer? When you are done, choose “Sign out, remove everything” in Settings. If you only close this page, your password, books and data are deleted the next time the app is opened here, not at once. Unsent marks, notes and bookmarks, and earlier texts of notes, stay for your next sign-in.", connect: "Connect", connecting: "Connecting…", test: "Test only", testing: "Testing…", cancel: "Cancel",
 	works: "This works.", books: "{n} book|{n} books", profiles: "{n} profile|{n} profiles",
 	refused: "{who} refused this login.", server: "The server",
@@ -32,11 +34,12 @@ const t = strings({
 	same: "Cùng sách, cùng trang đang đọc", sameX: "Đọc ngay thư mục mà điện thoại đang đồng bộ, không phải tải gì lên.",
 	offline: "Đọc được khi không có mạng", offlineX: "Sách bạn mở được giữ trong trình duyệt này.",
 	keys: "Mật khẩu chỉ lưu ở đây", keysX: "Mật khẩu ứng dụng chỉ lưu trong trình duyệt này. Nó đi qua trang này đến máy chủ của bạn, và trang không lưu lại gì.",
-	writes: "Bạn quyết định những gì được ghi", writesX: "Đánh dấu, ghi chú, dấu trang, vị trí đọc và thời gian đọc chỉ được ghi vào thư mục hồ sơ khi bạn cho phép trong Cài đặt. Sách của bạn không bao giờ bị thay đổi.",
+	writes: "Bạn quyết định những gì được ghi", writesX: "Đánh dấu, ghi chú, dấu trang, vị trí đọc và thời gian đọc chỉ được ghi vào thư mục hồ sơ nếu bạn muốn. Sách của bạn không bao giờ bị thay đổi.",
 	waits: "{n} thay đổi ở đây chưa có trên máy chủ. Chúng chờ bạn đăng nhập lại bằng tên {user}. Đăng nhập tài khoản khác sẽ xóa chúng.",
 	unsent: "{n} thay đổi ở đây chưa có trên máy chủ. Đăng nhập tài khoản khác sẽ xóa chúng.",
 	asks: "Đăng nhập tài khoản khác?", asksAll: "Khi đó, mọi thứ trình duyệt này đang giữ cho {user} sẽ bị xóa, kể cả sách và các bản sao an toàn (nếu có).", asksX: "{n} thay đổi chưa có trên máy chủ sẽ mất.", asksTwo: "Bản viết trước của các ghi chú được sửa ở hai nơi chỉ có ở đây nên sẽ mất.", file: "Lưu vào tệp", anyway: "Xóa và đăng nhập",
 	url: "Địa chỉ thư mục", user: "Tên đăng nhập", password: "Mật khẩu ứng dụng", see: "Hiện mật khẩu", hint: "Hãy tạo mật khẩu riêng cho trình duyệt này trong Koofr, mục Preferences, Password. Khi cần, bạn có thể thu hồi riêng mật khẩu đó.",
+	send: "Gửi vị trí đọc, đánh dấu và ghi chú vào thư mục", sendX: "Nhờ vậy, điện thoại và các thiết bị khác đọc tiếp đúng chỗ bạn dừng ở đây. Bạn có thể đổi trong Cài đặt.",
 	keep: "Giữ đăng nhập trên trình duyệt này", keepX: "Đây không phải máy của bạn? Khi đọc xong, hãy vào Cài đặt và chọn “Đăng xuất, xóa hết”. Nếu chỉ đóng trang này, mật khẩu, sách và dữ liệu của bạn chưa bị xóa ngay mà chỉ bị xóa khi ứng dụng được mở lại ở đây. Đánh dấu, ghi chú, dấu trang chưa gửi và bản viết trước của ghi chú được giữ cho lần đăng nhập sau.", connect: "Kết nối", connecting: "Đang kết nối…", test: "Thử kết nối", testing: "Đang thử…", cancel: "Hủy",
 	works: "Kết nối được.", books: "{n} cuốn sách", profiles: "{n} hồ sơ",
 	refused: "{who} từ chối đăng nhập.", server: "Máy chủ",
@@ -51,7 +54,7 @@ const isKoofr = (url: string) => /^https?:\/\/([\w-]+\.)*koofr\.(net|eu)(\/|$)/i
 
 /** In sessionStorage: the form, while the reader is at the login in front of the app. Taken out as soon as the app is back. */
 const FORM = "ygg.form"
-interface Typed extends Login { keep: boolean }
+interface Typed extends Login { keep: boolean, send: boolean }
 let typed: Typed | undefined = JSON.parse(globalThis.sessionStorage?.getItem(FORM) ?? "null") ?? undefined
 globalThis.sessionStorage?.removeItem(FORM)
 
@@ -59,7 +62,7 @@ globalThis.sessionStorage?.removeItem(FORM)
 interface State { busy?: "test" | "connect", asks?: boolean, problem?: Problem, at?: number, url: string, found?: { books: number, profiles: number } }
 
 export function Connect() {
-	const { account, state, problem: before, waiting, clashes } = useData(), n = changes(waiting), heading = useScreen(t("page")), form = useRef<HTMLFormElement>(null)
+	const { account, state, problem: before, waiting, clashes, writing } = useData(), n = changes(waiting), heading = useScreen(t("page")), form = useRef<HTMLFormElement>(null)
 	const [seen, setSeen] = useState(false), [was] = useState(typed), [keep, setKeep] = useState(was?.keep ?? true), [now, setNow] = useState<State>({ url: was?.url ?? account?.url ?? PROPOSED, problem: before?.kind === "login" ? before : undefined })
 	const refused = now.problem?.kind === "login", wrong = refused && now.at != null // the password in the box, not an older one
 
@@ -67,12 +70,12 @@ export function Connect() {
 	/** The form as it stands. */
 	function read(): Typed {
 		const f = new FormData(form.current!), url = String(f.get("url")).trim()
-		return { url: /^\w+:\/\//.test(url) ? url : "https://" + url, user: String(f.get("username")).trim(), password: String(f.get("password")), keep: f.has("keep") }
+		return { url: /^\w+:\/\//.test(url) ? url : "https://" + url, user: String(f.get("username")).trim(), password: String(f.get("password")), keep: f.has("keep"), send: f.has("send") }
 	}
 	async function run(busy: "test" | "connect", sure = false) {
 		if (now.busy || !form.current!.reportValidity())
 			return
-		const { keep, ...login } = read()
+		const { keep, send, ...login } = read()
 		setNow({ busy, url: login.url })
 		try {
 			if (busy === "test")
@@ -81,6 +84,9 @@ export function Connect() {
 				return setNow({ url: login.url, asks: true })
 			await data.connect(login, keep)
 			setTrial({})
+			setSettings({ offer: send })
+			if (send !== data.get().writing.on)
+				void turn(send)
 			go("/", { replace: true })
 		} catch (e) {
 			const problem = problemOf(e)
@@ -106,6 +112,10 @@ export function Connect() {
 			<Field name="username" label={t("user")} defaultValue={was?.user ?? account?.user} autoComplete="username" />
 			<Field name="password" label={t("password")} type={seen ? "text" : "password"} defaultValue={was?.password} autoComplete="current-password" aria-invalid={wrong || undefined}
 				hint={wrong ? t("at", { at: clock(now.at!) }) : isKoofr(now.url) ? t("hint") : undefined} button={<IconButton icon={seen ? EyeOff : Eye} label={t("see")} aria-pressed={seen} onClick={() => setSeen(!seen)} />} />
+			<div>
+				<label className="keep"><input type="checkbox" name="send" defaultChecked={was?.send ?? (writing.on || settings().offer)} aria-describedby="send-hint" />{t("send")}</label>
+				<small id="send-hint">{t("sendX")}</small>
+			</div>
 			<div>
 				<label className="keep"><input type="checkbox" name="keep" defaultChecked={was?.keep ?? true} aria-describedby="keep-hint" onChange={e => setKeep(e.target.checked)} />{t("keep")}</label>
 				<small id="keep-hint" role="status">{!keep && t("keepX")}</small>

@@ -1,14 +1,13 @@
-import { LoaderCircle } from "lucide-react"
-import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react"
+import { useEffect, useRef, useState, type ReactNode } from "react"
 import { version } from "../../package.json"
 import { size, strings, when } from "../i18n"
 import { Link } from "../router"
-import type { Problem } from "../state/contract"
 import { data, useData } from "../state/data"
 import { setSettings, useSettings } from "../state/settings"
 import { Bar, Button, Segments, Switch, toast } from "../ui/kit"
 import { changes, langOf, profileName } from "./lists"
-import { Ask, Choice, clashWords, download, problemOf, problemWords, Shell, Source, tell, Unlock, useFive, waitWords } from "./Shell"
+import { setTrial, Tried, turn, useTrial } from "./sending"
+import { Ask, Choice, clashWords, download, Shell, Source, tell, useFive, waitWords } from "./Shell"
 
 const t = strings({
 	settings: "Settings", hint: "These belong to this browser. Your phone keeps its own.",
@@ -18,9 +17,7 @@ const t = strings({
 	refused: "You need not sign out: sign in again, and your books and changes stay.", again: "Sign in again", copiesGo: "Removing everything also deletes the safety copies. Save one to a file first.", twoGo: "The earlier texts of notes changed in two places go too. Look at them under Sync first.",
 	keep: "Sign out, keep the books", all: "Sign out, remove everything",
 	mine: "Changes made here", send: "Send my changes to the folder", sendX: "Your marks, notes, bookmarks, places and reading time go into your profile folder, where your other devices find them; the books are never changed.",
-	trying: "Trying this with your server. It takes a few seconds.", nothing: "Nothing is waiting", sync: "Sync",
-	offline: "There was no connection, so sending is still off.", offlineX: "Nothing is wrong and nothing is lost. Turn it on again when you are online.", door: "So sending is still off. Unlock it, then turn it on here again.",
-	old: "{device} still has an older version of the phone app.", oldX: "When you open a book on it, its old page can win over the page you read here, and you lose your place. Update the app on it first and read a page there.", not: "Leave it off", anyway: "Send anyway",
+	nothing: "Nothing is waiting", sync: "Sync",
 	copies: "Safety copy", copiesX: "What the server had before this browser wrote anything to it, then once a week. The last four stay.", file: "Save to a file",
 	pen: "Pen", fingers: "Fingers scroll, the pen draws", fingersX: "Turn off to draw with a finger", penButton: "Pen button switches to the highlighter", penButtonX: "Windows pens only",
 	look: "Look", theme: "Theme", system: "System", light: "Light", dark: "Dark", language: "Language",
@@ -36,9 +33,7 @@ const t = strings({
 	refused: "Bạn không cần đăng xuất: chỉ cần đăng nhập lại, sách và thay đổi của bạn vẫn còn.", again: "Đăng nhập lại", copiesGo: "Xóa hết thì các bản sao an toàn cũng mất. Hãy lưu một bản vào tệp trước.", twoGo: "Bản viết trước của các ghi chú được sửa ở hai nơi cũng mất theo. Hãy xem chúng trong mục Đồng bộ trước.",
 	keep: "Đăng xuất, giữ sách", all: "Đăng xuất, xóa hết",
 	mine: "Những thay đổi ở đây", send: "Gửi thay đổi của tôi vào thư mục", sendX: "Đánh dấu, ghi chú, dấu trang, vị trí đọc và thời gian đọc được ghi vào thư mục hồ sơ để các thiết bị khác của bạn cùng thấy; sách không bao giờ bị thay đổi.",
-	trying: "Đang thử với máy chủ của bạn. Việc này mất vài giây.", nothing: "Không có gì đang chờ", sync: "Đồng bộ",
-	offline: "Lúc bật không có mạng nên việc gửi vẫn đang tắt.", offlineX: "Không có gì hỏng hay bị mất. Hãy bật lại khi có mạng.", door: "Vì vậy việc gửi vẫn đang tắt. Hãy mở khóa rồi bật lại ở đây.",
-	old: "{device} vẫn dùng phiên bản cũ của ứng dụng trên điện thoại.", oldX: "Khi bạn mở sách trên máy đó, trang cũ của nó có thể thay cho trang bạn đọc ở đây, và bạn mất chỗ đang đọc. Hãy cập nhật ứng dụng trên máy đó trước rồi đọc một trang.", not: "Không bật", anyway: "Vẫn gửi",
+	nothing: "Không có gì đang chờ", sync: "Đồng bộ",
 	copies: "Bản sao an toàn", copiesX: "Những gì có trên máy chủ trước khi trình duyệt này ghi vào đó, sau đó mỗi tuần một lần. Bốn bản gần nhất được giữ lại.", file: "Lưu vào tệp",
 	pen: "Bút", fingers: "Ngón tay cuộn trang, bút để vẽ", fingersX: "Tắt để vẽ bằng ngón tay", penButton: "Nút trên bút chuyển sang bút tô", penButtonX: "Chỉ với bút trên Windows",
 	look: "Giao diện", theme: "Chế độ màu", system: "Theo máy", light: "Sáng", dark: "Tối", language: "Ngôn ngữ",
@@ -82,56 +77,25 @@ function Account({ copies }: { copies: Copy[] }) {
 		{asks && <Ask title={n ? t("outWait", { n }) : t("outAsk")} text={[refused && t("refused"), t(n ? "outWaitX" : "outX"), copies.length > 0 && t("copiesGo"), clashes.length > 0 && t("twoGo")].filter(Boolean).join(" ")} onCancel={() => setAsks(false)}>
 			{refused ? <Link className="btn btn-solid" to="/connect">{t("again")}</Link> : n > 0 && <Link className="btn btn-solid" to="/sync" onClick={() => void data.send()}>{t("first")}</Link>}
 			<Button kind={n || refused ? "plain" : "solid"} onClick={() => void data.signOut(false)}>{t("keep")}</Button>
-			<Button onClick={() => void data.signOut(true)}>{t("all")}</Button>
+			<Button onClick={() => {
+				setSettings({ offer: true }) // for who signs in next
+				void data.signOut(true)
+			}}>{t("all")}</Button>
 		</Ask>}
 	</section>
 }
 
-/** What comes of turning the switch on. It stands outside, as the trial goes on when the page is left, and is told when it is opened again. */
-interface Trial { to?: boolean, old?: string, problem?: Problem }
-let trial: Trial = {}
-const hearers = new Set<() => void>()
-const subscribe = (f: () => void) => {
-	hearers.add(f)
-	return () => void hearers.delete(f)
-}
-export function setTrial(now: Trial) {
-	trial = now
-	hearers.forEach(f => f())
-}
-/** While no phone was in the folder it is looked at anew before each try: the reader was told to let one sync, then try again. */
-export const lookAgain = async () => data.get().profiles.length ? undefined : data.sync()
-async function turn(on: boolean, sure = !on) {
-	const mine: Trial = { to: on }, end = (now: Trial) => trial === mine && setTrial(now) // else somebody signed in meanwhile
-	setTrial(mine)
-	try {
-		if (on)
-			await lookAgain()
-		const { old } = sure ? {} : await data.tryWriting()
-		if (!old && trial === mine)
-			await data.setWriting(on)
-		end({ old })
-	} catch (e) {
-		end({ problem: problemOf(e) })
-	}
-}
-
 /** The switch that lets this browser write to the folder. The server is tried first. */
 export function Sending({ children }: { children?: ReactNode }) {
-	const { writing } = useData(), { to, old, problem } = useSyncExternalStore(subscribe, () => trial)
+	const { writing } = useData(), { to } = useTrial()
 	useEffect(() => { // turned on in another tab: what came of trying it here is over
 		if (writing.on && to === undefined)
 			setTrial({})
 	}, [writing.on])
-	const [what, todo] = !problem ? [] : problem.kind === "offline" ? [t("offline"), t("offlineX")] : problem.kind === "door" ? [problemWords(problem)[0], t("door")] : problemWords(problem, true)
 	return <section className="card">
 		<h2>{t("mine")}</h2>
-		<Switch label={t("send")} hint={t("sendX")} checked={to ?? writing.on} onChange={on => to === undefined && void turn(on)} />
-		<p className="tries" role="status">{to && <><LoaderCircle size={18} className="spin" aria-hidden />{t("trying")}</>}</p>
-		{what && <div className="banner" role="alert"><div><b>{what}</b> {todo}</div>{problem?.kind === "door" && <Unlock />}</div>}
-		{old && <Ask title={t("old", { device: old })} text={t("oldX")} safe={t("not")} onCancel={() => setTrial({})}>
-			<Button onClick={() => void turn(true, true)}>{t("anyway")}</Button>
-		</Ask>}
+		<Switch label={t("send")} hint={t("sendX")} checked={to ?? writing.on} onChange={on => (to === undefined || !on) && void turn(on)} />
+		<Tried />
 		{children}
 	</section>
 }

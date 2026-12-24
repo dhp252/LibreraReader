@@ -15,12 +15,14 @@ const t = strings({
 	book: "Book", open: "Open", get: "Download", stop: "Stop", getting: "Getting the book", of: "{part} of {all}", stays: "It opens when it is here, and stays for reading offline.",
 	finished: "Finished", last: "last read on {device}, {at}", lastPlain: "last read {at}", browser: "this browser",
 	phone: "This web app cannot open {type} files. Open it on your phone.", away: "This book is only on the server, which cannot be reached now. It opens when the connection is back.",
+	instead: "A newer file with the same name, in {folder}, is the one that opens here, because places and marks go by the file name. Rename one of the two to read both.",
 	favourite: "Favourite", info: "Information", publisher: "Publisher", year: "Year", language: "Language", series: "Series", folder: "Folder", file: "File", size: "File size",
 	about: "About the book", save: "Save a copy to this device", remove: "Remove from this browser", removed: "Removed from this browser. It is still on the server.",
 }, {
 	book: "Sách", open: "Mở", get: "Tải về", stop: "Dừng", getting: "Đang tải sách", of: "{part} trên {all}", stays: "Tải xong là mở được, và đọc được cả khi không có mạng.",
 	finished: "Đọc xong", last: "đọc lần cuối trên {device}, {at}", lastPlain: "đọc lần cuối {at}", browser: "trình duyệt này",
 	phone: "Ứng dụng web không mở được tệp {type}. Hãy mở sách trên điện thoại.", away: "Cuốn này chỉ có trên máy chủ, mà hiện không kết nối được. Có kết nối trở lại là mở được.",
+	instead: "Ứng dụng web mở tệp mới hơn có cùng tên, nằm trong {folder}, vì vị trí đọc và đánh dấu được lưu theo tên tệp. Hãy đổi tên một trong hai tệp để đọc được cả hai.",
 	favourite: "Yêu thích", info: "Thông tin", publisher: "Nhà xuất bản", year: "Năm", language: "Ngôn ngữ", series: "Bộ sách", folder: "Thư mục", file: "Tệp", size: "Dung lượng",
 	about: "Giới thiệu", save: "Lưu một bản vào máy", remove: "Xóa khỏi trình duyệt này", removed: "Đã xóa khỏi trình duyệt này. Sách vẫn còn trên máy chủ.",
 })
@@ -37,6 +39,8 @@ export function placeLine(b: Book): string {
 /** The words of a description: the phone leaves "&amp;" and the like in it. The page made here is never shown and loads nothing. */
 export const plain = (text: string) => new DOMParser().parseFromString(text, "text/html").body.textContent.trim()
 
+const folderOf = (path: string) => ["Books", ...path.split("/").slice(0, -1)].join("/")
+
 /** "en" as "English", or as it stands when it is no language code. */
 export function languageName(code: string) {
 	try {
@@ -47,7 +51,7 @@ export function languageName(code: string) {
 }
 
 export function BookPanel({ book, onClose }: { book: Book, onClose: () => void }) {
-	const { downloads, problem } = useData(), share = downloads[book.key], { meta } = book
+	const { downloads, problem } = useData(), share = book.instead ? undefined : downloads[book.key], { meta } = book
 	const [failed, setFailed] = useState<Problem>(), buttons = useRef<HTMLDivElement>(null)
 
 	async function get() {
@@ -73,7 +77,7 @@ export function BookPanel({ book, onClose }: { book: Book, onClose: () => void }
 
 	const facts: [string, string | undefined][] = [
 		[t("publisher"), meta?.publisher], [t("year"), meta?.year ? String(meta.year) : meta?.pubDate], [t("language"), meta?.lang && languageName(meta.lang)], [t("series"), meta?.sequence],
-		[t("folder"), ["Books", ...book.path.split("/").slice(0, -1)].join("/")], [t("file"), book.key], [t("size"), size(book.size)],
+		[t("folder"), folderOf(book.path)], [t("file"), book.key], [t("size"), size(book.size)],
 	]
 	const about = meta?.annotation && plain(meta.annotation), ready = opensNow(book, problem)
 	return <Panel title={t("book")} onClose={onClose}>
@@ -93,7 +97,7 @@ export function BookPanel({ book, onClose }: { book: Book, onClose: () => void }
 			<small>{t("stays")}</small>
 		</div>}
 		{failed && <p className="banner" role="alert"><span><b>{problemWords(failed)[0]}</b> {problemWords(failed)[1]}</span>{failed.kind === "door" && <Unlock />}</p>}
-		{!book.readable ? <p className="banner banner-info">{t("phone", { type: book.type })}</p> : !ready && problem?.kind !== failed?.kind && <p className="banner banner-info"><span>{problem?.kind === "offline" ? t("away") : problemWords(problem!).join(" ")}</span>{problem?.kind === "door" && <Unlock />}</p>}
+		{book.instead ? <p className="banner banner-info">{t("instead", { folder: folderOf(book.instead) })}</p> : !book.readable ? <p className="banner banner-info">{t("phone", { type: book.type })}</p> : !ready && problem?.kind !== failed?.kind && <p className="banner banner-info"><span>{problem?.kind === "offline" ? t("away") : problemWords(problem!).join(" ")}</span>{problem?.kind === "door" && <Unlock />}</p>}
 		<div className="book-buttons" ref={buttons}>
 			{ready && <Link className="btn btn-solid" to={readPath(book.key)}>{t("open")}</Link>}
 			{share != null ? <Button onClick={() => data.stop(book.key)}>{t("stop")}</Button> : ready && !book.here && <Button icon={Download} onClick={() => void get()}>{t("get")}</Button>}
@@ -105,7 +109,7 @@ export function BookPanel({ book, onClose }: { book: Book, onClose: () => void }
 		</ul>}
 
 		<div>
-			{(book.here || !stuck(problem)) && <button type="button" className="line" onClick={() => void save()}><Save size={20} strokeWidth={1.75} aria-hidden />{t("save")}</button>}
+			{!book.instead && (book.here || !stuck(problem)) && <button type="button" className="line" onClick={() => void save()}><Save size={20} strokeWidth={1.75} aria-hidden />{t("save")}</button>}
 			{book.here && <button type="button" className="line" onClick={() => void remove()}><HardDrive size={20} strokeWidth={1.75} aria-hidden />{t("remove")}</button>}
 		</div>
 

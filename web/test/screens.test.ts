@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest"
 import { strings, when } from "../src/i18n"
-import { current, dayGroup, filters, finder, fits, foundMarks, grouped, langOf, opensNow, profileName, readLately, sorted, textOf } from "../src/screens/lists"
+import { current, dayGroup, everywhere, filters, finder, fits, folders, foundMarks, grouped, idOf, langOf, nearest, opensNow, profileName, readLately, rightIn, sorted, textOf, way, within } from "../src/screens/lists"
 import { paperOf, setSettings, usual } from "../src/state/settings"
 import type { Book, Bookmark } from "../src/types"
 
@@ -41,6 +41,31 @@ test("filters: only those with books, the chosen one stays", () => {
 	const books = [book("a.epub", { ...at(.4, 1), tags: ["all"] }), book("b.pdf", at(.995, 2)), book("c.docx")]
 	expect(filters(books, "here")).toEqual([["all", 3], ["here", 0], ["reading", 1], ["epub", 1], ["pdf", 1], ["@all", 1]])
 	expect(fits(books[1], "@all")).toBe(false)
+})
+
+test("folders are those of the server, by name, with all the books below them", () => {
+	const at = (path: string) => book(path.split("/").pop()!, { path })
+	const books = ["Emma.epub", "Truyện 10/a.pdf", "Truyện 2/b.pdf", "Novels/Austen/Persuasion.epub", "Novels/Flatland.epub", "Novels/Austen/Early/Lady Susan.epub", "Novels 2/c.epub"].map(at)
+	expect(folders(books, "", "vi")).toEqual([
+		{ path: "Novels", name: "Novels", books: 3 }, { path: "Novels 2", name: "Novels 2", books: 1 }, { path: "Truyện 2", name: "Truyện 2", books: 1 }, { path: "Truyện 10", name: "Truyện 10", books: 1 }])
+	expect(folders(books, "Novels", "vi")).toEqual([{ path: "Novels/Austen", name: "Austen", books: 2 }])
+	expect(folders(books, "Novels/Austen/Early", "vi")).toEqual([])
+	expect([keys(books.filter(rightIn(""))), keys(books.filter(rightIn("Novels"))), keys(books.filter(within("Novels")))]).toEqual(["Emma.epub", "Flatland.epub", "Persuasion.epub,Flatland.epub,Lady Susan.epub"])
+	expect(way("Novels/Austen")).toEqual([{ name: "Novels", path: "Novels" }, { name: "Austen", path: "Novels/Austen" }])
+	expect(way("")).toEqual([])
+	expect(filters(books, "all")).toEqual([["folders", 4], ["all", 7], ["epub", 5], ["pdf", 2]])
+	// one that is gone leads to the nearest above it
+	expect(["Novels/Austen/Late", "Novels/Shelley/Early", "Poems", ""].map(f => nearest(books, f))).toEqual(["Novels/Austen", "Novels", "", ""])
+	expect(nearest([], "Novels")).toBe("")
+})
+
+test("a file with the name of another shows in its own folder, and opens only if it is the same", () => {
+	const main = book("1.pdf", { path: "Doraemon/1.pdf", size: 5, here: true, author: "Fujiko", ...at(.4, 9) }), file = (path: string, size: number) => ({ key: "1.pdf", path, size, modified: 0 })
+	const all = everywhere([main, book("a.epub")], [file("Conan/1.pdf", 7), file("Copy/1.pdf", 5), { ...file("x/2.pdf", 1), key: "2.pdf" }])
+	expect(folders(all, "", "en").map(f => f.name + f.books)).toEqual(["Conan1", "Copy1", "Doraemon1"])
+	expect(all.map(b => [idOf(b), b.readable, b.here, b.place?.p, b.author])).toEqual([["1.pdf", true, true, .4, "Fujiko"], ["a.epub", true, false, undefined, ""], ["/Conan/1.pdf", false, false, undefined, ""], ["/Copy/1.pdf", true, true, .4, "Fujiko"]])
+	expect(all[2].instead).toBe("Doraemon/1.pdf")
+	expect(filters(all, "all")).toEqual([["folders", 3], ["all", 3], ["here", 1], ["reading", 1], ["epub", 1], ["pdf", 2]]) // the copy counts once
 })
 
 test("without a connection only what is here opens, also from the first card", () => {

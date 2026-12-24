@@ -43,14 +43,14 @@ function metaOf(json: unknown): CoverMeta {
 }
 
 /** "Some_book.epub" is "Some book". Which part of "A - B" is the author nobody can tell, so all of it stays. */
-const titleOf = (key: string) => key.replace(/\.[^.]*$/, "").replaceAll("_", " ").trim() || key
+export const titleOf = (key: string) => key.replace(/\.[^.]*$/, "").replaceAll("_", " ").trim() || key
 
 /** Book name to time, from a list like app-Recent.json: [{path, time}]. */
 const times = (json: unknown, now: number) => new Map(array(json).map(object).filter(x => text(x.path)).map(x =>
 	[last(text(x.path)), { path: text(x.path), time: number(x.time, 0, now + DAY) ?? 0 }]))
 
 /** `files` are the JSON files by path; `own` gives a place read to here that the server does not have yet; `here` says whether a book's file is in this browser. */
-export function shape({ profile, books, covers }: Listing, files: Map<string, unknown>, own: (key: string) => Place | undefined, here: (key: string) => boolean, now = Date.now()): Pick<Snapshot, "books" | "bookmarks" | "elsewhere"> {
+export function shape({ profile, books, doubles = [], covers }: Listing, files: Map<string, unknown>, own: (key: string) => Place | undefined, here: (key: string) => boolean, now = Date.now()): Pick<Snapshot, "books" | "doubles" | "bookmarks" | "elsewhere"> {
 	const file = (name: string) => files.get(`${profile}/${name}`)
 	const left = times(file("app-Exclude.json"), now), recent = times(file("app-Recent.json"), now), favourites = times(file("app-Favorite.json"), now)
 	const places = new Map(Object.entries(object(file("app-Progress.json"))))
@@ -75,7 +75,8 @@ export function shape({ profile, books, covers }: Listing, files: Map<string, un
 	})
 	// a book that was in the library folder and is no longer listed there was deleted
 	const elsewhere = [...recent].filter(([key, r]) => r.time && isBook(key) && !books.has(key) && !left.has(key) && !/\/(Yggdrasil|Librera)\/Books\//.test(r.path))
-	return { books: shown, bookmarks, elsewhere: elsewhere.map(([key, { time }]) => ({ key, recent: time })) }
+	const others = doubles.filter(e => !left.has(e.name)).map(({ name, path, size, modified }) => ({ key: name, path: path.slice("Books/".length), size, modified }))
+	return { books: shown, doubles: others, bookmarks, elsewhere: elsewhere.map(([key, { time }]) => ({ key, recent: time })) }
 }
 
 const KINDS = ["highlight", "underline", "strike", "ink"] as const

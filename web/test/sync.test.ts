@@ -97,6 +97,16 @@ test("works without ETags", async () => {
 	expect(book("Emma.epub")!.place!.p).toBe(0.9)
 })
 
+test("of two files with one name the newer one is the book, the other is not forgotten", async () => {
+	await signedIn()
+	expect(data.get().doubles).toEqual([])
+	server.put("Books/Austen/Emma.epub", "a newer one") // the newest first or last, as the folders come
+	server.put("Books/A/Austen/Emma.epub", "the newest")
+	await data.sync()
+	expect(book("Emma.epub")!.path).toBe("A/Austen/Emma.epub")
+	expect(data.get().doubles.map(d => [d.key, d.path, d.size]).sort()).toEqual([["Emma.epub", "Austen/Emma.epub", 11], ["Emma.epub", "Emma.epub", expect.any(Number)]])
+})
+
 test("a listing that fails part way changes nothing", async () => {
 	await signedIn()
 	server.files.delete("Books/Emma.epub")
