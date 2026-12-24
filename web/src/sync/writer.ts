@@ -28,6 +28,11 @@ export interface Edit { once?: Json, set?: Json, was?: string }
 /** An edit as it was made, by names that begin with LATE and stand in the order of the day. id: of the account it was made for. */
 interface Late extends Edit { id?: string, path: string, key: string, book?: string, since: number }
 const LATE = "late "
+/**
+ * The reader wants to send, but the trial did not pass yet; "sure": also with a phone that has an older app. It is
+ * kept beside "writing", which is true only after the trial, as a tab of an earlier version goes by that one alone.
+ */
+type Wish = "try" | "sure"
 /** Lines of the reading log for one of its files, and the reading time in them. */
 interface Lines { path: string, at: number, ms: number, text: string }
 
@@ -41,8 +46,8 @@ export interface Desk {
 	/** The profile shown, and all there are. */
 	profile: () => string | undefined
 	profiles: () => string[]
-	/** Whether there was a whole comparison: a safety copy is made of what it brought. */
-	compared: () => boolean
+	/** Whether there was a whole comparison, or, with `age`, one of the profile shown and less than that ago: a safety copy is made of what it brought. */
+	compared: (age?: number) => boolean
 	/** Shows the new state; `all`: what books hold changed too, and other tabs have to read it. */
 	show: (all?: boolean) => void
 	/** The server has this now. No tag: it has to be asked at the next comparison. */
@@ -71,7 +76,9 @@ const told = (all: Clash[] = [], more: Omit<Clash, "at">[], known: (c: Omit<Clas
 	more.filter(c => !known(c)).reduce<Clash[]>((list, c) => [{ ...c, at: Math.max(Date.now(), (list[0]?.at ?? 0) + 1) }, ...list], all.filter(c => !known(c)))
 
 export class Writer {
+	/** Whether the reader wants it. */
 	on = false
+	#wish?: Wish
 	/** By profile and book: "profile.Librera/Emma.epub". */
 	places = new Map<string, Own>()
 	#outbox = new Map<string, Change>()
@@ -96,7 +103,8 @@ export class Writer {
 	#timer?: ReturnType<typeof setTimeout>
 	#first?: number
 	#leaving = false
-	#run?: Promise<void>
+	/** The sending under way. */
+	run?: Promise<void>
 
 	constructor(private desk: Desk) {}
 
@@ -115,13 +123,20 @@ export class Writer {
 		}
 		// one from before they had a profile is about the one shown
 		const clashes = (await read<Clash[]>("kv", "clashes") ?? []).filter(c => c.at > Date.now() - 30 * DAY).map(c => ({ ...c, profile: c.profile ?? this.desk.profile() }))
-		const [on, words, log, outbox, places, lines, notes] = await Promise.all([
-			read<boolean>("kv", "writing"), read<string[]>("kv", "words"), read<Snapshot["log"]>("kv", "log"),
+		const [writing, wish, words, log, outbox, places, lines, notes] = await Promise.all([
+			read<boolean>("kv", "writing"), read<Wish>("kv", "wish"), read<string[]>("kv", "words"), read<Snapshot["log"]>("kv", "log"),
 			entries<Change>("outbox"), entries<Own>("places"), entries<Lines>("time"), Promise.all(clashes.map(c => read("kept", fileOf(c)))),
 		])
 		if (writes !== this.#writes)
 			return this.refresh()
-		this.on = !!on
+		if (this.on !== (writing || !!wish) || this.#wish !== wish) { // turned on or off, or the trial passed, here or in another tab: what was in the way of it is over
+			clearTimeout(this.#timer)
+			this.#timer = this.#problem = undefined
+			this.#fails = this.#next = 0
+			this.#refusals.clear()
+		}
+		this.on = writing || !!wish
+		this.#wish = wish
 		this.#words = words ?? []
 		this.#log = log ?? []
 		this.#outbox = new Map(outbox)
@@ -153,7 +168,7 @@ export class Writer {
 	end() {
 		clearTimeout(this.#timer)
 		this.on = this.#leaving = this.#good = false
-		this.#timer = this.#problem = this.#first = undefined
+		this.#timer = this.#problem = this.#first = this.#wish = undefined
 		this.#fails = this.#next = 0
 		this.#device = ""
 		this.#words = []
@@ -177,7 +192,7 @@ export class Writer {
 			})
 		return {
 			waiting: waiting.sort((a, b) => a.since - b.since), clashes: this.#clashes, log: this.#log,
-			writing: { on: this.on, sending: !!this.#run, problem: this.#problem, next: this.#problem && Number.isFinite(this.#next) ? this.#next : undefined },
+			writing: { on: this.on, trying: !!this.#wish || undefined, sending: !!this.run, problem: this.#problem, next: this.#problem && Number.isFinite(this.#next) ? this.#next : undefined },
 		}
 	}
 	/** The places the server does not have, by their file. */
@@ -194,7 +209,7 @@ export class Writer {
 	#there = (path: string) => (this.desk.profiles().length ? this.desk.profiles() : [NEW]).includes(profileOf(path))
 	/** Whether something waits that may go now. */
 	#due() {
-		return this.on && (this.#words.some(p => this.desk.profiles().includes(p)) || [...this.#outbox.keys()].some(this.#there)
+		return this.on && (!!this.#wish || this.#words.some(p => this.desk.profiles().includes(p)) || [...this.#outbox.keys()].some(this.#there)
 			|| [...this.places].some(([name, p]) => p.due && this.#there(name)) || [...this.#lines.values()].some(l => this.#there(l.path) && this.#ripe(l)))
 	}
 	#ripe = (l: Lines) => this.#leaving || Date.now() - l.at >= LOG
@@ -349,41 +364,50 @@ export class Writer {
 	}
 
 	// --- whether it may write
-	/** Whether the server and this clock can be trusted; and the device that wrote last, if its app is older than the fixes this needs. */
-	async trial(profile: string): Promise<{ old?: string }> {
-		const { dav } = this.#who()
-		if (!this.desk.profiles().length)
-			throw new DataError({ kind: "noProfile" })
-		const wrong = await navigator.locks.request("ygg.send", {}, () => dav.trial())
+	/** Notes what the reader wants. */
+	async allow(on: boolean, sure = false) {
+		await this.#write([], s => {
+			if (on)
+				return update<boolean>(s.kv, "writing", passed => {
+					if (!passed)
+						update<Wish>(s.kv, "wish", now => sure ? "sure" : now ?? "try")
+					return passed
+				})
+			s.kv.delete("writing")
+			s.kv.delete("wish")
+		})
+		await this.refresh()
+		this.desk.show(true)
+	}
+
+	/**
+	 * Comes before the first change: whether the server and this clock can be trusted, whether the device that wrote
+	 * last has the fixes this needs in its app, and a safety copy. What is in the way is thrown, and tried again like all that is sent.
+	 */
+	async #trial(dav: Dav, at: number) {
+		const wrong = this.#good ? undefined : await dav.trial()
+		if (this.desk.at() !== at)
+			throw new DataError({ kind: "login" }) // it says nothing about the server of who signed in meanwhile
 		if (wrong)
 			throw new DataError({ kind: "unsafe", detail: wrong })
 		inTime(dav)
-		const word = await ifThere(dav.get(profile + "/.changed")), [, old] = /^(.+) \d{13}$/.exec((await word?.text() ?? "").trim()) ?? []
 		this.#good = true
-		return { old } // the phone writes "name time", and with the fixes "name time v1.2.3"
-	}
-
-	async allow(on: boolean, profile: string, wanted: () => boolean) {
-		if (on) {
-			if (wanted() && !this.#good)
-				await this.trial(profile)
-			if (wanted())
-				await this.#copy(DAY)
-			if (!wanted())
-				throw new DOMException("no longer wanted", "AbortError")
-		}
-		await this.#write([], s => s.kv.put(on, "writing"))
-		this.#problem = undefined
-		this.#fails = this.#next = 0
-		this.#refusals.clear()
+		const going = [...this.#outbox.keys(), ...this.#moved().map(([path]) => path), ...[...this.#lines.values()].map(l => l.path)].map(profileOf)
+		for (const profile of new Set([this.desk.profile()!, ...this.#words, ...going]))
+			if (this.#wish !== "sure" && this.desk.profiles().includes(profile)) {
+				// the phone writes "name time", and with the fixes "name time v1.2.3"
+				const word = await ifThere(dav.get(profile + "/.changed")), [, old] = /^(.+) \d{13}$/.exec((await word?.text() ?? "").trim()) ?? []
+				if (old)
+					throw new DataError({ kind: "phone", detail: old })
+			}
+		await this.#copy(DAY, at)
+		await this.#write([], s => update<Wish>(s.kv, "wish", wish => void (wish && s.kv.put(true, "writing"))), at) // unless it was turned off meanwhile
 		await this.refresh()
 		this.desk.show(true)
-		if (on)
-			void this.send(true)
 	}
 
 	/** Keeps a copy of the files this may write and those beside them, unless one is younger than `age`. The last four stay. */
-	async #copy(age: number) {
+	async #copy(age: number, account: number) {
 		const at = Date.now(), before = (await entries<unknown>("copies")).map(([key]) => +key).sort((a, b) => a - b)
 		if (at - (before.at(-1) ?? 0) < age)
 			return
@@ -391,7 +415,7 @@ export class Writer {
 		await this.#write(["copies"], s => {
 			s.copies.put({ at, files: Object.fromEntries(files) }, String(at))
 			before.slice(0, -3).forEach(old => s.copies.delete(String(old)))
-		})
+		}, account)
 	}
 
 	// --- sending
@@ -406,22 +430,22 @@ export class Writer {
 
 	/** Sends what waits, one tab at a time. asked: a person waits for it, or there is a connection again. */
 	async send(asked = false): Promise<void> {
-		await this.#run
+		await this.run
 		clearTimeout(this.#timer)
 		this.#timer = this.#first = undefined
 		this.#leaving ||= asked
-		if (!this.on || !this.desk.dav() || !this.desk.compared() || !asked && !this.#due())
+		if (!this.on || !this.desk.dav() || !this.desk.compared(this.#wish && DAY) || !asked && !this.#due())
 			return
 		if (!asked && Date.now() < this.#next)
 			return this.#soon(0)
-		this.#run ??= this.#all().finally(() => {
-			this.#run = undefined
+		this.run ??= this.#all().finally(() => {
+			this.run = undefined
 			this.desk.show()
 			if (this.#due())
 				this.#soon(TOUCHED)
 		})
 		this.desk.show()
-		return this.#run
+		return this.run
 	}
 
 	async #all() {
@@ -431,11 +455,12 @@ export class Writer {
 			this.#problem = undefined
 			this.#fails = this.#next = 0
 		} catch (e) {
-			if (this.desk.at() !== at)
-				return // signed out meanwhile
+			if (this.desk.at() !== at || !this.on)
+				return // signed out or turned off meanwhile
 			this.#leaving = true // the next try takes all that waits
 			this.#problem = problemOf(e)
-			this.#next = ["login", "old"].includes(this.#problem.kind) ? Infinity : Date.now() + WAITS[Math.min(this.#fails, WAITS.length - 1)] * MINUTE
+			const { kind } = this.#problem
+			this.#next = Date.now() + MINUTE * (kind === "login" || kind === "old" ? Infinity : kind === "locked" ? 60 : WAITS[Math.min(this.#fails, WAITS.length - 1)])
 			this.#fails++
 			await this.refresh().then(() => this.desk.show(true)).catch(() => {}) // what was read and noted before it failed
 		}
@@ -450,7 +475,11 @@ export class Writer {
 		await this.refresh() // another tab may have changed or sent some of it
 		if (!this.desk.profiles().length)
 			throw new DataError({ kind: "noProfile" })
-		await this.#copy(7 * DAY).catch(() => {}) // there is an older one, and without room for another the changes go all the same
+		if (this.#wish)
+			await this.#trial(dav, at)
+		if (!this.on)
+			return
+		await this.#copy(7 * DAY, at).catch(() => {}) // there is an older one, and without room for another the changes go all the same
 		const jobs: [string, () => Promise<boolean>][] = [
 			...this.#moved().map(([path, places]) => [path, () => this.#moves(dav, at, path, places)] satisfies [string, unknown]),
 			...[...this.#outbox].map(([path, c]) => [path, () => this.#change(dav, at, path, c)] satisfies [string, unknown]),
@@ -498,7 +527,7 @@ export class Writer {
 				const status = statusOf(e)
 				if (tries === 3 || status !== 412 && (there || status !== 404 && status !== 409))
 					throw e
-				if (status !== 412 || !there && tries > 1) { // the folder is missing; Koofr's own interface may call that a conflict too
+				if (status !== 412) { // the folder is missing
 					const names = path.split("/")
 					for (let n = 2; n < names.length; n++)
 						await dav.folder(names.slice(0, n).join("/"))

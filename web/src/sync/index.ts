@@ -25,8 +25,8 @@ const VISIT = "ygg.visit"
  * door: when the last tab of a visit left for the login in front of the app.
  */
 interface Account { id: string, at: number, url: string, path: string, user: string, password?: string, refused?: boolean, out?: boolean, waiting?: Waiting[], door?: number }
-/** The last whole comparison, and the tag of the profile's .changed file then. */
-interface Synced { at: number, marker?: string }
+/** The last whole comparison, of which profile, and the tag of its .changed file then. */
+interface Synced { at: number, profile?: string, marker?: string }
 
 /** Between tabs: read IndexedDB again; a place moved in a profile; who has the password of this sign-in; here it is. */
 type News = "changed" | { place: [profile: string, key: string, place: Place] } | { ask: string } | { visit: string[] }
@@ -75,8 +75,8 @@ class Mirror implements AppData {
 		id: () => this.#account?.id,
 		profile: () => this.#listing?.profile,
 		profiles: () => this.#listing?.profiles ?? [],
-		compared: () => this.#synced.at > 0,
-		show: all => all ? this.#changed() : this.#set(this.#writer.state()),
+		compared: age => this.#synced.at > 0 && (!age || Date.now() - this.#synced.at < age && this.#synced.profile === this.#listing?.profile),
+		show: all => all ? this.#changed() : this.#account && this.#set(this.#writer.state()), // signed out, what waits was said already
 		kept: (path, tag, json) => {
 			this.#writes++
 			if (tag)
@@ -404,7 +404,7 @@ class Mirror implements AppData {
 					return
 				await this.#look(signal)
 				this.#set({ problem: undefined })
-				this.#there()
+				this.#there(true)
 			})
 		} catch (e) {
 			if (signal.aborted)
@@ -417,11 +417,11 @@ class Mirror implements AppData {
 		}
 	}
 
-	/** The server answered, here or in another tab: what could not be sent need not wait longer. */
-	#there() {
+	/** The server answered, here or in another tab: what could not be sent need not wait longer. The first try waits for a comparison made `here`. */
+	#there(here = false) {
 		this.#fails = 0
-		const { kind, status = 0 } = this.#now.writing.problem ?? {}
-		if (kind === "offline" || kind === "door" || kind === "server" && status >= 500)
+		const { problem, trying, sending } = this.#now.writing, { kind, status = 0 } = problem ?? {}
+		if (here && trying && !problem && !sending || kind === "offline" || kind === "door" || kind === "locked" || kind === "server" && status >= 500 || kind === "noProfile" && this.#now.profiles.length)
 			void this.#writer.send(true)
 	}
 
@@ -444,7 +444,7 @@ class Mirror implements AppData {
 		await this.#take(at, { profile, profiles, books: shelf?.books ?? new Map(), doubles: shelf?.doubles, covers: shelf?.covers ?? new Map() }, files, tags)
 		try {
 			await this.#fetch(files, signal)
-			this.#synced = { at: Date.now(), marker: mine?.marker }
+			this.#synced = { at: Date.now(), profile, marker: mine?.marker }
 			await this.#write(at, s => s.kv.put(this.#synced, "synced"))
 			if (this.#got)
 				await this.#writer.note({ sent: 0, got: this.#got })
@@ -663,21 +663,18 @@ class Mirror implements AppData {
 	}
 
 	// --- writing to the server
-	tryWriting = () => this.#writer.trial(this.#listing?.profile ?? "")
-	async setWriting(on: boolean, wanted = () => true) {
-		const at = this.#account?.at, still = () => this.#account?.at === at && wanted()
-		try {
-			if (on) {
-				await this.sync() // the safety copy shall be of today
-				if (this.#now.problem)
-					throw new DataError(this.#now.problem)
-			}
-			await this.#writer.allow(on, this.#listing?.profile ?? "", still)
-		} catch (e) {
-			throw still() ? e : new DOMException("no longer wanted", "AbortError") // what stopped it is not what went wrong
-		}
+	async setWriting(on: boolean, sure = false) {
+		await this.#writer.allow(on, sure)
+		if (!on)
+			return
+		await this.sync() // the safety copy shall be of today
+		await (this.#writer.run ?? this.#writer.send(true)) // it begins by itself when the server answered
 	}
-	send = () => this.#writer.send(true)
+	async send() {
+		if (!this.#now.profiles.length)
+			await this.sync() // the reader was told to let a phone sync first
+		await this.#writer.send(true)
+	}
 	settle = (clash: Clash, use: boolean) => this.#writer.settle(clash, use)
 	copies = async () => (await entries<object>("copies")).map(([at, copy]) => ({ at: +at, size: JSON.stringify(copy).length })).sort((a, b) => b.at - a.at)
 	async copy(at?: number) {

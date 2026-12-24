@@ -6,7 +6,7 @@ import { data, useData } from "../state/data"
 import { setSettings, useSettings } from "../state/settings"
 import { Bar, Button, Segments, Switch, toast } from "../ui/kit"
 import { changes, langOf, profileName } from "./lists"
-import { setTrial, Tried, turn, useTrial } from "./sending"
+import { Tried, turn } from "./sending"
 import { Ask, Choice, clashWords, download, Shell, Source, tell, useFive, waitWords } from "./Shell"
 
 const t = strings({
@@ -49,7 +49,7 @@ export function SettingsScreen() {
 	const now = useData(), [copies, setCopies] = useState<Copy[]>([])
 	useEffect(() => {
 		data.copies().then(setCopies, () => {})
-	}, [now.writing.on])
+	}, [now.writing.on, now.writing.trying]) // one is made when the trial passed
 	return <Shell title={t("settings")}>
 		<p className="hint">{t("hint")}</p>
 		<div className="columns">
@@ -85,16 +85,12 @@ function Account({ copies }: { copies: Copy[] }) {
 	</section>
 }
 
-/** The switch that lets this browser write to the folder. The server is tried first. */
+/** The switch that lets this browser write to the folder. It shows what the reader wants; what is in the way stands below it. */
 export function Sending({ children }: { children?: ReactNode }) {
-	const { writing } = useData(), { to } = useTrial()
-	useEffect(() => { // turned on in another tab: what came of trying it here is over
-		if (writing.on && to === undefined)
-			setTrial({})
-	}, [writing.on])
+	const { writing } = useData()
 	return <section className="card">
 		<h2>{t("mine")}</h2>
-		<Switch label={t("send")} hint={t("sendX")} checked={to ?? writing.on} onChange={on => (to === undefined || !on) && void turn(on)} />
+		<Switch label={t("send")} hint={t("sendX")} checked={writing.on} onChange={on => void turn(on)} />
 		<Tried />
 		{children}
 	</section>

@@ -5,7 +5,9 @@ like an app, also without a connection. The library shows the folders below `Boo
 the reader marks and reads here is kept in the browser and, if the reader agrees, written to the server too: marks,
 notes, bookmarks, places and reading time, into the profile folder. The sign-in asks for that with a box ticked
 beforehand, the library offers it as long as it is off, and "Send my changes to the folder" in Settings changes it at
-any time. Books are never changed, and no file is ever deleted there.
+any time. That switch shows what the reader wants: when the server cannot be written to, or not yet, it stays on, the
+reason stands below it, and the app tries again by itself: after 1, 2, 5 and then every 15 minutes, or after an hour
+when the server has closed the account for a while. Books are never changed, and no file is ever deleted there.
 
 - `src/`: the screens, the reader, the page engine and the data side. React, Vite, TypeScript.
 - `src/offline/sw.ts`, `scripts/offline.ts`: keep the app itself in the browser.

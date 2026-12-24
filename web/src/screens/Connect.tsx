@@ -8,7 +8,7 @@ import { setSettings, settings } from "../state/settings"
 import { address, PROPOSED } from "../sync/dav"
 import { Button, IconButton } from "../ui/kit"
 import { changes } from "./lists"
-import { setTrial, turn } from "./sending"
+import { turn } from "./sending"
 import { Ask, download, problemOf, problemWords, Source, tell, Unlock, useScreen } from "./Shell"
 import "./screens.css"
 
@@ -83,7 +83,6 @@ export function Connect() {
 			if (account && !sure && !isSame(login, account) && (n || clashes.length || (await data.copies()).length))
 				return setNow({ url: login.url, asks: true })
 			await data.connect(login, keep)
-			setTrial({})
 			setSettings({ offer: send })
 			if (send !== data.get().writing.on)
 				void turn(send)

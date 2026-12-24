@@ -82,21 +82,32 @@ test("what Koofr's interface refuses does not sign the reader out, and says what
 
 test("each way in which Koofr's interface may fail has its own words", async () => {
 	const place = { id: "k", name: "Koofr", isPrimary: true }, body = new TextEncoder().encode("{}").buffer as ArrayBuffer
-	const says = (...answers: (Response | Error)[]) => {
+	const says = (...answers: (Response | Error)[]) => asked(null, ...answers), asked = (match: string | null, ...answers: (Response | Error)[]) => {
 		vi.stubGlobal("fetch", async () => {
-			const next = answers.shift()!
+			const next = answers.shift() ?? new TypeError("no connection")
 			if (next instanceof Error)
 				throw next
 			return next
 		})
-		return put("https://koofr.example", "Koofr/Yggdrasil/" + P + "marks/Số đỏ.epub.json", body, "Basic x", null)
+		return put("https://koofr.example", "Koofr/Yggdrasil/" + P + "marks/Số đỏ.epub.json", body, "Basic x", match)
 	}
 	const mounts = () => Response.json({ mounts: [place] }), hash = tagOf(body).slice(1, -1), broken = () => new Response('{"name":"S', { status: 200 })
 	expect(await says(new TypeError("no connection"))).toEqual({ status: 502, why: "mounts no answer" })
 	expect(await says(new Response("<html>"))).toEqual({ status: 502, why: "mounts not a list" })
 	expect(await says(mounts(), new TypeError("cut off"))).toEqual({ status: 502, why: "put no answer" })
-	expect(await says(mounts(), Response.json({ error: { code: "InvalidName", message: "Số đỏ.epub.json" } }, { status: 400 }))).toEqual({ status: 400, why: "put 400 InvalidName" })
+	expect(await says(mounts(), Response.json({ error: { code: "InvalidName", message: "Số đỏ.epub.json" } }, { status: 400 }))).toEqual({ status: 400, why: "put 400 error:code:InvalidName,message:S .epub.json" })
 	expect(await says(mounts(), new Response(null, { status: 302 }))).toEqual({ status: 502, why: "put 302" })
 	expect(await says(mounts(), broken())).toEqual({ status: 201, tag: undefined }) // the app looks at the file then
 	expect(await says(mounts(), Response.json({ name: "Số đỏ.epub.json".normalize("NFD"), hash }))).toEqual({ status: 201, tag: tagOf(body) })
+	// 400 may mean anything: what is there then tells
+	const no = (status: number) => new Response("Bad request", { status }), file = (hash: string) => Response.json({ hash }), gone = () => new Response(null, { status: 404 }), tag = tagOf(body)
+	expect(await says(mounts(), no(400), file("x"))).toEqual({ status: 412, why: "put 400 Bad request" }) // the name is taken
+	expect(await says(mounts(), no(400), gone())).toEqual({ status: 404, why: "put 400 Bad request" }) // the folder is missing
+	expect(await says(mounts(), no(400))).toEqual({ status: 400, why: "put 400 Bad request" })
+	for (const status of [400, 404, 409]) {
+		expect(await asked(tag, mounts(), no(status), file("x"))).toMatchObject({ status: 412 })
+		expect(await asked(tag, mounts(), no(status), gone())).toMatchObject({ status: 412 })
+		expect(await asked(tag, mounts(), no(status), file(hash))).toMatchObject({ status }) // it is as it should be, and refused all the same
+	}
+	expect([(await asked(tag, mounts(), no(409))).status, (await asked(tag, mounts(), no(400))).status]).toEqual([412, 400])
 })
