@@ -54,10 +54,11 @@ export interface Waiting {
 }
 
 /**
- * Whether this browser may write to the folder, and how it goes. problem: why nothing is sent now;
- * what waits is kept, and tried again at `next` unless that is missing.
+ * Whether the reader wants this browser to write to the folder, and how it goes. trying: the server did not
+ * pass the trial yet, and before that nothing is written; `on` stays all the same. problem: why nothing is
+ * sent now; what waits is kept, and tried again at `next` unless that is missing.
  */
-export interface Writing { on: boolean, sending: boolean, problem?: Problem, next?: number }
+export interface Writing { on: boolean, trying?: boolean, sending: boolean, problem?: Problem, next?: number }
 
 /** One note, or text of a bookmark, that was two. The later one won; `other` is only here. */
 export interface Clash {
@@ -85,10 +86,11 @@ export interface Clash {
  * Only when writing: unsafe: the server writes over a file that changed meanwhile, so two devices could
  * undo each other. clock: this computer's time is wrong by more than two minutes. old: a newer version of
  * this app is open in another tab. damaged: the file on the server (detail) is cut off; a phone mends it.
- * noProfile: no phone has synced to this folder yet. gone: the mark of a note with two texts was deleted.
+ * noProfile: no phone has synced to this folder yet. phone: the device that wrote last (detail) has a version
+ * of the phone app without the fixes this needs. gone: the mark of a note with two texts was deleted.
  */
 /** "door": the login that the owner of the app put in front of the relay (Vercel's, Cloudflare Access) lets nobody by just now; the folder was not asked. */
-export type ProblemKind = "offline" | "door" | "login" | "locked" | "address" | "host" | "notWebdav" | "server" | "space" | "unsafe" | "clock" | "old" | "damaged" | "full" | "noProfile" | "gone"
+export type ProblemKind = "offline" | "door" | "login" | "locked" | "address" | "host" | "notWebdav" | "server" | "space" | "unsafe" | "clock" | "old" | "damaged" | "full" | "noProfile" | "phone" | "gone"
 export interface Problem { kind: ProblemKind, status?: number, detail?: string }
 
 /** What every method here rejects with; an aborted download rejects with an AbortError instead. */
@@ -157,17 +159,12 @@ export interface AppData {
 	saveEvents(events: ReadEvent[]): Promise<void>
 
 	/**
-	 * Tries on a file of its own whether the server refuses to write over a file that changed, and looks
-	 * at the clock; rejects with "unsafe" or "clock" when writing would not be safe, and with "noProfile"
-	 * in a folder no phone has synced to yet. `old`: a device that wrote last and still has a version of
-	 * the phone app without the fixes this needs.
+	 * Lets this browser write, or ends that. What waits stays. Before the first change goes, it tries on a file of
+	 * its own whether the server refuses to write over a file that changed, looks at the clock and at the phone
+	 * that wrote last, and makes a safety copy. This resolves after the first try. What was in its way is
+	 * in the snapshot, not thrown, and is tried again like all that is sent. `sure`: also with the problem "phone".
 	 */
-	tryWriting(): Promise<{ old?: string }>
-	/**
-	 * Allows this browser to write, after {@link tryWriting} and a safety copy, or ends it. What waits stays.
-	 * Rejects with an AbortError if somebody signed in meanwhile, or `wanted` says no at the last moment.
-	 */
-	setWriting(on: boolean, wanted?: () => boolean): Promise<void>
+	setWriting(on: boolean, sure?: boolean): Promise<void>
 	/** Sends what waits now, or after the first whole comparison. Its failure is in the snapshot, not thrown. */
 	send(): Promise<void>
 	/**

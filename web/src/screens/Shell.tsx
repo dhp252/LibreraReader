@@ -26,6 +26,7 @@ const t = strings({
 	hostT: "This site is not allowed to connect to that server.", hostX: "It only connects to servers its owner allowed. Check the address, or ask the owner to add this one.",
 	notWebdavT: "This address does not answer as a WebDAV folder.", notWebdavX: "Check the address. The sign-in page of a public Wi-Fi can also get in the way.",
 	serverT: "The server did not answer as it should.", serverX: "This usually passes. Try again in a few minutes.", status: "(Error {status})", check: "(Check: {step})",
+	serverKept: "This usually passes. What you changed stays here and is tried again by itself.",
 	readOnlyT: "The server does not let you write to this folder.", readOnlyX: "Check in your account there that the folder is not read-only, then try again. What you changed stays in this browser.",
 	spaceT: "This browser has no space left, or is not allowed to keep anything for this site.", spaceX: "Remove some books from it in Settings, free some space on this device, or leave the private window.",
 	unsafeT: "This server could let two devices undo each other.", unsafeX: "So nothing is written to it. What you change stays in this browser.",
@@ -34,6 +35,7 @@ const t = strings({
 	damagedT: "A file on the server is cut off.", damagedX: "It is left alone, and your change waits here. Open the app on your phone: it puts its own good copy in place.",
 	fullT: "The server has no space left.", fullX: "Free some space there, then try again. What you changed stays here.",
 	noProfileT: "Sync once with your phone first.", noProfileX: "No phone has synced with this folder yet. Open the app on your phone, let it sync with this same folder, then try again here. Until then what you change waits in this browser.",
+	phoneT: "{device} still has an older version of the phone app.", phoneX: "When you open a book on it, its old page can win over the page you read here, and you lose your place. Update the app on it first and read a page there: then sending starts by itself.",
 	goneT: "The mark or bookmark was deleted meanwhile.", goneX: "So the text cannot be put back.",
 }, {
 	nav: "Điều hướng", library: "Thư viện", recent: "Gần đây", bookmarks: "Dấu trang", settings: "Cài đặt",
@@ -51,6 +53,7 @@ const t = strings({
 	hostT: "Trang này không được phép kết nối tới máy chủ đó.", hostX: "Trang chỉ kết nối tới những máy chủ mà chủ trang cho phép. Hãy kiểm tra địa chỉ, hoặc nhờ chủ trang thêm máy chủ này.",
 	notWebdavT: "Địa chỉ này không phải là thư mục WebDAV.", notWebdavX: "Hãy kiểm tra địa chỉ. Trang đăng nhập của Wi-Fi công cộng cũng có thể gây ra lỗi này.",
 	serverT: "Máy chủ đang gặp lỗi.", serverX: "Thường sẽ sớm hết. Hãy thử lại sau vài phút.", status: "(Lỗi {status})", check: "(Bước thử: {step})",
+	serverKept: "Thường sẽ sớm hết. Những gì bạn thay đổi vẫn nằm ở đây và sẽ được tự động gửi lại.",
 	readOnlyT: "Máy chủ không cho bạn ghi vào thư mục này.", readOnlyX: "Hãy kiểm tra trong tài khoản trên máy chủ xem thư mục có bị đặt chỉ đọc không, rồi thử lại. Những gì bạn thay đổi vẫn nằm trong trình duyệt này.",
 	spaceT: "Trình duyệt đã hết chỗ trống, hoặc không được lưu gì cho trang này.", spaceX: "Hãy xóa bớt sách đã tải về trong Cài đặt, giải phóng dung lượng máy, hoặc thoát cửa sổ ẩn danh.",
 	unsafeT: "Trên máy chủ này, hai thiết bị có thể xóa mất thay đổi của nhau.", unsafeX: "Vì vậy ứng dụng không ghi gì lên đó. Những gì bạn thay đổi vẫn nằm trong trình duyệt này.",
@@ -59,6 +62,7 @@ const t = strings({
 	damagedT: "Một tệp trên máy chủ bị hỏng.", damagedX: "Ứng dụng không đụng tới tệp đó, thay đổi của bạn chờ ở đây. Hãy mở ứng dụng trên điện thoại: nó sẽ thay bằng bản tốt của nó.",
 	fullT: "Máy chủ đã hết chỗ trống.", fullX: "Hãy dọn bớt trên máy chủ rồi thử lại. Những gì bạn thay đổi vẫn nằm ở đây.",
 	noProfileT: "Trước hết, hãy đồng bộ với điện thoại một lần.", noProfileX: "Chưa có điện thoại nào đồng bộ với thư mục này. Hãy mở ứng dụng trên điện thoại, cho nó đồng bộ với đúng thư mục này, rồi thử lại ở đây. Cho đến lúc đó, những gì bạn thay đổi vẫn chờ trong trình duyệt này.",
+	phoneT: "{device} vẫn dùng phiên bản cũ của ứng dụng trên điện thoại.", phoneX: "Khi bạn mở sách trên máy đó, trang cũ của nó có thể thay cho trang bạn đọc ở đây, và bạn mất chỗ đang đọc. Hãy cập nhật ứng dụng trên máy đó trước rồi đọc một trang: sau đó việc gửi sẽ tự bắt đầu.",
 	goneT: "Đánh dấu hoặc dấu trang này vừa bị xóa.", goneX: "Vì vậy không thể đưa bản viết trước trở lại.",
 })
 
@@ -82,7 +86,7 @@ export function problemWords(p: Problem, sending = false): [string, string] {
 	if (sending && p.kind === "server" && p.status === 403)
 		return [t("readOnlyT"), t("readOnlyX") + " " + number]
 	const more = p.kind === "server" && p.status ? number : p.kind === "unsafe" && p.detail ? t("check", { step: p.detail }) : ""
-	return [t(`${p.kind}T`), t(`${p.kind}X`) + (more && " " + more)]
+	return [t(`${p.kind}T`, { device: p.detail ?? "" }), t(sending && p.kind === "server" ? "serverKept" : `${p.kind}X`) + (more && " " + more)]
 }
 
 /** "3 changes waiting", or "" when all is sent. */
@@ -162,7 +166,7 @@ export function useFive<T>(all: T[]) {
 	return { shown: whole ? all : all.slice(0, 5), list, more: () => setWhole(true) }
 }
 
-/** While changes wait, or a note has two texts, it leads to the page about them; else a press compares now. */
+/** While changes wait or cannot be sent, or a note has two texts, it leads to the page about them; else a press compares now. */
 function SyncState() {
 	const now = useData(), { syncedAt, writing } = now, problem = now.problem ?? writing.problem, busy = now.syncing || writing.sending, waits = waitWords(now), two = clashWords(now)
 	useAging()
@@ -173,7 +177,7 @@ function SyncState() {
 		<Icon size={18} strokeWidth={1.75} className={busy ? "spin" : undefined} aria-hidden />
 		<span>{words}{good && <span className="when"> {when(syncedAt)}</span>}</span>
 	</> }
-	return waits || two ? <Link to="/sync" {...looks} /> : <button type="button" title={t("compare")} onClick={() => void data.sync()} {...looks} />
+	return waits || two || writing.problem ? <Link to="/sync" {...looks} /> : <button type="button" title={t("compare")} onClick={() => void data.sync()} {...looks} />
 }
 
 function Trouble() {
@@ -188,10 +192,10 @@ export const Unlock = ({ onLeave }: { onLeave?: () => void }) => <a className="b
 	onLeave?.()
 }}>{t("unlock")}</a>
 
-/** What went wrong, and the way out of it. */
-export function Banner({ problem: { kind }, words: [what, todo], busy, onRetry }: { problem: Problem, words: [string, string], busy: boolean, onRetry: () => void }) {
+/** What went wrong, and the way out of it. `quiet`: a screen reader is told by something else. */
+export function Banner({ problem: { kind }, words: [what, todo], busy, quiet, onRetry }: { problem: Problem, words: [string, string], busy: boolean, quiet?: boolean, onRetry: () => void }) {
 	const { screen } = useRoute()
-	return <div className="banner" role="status">
+	return <div className="banner" role={quiet ? undefined : "status"}>
 		{kind === "offline" ? <CloudOff size={20} aria-hidden /> : <CloudAlert size={20} aria-hidden />}
 		<div><b>{what}</b> {todo}</div>
 		{kind === "login" || kind === "address" || kind === "host" ? <Link className="btn" to="/connect">{t(kind === "login" ? "login" : "address")}</Link>
@@ -204,22 +208,25 @@ export function Banner({ problem: { kind }, words: [what, todo], busy, onRetry }
 
 /**
  * A question on the spot. It takes the focus; Escape and Cancel give it back. `safe`: other words for Cancel, as
- * the answer to give. `late`: it may come by itself, and then leaves whoever types or scrolls alone.
+ * the answer to give. `late`: it may come by itself, and then leaves whoever types or scrolls alone, but not who just used a switch;
+ * it waits for an answer, so Escape only gives the focus back.
  */
 export function Ask({ title, text, safe, late, onCancel, children }: { title: string, text: string, safe?: string, late?: boolean, onCancel: () => void, children: ReactNode }) {
 	const box = useRef<HTMLDivElement>(null), words = useId(), [before] = useState(() => document.activeElement as HTMLElement | null)
-	const [takes] = useState(() => !late || !before || before.matches("body, h1"))
+	const [takes] = useState(() => !late || !before || before.matches("body, h1, .switch"))
+	function leave() {
+		const back = before !== document.body && before?.isConnected ? before : document.querySelector("h1") // asked on another screen
+		back?.focus({ preventScroll: back !== before })
+	}
 	useEffect(() => {
 		if (takes)
 			box.current?.focus({ preventScroll: late })
 		return () => {
-			if (document.activeElement !== document.body)
-				return
-			const back = before !== document.body && before?.isConnected ? before : document.querySelector("h1") // asked on another screen
-			back?.focus({ preventScroll: back !== before })
+			if (document.activeElement === document.body)
+				leave()
 		}
 	}, [before, takes, late])
-	return <div className="banner ask" role={takes ? "alertdialog" : "alert"} aria-label={title} aria-describedby={words} tabIndex={-1} ref={box} onKeyDown={e => e.key === "Escape" && onCancel()}>
+	return <div className="banner ask" role={takes ? "alertdialog" : "alert"} aria-label={title} aria-describedby={words} tabIndex={-1} ref={box} onKeyDown={e => e.key === "Escape" && (late ? leave : onCancel)()}>
 		<div><b>{title}</b> <span id={words}>{text}</span></div>
 		<div className="buttons">{safe && <Button kind="solid" onClick={onCancel}>{safe}</Button>}{children}{!safe && <Button onClick={onCancel}>{t("cancel")}</Button>}</div>
 	</div>

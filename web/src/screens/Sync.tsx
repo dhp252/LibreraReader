@@ -6,9 +6,9 @@ import type { Clash, Waiting } from "../state/contract"
 import { data, useData } from "../state/data"
 import { Button } from "../ui/kit"
 import { langOf } from "./lists"
-import { lookAgain } from "./sending"
+import { refused } from "./sending"
 import { Sending } from "./Settings"
-import { Banner, download, numberOf, problemWords, Shell, tell, useAging, useFive, waitWords } from "./Shell"
+import { download, Shell, tell, useAging, useFive, waitWords } from "./Shell"
 
 const t = strings({
 	sync: "Sync", hint: "What this browser still has to send, and what came in from your other devices.", now: "Sync now", syncing: "Syncing…",
@@ -18,8 +18,7 @@ const t = strings({
 	safari: "Safari may delete them by itself when you have not opened this page for a while, so send them soon. An app on the home screen is safe from that: press Share, then Add to Home Screen (on a Mac: Add to Dock), and read there from then on.",
 	place: "Your place in", marks: "{n} change to your marks in|{n} changes to your marks in", bookmarks: "{n} change to your bookmarks|{n} changes to your bookmarks",
 	time: "{n} minute of reading time|{n} minutes of reading time", short: "Less than a minute of reading time", file: "Save them to a file",
-	refused: "Not taken", refusedT: "The server did not take these changes.", refusedX: "It answered with error {status}. Nothing is lost: they stay here and are tried again, then less often.",
-	bigX: "The marks of a book are more than fits through at once (error {status}). Nothing is lost: they stay here.",
+	refused: "Not taken",
 	two: "Changed in two places", twoX: "The same note was changed here and on another device. The later text is the one you see.",
 	shown: "Shown now", blank: "No text", page: "Bookmark at", earlier: "Earlier text", here: "this browser", there: "another device", days: "Kept only in this browser, for 30 days at most", use: "Use the earlier text", leave: "Keep it as it is",
 	goneMark: "This mark was deleted, so the text cannot be put back. You can still copy it from here.", goneBookmark: "This bookmark was deleted, so the text cannot be put back. You can still copy it from here.",
@@ -33,8 +32,7 @@ const t = strings({
 	safari: "Safari có thể tự xóa chúng nếu lâu ngày bạn không mở trang này, nên hãy gửi sớm. Ứng dụng trên màn hình chính thì không bị như vậy: bấm Chia sẻ, chọn Thêm vào MH chính (trên máy Mac: Thêm vào Dock), rồi từ đó đọc trong ứng dụng.",
 	place: "Vị trí đọc trong", marks: "{n} thay đổi về đánh dấu trong", bookmarks: "{n} thay đổi về dấu trang",
 	time: "{n} phút đọc sách", short: "Chưa đến một phút đọc sách", file: "Lưu vào tệp",
-	refused: "Chưa nhận", refusedT: "Máy chủ không nhận những thay đổi này.", refusedX: "Máy chủ báo lỗi {status}. Không có gì bị mất: chúng vẫn ở đây và sẽ được gửi lại, sau đó thưa dần.",
-	bigX: "Phần đánh dấu của một cuốn sách quá lớn để gửi trong một lần (lỗi {status}). Không có gì bị mất: chúng vẫn ở đây.",
+	refused: "Chưa nhận",
 	two: "Ghi chú được sửa ở hai nơi", twoX: "Cùng một ghi chú được sửa ở đây và trên thiết bị khác. Bạn đang thấy bản viết sau.",
 	shown: "Đang hiện", blank: "Không có chữ nào", page: "Dấu trang ở", earlier: "Bản viết trước", here: "trình duyệt này", there: "thiết bị khác", days: "Chỉ có trong trình duyệt này, nhiều nhất là 30 ngày", use: "Dùng bản viết trước", leave: "Giữ như hiện tại",
 	goneMark: "Đánh dấu này đã bị xóa nên không thể đưa bản viết trước trở lại. Bạn vẫn có thể sao chép nó từ đây.", goneBookmark: "Dấu trang này đã bị xóa nên không thể đưa bản viết trước trở lại. Bạn vẫn có thể sao chép nó từ đây.",
@@ -43,28 +41,22 @@ const t = strings({
 })
 
 export function SyncScreen() {
-	const { syncing, problem, writing } = useData(), send = () => void lookAgain().catch(() => {}).then(data.send)
+	const { syncing, writing } = useData()
 	useAging()
 	return <Shell title={t("sync")}>
 		<div className="lead"><p className="hint">{t("hint")}</p><Button kind="solid" icon={RefreshCw} onClick={() => {
 			void data.sync()
-			send()
+			void data.send()
 		}}>{t(syncing || writing.sending ? "syncing" : "now")}</Button></div>
 		<div className="columns">
 			<div>
 				<Waits />
-				{/* the same trouble with the library already stands above */}
-				{writing.problem && writing.problem.kind !== problem?.kind && <Banner problem={writing.problem} busy={writing.sending} onRetry={send}
-					words={writing.problem.kind === "server" && refused(writing.problem.status) && writing.problem.status !== 403 ? [t("refusedT"), t(writing.problem.status === 413 ? "bigX" : "refusedX", { status: numberOf(writing.problem) })] : problemWords(writing.problem, true)} />}
 				<Sending />
 			</div>
 			<div><Clashes /><Log /></div>
 		</div>
 	</Shell>
 }
-
-/** The server was there and turned it down. From 500 on it has trouble of its own. */
-const refused = (status = 0) => status >= 400 && status < 500
 
 const Line = ({ icon: Icon, at, more, children }: { icon: LucideIcon, at: number, more?: ReactNode, children: ReactNode }) =>
 	<li className="event"><Icon size={20} strokeWidth={1.75} aria-hidden /><div>{children}<small>{when(at)}</small></div>{more}</li>
@@ -87,10 +79,10 @@ function useForgetful() {
 }
 
 function Waits() {
-	const now = useData(), { waiting, writing: { on, problem, next } } = now, titleOf = useTitles(), forgetful = useForgetful()
+	const now = useData(), { waiting, writing: { on, trying, problem, next } } = now, titleOf = useTitles(), forgetful = useForgetful()
 	return <section className="card">
 		<h2>{waitWords(now) || t("none")}</h2>
-		<p>{!waiting.length ? t(on ? "noneX" : "noneOff") : !on ? t("off") : now.problem?.kind === "login" ? t("stay") : next ? t("next", { at: clock(next) }) : t(problem ? "stay" : "kept")}</p>
+		<p>{!waiting.length ? t(on ? "noneX" : "noneOff") : !on ? t("off") : now.problem?.kind === "login" ? t("stay") : next && !trying ? t("next", { at: clock(next) }) : t(problem ? "stay" : "kept")}</p>
 		{waiting.length > 0 && <>
 			{forgetful && <p>{t("safari")}</p>}
 			<ul>{waiting.map(({ kind, book, count, since, status }) => <Line key={kind + book + since} icon={ICONS[kind]} at={since} more={refused(status) && <span className="pill">{t("refused")}</span>}>

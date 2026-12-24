@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest"
 import type { AppData } from "../src/state/contract"
 import type { Mark } from "../src/types"
-import { define, ended, failure, fresh, login, served, server, signedIn, tab, text } from "./browser"
+import { define, ended, fresh, login, served, server, signedIn, tab, text } from "./browser"
 
 const P = "profile.Librera/", EMMA = P + "marks/Emma.epub.json", MINUTE = 60_000
 const mark = (id: string): Mark => ({ id, t: 0, ct: 0, k: "highlight", col: "#ffd400", q: "words", txt: { pre: "a", suf: "b", pg: 0, pc: 9 } })
@@ -89,23 +89,23 @@ test("a mark made while the page closes is there at the next visit, once", async
 	expect(await data.marks("Emma.epub")).toEqual([])
 })
 
-test("trying again finds the phone that was there meanwhile", async () => {
-	await served({ "Books/Emma.epub": "emma" })
-	define(globalThis, "location", { origin: server.url, pathname: "/sync", search: "" })
-	const { data } = await import("../src/state/data"), { lookAgain } = await import("../src/screens/sending")
-	await data.start()
-	await data.connect(login(), true)
-	await data.sync()
-	expect(await failure(lookAgain().then(data.tryWriting))).toBe("noProfile")
-	server.put(P + "app-Progress.json", {})
-	expect(await failure(data.tryWriting())).toBe("noProfile")
-	expect(await failure(lookAgain().then(data.tryWriting))).toBe("none")
+test("trying again finds the phone that was there meanwhile, and so does the next look", async () => {
+	for (const how of ["send", "sync"] as const) {
+		await fresh()
+		const data = await signedIn({ "Books/Emma.epub": "emma" })
+		await data.setWriting(true)
+		await data.send()
+		expect(data.get().writing).toMatchObject({ on: true, trying: true, problem: { kind: "noProfile" } })
+		server.put(P + "app-Progress.json", {})
+		await data[how]()
+		await vi.waitFor(() => expect(data.get().writing).toEqual({ on: true, sending: false }))
+	}
 })
 
-test("sending turned on at the sign-in waits for the first look, and says what was in its way", async () => {
+test("sending turned on at the sign-in waits for the first look, and stays on when that fails", async () => {
 	await served({ "Books/Emma.epub": "emma", [P + "app-Progress.json"]: {} })
 	define(globalThis, "location", { origin: server.url, pathname: "/connect", search: "" })
-	const { data } = await import("../src/state/data"), { lookAgain, turn } = await import("../src/screens/sending")
+	const { data } = await import("../src/state/data"), { turn } = await import("../src/screens/sending")
 	await data.start()
 	await data.connect(login(), true)
 	expect(data.get().profiles).toEqual([])
@@ -118,7 +118,12 @@ test("sending turned on at the sign-in waits for the first look, and says what w
 	expect(data.get().writing.on).toBe(false)
 	server.fault = (_, path) => path === "Books" ? 500 : undefined
 	await data.connect(login(), true)
-	expect(await failure(lookAgain())).toBe("server") // not that no phone has been here
+	server.asked()
+	await turn(true)
+	expect([data.get().writing, data.get().problem?.kind, server.asked().filter(x => x.startsWith("PUT"))]).toEqual([{ on: true, trying: true, sending: false }, "server", []]) // nothing of today to make a copy of
+	server.fault = () => undefined
+	await data.sync()
+	await vi.waitFor(() => expect(data.get().writing).toEqual({ on: true, sending: false }))
 })
 
 test("a no, or another sign-in, ends a trial that is under way", async () => {
@@ -131,12 +136,15 @@ test("a no, or another sign-in, ends a trial that is under way", async () => {
 	await turn(false)
 	await trying
 	expect([data.get().writing.on, settings().offer]).toEqual([false, false])
-	expect(await failure(data.setWriting(true, () => false))).toBe("AbortError")
-	const before = failure(data.setWriting(true))
+	await data.sync()
+	expect(server.asked().filter(x => x.startsWith("PUT") && x !== "PUT .web-check")).toEqual([])
+	const before = turn(true)
+	await data.signOut(true)
+	server.user = "another"
 	await data.connect(login(), true)
-	expect(["AbortError", "login"]).toContain(await before) // a request on its way is told that its sign-in is over
+	await before
 	await idle(data)
-	expect(data.get().writing.on).toBe(false)
+	expect(data.get().writing.on).toBe(false) // the other one did not say so
 	await turn(true)
-	expect([data.get().writing.on, settings().offer]).toEqual([true, true])
+	expect([data.get().writing, settings().offer]).toEqual([{ on: true, sending: false }, true])
 })

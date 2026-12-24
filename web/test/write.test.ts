@@ -622,7 +622,8 @@ test("one file the server does not take holds up nothing else, and says so", asy
 	for (const [status, kind, there] of [[423, "server", true], [507, "full", false]] as const) {
 		const id = "m" + status
 		server.fault = (method, path) => method === "PUT" && path === EMMA ? status : undefined
-		await data.setWriting(true)
+		await data.setWriting(false)
+		await data.setWriting(true) // forgets the refusals before
 		await idle()
 		expect(data.get().waiting.map(w => w.status)).toEqual([there ? status : undefined])
 		await data.saveMark("Flatland.epub", mark(id))
@@ -681,22 +682,29 @@ test("what waits behind a login in front goes as soon as another tab got through
 
 test("only a server that keeps two devices apart is written to, and only with the right time", async () => {
 	await signedIn()
+	await data.saveMark("Emma.epub", mark("m4"))
+	const held = async () => {
+		await data.send()
+		const { writing, waiting } = data.get()
+		expect([writing.on, writing.trying, writing.next! > Date.now(), waiting.length, writes().filter(x => x !== "PUT .web-check")]).toEqual([true, true, true, 1, []])
+		return writing.problem
+	}
 	server.careful = false
-	expect(await failure(data.setWriting(true))).toBe("unsafe")
+	await data.setWriting(true)
+	expect(await held()).toEqual({ kind: "unsafe", detail: "new" })
 	server.careful = true
 	server.tags = false
-	expect(await failure(data.tryWriting())).toBe("unsafe")
+	expect(await held()).toEqual({ kind: "unsafe", detail: "no tag" })
 	server.tags = true
 	server.ahead = -5 * MINUTE
-	expect(await failure(data.tryWriting())).toBe("clock")
-	expect([data.get().writing.on, writes().every(x => x === "PUT .web-check")]).toEqual([false, true])
+	expect(await held()).toEqual({ kind: "clock", detail: "-5" })
 	server.ahead = MINUTE
-	expect(await data.tryWriting()).toEqual({ old: undefined })
 	server.put(P + ".changed", "Pixel 8 1766400000000")
-	expect(await data.tryWriting()).toEqual({ old: "Pixel 8" })
+	expect(await held()).toEqual({ kind: "phone", detail: "Pixel 8" })
+	expect(await data.copies()).toEqual([])
 	server.files.delete(P + ".changed")
-	expect(await data.tryWriting()).toEqual({ old: undefined })
-	await data.setWriting(true)
+	await data.send()
+	expect([data.get().writing, data.get().waiting, server.json(EMMA).m4.q, (await data.copies()).length]).toEqual([{ on: true, sending: false }, [], "words", 1])
 	server.ahead = 5 * MINUTE
 	await data.saveMark("Emma.epub", mark("m3"))
 	await data.send()
@@ -707,6 +715,124 @@ test("only a server that keeps two devices apart is written to, and only with th
 	server.asked()
 	await data.send()
 	expect([writes(), data.get().writing, data.get().waiting.length]).toEqual([[], { on: false, sending: false, problem: undefined, next: undefined }, 1])
+})
+
+test("what is in the way of the first try leaves it on, also at the next visit, and it goes by itself later", async () => {
+	await signedIn()
+	await data.saveMark("Emma.epub", mark("m3"))
+	server.fault = method => method === "PUT" ? 400 : undefined
+	await data.setWriting(true)
+	expect(data.get().writing).toMatchObject({ on: true, trying: true, problem: { kind: "server", status: 400 } })
+	expect(Math.round((data.get().writing.next! - Date.now()) / MINUTE)).toBe(1)
+	await data.send()
+	expect(Math.round((data.get().writing.next! - Date.now()) / MINUTE)).toBe(2)
+	// a tab of an earlier version knows nothing of it, so it sends nothing
+	const { read } = await import("../src/sync/store")
+	expect([await read("kv", "writing"), writes().filter(x => x !== "PUT .web-check")]).toEqual([undefined, []])
+	const later = await tab() // opened anew: it tries again once it has looked at the folder
+	await later.start()
+	await vi.waitFor(() => expect(later.get().writing).toMatchObject({ on: true, trying: true, sending: false, problem: { status: 400 } }))
+	const asked = server.asked()
+	expect([server.json(EMMA).m3, asked.filter(x => x.startsWith("PUT")), asked.indexOf("PROPFIND Books") < asked.indexOf("PUT .web-check")]).toEqual([undefined, ["PUT .web-check"], true])
+	await later.setWriting(false)
+	await vi.waitFor(() => expect([later.get().writing, data.get().writing]).toEqual([{ on: false, sending: false }, { on: false, sending: false }]))
+	await later.send()
+	expect(writes()).toEqual([])
+
+	// a minute lasts 30 ms here: nobody does anything, and the server is well again
+	const real = setTimeout, now = Date.now
+	await later.setWriting(true)
+	const began = now()
+	vi.spyOn(Date, "now").mockImplementation(() => began + (now() - began) * 2000)
+	vi.stubGlobal("setTimeout", (f: () => void, ms = 0, ...rest: []) => real(f, ms === 30_000 ? ms : ms / 2000, ...rest))
+	server.fault = () => undefined
+	await vi.waitFor(() => expect([server.json(EMMA).m3?.q, later.get().waiting, later.get().writing]).toEqual(["words", [], { on: true, sending: false }]), 5000)
+	// a tab that heard of it does not try the server again
+	await vi.waitFor(() => expect(data.get().writing).toEqual({ on: true, sending: false }), 5000)
+}, 15_000)
+
+test("a phone with an older app is asked about once, and the answer holds", async () => {
+	await signedIn({ ...library, [P + ".changed"]: "Pixel 8 1766400000000" })
+	await data.savePlace("Emma.epub", { p: 0.6, pt: "" })
+	await data.setWriting(true)
+	expect(data.get().writing).toMatchObject({ on: true, trying: true, problem: { kind: "phone", detail: "Pixel 8" } })
+	server.asked()
+	server.fault = method => method === "GET" ? 500 : undefined
+	await data.setWriting(true, true)
+	expect(data.get().writing).toMatchObject({ on: true, trying: undefined, problem: { kind: "server", status: 500 } })
+	server.fault = () => undefined
+	await data.send() // nothing is asked again, and the server passed before
+	expect([data.get().writing, data.get().waiting, server.json(PLACES)["Emma.epub"].p, writes().includes("PUT .web-check")]).toEqual([{ on: true, sending: false }, [], 0.6, false])
+})
+
+test("turned off while it is tried, it stays off and nothing goes", async () => {
+	await signedIn()
+	await data.saveMark("Emma.epub", mark("m3"))
+	for (const fault of [500, undefined] as const) {
+		let off: Promise<void> | undefined
+		server.fault = (method, path) => {
+			if (method !== "PUT" || path !== ".web-check")
+				return
+			off ??= data.setWriting(false)
+			return fault
+		}
+		await data.setWriting(true)
+		await off
+		await idle()
+		expect([!!off, data.get().writing, data.get().waiting.length, writes().filter(x => x !== "PUT .web-check")]).toEqual([true, { on: false, sending: false }, 1, []])
+	}
+})
+
+test("signed out while it is tried, what waits is still told, and the next one starts anew", async () => {
+	await signedIn()
+	await data.saveMark("Emma.epub", mark("m3"))
+	const { Dav } = await import("../src/sync/dav"), { trial } = Dav.prototype
+	let answer: (() => void) | undefined
+	const held = vi.spyOn(Dav.prototype, "trial").mockImplementation(() => new Promise(go => answer = () => go(undefined)))
+	const first = data.setWriting(true)
+	await vi.waitFor(() => expect(answer).toBeDefined())
+	await data.signOut(false)
+	answer!()
+	await first
+	expect(data.get()).toMatchObject({ state: "signed-out", waiting: [{ kind: "marks", count: 1 }] })
+	// another one signs in while an answer about the server of the first is on its way
+	answer = undefined
+	await data.connect(login(), true)
+	await vi.waitFor(() => expect(answer).toBeDefined()) // it goes on by itself
+	await data.signOut(true)
+	server.user = "another"
+	await data.connect(login(), true)
+	answer!()
+	await idle()
+	held.mockImplementation(trial)
+	expect([data.get().writing.on, await data.copies()]).toEqual([false, []])
+	server.careful = false
+	await data.setWriting(true)
+	expect(data.get().writing.problem).toEqual({ kind: "unsafe", detail: "new" }) // it was tried
+})
+
+test("another profile does not answer for a phone with an older app, and is copied before it is written to", async () => {
+	const there = "profile.Else/marks/Emma.epub.json"
+	await signedIn({ ...library, [P + ".changed"]: "Pixel 8 1766400000000", "profile.Demo/app-Progress.json": {}, [there]: { m1: theirs } })
+	await data.saveMark("Emma.epub", mark("m3"))
+	await data.setWriting(true)
+	expect(data.get().writing.problem?.kind).toBe("phone")
+	await data.useProfile("profile.Demo")
+	await data.send()
+	expect([data.get().writing.problem, server.json(EMMA).m3, await data.copies()]).toEqual([{ kind: "phone", detail: "Pixel 8" }, undefined, []])
+	server.files.delete(P + ".changed")
+	// while the marks of a profile are not here yet, nothing is tried
+	let early: Promise<object[]> | undefined
+	server.fault = (method, path) => {
+		if (method === "GET" && path === there)
+			early ??= data.send().then(data.copies)
+		return undefined
+	}
+	await data.useProfile("profile.Else")
+	expect(await early).toEqual([])
+	await data.send()
+	const [copy] = await data.copies(), { files } = JSON.parse(await text(await data.copy(copy.at)))
+	expect([data.get().writing, server.json(EMMA).m3.q, Object.keys(files).includes(there)]).toEqual([{ on: true, sending: false }, "words", true])
 })
 
 /** The clock of this computer goes wrong by so many hours, while the server's stays right. */
@@ -829,9 +955,11 @@ test("after a visit that was not kept the next copy is whole too, and comes befo
 test("without room for a new copy the changes go all the same, but never without a first one", async () => {
 	await signedIn()
 	const refusing = full("copies")
-	expect([await failure(data.setWriting(true)), data.get().writing.on]).toEqual(["space", false])
-	refusing.mockRestore()
 	await data.setWriting(true)
+	expect(data.get().writing).toMatchObject({ on: true, trying: true, problem: { kind: "space" } })
+	refusing.mockRestore()
+	await data.send()
+	expect(data.get().writing).toEqual({ on: true, sending: false })
 	await idle()
 	const { transaction } = await import("../src/sync/store"), at = Date.now() - 8 * 24 * 60 * MINUTE
 	await transaction(["copies"], "readwrite", s => {
@@ -1000,7 +1128,9 @@ test("in a folder without a profile the changes wait for the one a phone makes",
 		await data.saveMark("Emma.epub", mark("m1"))
 		await data.savePlace("Emma.epub", { p: 0.6, pt: "" })
 		await data.saveEvents([{ e: "open", b: "Emma.epub" }])
-		expect([(await find("m1"))?.q, data.get().waiting.length, await failure(data.setWriting(true)), data.get().writing.on]).toEqual(["words", 3, "noProfile", false])
+		await data.setWriting(true)
+		expect([(await find("m1"))?.q, data.get().waiting.length, data.get().writing]).toMatchObject(["words", 3, { on: true, trying: true, problem: { kind: "noProfile" } }])
+		await data.setWriting(false)
 		if (how === "old") { // an earlier version had no name for it
 			const { transaction, entries } = await import("../src/sync/store"), all = await Promise.all([entries<object>("outbox"), entries<object>("places"), entries<{ path: string }>("time")])
 			const [outbox, places, time] = all, nameless = (path: string) => path.slice(usual.length)
