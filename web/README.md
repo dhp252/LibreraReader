@@ -73,15 +73,17 @@ free plan allows").
 
 1. Make an account at [vercel.com](https://vercel.com/signup) with your GitHub account, on the Hobby plan.
 2. **The app**: "Add New", "Project". Allow Vercel this one repository and import it. Choose `web` as Root Directory;
-   all else is in `vercel.json`. "Deploy".
-3. **The login**: in the project, Settings, Deployment Protection, turn on "Vercel Authentication" for "All
-   Deployments". By itself a new project leaves its main address open. Only who is a member of your Vercel account gets
-   in. Open the address in a private window: it must ask for the login first.
+   all else is in `vercel.json`. "Deploy". Settings, Domains then shows the address, `https://<project>.vercel.app`.
+   Use only this one: the longer ones with random letters stay for ever at the version they were made for.
+3. **The login**: in the project, Settings, Deployment Protection. "Vercel Authentication" is on already, but leaves the
+   address from step 2 open to everyone: choose "All Deployments", then "Save". Only who is a member of your Vercel
+   account gets in. Open the address in a private window: it must ask for the login first.
 4. Go on with "On each device" below.
 
 From then on each change on `master` is built and put online by itself, and open apps offer it with "Reload". Any other
-branch and each pull request gets an address of its own to try it, behind the same login. Changes of the phone app
-alone build nothing. To take the app down, delete the project in its settings.
+branch and each pull request gets an address of its own to try it, behind the same login; the "Vercel Toolbar" that
+Vercel puts on those can be turned off in Settings, General. Changes of the phone app alone build nothing, but for the
+first push of a new branch. To take the app down, delete the project in its settings.
 
 ### On Cloudflare
 
@@ -136,10 +138,17 @@ What the app keeps belongs to its address: at another address, or at the other s
 
 ### Another folder or server
 
-Your folder is not `Yggdrasil` on Koofr? Set `ROOT` to its path, for another server `UPSTREAM` too, and give the build
-the whole address in `VITE_DAV_URL`, such as `https://that.server/dav/books/`. The path must begin with `/dav/`. On
-Vercel all three are environment variables of the project; "Redeploy" makes them count. For Cloudflare the first two
-stand in `wrangler.jsonc`, the third is a build variable.
+Your folder is not `Yggdrasil` on Koofr? Then set these three; the path must begin with `/dav/`:
+
+| | For example | |
+| --- | --- | --- |
+| `ROOT` | `/dav/books/` | the path, with a slash at both ends |
+| `UPSTREAM` | `https://that.server` | the server, without a slash at the end; only if it is not Koofr |
+| `VITE_DAV_URL` | `https://that.server/dav/books/` | both together, which the sign-in screen proposes |
+
+On Vercel they are environment variables of the project: give them before the first "Deploy", or later in Settings and
+then "Redeploy" the newest one under Deployments. For Cloudflare the first two stand in `wrangler.jsonc`, the third is a
+build variable.
 
 ### With the login, and without
 
@@ -166,7 +175,7 @@ finds it could still use up what the plan allows (see below) with a script.
 | Data the relay handles | 10 GB | each book counts here again |
 | Requests to the relay | 1,000,000 | see the table below: some ten thousands |
 | Size of an answer | none, but 300 seconds | a book streams through; one of 60 MB was tried |
-| Size of what is written | 4.5 MB for each file | lists and marks, far smaller |
+| Size of what is written | 4.5 MB for each file | the marks of one book are one file: with some ten thousand strokes of the pen in it, it is too large, and what is marked here then stays here. Cloudflare takes it |
 
 Past a limit Vercel can pause the account, with every project in it, mostly for 30 days, and it does not start again by
 itself; the app and the books in it still open. Vercel's
@@ -205,8 +214,8 @@ December 2026. Past 100,000 requests the relay is refused until midnight UTC; th
   done. A browser that opens its last tabs again would bring you back signed in, and its own files can hold traces
   of what was deleted for a while; a private window leaves neither.
 - At Vercel or Cloudflare: the files of the app. The relay keeps and logs nothing, but the password and the books pass
-  through it. Vercel itself lists for an hour, in the project's Logs, which addresses were asked for; the names of
-  your books stand in them, the password does not.
+  through it. Vercel itself keeps for some hours (its Logs one hour, its list of requests twelve), for who is in your
+  account, which addresses were asked for; the names of your books stand in them, the password does not.
 - On the WebDAV server, once it is turned on: marks and notes (`marks/`), bookmarks, places, and this browser's own
   reading log (`stats/`), in the profile folder and in the form the phone app gives them, with the word in
   `.changed` that tells the other devices; and beside the profile a small file, `.web-check`, on which is tried

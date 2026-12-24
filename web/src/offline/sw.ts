@@ -20,7 +20,7 @@ const worker = self as unknown as {
 
 const OURS = "yggdrasil-app-", NAME = OURS + VERSION
 /** Answered with the page of the app, a login would never be done and the app stay locked for ever. */
-const NOT_OURS = /^\/(dav|cdn-cgi|_vercel|\.well-known)\/|[?&]_vercel_/
+const NOT_OURS = /^\/(dav|cdn-cgi|_vercel|\.well-known)\/|[?&](_vercel_|x-vercel-)/
 
 /** Any file that fails, or is not the one of this version, ends it: the version before stays, and the browser tries again later. */
 async function install() {

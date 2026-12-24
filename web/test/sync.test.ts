@@ -402,7 +402,7 @@ test("while a visit is at the login in front of the app, another tab takes nothi
 	store.clear()
 	const other = await tab()
 	await other.start()
-	expect(other.get()).toMatchObject({ state: "signed-out", waiting: [{ kind: "place" }, { kind: "marks" }] })
+	expect([other.get().state, ...other.get().waiting.map(w => w.kind).sort()]).toEqual(["signed-out", "marks", "place"]) // the newest first, and both may be of one millisecond
 	store.set("ygg.visit", own)
 	const back = await tab()
 	await back.start()
