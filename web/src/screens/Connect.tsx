@@ -9,7 +9,8 @@ import { address, PROPOSED } from "../sync/dav"
 import { Button, IconButton } from "../ui/kit"
 import { changes } from "./lists"
 import { turn } from "./sending"
-import { Ask, download, problemOf, problemWords, Source, tell, Unlock, useScreen } from "./Shell"
+import { Unlock, useDoor } from "./door"
+import { Ask, download, problemOf, problemWords, Source, tell, useScreen } from "./Shell"
 import "./screens.css"
 
 const t = strings({
@@ -28,7 +29,7 @@ const t = strings({
 	refused: "{who} refused this login.", server: "The server",
 	koofr: "Yggdrasil will not try again by itself: Koofr locks an account for about an hour after repeated wrong passwords, and that would stop your phone too. Check the app password, then press Connect.",
 	other: "Yggdrasil will not try again by itself, because many servers lock an account after repeated wrong passwords. Check the user name and the password, then press Connect.",
-	at: "Refused at {at}. Not sent again.", noNet: "Check that this device is online, then try again.", door: "Unlock it, then press Connect again. What you typed is still here then.",
+	at: "Refused at {at}. Not sent again.", noNet: "Check that this device is online, then try again.", door: "Unlock it, then it goes on. You do not have to type anything again.",
 }, {
 	page: "Kết nối", h1: "Thư viện của bạn, mở trên mọi trình duyệt", h2: "Kết nối với thư mục WebDAV",
 	same: "Cùng sách, cùng trang đang đọc", sameX: "Đọc ngay thư mục mà điện thoại đang đồng bộ, không phải tải gì lên.",
@@ -45,7 +46,7 @@ const t = strings({
 	refused: "{who} từ chối đăng nhập.", server: "Máy chủ",
 	koofr: "Yggdrasil sẽ không tự thử lại: Koofr khóa tài khoản khoảng một giờ nếu nhập sai mật khẩu nhiều lần, và khi đó điện thoại cũng không đồng bộ được. Hãy kiểm tra mật khẩu ứng dụng rồi bấm Kết nối.",
 	other: "Yggdrasil sẽ không tự thử lại, vì nhiều máy chủ khóa tài khoản nếu nhập sai mật khẩu nhiều lần. Hãy kiểm tra tên đăng nhập và mật khẩu rồi bấm Kết nối.",
-	at: "Bị từ chối lúc {at}. Chưa gửi lại.", noNet: "Hãy kiểm tra kết nối mạng của máy rồi thử lại.", door: "Hãy mở khóa rồi bấm Kết nối lần nữa. Những gì bạn đã nhập vẫn còn.",
+	at: "Bị từ chối lúc {at}. Chưa gửi lại.", noNet: "Hãy kiểm tra kết nối mạng của máy rồi thử lại.", door: "Hãy mở khóa, sau đó việc này tự tiếp tục. Bạn không phải nhập lại gì.",
 })
 
 /** The data side keeps what waits for one folder and one name, however it is written. */
@@ -54,19 +55,24 @@ const isKoofr = (url: string) => /^https?:\/\/([\w-]+\.)*koofr\.(net|eu)(\/|$)/i
 
 /** In sessionStorage: the form, while the reader is at the login in front of the app. Taken out as soon as the app is back. */
 const FORM = "ygg.form"
-interface Typed extends Login { keep: boolean, send: boolean }
+interface Typed extends Login { keep: boolean, send: boolean, again?: State["busy"] }
 let typed: Typed | undefined = JSON.parse(globalThis.sessionStorage?.getItem(FORM) ?? "null") ?? undefined
 globalThis.sessionStorage?.removeItem(FORM)
 
 /** asks: this sign-in would delete what is kept for somebody else. */
-interface State { busy?: "test" | "connect", asks?: boolean, problem?: Problem, at?: number, url: string, found?: { books: number, profiles: number } }
+interface State { busy?: "test" | "connect", asks?: boolean, problem?: Problem, at?: number, tried?: State["busy"], url: string, found?: { books: number, profiles: number } }
 
 export function Connect() {
 	const { account, state, problem: before, waiting, clashes, writing } = useData(), n = changes(waiting), heading = useScreen(t("page")), form = useRef<HTMLFormElement>(null)
 	const [seen, setSeen] = useState(false), [was] = useState(typed), [keep, setKeep] = useState(was?.keep ?? true), [now, setNow] = useState<State>({ url: was?.url ?? account?.url ?? PROPOSED, problem: before?.kind === "login" ? before : undefined })
 	const refused = now.problem?.kind === "login", wrong = refused && now.at != null // the password in the box, not an older one
 
-	useEffect(() => { typed = undefined }, []) // once is enough
+	useEffect(() => {
+		const again = typed?.again
+		typed = undefined // once is enough
+		if (again)
+			void run(again)
+	}, [])
 	/** The form as it stands. */
 	function read(): Typed {
 		const f = new FormData(form.current!), url = String(f.get("url")).trim()
@@ -89,13 +95,14 @@ export function Connect() {
 			go("/", { replace: true })
 		} catch (e) {
 			const problem = problemOf(e)
-			setNow({ url: login.url, problem, at: Date.now() })
+			setNow({ url: login.url, problem, at: Date.now(), tried: busy })
 			if (problem.kind === "login")
 				form.current?.querySelector<HTMLInputElement>("[name=password]")?.focus()
 		}
 	}
 
-	const [what, todo] = !now.problem ? [] : refused ? [t("refused", { who: isKoofr(now.url) ? "Koofr" : t("server") }), t(isKoofr(now.url) ? "koofr" : "other")]
+	const hold = () => sessionStorage.setItem(FORM, JSON.stringify({ ...read(), again: now.tried } satisfies Typed)), away = useDoor(now.problem?.kind === "door", hold), busy = away ? now.tried : now.busy
+	const [what, todo] = !now.problem || away ? [] : refused ? [t("refused", { who: isKoofr(now.url) ? "Koofr" : t("server") }), t(isKoofr(now.url) ? "koofr" : "other")]
 		: now.problem.kind === "offline" ? [problemWords(now.problem)[0], t("noNet")] : now.problem.kind === "door" ? [problemWords(now.problem)[0], t("door")] : problemWords(now.problem)
 	const points = [[Cloud, "same"], [HardDrive, "offline"], [LockKeyhole, "keys"], [PenLine, "writes"]] as const
 	return <main className="connect">
@@ -105,7 +112,7 @@ export function Connect() {
 			void run("connect")
 		}}>
 			<h2>{t("h2")}</h2>
-			{what && <div className="banner" role="alert"><CircleAlert size={20} aria-hidden /><div><b>{what}</b> {todo}</div>{now.problem?.kind === "door" && <Unlock onLeave={() => sessionStorage.setItem(FORM, JSON.stringify(read()))} />}</div>}
+			{what && <div className="banner" role="alert"><CircleAlert size={20} aria-hidden /><div><b>{what}</b> {todo}</div>{now.problem?.kind === "door" && <Unlock onLeave={hold} />}</div>}
 			{n > 0 && <p className="banner banner-info">{t(state === "ready" && before?.kind !== "login" ? "unsent" : "waits", { n, user: account!.user })}</p>}
 			<Field name="url" label={t("url")} defaultValue={now.url} inputMode="url" autoComplete="url" />
 			<Field name="username" label={t("user")} defaultValue={was?.user ?? account?.user} autoComplete="username" />
@@ -124,8 +131,8 @@ export function Connect() {
 				<Button onClick={() => void run("connect", true)}>{t("anyway")}</Button>
 			</Ask>}
 			<div className="buttons">
-				<Button type="submit" kind="solid">{now.busy === "connect" ? <><LoaderCircle size={18} className="spin" aria-hidden />{t("connecting")}</> : t("connect")}</Button>
-				<Button onClick={() => void run("test")}>{now.busy === "test" ? <><LoaderCircle size={18} className="spin" aria-hidden />{t("testing")}</> : t("test")}</Button>
+				<Button type="submit" kind="solid">{busy === "connect" ? <><LoaderCircle size={18} className="spin" aria-hidden />{t("connecting")}</> : t("connect")}</Button>
+				<Button onClick={() => void run("test")}>{busy === "test" ? <><LoaderCircle size={18} className="spin" aria-hidden />{t("testing")}</> : t("test")}</Button>
 				{state === "ready" && <Button kind="ghost" onClick={() => back("/")}>{t("cancel")}</Button>}
 			</div>
 			<p className="works" role="status">{now.found && <><CircleCheck size={20} aria-hidden /><span>{t("works")} {t("books", { n: now.found.books })}, {t("profiles", { n: now.found.profiles })}</span></>}</p>

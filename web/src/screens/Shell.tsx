@@ -2,11 +2,11 @@
 import { Bookmark, ChevronDown, Clock, CloudAlert, CloudCheck, CloudOff, CloudUpload, HardDrive, Library, RefreshCw, Search, Settings, StickyNote, X, type LucideIcon } from "lucide-react"
 import { useEffect, useId, useRef, useState, type ReactNode } from "react"
 import { clock, strings, when } from "../i18n"
-import { Link, markWay, route, useRoute } from "../router"
+import { Link, route, useRoute } from "../router"
 import { DataError, type Problem, type Snapshot } from "../state/contract"
 import { data, useData } from "../state/data"
-import { DOOR } from "../sync/may"
 import { Button, IconButton, toast } from "../ui/kit"
+import { Unlock, useDoor } from "./door"
 import { changes, langOf } from "./lists"
 import "./screens.css"
 
@@ -19,7 +19,7 @@ const t = strings({
 	offline: "This is the last listing, from {at}. The one book kept here opens as usual; the others need the server.|This is the last listing, from {at}. The {n} books kept here open as usual; the others need the server.",
 	offlineX: "What you changed stays here and is sent when the connection is back.",
 	offlineNone: "This is the last listing, from {at}. No book is kept in this browser yet, so they open again when the connection is back.",
-	doorT: "This web app is locked.", doorX: "Unlock it, then it goes on. Your books and what you changed stay in this browser.", unlock: "Unlock",
+	doorT: "This web app is locked.", doorX: "Unlock it, then it goes on. Your books and what you changed stay in this browser.",
 	loginT: "Your server refused the login.", loginX: "Your books and changes stay in this browser. Nothing more is sent until you sign in again, so the account does not get locked.",
 	lockedT: "The server has closed the account for now.", lockedX: "This happens after too many wrong passwords. Wait an hour, then try again.",
 	addressT: "The folder was not found.", addressX: "Check the address. It is the folder that holds Books, the same one your phone syncs to.",
@@ -46,7 +46,7 @@ const t = strings({
 	offline: "Đây là danh sách từ {at}. {n} cuốn đã tải về vẫn mở được như thường; các cuốn khác cần có mạng.",
 	offlineX: "Những gì bạn thay đổi vẫn nằm ở đây và sẽ được gửi khi có mạng trở lại.",
 	offlineNone: "Đây là danh sách từ {at}. Chưa có cuốn nào được tải về, nên phải chờ có mạng mới mở được.",
-	doorT: "Ứng dụng web này đang khóa.", doorX: "Hãy mở khóa rồi dùng tiếp. Sách và những gì bạn thay đổi vẫn nằm trong trình duyệt này.", unlock: "Mở khóa",
+	doorT: "Ứng dụng web này đang khóa.", doorX: "Hãy mở khóa rồi dùng tiếp. Sách và những gì bạn thay đổi vẫn nằm trong trình duyệt này.",
 	loginT: "Máy chủ từ chối đăng nhập.", loginX: "Sách và những thay đổi của bạn vẫn còn trong trình duyệt này. Ứng dụng không gửi gì thêm cho đến khi bạn đăng nhập lại, để tài khoản không bị khóa.",
 	lockedT: "Máy chủ đang tạm khóa tài khoản.", lockedX: "Thường là do nhập sai mật khẩu nhiều lần. Hãy chờ khoảng một giờ rồi thử lại.",
 	addressT: "Không tìm thấy thư mục.", addressX: "Hãy kiểm tra địa chỉ. Đó là thư mục chứa Books, cũng là thư mục điện thoại đang đồng bộ.",
@@ -85,7 +85,7 @@ export function problemWords(p: Problem, sending = false): [string, string] {
 	const number = t("status", { status: numberOf(p) })
 	if (sending && p.kind === "server" && p.status === 403)
 		return [t("readOnlyT"), t("readOnlyX") + " " + number]
-	const more = p.kind === "server" && p.status ? number : p.kind === "unsafe" && p.detail ? t("check", { step: p.detail }) : ""
+	const more = ["server", "door"].includes(p.kind) && p.status ? number : p.kind === "unsafe" && p.detail ? t("check", { step: p.detail }) : ""
 	return [t(`${p.kind}T`, { device: p.detail ?? "" }), t(sending && p.kind === "server" ? "serverKept" : `${p.kind}X`) + (more && " " + more)]
 }
 
@@ -168,7 +168,7 @@ export function useFive<T>(all: T[]) {
 
 /** While changes wait or cannot be sent, or a note has two texts, it leads to the page about them; else a press compares now. */
 function SyncState() {
-	const now = useData(), { syncedAt, writing } = now, problem = now.problem ?? writing.problem, busy = now.syncing || writing.sending, waits = waitWords(now), two = clashWords(now)
+	const now = useData(), { syncedAt, writing } = now, problem = now.problem ?? writing.problem, away = useDoor(problem?.kind === "door"), busy = now.syncing || writing.sending || away, waits = waitWords(now), two = clashWords(now)
 	useAging()
 	const good = !busy && !waits && !two && !problem && syncedAt > 0
 	const [Icon, words] = busy ? [RefreshCw, t("syncing")] : two ? [StickyNote, two] : waits ? [writing.on ? CloudUpload : HardDrive, waits]
@@ -185,17 +185,10 @@ function Trouble() {
 	return problem && <Banner problem={problem} words={problemWords(problem)} busy={syncing} onRetry={() => void data.sync()} />
 }
 
-/** Leaves the app for the login in front of it, which leads back to this very screen. */
-export const Unlock = ({ onLeave }: { onLeave?: () => void }) => <a className="btn" href={DOOR} onClick={() => {
-	markWay()
-	data.leaving()
-	onLeave?.()
-}}>{t("unlock")}</a>
-
 /** What went wrong, and the way out of it. `quiet`: a screen reader is told by something else. */
 export function Banner({ problem: { kind }, words: [what, todo], busy, quiet, onRetry }: { problem: Problem, words: [string, string], busy: boolean, quiet?: boolean, onRetry: () => void }) {
-	const { screen } = useRoute()
-	return <div className="banner" role={quiet ? undefined : "status"}>
+	const { screen } = useRoute(), away = useDoor(kind === "door")
+	return !away && <div className="banner" role={quiet ? undefined : "status"}>
 		{kind === "offline" ? <CloudOff size={20} aria-hidden /> : <CloudAlert size={20} aria-hidden />}
 		<div><b>{what}</b> {todo}</div>
 		{kind === "login" || kind === "address" || kind === "host" ? <Link className="btn" to="/connect">{t(kind === "login" ? "login" : "address")}</Link>

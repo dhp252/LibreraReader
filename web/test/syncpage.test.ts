@@ -18,6 +18,18 @@ async function changed(data: AppData) {
 beforeEach(fresh)
 afterEach(() => void ended())
 
+test("the app goes through the login in front by itself, but does not run in circles", async () => {
+	const { again } = await import("../src/screens/door"), at = 100 * 24 * 60 * MINUTE
+	const after = (minutes: number, { times = 1, synced = 0, through = false } = {}) => again([at, times], at + minutes * MINUTE, synced && at + synced, through)
+	expect(again([0, 0], at, 0, false)).toBe(true)
+	// it did not help: whoever has to type a password there is left alone with the books for a day
+	expect([after(1), after(60), after(23 * 60), after(25 * 60)]).toEqual([false, false, false, true])
+	// it helped, so it may again, but not every minute
+	expect([after(1, { synced: 1 }), after(6, { synced: 1 })]).toEqual([false, true])
+	// something got through and the next was refused, as in a first sign-in: at once, up to three in a row
+	expect([1, 2, 3].map(times => after(0.1, { times, through: true }))).toEqual([true, true, false])
+})
+
 test("counts what waits, says where it is, and saves it to a file", async () => {
 	const data = await signedIn(library)
 	define(globalThis, "location", { origin: server.url, pathname: "/sync", search: "" })

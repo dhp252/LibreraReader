@@ -9,7 +9,8 @@ import { lang } from "../state/settings"
 import type { Book } from "../types"
 import { Bar, Button, Cover, Panel, toast } from "../ui/kit"
 import { finished, langOf, opensNow, stuck } from "./lists"
-import { download, problemOf, problemWords, Unlock } from "./Shell"
+import { Unlock, useDoor } from "./door"
+import { download, problemOf, problemWords } from "./Shell"
 
 const t = strings({
 	book: "Book", open: "Open", get: "Download", stop: "Stop", getting: "Getting the book", of: "{part} of {all}", stays: "It opens when it is here, and stays for reading offline.",
@@ -79,7 +80,8 @@ export function BookPanel({ book, onClose }: { book: Book, onClose: () => void }
 		[t("publisher"), meta?.publisher], [t("year"), meta?.year ? String(meta.year) : meta?.pubDate], [t("language"), meta?.lang && languageName(meta.lang)], [t("series"), meta?.sequence],
 		[t("folder"), folderOf(book.path)], [t("file"), book.key], [t("size"), size(book.size)],
 	]
-	const about = meta?.annotation && plain(meta.annotation), ready = opensNow(book, problem)
+	const about = meta?.annotation && plain(meta.annotation), ready = opensNow(book, problem), away = useDoor([failed?.kind, problem?.kind].includes("door"))
+	const told = (p?: Problem) => p && !(away && p.kind === "door")
 	return <Panel title={t("book")} onClose={onClose}>
 		<div className="book-top">
 			<Cover book={book} />
@@ -96,8 +98,8 @@ export function BookPanel({ book, onClose }: { book: Book, onClose: () => void }
 			<Bar share={share} label={t("getting")} />
 			<small>{t("stays")}</small>
 		</div>}
-		{failed && <p className="banner" role="alert"><span><b>{problemWords(failed)[0]}</b> {problemWords(failed)[1]}</span>{failed.kind === "door" && <Unlock />}</p>}
-		{book.instead ? <p className="banner banner-info">{t("instead", { folder: folderOf(book.instead) })}</p> : !book.readable ? <p className="banner banner-info">{t("phone", { type: book.type })}</p> : !ready && problem?.kind !== failed?.kind && <p className="banner banner-info"><span>{problem?.kind === "offline" ? t("away") : problemWords(problem!).join(" ")}</span>{problem?.kind === "door" && <Unlock />}</p>}
+		{failed && told(failed) && <p className="banner" role="alert"><span><b>{problemWords(failed)[0]}</b> {problemWords(failed)[1]}</span>{failed.kind === "door" && <Unlock />}</p>}
+		{book.instead ? <p className="banner banner-info">{t("instead", { folder: folderOf(book.instead) })}</p> : !book.readable ? <p className="banner banner-info">{t("phone", { type: book.type })}</p> : !ready && problem?.kind !== failed?.kind && told(problem) && <p className="banner banner-info"><span>{problem?.kind === "offline" ? t("away") : problemWords(problem!).join(" ")}</span>{problem?.kind === "door" && <Unlock />}</p>}
 		<div className="book-buttons" ref={buttons}>
 			{ready && <Link className="btn btn-solid" to={readPath(book.key)}>{t("open")}</Link>}
 			{share != null ? <Button onClick={() => data.stop(book.key)}>{t("stop")}</Button> : ready && !book.here && <Button icon={Download} onClick={() => void get()}>{t("get")}</Button>}

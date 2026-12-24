@@ -175,6 +175,8 @@ test("a login in front of the relay is not a refused password: nothing is lost, 
 		server.fault = () => fault
 		await data.sync()
 		expect([data.get().problem?.kind, data.get().state, data.get().books.length]).toEqual(["door", "ready", 2])
+		if (fault === "door")
+			expect(data.get().problem).toEqual({ kind: "door", status: 401 }) // the message shows the number
 		expect(await failure(data.test(login()))).toBe("door")
 		server.fault = () => undefined
 		await data.sync()
