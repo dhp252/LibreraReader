@@ -1,6 +1,8 @@
 package com.foobnix.ai;
 
-/** Lets the web app read {@code ai/<book>.json} as the phone app does; the phone's own store reads it from a file. */
+import org.json.JSONObject;
+
+/** Lets the web app read and write {@code ai/<book>.json} as the phone app does; the phone's own store keeps it in a file. */
 public final class AiDoor {
 
     private AiDoor() {
@@ -13,5 +15,12 @@ public final class AiDoor {
         } catch (RuntimeException e) {
             return new AiStore.Book();
         }
+    }
+
+    /** The key passages of a chapter as they stand in the file. */
+    public static JSONObject json(AiStore.Chapter chapter) {
+        final AiStore.Book book = new AiStore.Book();
+        book.putChapter(chapter);
+        return new JSONObject(book.toJson()).getJSONArray("highlights").getJSONObject(0);
     }
 }

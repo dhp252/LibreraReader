@@ -25,11 +25,13 @@ function take(name) {
 	const code = text.replace(/\/\*[\s\S]*?\*\/|\/\/.*|"(?:\\.|[^"\\\n])*"/g, " ")
 	for (const [full] of code.matchAll(/\bcom\.foobnix\.[a-z.]*[A-Z]\w*/g))
 		take(full)
-	const folder = dirname(file), pack = name.slice(0, name.lastIndexOf("."))
+	const pack = name.slice(0, name.lastIndexOf("."))
 	const words = new Set(code.match(/\b[A-Z]\w*/g))
-	for (const f of readdirSync(folder))
-		if (f.endsWith(".java") && words.has(f.slice(0, -5)))
-			take(pack + "." + f.slice(0, -5))
+	// classes of the same package are named without it; they can be in another of the three places
+	for (const folder of [own, shim, app].map(root => join(root, pack.replaceAll(".", "/"))).filter(existsSync))
+		for (const f of readdirSync(folder))
+			if (f.endsWith(".java") && words.has(f.slice(0, -5)))
+				take(pack + "." + f.slice(0, -5))
 }
 
 /** Two things TeaVM lacks: java.text.Normalizer, and \p{N} in patterns (\p{Nd} differs only for signs such as Ⅷ and ½). */
