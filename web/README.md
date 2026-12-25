@@ -3,11 +3,19 @@
 Reads the books of the WebDAV folder that the Android app keeps in sync, in a browser or installed
 like an app, also without a connection. The library shows the folders below `Books/` as they are on the server. What
 the reader marks and reads here is kept in the browser and, if the reader agrees, written to the server too: marks,
-notes, bookmarks, places and reading time, into the profile folder. The sign-in asks for that with a box ticked
+notes, bookmarks, places, favourites, tags, the Recent list and reading time, into the profile folder. The sign-in asks for that with a box ticked
 beforehand, the library offers it as long as it is off, and "Send my changes to the folder" in Settings changes it at
 any time. That switch shows what the reader wants: when the server cannot be written to, or not yet, it stays on, the
 reason stands below it, and the app tries again by itself: after 1, 2, 5 and then every 15 minutes, or after an hour
-when the server has closed the account for a while. Books are never changed, and no file is ever deleted there.
+when the server has closed the account for a while. No book there is ever changed or deleted, unless you say so when
+you add one of the same name.
+
+New books can be added in the library: "+", or files dropped on it. They go into the folder that is shown, on the
+server, so the phone gets them too; that switch need not be on. A book goes up under a hidden name (`Books/.web-….part`)
+and gets its own when all of it is there, so no device ever finds half of one. If the name is taken, in whatever folder,
+the app asks: keep both, replace, or skip; places and marks go by the file name. The title and the cover are read
+from the file, for this browser only, until a phone has made those for all devices. What cannot be done here: deleting,
+renaming or moving a book, making a folder, playlists, deleting or renaming a tag.
 
 The ✦ menu of an open book has the groups and rows of the phone's AI menu, and says which results are ready: made here,
 on the phone, or by an agent that writes into the folder. The tools for one chapter, the skeleton and Study mode can be
@@ -167,7 +175,7 @@ build variable.
 The app writes to a file only while it is still as it was last seen, so that two devices cannot undo each other. Koofr's
 WebDAV does not mind that condition: told to write only if there is no such file yet, it wrote over one (December 2026).
 Its own interface has such a condition, by the file's hash, and takes the same app password. So with Koofr as `UPSTREAM`
-the relay writes places, bookmarks, marks and the reading log there (`worker/koofr.ts`); all else stays WebDAV. Before the
+the relay writes places, lists, marks, AI results and the reading log there (`worker/koofr.ts`); all else stays WebDAV. Before the
 first change the app tries on `.web-check` whether it holds. If not, nothing is written, and the message names the step
 that failed: `new` (it wrote over a file that is there), `wrong` and `old` (over one that had changed), `right` (it
 refused although nothing had changed), `first` or `changed` (what was written could not be read back).
@@ -206,6 +214,7 @@ finds it could still use up what the plan allows (see below) with a script.
 | Requests to the relay | 1,000,000 | see the table below: some ten thousands |
 | Size of an answer | none, but 300 seconds | a book streams through; one of 60 MB was tried |
 | Size of what is written | 4.5 MB for each file | the marks of one book are one file: with some ten thousand strokes of the pen in it, it is too large, and what is marked here then stays here. Cloudflare takes it |
+| Size of a new book | none, but 120 seconds for all of it | a book over 4 MB goes past the relay, by a rule in `vercel.json` that lets only such a file through and leads to Koofr only. With another server as `UPSTREAM`, 4.5 MB is the end: change the address in that rule and in `api/dav.ts` |
 
 Past a limit Vercel can pause the account, with every project in it, mostly for 30 days, and it does not start again by
 itself; the app and the books in it still open. Vercel's
@@ -222,6 +231,7 @@ From Vercel's pages on [limits](https://vercel.com/docs/limits) and
 | Requests to the relay | 100,000 a day | one a minute while the app is open, about ten more each quarter of an hour, one for each new book or cover, five to ten each time changes are sent, which is also about ten seconds after a page is turned |
 | CPU time of a request | 10 ms, waiting not counted | well below 1 ms, as measured in Node |
 | Size of an answer | no limit | a book of any size: it streams through and is never held in the 128 MB of memory |
+| Size of a new book | 100 MB | it is held in that memory while it goes through, so one near the limit may fail |
 
 From Cloudflare's pages on [Access for Workers](https://developers.cloudflare.com/workers/configuration/cloudflare-access/),
 [setting up Zero Trust](https://developers.cloudflare.com/cloudflare-one/setup/),
@@ -246,10 +256,11 @@ December 2026. Past 100,000 requests the relay is refused until midnight UTC; th
 - At Vercel or Cloudflare: the files of the app. The relay keeps and logs nothing, but the password and the books pass
   through it. Vercel itself keeps for some hours (its Logs one hour, its list of requests twelve), for who is in your
   account, which addresses were asked for; the names of your books stand in them, the password does not.
-- On the WebDAV server, once it is turned on: marks and notes (`marks/`), bookmarks, places, and this browser's own
-  reading log (`stats/`), in the profile folder and in the form the phone app gives them, with the word in
+- On the WebDAV server, once it is turned on: marks and notes (`marks/`), AI results (`ai/`), bookmarks, places,
+  favourites, tags, the Recent list, and this browser's own reading log (`stats/`), in the profile folder and in the form the phone app gives them, with the word in
   `.changed` that tells the other devices; and beside the profile a small file, `.web-check`, on which is tried
-  whether the server keeps two devices from undoing each other. `src/sync/may.ts` is the whole list.
+  whether the server keeps two devices from undoing each other. And the books you add, in `Books/`.
+  `src/sync/may.ts` is the whole list.
 
 ## Licence
 
