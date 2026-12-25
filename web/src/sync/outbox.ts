@@ -22,8 +22,8 @@ type Entries = Pick<Change, "base" | "mine" | "tried">
 const inner = (path: string) => path.slice(path.indexOf("/") + 1)
 export const profileOf = (path: string) => path.slice(0, path.indexOf("/"))
 export const BOOKMARKS = "/app-Bookmarks.json"
-/** What a profile has about one book, in "marks" or "ai". The phone cuts a long name even inside an emoji, and has "?" for the half that is left in the address. */
-export const aboutBook = (profile: string | undefined, folder: "marks" | "ai", book: string) => `${profile}/${folder}/${fileName(book).replace(/\p{Surrogate}/gu, "?")}`
+/** What a profile has about one book, in "marks", "ai" or a folder of it. The phone cuts a long name even inside an emoji, and has "?" for the half that is left in the address. */
+export const aboutBook = (profile: string | undefined, folder: "marks" | "ai" | `ai/${"assist" | "study" | "map"}`, book: string) => `${profile}/${folder}/${fileName(book).replace(/\p{Surrogate}/gu, "?")}`
 export const touched = ({ base, mine, tried = {} }: Entries) => [...new Set([base, mine, tried].flatMap(x => Object.keys(x)))]
 export const only = (json: Json, keys: string[]): Json => Object.fromEntries(keys.filter(k => Object.hasOwn(json, k)).map(k => [k, json[k]]))
 

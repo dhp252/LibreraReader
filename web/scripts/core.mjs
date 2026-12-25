@@ -1,4 +1,5 @@
-// Builds src/core/core.js from the phone app's own Java code, so both apps follow the same rules.
+// Builds src/core/core.js and ai.js from the phone app's own Java code, so both apps follow the same rules.
+// ai.js is what the AI menu and its screens need; the browser fetches it when they are opened.
 // Takes core/src and every class of ../app it reaches; a file in core/shim stands in for a class
 // that needs Android. Needs Java 17 or newer and Maven.
 import { execFileSync } from "node:child_process"
@@ -36,7 +37,8 @@ function forBrowser(text) {
 	return text.replace("import java.text.Normalizer;", "import web.Normalizer;").replaceAll("\\\\p{N}", "\\\\p{Nd}")
 }
 
-take("web.Core")
+const parts = { core: "web.Core", ai: "web.Ai" }
+Object.values(parts).forEach(take)
 take("web.Normalizer")
 rmSync(join(web, "core/target"), { recursive: true, force: true })
 for (const [name, text] of taken) {
@@ -49,5 +51,8 @@ if (process.argv.includes("--list"))
 	console.log([...taken.keys()].sort().join("\n"))
 execFileSync("mvn", ["-q", "-B", "-f", join(web, "core/pom.xml"), "process-classes"], { stdio: "inherit" })
 mkdirSync(join(web, "src/core"), { recursive: true })
-copyFileSync(join(web, "core/target/js/core.js"), join(web, "src/core/core.js"))
-console.log("src/core/core.js", readFileSync(join(web, "src/core/core.js")).length, "bytes")
+for (const part of Object.keys(parts)) {
+	const to = `src/core/${part}.js`
+	copyFileSync(join(web, `core/target/js/${part}.js`), join(web, to))
+	console.log(to, readFileSync(join(web, to)).length, "bytes")
+}

@@ -101,7 +101,8 @@ a { color: var(--acc); }
 .panel { width: 380px; flex: none; min-height: 0; display: flex; flex-direction: column; border-left: 1px solid var(--line); background: var(--surf); color: var(--ink); }
 .panel[data-side="left"] { border-left: 0; border-right: 1px solid var(--line); }
 .panel > header { display: flex; align-items: center; justify-content: space-between; padding: 12px 12px 8px 20px; }
-.panel h2 { font-size: 17px; font-weight: 600; }
+.panel h2 { flex: 1; min-width: 0; font-size: 17px; font-weight: 600; }
+.panel > header:has(> .icon-btn:first-child) { padding-left: 6px; }
 .panel-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px 20px 20px; display: flex; flex-direction: column; gap: 16px; }
 .scrim { display: none; }
 @media (max-width: 760px) {

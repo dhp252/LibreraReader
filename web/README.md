@@ -9,13 +9,17 @@ any time. That switch shows what the reader wants: when the server cannot be wri
 reason stands below it, and the app tries again by itself: after 1, 2, 5 and then every 15 minutes, or after an hour
 when the server has closed the account for a while. Books are never changed, and no file is ever deleted there.
 
+The ✦ menu of an open book has the groups and rows of the phone's AI menu, and says which results are ready: those the
+phone, or an agent that writes into the folder, has made. They are only shown here; this app asks no AI yet.
+
 - `src/`: the screens, the reader, the page engine and the data side. React, Vite, TypeScript.
 - `src/offline/sw.ts`, `scripts/offline.ts`: keep the app itself in the browser.
 - `worker/`: the small server part. A page may not speak to a WebDAV server by itself, so the app asks its own
   address, and `worker/` passes that on. `vercel.json` and `api/` let Vercel run it, `wrangler.jsonc` and
   `public/_headers` let Cloudflare.
 - `engine/`: what the page engine was changed by, to build it again.
-- `core/`: the phone app's own rules (chapters, marks, quotes, margins), taken from its Java code.
+- `core/`: the phone app's own rules (chapters, marks, quotes, margins, the AI menu and what its tools stored), taken
+  from its Java code.
 
 ## Develop
 
@@ -64,7 +68,7 @@ They are in the repository ready made; the build does not make them again.
 | Part | From | How |
 | --- | --- | --- |
 | `src/engine/lib/` | MuPDF 1.28.5 with the phone app's changes | see the README there |
-| `src/core/core.js` | `core/` and the phone app's Java classes | `npm run core`, needs Java 17 and Maven |
+| `src/core/core.js`, `ai.js` | `core/` and the phone app's Java classes | `npm run core`, needs Java 17 and Maven |
 | `src/engine/fonts/` | Google Fonts, and the phone app's Noto Serif | `python3 scripts/fonts.py` |
 | `public/icon.svg` | the phone app's icon (`branding/`) | by hand; `public/icons/` are pictures of it |
 

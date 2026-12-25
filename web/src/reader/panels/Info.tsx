@@ -17,7 +17,7 @@ const t = strings({
 
 export function Info({ r, onClose }: PanelProps) {
 	const { book, laid } = r, { meta = {}, place } = book, marks = r.marks.length, bookmarks = r.bookmarks.length
-	const ai = r.ai?.summaries.length || r.ai?.highlights.length
+	const ai = r.ai?.summaries.length || r.ai?.highlights.length || Object.keys(r.aiFiles.assist).length || r.aiFiles.study || r.aiFiles.map
 	const facts = {
 		series: meta.sequence, year: meta.year || meta.pubDate, publisher: meta.publisher, language: meta.lang && languageName(meta.lang), subject: meta.genre, isbn: meta.isbn,
 		file: "Books/" + book.path, size: size(book.size), pages: r.opened.flow ? t("layout", { n: number(laid.pages) }) : number(laid.pages),
@@ -29,7 +29,7 @@ export function Info({ r, onClose }: PanelProps) {
 		<dl>{(Object.keys(facts) as (keyof typeof facts)[]).map(k => facts[k] && <div key={k}><dt>{t(k)}</dt><dd>{facts[k]}</dd></div>)}</dl>
 		{(marks + bookmarks > 0 || ai) && <div className="info-more">
 			{marks + bookmarks > 0 && <Button icon={NotebookPen} onClick={() => r.openPanel("notes")}>{[marks && t("marks", { n: marks }), bookmarks && t("bookmarks", { n: bookmarks })].filter(Boolean).join(", ")}</Button>}
-			{!!ai && <Button icon={Sparkles} onClick={() => r.openPanel("ai")}>{t("ai")}</Button>}
+			{!!ai && <Button icon={Sparkles} onClick={() => r.openPanel("stored")}>{t("ai")}</Button>}
 		</div>}
 		{meta.annotation && <section><h3 className="label">{t("about")}</h3><p className="prose">{plain(meta.annotation)}</p></section>}
 	</Panel>

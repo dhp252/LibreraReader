@@ -4,7 +4,7 @@ import { DataError, type AppData, type Clash, type Login, type Problem, type Sna
 import type { Bookmark, Mark, Place, ReadEvent } from "../types"
 import { address, Dav, type Entry, type Guard } from "./dav"
 import { aboutBook, BOOKMARKS, booksFolder, only, same, touched, type Change, type Json } from "./outbox"
-import { aiOf, isSound, marksOf, newest, object, shape } from "./shape"
+import { aiFilesOf, aiOf, isSound, marksOf, newest, object, shape } from "./shape"
 import { ALL, empty, entries, erase, read, transaction, type Stores } from "./store"
 import { choose, front, library, NEW, profileFiles, type Listing } from "./walk"
 import { problemOf, writeAs, Writer } from "./writer"
@@ -611,7 +611,13 @@ class Mirror implements AppData {
 
 	#marksOf = (key: string, profile = this.#listing?.profile) => aboutBook(profile, "marks", key)
 	marks = async (key: string) => marksOf(this.#writer.over(this.#marksOf(key), await read("kept", this.#marksOf(key))))
-	ai = async (key: string) => aiOf(key, await read("kept", aboutBook(this.#listing?.profile, "ai", key)), this.#files.get(this.#listing?.profile + "/ai-cleared.json"))
+	#aiFile = (key: string, folder: Parameters<typeof aboutBook>[1]) => read<unknown>("kept", aboutBook(this.#listing?.profile, folder, key))
+	#cleared = () => this.#files.get(this.#listing?.profile + "/ai-cleared.json")
+	ai = async (key: string) => aiOf(key, await this.#aiFile(key, "ai"), this.#cleared())
+	aiFiles = async (key: string) => {
+		const [ai, assist, study, map] = await Promise.all([this.#aiFile(key, "ai"), this.#aiFile(key, "ai/assist"), this.#aiFile(key, "ai/study"), this.#aiFile(key, "ai/map")])
+		return aiFilesOf(key, { ai, assist, study, map }, this.#cleared())
+	}
 
 	// --- places
 	/** Now, by the server's clock where this one is wrong: a day off, the places of all other devices would not count. */

@@ -17,6 +17,8 @@ export const NEW = "profile.Yggdrasil"
 export const choose = (profiles: string[], before?: string) => [before, "profile.Librera", NEW, ...profiles].find(p => p && profiles.includes(p)) ?? NEW
 
 const DELETED = ".deleted-profiles.json"
+/** Below "ai": what the tools of the AI menu made, the studied books, the book maps. */
+const MADE = ["assist", "study", "map"]
 const LISTS = /^(app-(Progress|Bookmarks|Recent|Favorite|Exclude|Tags2)|ai-cleared)\.json$/
 /** Hidden, or half written: the phone passes these over too. */
 const skipped = (name: string) => /^\.|\.(part|tmp)$/.test(name)
@@ -35,10 +37,11 @@ export async function front(dav: Dav, json: (e: Entry) => Promise<unknown>, sign
 export async function profileFiles(dav: Dav, profile: string, signal?: AbortSignal) {
 	const top = await dav.list(profile, signal)
 	const inside = (name: string) => top.some(e => e.dir && e.name === name) ? dav.list(`${profile}/${name}`, signal) : []
-	const below = await Promise.all([inside("marks"), inside("ai")])
+	const [marks, ai] = await Promise.all([inside("marks"), inside("ai")])
+	const more = await Promise.all(ai.filter(e => e.dir && MADE.includes(e.name)).map(e => dav.list(e.path, signal)))
 	return {
 		marker: top.find(e => e.name === ".changed")?.tag,
-		files: [...top.filter(e => !e.dir && LISTS.test(e.name)), ...below.flat().filter(isJson)],
+		files: [...top.filter(e => !e.dir && LISTS.test(e.name)), ...[marks, ai, ...more].flat().filter(isJson)],
 	}
 }
 

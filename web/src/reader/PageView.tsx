@@ -6,7 +6,7 @@ import { settings } from "../state/settings"
 import type { Mark } from "../types"
 import type { MarkAsk, NoteAsk } from "./contract"
 import type { Leaf } from "./leaves"
-import { actionAt, bars, CATEGORIES, categoryOf, colour, GAP, inkColour, paragraphs, path, place, polyline, safeLink, spread, stack, stillWheel, strike, underline, wheel, type Look } from "./pages"
+import { actionAt, bars, CATEGORIES, categoryOf, colour, GAP, inkColour, LED, paragraphs, path, place, polyline, safeLink, spread, stack, stillWheel, strike, underline, wheel, type Look } from "./pages"
 import type { Session, State, View } from "./session"
 import { beside, linesOf, smallest, standing, type Standing } from "./spot"
 
@@ -85,12 +85,14 @@ function Drawings({ leaf, marks, selected, made, dark, chosen, width, height }: 
 	// the mark just made on the words selected stands there until the engine found it
 	const all = made && selected.length && !marks.some(m => m.mark.id === made.id) ? [...marks, { mark: made, boxes: selected }] : marks
 	const found = all.map(({ mark, ...o }: Standing) => ({ ...o, id: mark.id, kind: mark.k, fill: mark.k === "ink" ? inkColour(mark.col, dark) : colour(mark.col) }))
-	const passages = (whole: boolean) => over.quotes.filter(q => !!over.passages[q.quote].whole === whole).map(q => [CATEGORIES[categoryOf(over.passages[q.quote]) ?? "example"], q.boxes] as const)
+	const led = over.quotes.filter(q => over.passages[q.quote].category === LED), quotes = over.quotes.filter(q => !led.includes(q))
+	const passages = (whole: boolean) => quotes.filter(q => !!over.passages[q.quote].whole === whole).map(q => [CATEGORIES[categoryOf(over.passages[q.quote]) ?? "example"], q.boxes] as const)
 	return <>
 		<svg {...box} className="fills" data-dark={dark || undefined}>
 			{passages(false).map(([fill, boxes], i) => <path key={"q" + i} className="fill-quote" fill={fill} d={path(boxes, w, h)} />)}
 			{found.filter(m => m.kind === "highlight").map(m => <path key={m.id} className="fill-mark" fill={m.fill} d={path(m.boxes, w, h)} />)}
 			{!made && selected.length > 0 && <path className="fill-selected" d={path(selected, w, h)} />}
+			{led.map(q => <path key={"l" + q.quote} className="fill-find fill-led" data-chosen d={path(q.boxes, w, h)} />)}
 			{over.find.map((boxes, i) => <path key={"f" + i} className="fill-find" data-chosen={i === chosen || undefined} d={path(boxes, w, h)} />)}
 		</svg>
 		<svg {...box} className="bars">{passages(true).map(([fill, boxes], i) => <path key={i} fill={fill} d={path(bars(boxes), w, h)} />)}</svg>
@@ -252,7 +254,7 @@ export function glide(box: Element, by: number, held: boolean) {
 
 /** All pages one below the other; only those near the screen are there. */
 export function Scrolled({ onTap, ...props }: Props) {
-	const { session, state: { hit, sought }, view: { look, laid, leaves, page, shown, jump } } = props, flow = look.ask.fit !== "width"
+	const { session, state: { hit, sought, led }, view: { look, laid, leaves, page, shown, jump } } = props, flow = look.ask.fit !== "width"
 	const box = useRef<HTMLDivElement>(null), inner = useRef<HTMLDivElement>(null)
 	/** Where this app itself put the pages: such scrolling is not the reader's. */
 	const put = useRef({ top: 0, height: 0 }), seen = useRef(0), known = leaves.shapes.size
@@ -291,13 +293,14 @@ export function Scrolled({ onTap, ...props }: Props) {
 		if (goal != null && look === old)
 			glideTo(el, goal + by)
 	}, [pile])
-	const met = useRef(sought)
+	const met = useRef({ led, sought })
 	useEffect(() => {
-		// a page can be longer than the screen: the place searched for has to be seen, once
-		const el = box.current!, line = sought !== met.current && hit && leaves.get(hit.page).over?.find[hit.nth] && el.querySelector(".line-chosen")?.getBoundingClientRect()
+		// a page can be longer than the screen: the place searched for, or that an AI result led to, has to be seen, once
+		const el = box.current!, toHit = sought !== met.current.sought && hit && leaves.get(hit.page).over?.find[hit.nth]
+		const line = (led && led !== met.current.led ? el.querySelector(".fill-led") : toHit && el.querySelector(".line-chosen") || null)?.getBoundingClientRect()
 		if (!line)
 			return
-		met.current = sought
+		met.current = { led, sought }
 		if (line.top < el.clientHeight * .1 || line.bottom > el.clientHeight * .85)
 			el.scrollBy({ top: line.top - el.clientHeight / 3, behavior: "instant" })
 	})

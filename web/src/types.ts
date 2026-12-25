@@ -47,6 +47,13 @@ export interface Mark {
 	ink?: { pg: number, w: number, p: number[] }[]
 }
 
+/**
+ * All that AI made for a book, as the files hold it: ai/<book>.json, the entries of ai/assist/<book>.json
+ * by their key ("xray:<chapter>"), ai/study/<book>.json and ai/map/<book>.json. An empty text is no file.
+ * Read them with src/core/tools.ts.
+ */
+export interface AiFiles { ai: string, assist: Record<string, Record<string, unknown>>, study: string, map: string }
+
 /** ai/<book>.json: what the phone (or the owner's agent) had an AI write about a book. */
 export interface AiBook {
 	version: number

@@ -237,6 +237,24 @@ test("AI results from before a clear are left out, and marks that make no sense"
 	expect(marksOf(["x"])).toEqual([])
 })
 
+test("brings what the AI tools of the phone made, without what was removed or cleared", async () => {
+	await signedIn({
+		...library, [P + "ai-cleared.json"]: { "Flatland.epub.json": { t: 5000 } },
+		[P + "ai/Emma.epub.json"]: { version: 2, updated: 9, summaries: [] }, [P + "ai/study/Emma.epub.json"]: { "@book": { t: 9 } }, [P + "ai/map/Emma.epub.json"]: { "@book": { premise: "p", t: 9 } },
+		[P + "ai/assist/Emma.epub.json"]: { "xray:a": { t: 9, ratings: [] }, "lens:bridge:a": { t: 9, del: true }, broken: 3 }, [P + "ai/other/Emma.epub.json"]: {},
+		[P + "ai/assist/Flatland.epub.json"]: { "xray:a": { t: 4000 }, "xray:b": { t: 6000 } }, [P + "ai/study/Flatland.epub.json"]: { "@book": { t: 4000 } },
+	})
+	const { ai, assist, study, map } = await data.aiFiles("Emma.epub")
+	expect([ai, study, map].map(x => JSON.parse(x))).toEqual([{ version: 2, updated: 9, summaries: [] }, { "@book": { t: 9 } }, { "@book": { premise: "p", t: 9 } }])
+	expect(assist).toEqual({ "xray:a": { t: 9, ratings: [] } })
+	expect(await data.aiFiles("Flatland.epub")).toEqual({ ai: "", assist: { "xray:b": { t: 6000 } }, study: "", map: "" })
+	expect(await data.aiFiles("None.epub")).toEqual({ ai: "", assist: {}, study: "", map: "" })
+	expect(server.asked().filter(x => x.includes("/ai/other/"))).toEqual([])
+	server.put(P + "ai/assist/Emma.epub.json", { "xray:a": { t: 10, ratings: [1] } })
+	await data.sync()
+	expect((await data.aiFiles("Emma.epub")).assist).toEqual({ "xray:a": { t: 10, ratings: [1] } })
+})
+
 test("a damaged file keeps the last good copy", async () => {
 	await signedIn()
 	for (const damage of ["", "{", "[]", "null", "\"x\""]) {

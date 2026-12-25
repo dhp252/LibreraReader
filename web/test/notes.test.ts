@@ -59,7 +59,7 @@ describe("changes in the open book", () => {
 			data: {
 				subscribe: (f: () => void) => (heard.add(f), () => heard.delete(f)),
 				get: () => ({ profile: "profile.Librera", books: [{ key: "a.epub" }] as Book[], bookmarks, changes }),
-				open: async () => new File([], "a.epub"), marks: async () => marks, ai: async () => null, ownPlace: () => undefined,
+				open: async () => new File([], "a.epub"), marks: async () => marks, ai: async () => null, aiFiles: async () => ({ ai: "", assist: {}, study: "", map: "" }), ownPlace: () => undefined,
 				saveMark: (_: string, m: Mark, was?: Mark) => (seen.push([m.note, was?.note]), keep(() => {
 					const there = was && marks.find(x => x.id === m.id), set = Object.entries({ ...m, note: m.note || undefined }).filter(([n, v]) => JSON.stringify(v) !== JSON.stringify(was?.[n as keyof Mark])) // only what is different is written, and an empty note not at all
 					marks = [...marks.filter(x => x.id !== m.id), there ? { ...there, ...Object.fromEntries(set) } : m]

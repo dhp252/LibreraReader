@@ -23,6 +23,19 @@
 				<version>${teavm}</version>
 				<executions>
 					<execution>
+						<id>ai</id>
+						<phase>process-classes</phase>
+						<goals><goal>compile</goal></goals>
+						<configuration>
+							<mainClass>web.Ai</mainClass>
+							<jsModuleType>ES2015</jsModuleType>
+							<optimizationLevel>ADVANCED</optimizationLevel>
+							<targetDirectory>${project.build.directory}/js</targetDirectory>
+							<targetFileName>ai.js</targetFileName>
+						</configuration>
+					</execution>
+					<execution>
+						<id>core</id>
 						<phase>process-classes</phase>
 						<goals><goal>compile</goal></goals>
 						<configuration>

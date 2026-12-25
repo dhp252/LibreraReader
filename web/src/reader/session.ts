@@ -4,11 +4,11 @@ import { BROKEN, MEMORY, PASSWORD, type Hit, type LaidOut, type Opened, type Ran
 import type { Engine } from "../engine/client"
 import { clock, strings, when } from "../i18n"
 import { DataError, type AppData, type ProblemKind } from "../state/contract"
-import type { AiBook, Bookmark, Mark, Place } from "../types"
+import type { AiBook, AiFiles, Bookmark, Mark, Passage, Place } from "../types"
 import { Leaves, onlyPage, type Over } from "./leaves"
 import { ReadingLog } from "./log"
 import { same } from "../sync/outbox"
-import { chapterAt, firstOf, layoutKey, marksOn, near, spread, type Look } from "./pages"
+import { chapterAt, firstOf, layoutKey, LED, marksOn, near, spread, type Look } from "./pages"
 
 const t = strings({
 	moved: "Moved to p. {page}, where {device} stopped at {at}", movedDay: "Moved to p. {page}, where {device} stopped ({at})",
@@ -61,6 +61,10 @@ export interface State {
 	chosen?: { id: string }
 	bookmarks: { bookmark: Bookmark, page?: number }[]
 	ai: AiBook | null
+	/** What the AI tools made for this book, as its files hold it. */
+	aiFiles: AiFiles
+	/** Words an AI result led to: they are coloured on their page until the reader goes on. */
+	led?: { text: string, page: number }
 	find: string
 	hit?: Hit
 	/** Another object with every hit chosen, also when it is the same one again. */
@@ -71,7 +75,7 @@ export interface State {
 	/** How many changes {@link Session.undo} can take back. */
 	steps: number
 }
-const start: State = { phase: "opening", marks: [], bookmarks: [], ai: null, find: "", steps: 0 }
+const start: State = { phase: "opening", marks: [], bookmarks: [], ai: null, aiFiles: { ai: "", assist: {}, study: "", map: "" }, find: "", steps: 0 }
 
 /** A mark to be made, or a whole one to put back. */
 export type NewMark = Pick<Mark, "k" | "col"> & Partial<Mark>
@@ -80,7 +84,7 @@ const newId = () => "m" + crypto.randomUUID().replaceAll("-", "").slice(0, 16)
 
 export interface Tools {
 	engine: Pick<Engine, "open" | "layout" | "draw" | "words" | "overlay" | "locate" | "markPages" | "place" | "quote" | "close" | "quit" | "onProgress">
-	data: Pick<AppData, "subscribe" | "get" | "sync" | "open" | "marks" | "saveMark" | "removeMark" | "saveBookmark" | "removeBookmark" | "ai" | "time" | "ownPlace" | "savePlace" | "saveEvents">
+	data: Pick<AppData, "subscribe" | "get" | "sync" | "open" | "marks" | "saveMark" | "removeMark" | "saveBookmark" | "removeBookmark" | "ai" | "aiFiles" | "time" | "ownPlace" | "savePlace" | "saveEvents">
 	toast: (text: string, action?: { label: string, run: () => void }, about?: string) => () => void
 }
 
@@ -347,15 +351,15 @@ export class Session {
 		this.#changes = changes
 		if (profile !== this.#profile)
 			return // the reader opens the book anew in the other one
-		const [kept, ai] = await Promise.all([data.marks(this.key).catch(() => []), data.ai(this.key).catch(() => null)])
+		const [kept, ai, aiFiles] = await Promise.all([data.marks(this.key).catch(() => []), data.ai(this.key).catch(() => null), data.aiFiles(this.key).catch(() => start.aiFiles)])
 		// one that is still being kept may be missing in what was read
 		const going = [...this.#going.values()].flatMap(g => g.now ?? []), marks = [...kept.filter(m => !this.#going.has(m.id)), ...going.filter((x): x is Mark => "k" in x)]
-		const bookmarks = [...data.get().bookmarks.filter(b => b.book === this.key && !this.#going.has(b.t)), ...going.filter((x): x is Bookmark => !("k" in x))], was = this.#state, held = JSON.stringify([marks, bookmarks, ai])
+		const bookmarks = [...data.get().bookmarks.filter(b => b.book === this.key && !this.#going.has(b.t)), ...going.filter((x): x is Bookmark => !("k" in x))], was = this.#state, held = JSON.stringify([marks, bookmarks, aiFiles])
 		if (run !== this.#run || held === this.#held)
 			return
 		this.#held = held
 		const pages = new Map<string | number, number | undefined>([...was.marks.map(m => [m.mark.id, m.page] as const), ...was.bookmarks.map(b => [b.bookmark.t, b.page] as const)])
-		this.#set({ ai, marks: inOrder(marks.map(mark => ({ mark, page: pages.get(mark.id) }))), bookmarks: byPage(bookmarks.map(bookmark => ({ bookmark, page: pages.get(bookmark.t) }))) })
+		this.#set({ ai, aiFiles, marks: inOrder(marks.map(mark => ({ mark, page: pages.get(mark.id) }))), bookmarks: byPage(bookmarks.map(bookmark => ({ bookmark, page: pages.get(bookmark.t) }))) })
 		this.#state.view?.leaves.renew()
 		if (this.#state.view)
 			void this.#findPages()
@@ -622,7 +626,7 @@ export class Session {
 	}
 
 	#over = (page: number): Over => {
-		const { marks, ai, view, find } = this.#state, passages = view?.look.quotes && ai ? ai.highlights.flatMap(h => h.quotes) : []
+		const { marks, ai, view, find, led } = this.#state, passages: Passage[] = [...view?.look.quotes && ai ? ai.highlights.flatMap(h => h.quotes) : [], ...led ? [{ text: led.text, category: LED }] : []]
 		return { page, find, marks: marksOn(marks), quotes: passages.map(q => q.text), passages }
 	}
 	choose = (id: string) => this.#set({ chosen: { id } })
@@ -633,6 +637,15 @@ export class Session {
 			this.#log?.count("search")
 		this.#set({ find, hit: undefined })
 		this.#state.view?.leaves.renew()
+	}
+	/** To words an AI result came from, which are coloured there. Without a page they are shown no more. */
+	lead = (text = "", page = -1) => {
+		if (!text && !this.#state.led)
+			return
+		this.#set({ led: text ? { text, page } : undefined })
+		this.#state.view?.leaves.renew()
+		if (text)
+			this.go(page)
 	}
 	goHit = (hit: Hit) => {
 		this.#set({ hit, sought: {} })

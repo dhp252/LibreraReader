@@ -2,10 +2,15 @@
 // panel is open; a panel never talks to the page engine about pages on its own, except through
 // `engine` for searching and notes.
 import type { Hit, LaidOut, Opened, PageLink } from "../engine/api"
-import type { AiBook, Book, Bookmark, Chapter, Mark } from "../types"
+import type { AiBook, AiFiles, Book, Bookmark, Chapter, Mark } from "../types"
 import type { NewMark } from "./session"
 
-export type PanelName = "contents" | "search" | "notes" | "ai" | "style" | "info"
+/** What the AI menu, which is "ai", opens. */
+export const TOOLS = ["skeleton", "map", "study", "people", "marked", "short", "passages", "xray", "lens", "picture", "updated", "recall", "stored"] as const
+export type ToolName = typeof TOOLS[number]
+/** Those that need the whole width: they lie over the pages. */
+export const COVERS: readonly PanelName[] = ["skeleton", "map", "stored"]
+export type PanelName = "contents" | "search" | "notes" | "ai" | "style" | "info" | ToolName
 
 export interface Reading {
 	book: Book
@@ -54,6 +59,10 @@ export interface Reading {
 	/** Says so in a message, which offers to put it back. */
 	removeBookmark(bookmark: Bookmark): void
 	ai: AiBook | null
+	/** What all AI tools made for the book, as its files hold it: for the screens of the AI menu. */
+	aiFiles: AiFiles
+	/** Goes to words of the book that an AI result came from, and colours them until the reader goes on. */
+	lead(text: string, page: number): void
 
 	/** What the search panel looks for: its hits on the shown pages are coloured. "" for none. */
 	find: string
@@ -64,7 +73,9 @@ export interface Reading {
 	goHit(hit: Hit): void
 
 	panel?: PanelName
-	openPanel(name?: PanelName): void
+	/** The key of the chapter that the panel was opened for, when it is not the reader's own. */
+	about?: string
+	openPanel(name?: PanelName, about?: string): void
 }
 
 /** A note asked for on the page, and where its sign stands on screen (CSS pixels). */

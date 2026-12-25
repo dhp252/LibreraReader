@@ -146,6 +146,8 @@ export const chapterAt = (chapters: Chapter[], page: number) => chapters.findLas
 
 /** The phone's colours for why a passage was marked (AiCategory). Yellow is not among them: it is the reader's own. */
 export const CATEGORIES = { main: "#FF6666", evidence: "#2EA8E5", concept: "#A28AE5", caveat: "#F19837", apply: "#5FB236", example: "#AAAAAA" }
+/** Stands for the category of the words an AI result led to; they are coloured like the hit of a search. */
+export const LED = "led"
 export type Category = keyof typeof CATEGORIES
 export const categoryOf = ({ category = "" }: Passage) => (Object.keys(CATEGORIES) as Category[]).find(k => k === category.trim().toLowerCase())
 

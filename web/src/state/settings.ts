@@ -108,7 +108,7 @@ globalThis.addEventListener?.("storage", e => {
 		hearers.forEach(f => f())
 	}
 })
-export const useSettings = () => useSyncExternalStore(subscribe, settings)
+export const useSettings = () => useSyncExternalStore(subscribe, settings, settings)
 
 /** The language of the screens. */
 export const lang = (s = now): Lang => s.lang !== "auto" ? s.lang : navigator.language?.toLowerCase().startsWith("vi") ? "vi" : "en"
