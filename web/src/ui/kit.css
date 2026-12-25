@@ -114,7 +114,7 @@ a { color: var(--acc); }
 	@keyframes rise { from { transform: translateY(100%); } }
 }
 
-.toasts { position: fixed; z-index: 50; left: 50%; bottom: calc(88px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 8px; width: max-content; max-width: calc(100vw - 32px); transform: translateX(-50%); }
+.toasts { position: fixed; z-index: 50; left: 50%; bottom: calc(88px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 8px; width: max-content; max-width: min(640px, calc(100vw - 32px)); transform: translateX(-50%); }
 /* On a narrow screen they would lie on the way back in the open book, so they stand above it; and at the top while a note is written, as its field and its button go down to the edge. */
 @media (max-width: 1000px) {
 	.app:has(.reader .stage > .way-back) .toasts { bottom: calc(124px + env(safe-area-inset-bottom)); }
