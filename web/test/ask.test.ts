@@ -61,6 +61,17 @@ describe("the text", () => {
 		expect(fixed.words!.slice(0, 2)).toEqual(["Workman", "one"])
 		expect(flow.plain).toMatch(/^The Wealth of Nations 3/)
 	})
+	it("puts words together that were cut at the end of a line", async () => {
+		const rows = ["A well-", "marked variety may there\u00AD", "fore be called an incip\u00ADient spe\u00AD", "cies in the first two hundred", "Hosts of them went on and on"].map(l => l.split(" ")), words = rows.flat()
+		const cut = { words, boxes: Float32Array.from(rows.flatMap((l, y) => l.flatMap((_, x) => [0.1 + x * 0.1, 0.1 + y * 0.05, 0.19 + x * 0.1, 0.13 + y * 0.05]))), lines: Int32Array.from(rows.flatMap((l, y) => l.map(() => y))) }
+		const of = async (fixed: boolean) => (await readText(async () => cut, { pages: 1, fixed, from: 0, to: 1, words: true }))
+		const [flow] = await of(false), said = "A well-marked variety may therefore be called an incipient species"
+		expect(flow.plain).toMatch(new RegExp(`^${said} in the first`))
+		expect((await of(true))[0].plain).toMatch(/^A wellmarked variety may therefore be called an incipient species in the first/) // as on the phone
+		const found = run("passages", { pages: 1, chapter: [0, 1, "I", "i#0"], toc: [], text: [flow] }, [{ id: 1, category: "main", idea: "x", parent: 0, sentences: [said], paragraphs: [] }])
+		expect(found.done.marked).toBe(1)
+		expect(JSON.parse(kept(found.done).ai).highlights[0].quotes[0].text).toBe(said)
+	})
 	it("tells how far it is", async () => {
 		const seen: number[] = []
 		await readText(async p => page(p), { pages: PAGES, fixed: true, from: 3, to: 6, words: false }, n => seen.push(n))
@@ -194,6 +205,7 @@ describe("the whole book", () => {
 		expect(visible(answer)).not.toContain("json")
 		const c = tools.study(kept(done, { study: planned.study }))!.chapters[0]
 		expect(c.fb!.items.map(i => [i.q, i.v, i.quote, i.p])).toEqual([[0, "right", said(1, 1), 1], [1, "missed", "", -1]])
+		expect(c.fb!.recall).toBe("Còn thiếu máy móc.")
 		expect([c.a, c.recall, c.checked, c.branch![0].text, c.branch![0].p]).toEqual([["They split it.", ""], "Wire.", T, "Chia việc", 2])
 		expect(run("check", { study: planned.study, answers: ["", ""], said: "", marks: [] }, "").fail).toBe("unreadable")
 	})

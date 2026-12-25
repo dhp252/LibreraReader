@@ -116,7 +116,7 @@ function Asking() {
 				<Line name={t("key")}><span>{t(service.key ? account?.kept ? "keyKept" : "keyVisit" : "keyNone")}</span>{service.key && <Button aria-label={t("keyRemove")} onClick={() => void data.setKey(service.kind, "").catch(tell)}>{t("remove")}</Button>}</Line>
 				<Line name={t("answers")}><span>{s.aiLanguage.trim() || t("answersBook")}</span></Line>
 			</>}
-			<p className="hint">{t(ready ? "aiX" : "aiNone")}</p>
+			{(!ready || service.key) && <p className="hint">{t(ready ? "aiX" : "aiNone")}</p>}
 			<div className="buttons"><Button onClick={() => setOpen(true)}>{t(ready ? "change" : "aiSet")}</Button></div>
 		</>}
 	</section>

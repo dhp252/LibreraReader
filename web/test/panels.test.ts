@@ -5,7 +5,8 @@ import { describe, expect, it, vi } from "vitest"
 import type { Hit, LaidOut } from "../src/engine/api"
 import type { AiBook, AiFiles, Chapter, TocRow } from "../src/types"
 
-// the panels use the kit, which asks the data side for covers
+// the panels use the kit, which asks the data side for covers, and the shell, which listens to the browser
+vi.stubGlobal("addEventListener", () => {})
 vi.mock("../src/sync", () => ({ createData: () => ({ subscribe: () => () => {}, get: () => ({}) }) }))
 const { chaptersOf, madeFor } = await import("../src/reader/ai/chapters")
 const { passages } = await import("../src/reader/ai/Passages")

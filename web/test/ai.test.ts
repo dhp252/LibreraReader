@@ -4,17 +4,20 @@ import { renderToStaticMarkup } from "react-dom/server"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { chapters as chaptersIn } from "../src/core"
 import * as tools from "../src/core/tools"
-import { setSettings } from "../src/state/settings"
+import { setSettings, usual } from "../src/state/settings"
 import { aiOf } from "../src/sync/shape"
-import type { AiFiles, TocRow } from "../src/types"
+import type { AiFiles, Mark, TocRow } from "../src/types"
 import type { Reading, ToolName } from "../src/reader/contract"
 import { filesOf, made, T, told } from "./made"
 
-// the screens use the kit, which asks the data side for covers
-vi.mock("../src/sync", () => ({ createData: () => ({ subscribe: () => () => {}, get: () => ({}) }) }))
+// what is there of the data side and of a browser
+const side = vi.hoisted(() => ({ on: true, keys: {} as Record<string, string> }))
+vi.mock("../src/sync", () => ({ createData: () => ({ subscribe: () => () => {}, get: () => ({ writing: side }), aiKey: (kind: string) => side.keys[kind] }) }))
+vi.stubGlobal("addEventListener", () => {})
 const { default: AiPanel } = await import("../src/reader/ai")
 const { groups } = await import("../src/reader/ai/Menu")
-const { OPENS } = await import("../src/reader/ai/rows")
+const { nameOf, OPENS } = await import("../src/reader/ai/rows")
+const { marksIn } = await import("../src/reader/ai/Study")
 const { laneOrder, mapRows } = await import("../src/reader/ai/BookMap")
 const { newest } = await import("../src/reader/ai/Stored")
 const { exported, fileName } = await import("../src/reader/ai/exported")
@@ -72,6 +75,9 @@ describe("the results", () => {
 		expect([s.on, s.read, s.skim, s.skip, s.minutes < s.fullMinutes]).toEqual([true, 1, 1, 1, true])
 		expect(s.chapters[0]).toMatchObject({ key: one, a: ["The amount people make.", ""], fb: { items: [{ q: 0, v: "right" }, { q: 1, v: "missed" }] }, branch: [{ kids: [{ text: "Pins" }] }] })
 		expect(tools.study(none)).toBeUndefined()
+		const file: Record<string, any> = all.study, told = (more: object) => tools.study(filesOf({ study: { ...file, [one]: { ...file[one], fb: { ...file[one].fb, ...more } } } }))!.chapters[0].fb!
+		expect(told({ recall: "## Recall\nThe pins." })).toMatchObject({ recall: "The pins.", text: "" }) // each answer has its own line already
+		expect(told({ items: [] }).text).toBe("A good start.")
 	})
 	it("book map: up to the reader's chapter, and no arc without its ends", () => {
 		const map = { ...all.map, "@book": { ...all.map["@book"], arcs: [...all.map["@book"].arcs, { from: "1.1", to: "9.9", type: "needs", why: "" }] } }
@@ -150,7 +156,10 @@ describe("the screens", () => {
 		return { panel, about, page, shown: [page], chapter: at.chapter, aiFiles: files, ai: aiOf("A book.epub", files.ai && JSON.parse(files.ai), undefined), book: { key: "A book.epub", title: "A book", author: "" }, opened: { flow: true }, laid: { toc, pages: PAGES, chapters }, marks: [], bookmarks: [] } as unknown as Reading
 	}
 	const html = (...of: Parameters<typeof reading>) => renderToStaticMarkup(createElement(AiPanel as ComponentType<{ r: Reading, onClose: () => void }>, { r: reading(...of), onClose() {} }))
-	beforeEach(() => setSettings({ lang: "en" }))
+	beforeEach(() => {
+		setSettings({ ...usual, lang: "en" })
+		Object.assign(side, { on: true, keys: {} })
+	})
 
 	it("the menu marks what is ready, and says what is only on the phone", () => {
 		const text = html("ai", files), row = (name: string) => text.slice(text.lastIndexOf("<button", text.indexOf(`<span>${name}</span>`))).split("</button>")[0]
@@ -190,6 +199,44 @@ describe("the screens", () => {
 	it("has a screen for every row that opens one", () => {
 		for (const panel of new Set(Object.values(OPENS)))
 			expect(html(panel, none), panel).toContain("<h2")
+	})
+	// and "lens", once the lens is read from the library
+	const HERE: ToolName[] = ["skeleton", "study", "short", "passages", "xray", "picture", "updated", "recall"]
+	it("each tool that can be made here asks for a service first, and then has its button", () => {
+		for (const panel of HERE)
+			expect(html(panel, none), panel).toContain(">Set up AI here<")
+		expect(html("map", none)).toContain("only your phone makes this")
+		side.keys.claude = "a-key"
+		expect(html("recall", none)).toContain("Write what you remember first.")
+		for (const panel of HERE.filter(p => p !== "recall"))
+			expect(html(panel, none), panel).toMatch(/Sends .* to Claude with your key\. The result goes to your other devices\./)
+		side.on = false
+		expect(html("passages", none)).toContain("The result stays in this browser")
+		setSettings({ aiService: "openai", openaiUrl: "http://localhost:1234/v1", openaiModel: "a-model" })
+		expect(html("passages", none)).toContain("to localhost with your key")
+		expect(html("passages", none)).not.toContain("Set up AI here")
+	})
+	it("a result there is can be made again, by a quiet button that asks first", () => {
+		expect(html("xray", files)).not.toMatch(/Set up AI|Sends the/)
+		side.keys.claude = "a-key"
+		const text = html("xray", files)
+		expect(text).toMatch(/btn btn-ghost[^>]*>(?:(?!<\/button>).)*(again|Rate)/)
+		expect(text).not.toContain("Sends the")
+	})
+	it("a chapter this copy lacks has nothing to ask about", () => {
+		side.keys.claude = "a-key"
+		const text = html("passages", filesOf({ ai: { ...all.ai, highlights: [...all.ai.highlights, { ...all.ai.highlights[0], key: "0|A lost chapter" }] } }), 3, "0|A lost chapter")
+		expect(text).toContain(words(0, 2))
+		expect(text).not.toMatch(/again|Sends/)
+	})
+	it("the menu can clear what an AI made", () => {
+		const text = html("ai", files)
+		for (const name of ["CLEAR_ALL", "CLEAR_EVERY_BOOK"] as const)
+			expect(text.slice(text.lastIndexOf("<button", text.indexOf(`<span>${nameOf(name)}</span>`))).split("</button>")[0]).not.toContain("aria-disabled")
+	})
+	it("the marks of a chapter go along with its answers", () => {
+		const mark = (page: number | undefined, more: Partial<Mark>) => ({ page, mark: { id: "m", t: 1, ct: 1, k: "highlight", col: "#ffd400", ...more } satisfies Mark })
+		expect(marksIn([mark(3, { q: "ten pins " }), mark(4, { q: "a day", note: "why?" }), mark(5, { k: "ink" }), mark(10, { q: "later" }), mark(undefined, { q: "lost" }), mark(6, { note: "only a note" })], chapters[0])).toEqual(['"ten pins"', '"a day" (note: why?)', "(note: only a note)"])
 	})
 	it("takes the newest of a tool's results", () => {
 		const ai = aiOf("A book.epub", all.ai, undefined)

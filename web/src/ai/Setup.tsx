@@ -15,7 +15,7 @@ const t = strings({
 	language: "Answers in", languageX: "the language of the book", more: "More choices", master: "Your instructions for every AI action (optional)", chars: "Characters of the book in one question",
 	safe: "The key stays in this browser and goes only to the service you chose, never to your folder or to other devices.", visit: "It is forgotten when you close this tab.",
 	phone: "Service, model and language are taken from your phone. The key is not shared: type it here once.",
-	local: "The server has to let this page ask it. LM Studio: turn on “Enable CORS”. Ollama: set OLLAMA_ORIGINS to {here}.",
+	local: "The server has to let this page ask it. LM Studio: turn on “Enable CORS”. Ollama: set OLLAMA_ORIGINS to {here}. If the browser asks whether this page may reach apps on this device, allow it.",
 	save: "Save", cancel: "Cancel", needUrl: "This app can ask only api.anthropic.com, api.openai.com, openrouter.ai and a server on this computer (http://localhost:…).", needModel: "Name the model to ask.", needKey: "This service needs an API key.", unkept: "The key could not be kept in this browser. Is there room left?",
 }, {
 	service: "Dịch vụ AI", claude: "Claude", openai: "Theo chuẩn OpenAI", openaiX: "OpenAI, OpenRouter, hoặc một máy chủ trên chính máy này như LM Studio hay Ollama.",
@@ -23,7 +23,7 @@ const t = strings({
 	language: "Trả lời bằng", languageX: "ngôn ngữ của sách", more: "Lựa chọn khác", master: "Lời dặn của bạn cho mọi việc AI làm (không bắt buộc)", chars: "Số ký tự của sách trong một câu hỏi",
 	safe: "Khóa chỉ nằm trong trình duyệt này và chỉ được gửi tới dịch vụ bạn chọn, không bao giờ vào thư mục của bạn hay sang thiết bị khác.", visit: "Khóa sẽ bị quên khi bạn đóng thẻ này.",
 	phone: "Dịch vụ, mô hình và ngôn ngữ được lấy từ điện thoại của bạn. Khóa thì không được chia sẻ: hãy nhập ở đây một lần.",
-	local: "Máy chủ phải cho phép trang này hỏi nó. LM Studio: bật “Enable CORS”. Ollama: đặt OLLAMA_ORIGINS thành {here}.",
+	local: "Máy chủ phải cho phép trang này hỏi nó. LM Studio: bật “Enable CORS”. Ollama: đặt OLLAMA_ORIGINS thành {here}. Nếu trình duyệt hỏi có cho trang này truy cập ứng dụng trên thiết bị không, hãy cho phép.",
 	save: "Lưu", cancel: "Hủy", needUrl: "Ứng dụng này chỉ hỏi được api.anthropic.com, api.openai.com, openrouter.ai và máy chủ trên chính máy này (http://localhost:…).", needModel: "Hãy ghi tên mô hình cần hỏi.", needKey: "Dịch vụ này cần khóa API.", unkept: "Không giữ được khóa trong trình duyệt này. Có còn chỗ trống không?",
 })
 const GET: Record<Kind, string> = { claude: "https://platform.claude.com/settings/keys", openai: "https://platform.openai.com/api-keys" }

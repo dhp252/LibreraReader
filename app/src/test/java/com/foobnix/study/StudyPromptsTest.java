@@ -81,6 +81,14 @@ public class StudyPromptsTest {
     }
 
     @Test
+    public void aBlankLineBeforeAHeadingLeavesTheHeadingOut() {
+        final StudyPrompts.Check c = StudyPrompts.parseCheck(CHECK.replace("\n## ", "\n\n## "));
+        assertEquals("You did not mention the airline example.", c.recall);
+        assertEquals(3, c.items.size());
+        assertEquals(2, c.branch.size());
+    }
+
+    @Test
     public void aCheckWithoutAnswersHasOnlyAMapAndACutOffMapKeepsWholeClaims() {
         final StudyPrompts.Check c = StudyPrompts.parseCheck("## Map\n```json\n[{\"text\": \"One\", \"cat\": \"main\", "
                 + "\"quote\": \"q\"}, {\"text\": \"Two\", \"cat\": \"main\", \"kids\": [{\"text\": \"cut");

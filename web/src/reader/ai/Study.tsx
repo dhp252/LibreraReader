@@ -10,6 +10,7 @@ import type { Chapter, Mark } from "../../types"
 import { Button, Segments } from "../../ui/kit"
 import type { Reading } from "../contract"
 import type { PanelProps } from "../panels"
+import { Markdown } from "../panels/Markdown"
 import { closeSheet } from "../panels/parts"
 import { Make, type Wanted } from "./making"
 import { By, None, Quote, Tool, useGoal, useJump, type Jump } from "./parts"
@@ -79,9 +80,9 @@ function One({ of: c, own, r, jump, change }: OneOf) {
 				const found = c.fb?.items.find(f => f.q === i)
 				return <li key={i}><p>{q}</p>{c.a[i]?.trim() && <p className="yours">{c.a[i]}</p>}{found && <><p className="quiet"><b>{t(found.v as "right")}</b>{found.note && ` · ${found.note}`}</p><Quote text={found.quote} page={found.p} jump={jump} /></>}</li>
 			})}</ol></>}
+			{c.fb?.text && <Markdown text={c.fb.text} />}
 			{c.recall && <><h4 className="label">{t("recall")}</h4><p className="yours">{c.recall}</p></>}
 			{c.fb?.recall && <><h4 className="label">{t("left")}</h4><p>{c.fb.recall}</p></>}
-			{c.fb?.text && <p>{c.fb.text}</p>}
 			{own && <Button onClick={() => setOpen(true)}>{t(answered ? "change" : "answer")}</Button>}
 		</>}
 		{!!c.branch?.length && <details className="more"><summary>{t("map")}</summary><Tree of={c.branch} jump={jump} /></details>}
@@ -101,10 +102,9 @@ function Answers({ of: c, own, r, change, onDone }: Omit<OneOf, "jump"> & { own:
 			onDone() // what the AI said to them shows in their place
 	}, [checked])
 	const make: Wanted = { r, row: "STUDY", jobs: ["check"], chapter: own, more: { answers, said, marks: marksIn(r.marks, own) }, read: (_, need, at) => r.read(laid => partsOf(r.aiFiles.study, laid).find(x => x.key === c.key), need, at) }
-	return <Make {...make} label={t(any ? checked ? "recheck" : "check" : c.branch?.length ? "rebuild" : "add")} before={async () => keep()}>
+	return <Make {...make} label={t(any ? checked ? "recheck" : "check" : c.branch?.length ? "rebuild" : "add")} before={async () => keep()} beside={<Button onClick={onDone}>{t("done")}</Button>}>
 		<ol className="asked" onBlur={keep}>{c.q.map((q, i) => <li key={i}><div className="field"><label htmlFor={id + i}>{q}</label><textarea id={id + i} rows={2} value={typed[i] ?? c.a[i] ?? ""} onChange={e => setTyped({ ...typed, [i]: e.target.value })} /></div></li>)}</ol>
 		<div className="field" onBlur={keep}><label htmlFor={id}>{t("more")}</label><textarea id={id} rows={2} value={more ?? c.recall} onChange={e => setMore(e.target.value)} /></div>
-		<div className="buttons"><Button kind="ghost" onClick={onDone}>{t("done")}</Button></div>
 	</Make>
 }
 

@@ -22,10 +22,10 @@ const t = strings({
 	setUp: "Set up AI here", setUpX: "Choose an AI service and give its key, once. The key stays in this browser.", stop: "Stop", again: "Try again", redo: "Make it again", redoAsk: "Make it again?", redoX: "The AI is asked once more, and the new result takes the place of this one.", keep: "Keep this one", changeKey: "Change the key", close: "Close", open: "Open",
 	sends: "Sends the text of this chapter to {service} with your key.", sendsBook: "Sends text from the whole book to {service} with your key.", sendsWords: "Sends your words and the ideas of the chapter to {service} with your key.", sendsIdeas: "Sends the ideas of the chapter to {service} with your key.",
 	synced: "The result goes to your other devices.", local: "The result stays in this browser, as changes made here are not sent to your folder.",
-	doing: "{name} is being made", doingOf: "{name} is being made: {chapter}", one: "One thing at a time.", goesOn: "You can read on, or close this panel. Keep this tab open.",
+	doing: "Being made: {name}", doingOf: "Being made: {name}, {chapter}", one: "One thing at a time.", goesOn: "You can read on, or close this panel. Keep this tab open.",
 	read: "Reading the pages…", part: "Summarizing part {n} of {of}…", join: "Joining the parts…", write: "Writing…", ideas: "Finding the argument…", ideasOf: "Finding the argument, part {n} of {of}…", repair: "Looking for {ideas} passages once more…", skim: "Skimming the book…", check: "Checking…",
 	busy: "The service is busy. It is asked again in a moment.", broken: "The answer broke off. It is asked for again in a moment.", lost: "The service cannot be reached. It is asked again in a moment.", offline: "No connection. It goes on when there is one.",
-	fKey: "The service did not take the key.", fDeclined: "The model declined this request.", fRefused: "The service said no: {detail}", fBusy: "The service is too busy now. Try again later.", fBroken: "The answer broke off each time. Try again later.", fLost: "The service could not be reached.", fLocal: "The server on this computer could not be reached. Is it running, and does it let this page ask it?",
+	fKey: "The service did not take the key.", fDeclined: "The model declined this request.", fRefused: "The service said no: {detail}", fBusy: "The service is too busy now. Try again later.", fBroken: "The answer broke off each time. Try again later.", fLost: "The service could not be reached.", fLocal: "The server on this computer could not be reached. Is it running, does it let this page ask it, and did you allow the browser to reach it?",
 	fEmpty: "There is no text the AI can read on these pages. Is it a scanned book?", fShort: "There is too little text here to work with.", fCut: "The answer was cut off, so it was not kept. A model that can write longer answers may help.", fUnreadable: "The answer of the AI could not be read. Try again.", fPassages: "This chapter has no key passages yet. Mark them first.", fLens: "Set up your lens first.", fUnkept: "The result could not be kept in this browser. Is there room left? Trying again does not ask the AI once more.", fOther: "It did not work: {detail}",
 	marked: "{n} idea marked in the book.|{n} ideas marked in the book.", lostIdeas: "{n} idea could not be found in the text.|{n} ideas could not be found in the text.", cutIdeas: "The answer was cut off: make it again for the ideas after the cut.", side: "This is a page such as a contents list, an index or a copyright notice: there is nothing to mark.", cutText: "The answer was cut off, so it was not kept:",
 	ended: "Ready: {name}", failed: "It did not work: {name}",
@@ -36,7 +36,7 @@ const t = strings({
 	doing: "Đang làm: {name}", doingOf: "Đang làm: {name}, {chapter}", one: "Mỗi lần chỉ làm một việc.", goesOn: "Bạn có thể đọc tiếp hoặc đóng bảng này. Hãy để thẻ này mở.",
 	read: "Đang đọc các trang…", part: "Đang tóm tắt phần {n} trên {of}…", join: "Đang ghép các phần…", write: "Đang viết…", ideas: "Đang tìm mạch lập luận…", ideasOf: "Đang tìm mạch lập luận, phần {n} trên {of}…", repair: "Đang tìm lại {ideas} đoạn…", skim: "Đang đọc lướt cuốn sách…", check: "Đang kiểm tra…",
 	busy: "Dịch vụ đang bận. Lát nữa sẽ tự hỏi lại.", broken: "Câu trả lời bị đứt giữa chừng. Lát nữa sẽ tự hỏi lại.", lost: "Không tới được dịch vụ. Lát nữa sẽ tự hỏi lại.", offline: "Không có mạng. Việc này sẽ tiếp tục khi có mạng.",
-	fKey: "Dịch vụ không chấp nhận khóa này.", fDeclined: "Mô hình từ chối yêu cầu này.", fRefused: "Dịch vụ từ chối: {detail}", fBusy: "Dịch vụ đang quá bận. Hãy thử lại sau.", fBroken: "Lần nào câu trả lời cũng bị đứt giữa chừng. Hãy thử lại sau.", fLost: "Không tới được dịch vụ.", fLocal: "Không tới được máy chủ trên máy này. Nó có đang chạy và có cho phép trang này hỏi nó không?",
+	fKey: "Dịch vụ không chấp nhận khóa này.", fDeclined: "Mô hình từ chối yêu cầu này.", fRefused: "Dịch vụ từ chối: {detail}", fBusy: "Dịch vụ đang quá bận. Hãy thử lại sau.", fBroken: "Lần nào câu trả lời cũng bị đứt giữa chừng. Hãy thử lại sau.", fLost: "Không tới được dịch vụ.", fLocal: "Không tới được máy chủ trên máy này. Nó có đang chạy và có cho phép trang này hỏi nó không? Bạn đã cho phép trình duyệt truy cập nó chưa?",
 	fEmpty: "Các trang này không có chữ mà AI đọc được. Có phải sách quét ảnh không?", fShort: "Ở đây có quá ít chữ để làm.", fCut: "Câu trả lời bị cắt ngang nên không được lưu. Hãy thử một mô hình viết được câu trả lời dài hơn.", fUnreadable: "Không đọc được câu trả lời của AI. Hãy thử lại.", fPassages: "Chương này chưa có đoạn quan trọng nào. Hãy đánh dấu chúng trước.", fLens: "Hãy chọn lĩnh vực của bạn trước.", fUnkept: "Không lưu được kết quả vào trình duyệt này. Có còn chỗ trống không? Thử lại sẽ không hỏi AI thêm lần nữa.", fOther: "Không làm được: {detail}",
 	marked: "Đã đánh dấu {n} ý trong sách.", lostIdeas: "Không tìm thấy {n} ý trong sách.", cutIdeas: "Câu trả lời bị cắt ngang: hãy làm lại để có các ý phía sau.", side: "Đây là trang như mục lục, bảng tra cứu hay thông tin bản quyền: không có gì để đánh dấu.", cutText: "Câu trả lời bị cắt ngang nên không được lưu:",
 	ended: "Đã xong: {name}", failed: "Không làm được: {name}",
@@ -100,10 +100,12 @@ interface Making extends Wanted {
 	before?: () => Promise<unknown> | undefined
 	/** What the reader chooses first. */
 	children?: ReactNode
+	/** Stands beside the button. What the reader chooses or writes then makes sense without an AI too. */
+	beside?: ReactNode
 }
 
 /** The button for a result that can be made here, and in its place how that goes. */
-export function Make({ label, sends = "text", redo, small, lacks, before, children, ...wanted }: Making) {
+export function Make({ label, sends = "text", redo, small, lacks, before, children, beside, ...wanted }: Making) {
 	const { r, row, jobs, chapter, more, read = r.read } = wanted, { key, title, author } = r.book, order: Order = { row, jobs, book: { key, title, author }, fixed: !r.opened.flow, chapter: chapter && { key: chapter.key, title: chapter.title }, read, more }
 	const task = useTask(), s = useSettings(), { writing } = useData(), [form, setForm] = useState(false), [sure, setSure] = useState(false), [starts, setStarts] = useState(false), id = idOf(order)
 	const service = serviceOf(data.aiKey, s), ready = isReady(service), mine = task && idOf(task.order) === id ? task : undefined, busy = !!task?.does
@@ -138,7 +140,7 @@ export function Make({ label, sends = "text", redo, small, lacks, before, childr
 		</div>
 	const came = mine?.result && <Came of={mine.result} />
 	if (!ready)
-		return redo || small ? null : <div className="make"><Button kind="solid" icon={Sparkles} onClick={() => setForm(true)}>{t("setUp")}</Button><p className="quiet">{t("setUpX")}</p></div>
+		return redo || small ? null : <div className="make">{beside && children}<div className="buttons"><Button kind="solid" icon={Sparkles} onClick={() => setForm(true)}>{t("setUp")}</Button>{beside}</div><p className="quiet">{t("setUpX")}</p></div>
 	if (small || redo && !sure)
 		return <>{came}<div className="make"><Button kind="ghost" icon={redo ? RotateCcw : Sparkles} disabled={busy || starts} onClick={() => redo ? setSure(true) : void start()}>{label}</Button></div></>
 	return <>
@@ -146,7 +148,7 @@ export function Make({ label, sends = "text", redo, small, lacks, before, childr
 		<div className="make" data-asks={redo || undefined}>
 			{redo && <p><b>{t("redoAsk")}</b> {t("redoX")}</p>}
 			{children}
-			<div className="buttons"><Button kind="solid" icon={Sparkles} disabled={busy || starts || !!lacks} onClick={() => void start()}>{redo ? t("redo") : label}</Button>{redo && <Button onClick={() => setSure(false)}>{t("keep")}</Button>}</div>
+			<div className="buttons"><Button kind="solid" icon={Sparkles} disabled={busy || starts || !!lacks} onClick={() => void start()}>{redo ? t("redo") : label}</Button>{redo && <Button onClick={() => setSure(false)}>{t("keep")}</Button>}{beside}</div>
 			{lacks ? <p className="quiet">{lacks}</p> : <p className="quiet">{t(SENDS[sends], { service: serviceName(service.kind, service.url) })} {t(writing.on ? "synced" : "local")}</p>}
 		</div>
 		{busy && <><p className="quiet">{t("one")}</p><Running task={task!} named /></>}

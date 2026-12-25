@@ -68,6 +68,17 @@ export const visible = java.visible
 /** The chapters of a studied book in this layout: long parts are studied by their chapters. */
 export const studied = (study: string, toc: TocRow[], pages: number) => JSON.parse(java.studied(study, JSON.stringify(rows(toc)), pages)) as Range[]
 
+/** The words as the phone's code takes them. Where the engine breaks the lines it cuts words by a soft hyphen: they become whole again, as the first of the two, and a hyphen of the book stays. Fixed pages have but one kind, and the phone's rule for it. */
+function uncut(words: string[], lines: ArrayLike<number>, fixed: boolean) {
+	const out = words.map(w => w.replaceAll("\n", " "))
+	for (let i = out.length - 2; i >= 0; i--)
+		if (lines[i] !== lines[i + 1] && /\p{L}[-\u00AD\u2010]$/u.test(out[i]) && /^\p{L}/u.test(out[i + 1])) {
+			out[i] = fixed ? out[i].slice(0, -1) + "-" : out[i].replace(/\u00AD$/, "") + out[i + 1]
+			if (!fixed)
+				out[i + 1] = ""
+		}
+	return out.map(w => w.replaceAll("\u00AD", ""))
+}
 /** The running heads of a page are known by those of so many pages before and after it. */
 const NEAR = 6
 /** The text of pages `from` to `to`. `words`: with the words. `at` is told how many were read. */
@@ -76,7 +87,7 @@ export async function readText(page: (n: number) => Promise<Pick<PageWordsOut, "
 	try {
 		for (let p = Math.max(0, from - near); p < Math.min(pages, to + near); p++) {
 			const w = await page(p)
-			java.page(text, p, w.words.map(x => x.replaceAll("\n", " ")).join("\n"), w.boxes, w.lines)
+			java.page(text, p, uncut(w.words, w.lines, fixed).join("\n"), w.boxes, w.lines)
 			at?.(Math.max(0, Math.min(p + 1, to) - from))
 		}
 		for (let p = from; p < to; p++) {

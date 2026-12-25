@@ -47,7 +47,7 @@ export function Recall(p: PanelProps) {
 		<ChapterPick of={at} />
 		{data && done && !again ? <>
 			{!!data.ideas.length && <p className="strong">{data.expected >= 0 ? t("result", { expected: share(data.expected), got: share(data.got) }) : t("got", { got: share(data.got) })}</p>}
-			{!!data.history?.length && <p className="quiet">{t("earlier", { list: data.history.map(h => `${share(h.got)} (${when(h.date)})`).join(", ") })}</p>}
+			{data.history && data.history.length > 1 && <p className="quiet">{t("earlier", { list: data.history.slice(0, -1).map(h => `${share(h.got)} (${when(h.date)})`).join(", ") })}</p>}
 			{!!data.ideas.length && <section><h3 className="label">{t("ideas")}</h3><p className="quiet">{t("hint")}</p><ul className="cards">{data.ideas.map(i => <li key={i.id} className="card" data-state={i.state}><small className="pill">{t(i.state)}</small><b>{i.idea}</b><Quote text={i.quote} page={i.page} jump={jump} /></li>)}</ul></section>}
 			{data.words && <section><h3 className="label">{t("words")}</h3><p className="words lines">{data.words}</p></section>}
 			{data.date > 0 && <p className="quiet">{when(data.date)}</p>}

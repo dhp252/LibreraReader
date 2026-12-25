@@ -154,7 +154,15 @@ export const stored = (files: AiFiles, chapters: string[]) =>
 	JSON.parse(java.stored(files.ai, JSON.stringify(Object.keys(files.assist).filter(k => !k.startsWith("recall:") || files.assist[k].state === "done")), JSON.stringify(chapters))) as Partial<Record<Row, boolean[]>>
 
 export const skeleton = (files: AiFiles, at: Place) => read<Skeleton>(java.skeleton(tocOf(at), at.pages, item(files, "skeleton:book"), files.study, at.page, 0))
-export const study = (files: AiFiles) => read<Study>(java.study(files.study, 0))
+export function study(files: AiFiles) {
+	const s = read<Study>(java.study(files.study, 0))
+	for (const { fb } of s?.chapters ?? [])
+		if (fb) {
+			fb.recall = fb.recall.replace(/^#{1,3}\s*recall\s+/i, "") // older versions of the phone app kept the heading with it
+			fb.text = fb.items.length ? "" : fb.text // the same words before they were read, for an answer in another layout
+		}
+	return s
+}
 export const bookMap = (files: AiFiles, at: Place, whole?: boolean) => read<BookMap>(java.map(files.map, files.study, at.title, at.chapter?.key ?? "", at.flow ? -1 : at.page, whole === undefined ? "" : String(whole)))
 export const cast = (files: AiFiles, at: Place) => entry<Cast>(files, "fiction:cast", item => java.cast(tocOf(at), at.pages, at.page, item))
 export const timeline = (files: AiFiles, at: Place) => entry<Timeline>(files, "fiction:timeline", item => java.timeline(tocOf(at), at.pages, at.page, item))
