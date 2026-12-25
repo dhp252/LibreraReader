@@ -54,8 +54,10 @@ function OpenBook({ book }: { book: Book }) {
 	const { panel, openPanel } = usePanel(book.key)
 
 	useEffect(() => {
-		if (mark)
+		if (mark && phase === "open")
 			go(readPath(book.key), { replace: true })
+	}, [mark, phase, book.key])
+	useEffect(() => {
 		if (!book.readable)
 			return
 		void session.open({ mark })

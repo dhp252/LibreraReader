@@ -4,7 +4,8 @@ import { percent, size, strings } from "../i18n"
 import { Link } from "../router"
 import { useData } from "../state/data"
 import type { Book } from "../types"
-import { problemWords, Unlock } from "../screens/Shell"
+import { Unlock, useDoor } from "../screens/door"
+import { problemWords } from "../screens/Shell"
 import { Bar, Button, Cover } from "../ui/kit"
 import type { Fault } from "./session"
 
@@ -73,8 +74,8 @@ function wordsOf({ kind, status }: Fault) {
 
 /** Without a fault it was the reader who stopped the download. */
 export function Failed({ book, fault, onRetry }: { book: Book, fault?: Fault, onRetry: () => void }) {
-	const why = !book.readable ? t("kind", { type: book.type }) : fault && wordsOf(fault)
-	return <div className="notice" role="alert">
+	const why = !book.readable ? t("kind", { type: book.type }) : fault && wordsOf(fault), away = useDoor(fault?.kind === "door")
+	return away ? <Opening book={book} onStop={onRetry} /> : <div className="notice" role="alert">
 		<h2>{t(fault || !book.readable ? "failed" : "stopped")}</h2>
 		<p><b>{book.title}</b></p>
 		{why && <p>{why}</p>}

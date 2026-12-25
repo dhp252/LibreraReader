@@ -8,6 +8,7 @@ import { lang, setSettings, useSettings, type LibraryFilter } from "../state/set
 import type { Book } from "../types"
 import { Button, Cover, IconButton } from "../ui/kit"
 import { BookPanel, placeLine } from "./BookPanel"
+import { useDoor } from "./door"
 import { current, everywhere, filters, finder, finished, fits, folders, idOf, langOf, lastRead, nearest, opensNow, rightIn, sorted, stuck, textOf, way, within, type Filter, type Folder } from "./lists"
 import { Offer } from "./sending"
 import { Choice, Empty, folderPath, panelPath, SearchBox, Shell } from "./Shell"
@@ -58,7 +59,7 @@ export function Library() {
 		return inOrder.filter(b => here(b) && fits(b, filter) && found(textOf(b)))
 	}, [inOrder, wanted, filter, tree, folder])
 	const chips = useMemo(() => filters(all, filter), [all, filter])
-	const next = current(books, problem), about = all.find(b => idOf(b) === open)
+	const next = current(books, problem), about = all.find(b => idOf(b) === open), away = useDoor(problem?.kind === "door")
 
 	const list = useRef<HTMLUListElement>(null)
 	useEffect(() => {
@@ -71,7 +72,7 @@ export function Library() {
 
 	if (!books.length)
 		return <Shell title={t("library")} first={<Offer />}>
-			{syncing || !syncedAt && !problem ? <Empty title={t("first")}><p>{t("firstX")}</p></Empty>
+			{syncing || away || !syncedAt && !problem ? <Empty title={t("first")}><p>{t("firstX")}</p></Empty>
 				: syncedAt ? <Empty title={t("empty")}><p>{t("emptyX")}</p></Empty>
 				: <Empty title={t("unread")} />}
 		</Shell>

@@ -1,6 +1,6 @@
 // Everything about one book, beside the library or as a sheet from below on a phone.
 import { Check, Download, HardDrive, Save, Star } from "lucide-react"
-import { useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { percent, size, strings, when } from "../i18n"
 import { Link, readPath } from "../router"
 import type { Problem } from "../state/contract"
@@ -8,8 +8,9 @@ import { data, useData } from "../state/data"
 import { lang } from "../state/settings"
 import type { Book } from "../types"
 import { Bar, Button, Cover, Panel, toast } from "../ui/kit"
-import { finished, langOf, opensNow, stuck } from "./lists"
-import { download, problemOf, problemWords, Unlock } from "./Shell"
+import { finished, idOf, langOf, opensNow, stuck } from "./lists"
+import { Unlock, useDoor } from "./door"
+import { download, problemOf, problemWords } from "./Shell"
 
 const t = strings({
 	book: "Book", open: "Open", get: "Download", stop: "Stop", getting: "Getting the book", of: "{part} of {all}", stays: "It opens when it is here, and stays for reading offline.",
@@ -50,25 +51,30 @@ export function languageName(code: string) {
 	}
 }
 
+/** In sessionStorage: the book, and what was pressed for it, while the page is at the login in front of the app. */
+const PRESSED = "ygg.pressed"
+
 export function BookPanel({ book, onClose }: { book: Book, onClose: () => void }) {
 	const { downloads, problem } = useData(), share = book.instead ? undefined : downloads[book.key], { meta } = book
-	const [failed, setFailed] = useState<Problem>(), buttons = useRef<HTMLDivElement>(null)
+	const [failed, setFailed] = useState<Problem & { save: boolean }>(), buttons = useRef<HTMLDivElement>(null)
 
-	async function get() {
+	async function get(save = false) {
 		setFailed(undefined)
 		try {
-			return await data.open(book.key)
+			const file = await data.open(book.key)
+			if (save)
+				download(file)
 		} catch (e) {
 			if ((e as Error).name !== "AbortError")
-				setFailed(problemOf(e))
+				setFailed({ ...problemOf(e), save })
 		}
-		return undefined
 	}
-	async function save() {
-		const file = await get()
-		if (file)
-			download(file)
-	}
+	useEffect(() => {
+		const [id, save] = JSON.parse(sessionStorage.getItem(PRESSED) ?? "[]") as [string?, boolean?]
+		sessionStorage.removeItem(PRESSED)
+		if (id === idOf(book))
+			void get(save)
+	}, [])
 	async function remove() {
 		buttons.current?.querySelector("a")?.focus() // this button goes away
 		await data.remove(book.key)
@@ -79,7 +85,9 @@ export function BookPanel({ book, onClose }: { book: Book, onClose: () => void }
 		[t("publisher"), meta?.publisher], [t("year"), meta?.year ? String(meta.year) : meta?.pubDate], [t("language"), meta?.lang && languageName(meta.lang)], [t("series"), meta?.sequence],
 		[t("folder"), folderOf(book.path)], [t("file"), book.key], [t("size"), size(book.size)],
 	]
-	const about = meta?.annotation && plain(meta.annotation), ready = opensNow(book, problem)
+	const about = meta?.annotation && plain(meta.annotation), ready = opensNow(book, problem), atDoor = failed?.kind === "door"
+	const away = useDoor(atDoor || problem?.kind === "door", atDoor ? () => sessionStorage.setItem(PRESSED, JSON.stringify([idOf(book), failed.save])) : undefined)
+	const told = (p?: Problem) => p && !(away && p.kind === "door")
 	return <Panel title={t("book")} onClose={onClose}>
 		<div className="book-top">
 			<Cover book={book} />
@@ -96,8 +104,8 @@ export function BookPanel({ book, onClose }: { book: Book, onClose: () => void }
 			<Bar share={share} label={t("getting")} />
 			<small>{t("stays")}</small>
 		</div>}
-		{failed && <p className="banner" role="alert"><span><b>{problemWords(failed)[0]}</b> {problemWords(failed)[1]}</span>{failed.kind === "door" && <Unlock />}</p>}
-		{book.instead ? <p className="banner banner-info">{t("instead", { folder: folderOf(book.instead) })}</p> : !book.readable ? <p className="banner banner-info">{t("phone", { type: book.type })}</p> : !ready && problem?.kind !== failed?.kind && <p className="banner banner-info"><span>{problem?.kind === "offline" ? t("away") : problemWords(problem!).join(" ")}</span>{problem?.kind === "door" && <Unlock />}</p>}
+		{failed && told(failed) && <p className="banner" role="alert"><span><b>{problemWords(failed)[0]}</b> {problemWords(failed)[1]}</span>{failed.kind === "door" && <Unlock />}</p>}
+		{book.instead ? <p className="banner banner-info">{t("instead", { folder: folderOf(book.instead) })}</p> : !book.readable ? <p className="banner banner-info">{t("phone", { type: book.type })}</p> : !ready && problem?.kind !== failed?.kind && told(problem) && <p className="banner banner-info"><span>{problem?.kind === "offline" ? t("away") : problemWords(problem!).join(" ")}</span>{problem?.kind === "door" && <Unlock />}</p>}
 		<div className="book-buttons" ref={buttons}>
 			{ready && <Link className="btn btn-solid" to={readPath(book.key)}>{t("open")}</Link>}
 			{share != null ? <Button onClick={() => data.stop(book.key)}>{t("stop")}</Button> : ready && !book.here && <Button icon={Download} onClick={() => void get()}>{t("get")}</Button>}
@@ -109,7 +117,7 @@ export function BookPanel({ book, onClose }: { book: Book, onClose: () => void }
 		</ul>}
 
 		<div>
-			{!book.instead && (book.here || !stuck(problem)) && <button type="button" className="line" onClick={() => void save()}><Save size={20} strokeWidth={1.75} aria-hidden />{t("save")}</button>}
+			{!book.instead && (book.here || !stuck(problem)) && <button type="button" className="line" onClick={() => void get(true)}><Save size={20} strokeWidth={1.75} aria-hidden />{t("save")}</button>}
 			{book.here && <button type="button" className="line" onClick={() => void remove()}><HardDrive size={20} strokeWidth={1.75} aria-hidden />{t("remove")}</button>}
 		</div>
 

@@ -173,10 +173,13 @@ what was there before, as two phones there can to each other.
 
 ### With the login, and without
 
-With it, when it has run out (Cloudflare: after a month), the app still opens, and so do the books kept in it. It says
-"This web app is locked." and "Unlock" leads to the login and back to the same screen; what was changed meanwhile waits
-and is sent then. A new version of the app also comes only while it is unlocked. The login is Vercel's or Cloudflare's
-and has nothing to do with the password of your books, which the app asks for as well.
+With it, when it has run out (Cloudflare: after a month), the app still opens, and so do the books kept in it. It then
+goes through the login by itself and comes back to the same screen; mostly the login still knows the browser and asks
+nothing. An open book is left alone until you go back to the library. If that did not help, or you went back without
+signing in there, it says "This web app is locked." with the number of the error, "Unlock" leads to the login, and by
+itself the app goes there again only a day later. What was changed meanwhile waits and is sent then. A new version of
+the app also comes only while it is unlocked. The login is Vercel's or Cloudflare's and has nothing to do with the
+password of your books, which the app asks for as well.
 
 An iPhone, an iPad and Safari on a Mac may show a letter in place of the app's icon, as they ask for it without the
 login. On Cloudflare, if that matters: Zero Trust, Access controls, Applications, add a self-hosted one for the same
