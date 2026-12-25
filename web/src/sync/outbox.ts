@@ -148,11 +148,11 @@ export function withPlaces(theirs: Json, places: Map<string, Place>, now = Date.
 	return out
 }
 
-/** Where the phone keeps its books, as its lists write it: "internal-storage:/Yggdrasil/Books/". Learned from them, as an old phone may have another folder. */
-export function booksFolder(files: (name: string) => unknown): string {
+/** Where the phone keeps its books, as its lists write it: "internal-storage:/Yggdrasil/Books/". Learned from them, as an old phone may have another folder; `books`, the paths below it, tell it from others called Books. */
+export function booksFolder(files: (name: string) => unknown, books: Set<string>): string {
 	const found = [files("app-Recent.json"), Object.values(object(files("app-Bookmarks.json"))), Object.values(object(files("app-Tags2.json"))).flat()].flatMap(list => Array.isArray(list) ? list : [])
 		.map(x => String(typeof x === "string" ? x : object(x).path ?? "").replace("/storage/emulated/0", "internal-storage:"))
-		.flatMap(path => /^internal-storage:\/(?:[^/]+\/)*?Books\//.exec(path) ?? [])
+		.flatMap(path => !path.startsWith("internal-storage:/") ? [] : [...path.matchAll(/\/Books\//g)].map(({ index, 0: name }) => index + name.length).filter(end => books.has(path.slice(end))).map(end => path.slice(0, end)))
 	const times = new Map<string, number>()
 	found.forEach(folder => times.set(folder, (times.get(folder) ?? 0) + 1))
 	return [...times].sort(([, a], [, b]) => b - a)[0]?.[0] ?? "internal-storage:/Yggdrasil/Books/"

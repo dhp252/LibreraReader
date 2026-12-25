@@ -14,6 +14,8 @@ const nameOf = (path: unknown) => String(path ?? "").split("/").pop()!
 /** The book of a row: the phone too goes by the file name alone (ProfileMerge.mergeBookList). */
 const bookOf = (row: unknown) => nameOf(object(row).path || object(row).name)
 const time = (row: unknown) => Number(object(row).time) || 0
+/** The phone gives a row this name when it writes the list again (AppData.readSimpleMeta1): that is no change of it. */
+export const NAMELESS = { name: "" }
 /** The name of an entry: no book has a "/" in its name, but a tag may. */
 export const tagged = (tag: string, book: string) => tag + "/" + book
 
@@ -31,7 +33,7 @@ export function opened(path: string, json: unknown): Json {
 	const rows = new Map<string, unknown>()
 	for (const row of array(json))
 		if (bookOf(row) && !(time(rows.get(bookOf(row))) > time(row)))
-			rows.set(bookOf(row), row)
+			rows.set(bookOf(row), { ...NAMELESS, ...object(row) })
 	return Object.fromEntries(rows)
 }
 

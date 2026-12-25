@@ -3,11 +3,12 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest"
 import type { AppData } from "../src/state/contract"
 import { apply, change, type Json } from "../src/sync/outbox"
 import { closed, opened } from "../src/sync/shelf"
+import { merge } from "../src/core"
 import { ended, fresh, held, login, served, server, signedIn, store, tab } from "./browser"
 
 const P = "profile.Librera/", BOOKS = "internal-storage:/Yggdrasil/Books/", CARD = "/storage/emulated/0/Yggdrasil/Books/"
 const FAVOURITES = P + "app-Favorite.json", RECENT = P + "app-Recent.json", TAGS = P + "app-Tags2.json"
-const row = (path: string, time: number, more = {}) => ({ path: BOOKS + path, time, ...more })
+const row = (path: string, time: number, more = {}) => ({ path: BOOKS + path, time, ...more }), ours = (path: string, time: number) => row(path, time, { name: "" })
 const last = [row("Novels/Flatland.epub", 5000), { path: "internal-storage:/Download/Paper.pdf", time: 7000 }, row("Emma.epub", 6000)]
 const tags = { philosophy: [CARD + "Emma.epub", CARD + "Gone.epub"], "read/later": [], novels: [CARD + "Novels/Flatland.epub"] }
 const library = {
@@ -44,7 +45,7 @@ test("a list is opened by its books and closed with everything else as it was", 
 	expect([closed(FAVOURITES, {}), closed(TAGS, {}), closed(P + "marks/a.json", { a: 1 })]).toEqual([[], {}, { a: 1 }])
 	// one book twice in a list, as an older phone app could write it: the later one is the book's, and one is left when it changes
 	const twice = [row("Emma.epub", 30), row("Folder", 1), row("Old/Emma.epub", 20)]
-	expect(opened(RECENT, twice)["Emma.epub"]).toEqual(twice[0])
+	expect(opened(RECENT, twice)["Emma.epub"]).toEqual({ name: "", ...twice[0] })
 	expect(closed(RECENT, { ...opened(RECENT, twice), "Emma.epub": row("Emma.epub", 40) }, twice)).toEqual([twice[1], row("Emma.epub", 40)])
 	expect(closed(TAGS, { ...opened(TAGS, tags), "read/later/Emma.epub": { paths: ["a/Emma.epub"] }, "novels/Flatland.epub": undefined }, tags)).toEqual({ ...tags, "read/later": ["a/Emma.epub"], novels: [] })
 })
@@ -54,7 +55,7 @@ test("two devices at one list: each keeps what it did, and of two times of a boo
 		const now = opened(path, theirs), touched = change(undefined, opened(path, base), name, value, { since: 0 })!
 		return closed(path, apply(path, touched, now), theirs)
 	}
-	const [a, b, c] = [row("a.epub", 10), row("b.epub", 20), row("c.epub", 30)]
+	const [a, b, c] = [ours("a.epub", 10), ours("b.epub", 20), ours("c.epub", 30)]
 	expect(joined(RECENT, [a, b], "c.epub", c, [b])).toEqual([b, c]) // a was taken off there meanwhile
 	expect(joined(RECENT, [a, b], "a.epub", undefined, [a, b, c])).toEqual([b, c])
 	expect(joined(RECENT, [a, b], "a.epub", undefined, [{ ...a, time: 40 }, b])).toEqual([{ ...a, time: 40 }, b]) // opened there since: a change beats a deletion
@@ -81,7 +82,7 @@ test("favourites and tags chosen here go into the phone's own files, and only th
 	expect(data.get().waiting.map(({ kind, book, count }) => [kind, book, count])).toEqual([["favourites", undefined, 1], ["tags", undefined, 3]])
 	await data.send()
 	expect([data.get().waiting, data.get().writing.problem, sent()]).toEqual([[], undefined, ["PUT " + FAVOURITES, "PUT " + TAGS]])
-	expect(server.json(FAVOURITES)).toEqual([...library[FAVOURITES] as object[], { path: BOOKS + "Novels/Flatland.epub", time: expect.any(Number) }])
+	expect(server.json(FAVOURITES)).toEqual([...library[FAVOURITES] as object[], ours("Novels/Flatland.epub", expect.any(Number))])
 	expect(server.json(TAGS)).toEqual({ philosophy: [CARD + "Gone.epub"], "read/later": [CARD + "Novels/Flatland.epub"], novels: [CARD + "Novels/Flatland.epub"], "new one": [CARD + "Emma.epub"] })
 	await data.sync()
 	expect([book("Flatland.epub").favourite, data.get().tags]).toEqual([true, ["philosophy", "read/later", "novels", "new one"]])
@@ -105,11 +106,49 @@ test("what a phone did to a list meanwhile stays, also when the list is not ther
 	await data.opened("Emma.epub")
 	await data.send()
 	const time = expect.any(Number)
-	expect([server.json(FAVOURITES), server.json(TAGS), server.json(RECENT)]).toEqual([[row("Emma.epub", time)], { first: [CARD + "Emma.epub"] }, [row("Emma.epub", time)]])
+	expect([server.json(FAVOURITES), server.json(TAGS), server.json(RECENT)]).toEqual([[ours("Emma.epub", time)], { first: [CARD + "Emma.epub"] }, [ours("Emma.epub", time)]])
 	// and taken off again: the file stays a list
 	await data.setFavourite("Emma.epub", false)
 	await data.send()
 	expect(server.json(FAVOURITES)).toEqual([])
+})
+
+test("a row the phone only wrote again, with an empty name, is still the one taken off here, and ours have that name at once", async () => {
+	// the book added last has no name until the phone writes the list the next time (AppData.readSimpleMeta1)
+	await start({ ...library, [FAVOURITES]: [row("Walden.epub", 5, { name: "" }), row("Emma.epub", 10)] })
+	await data.setFavourite("Emma.epub", false)
+	await data.forget("Emma.epub")
+	const again = (rows: object[]) => rows.map(r => ({ name: "", ...r })), flatland = row("Novels/Flatland.epub", 90)
+	phone(FAVOURITES, [...again([row("Walden.epub", 5), row("Emma.epub", 10)]), flatland])
+	phone(RECENT, [...again(last.slice(1)), { ...flatland, time: 9000 }])
+	await data.send()
+	expect([server.json(FAVOURITES), server.json(RECENT)]).toEqual([[row("Walden.epub", 5, { name: "" }), flatland], [{ name: "", ...last[1] }, { ...flatland, time: 9000 }]])
+
+	await data.setFavourite("Emma.epub", true)
+	await data.opened("Emma.epub")
+	await data.send()
+	// the star is taken off here while the phone, which had it already, stars another book
+	for (const path of [FAVOURITES, RECENT]) {
+		const had = server.json(path) as object[]
+		expect(JSON.parse(merge(path.slice(P.length), JSON.stringify(had), JSON.stringify([...again(had), row("Other.epub", 1)]), JSON.stringify(had.slice(0, -1)))!)).toEqual([...again(had.slice(0, -1)), row("Other.epub", 1)].map(r => expect.objectContaining(r)))
+	}
+})
+
+test("the path written for a book is where it is now, in the folder the phones have the library in", async () => {
+	const elsewhere = "internal-storage:/Books/"
+	await start({
+		...library, [TAGS]: { old: [CARD + "Flatland.epub", "/storage/emulated/0/Download/Walden.epub", CARD + "Emma.epub"] }, [FAVOURITES]: [],
+		[RECENT]: [row("Flatland.epub", 5000), ...["a.pdf", "b.pdf", "c.pdf"].map((name, i) => ({ path: elsewhere + name, time: i })), row("Emma.epub", 100)],
+	})
+	for (const key of ["Flatland.epub", "Walden.epub", "Emma.epub"])
+		await data.setTag(key, "new", true)
+	await data.setFavourite("Flatland.epub", true)
+	await data.opened("Walden.epub")
+	await data.opened("Flatland.epub")
+	await data.send()
+	expect(server.json(TAGS).new).toEqual(["Novels/Flatland.epub", "Walden.epub", "Emma.epub"].map(path => CARD + path))
+	const paths = (path: string) => (server.json(path) as { path: string }[]).map(r => r.path)
+	expect([paths(FAVOURITES), paths(RECENT).filter(path => !path.startsWith(elsewhere)).sort()]).toEqual([[BOOKS + "Novels/Flatland.epub"], ["Emma.epub", "Novels/Flatland.epub", "Walden.epub"].map(path => BOOKS + path)])
 })
 
 test("a list that is cut off is left alone", async () => {
@@ -146,6 +185,17 @@ test("a book opened here is the last one read on every device, and can be taken 
 	await data.sync()
 	await data.send()
 	expect([server.json(RECENT), book("Flatland.epub").recent, book("Emma.epub").recent]).toEqual([[emma], 0, book("Emma.epub").place!.t])
+
+	// opened again later it is said again: a phone may have opened another one, which is not known here yet
+	await data.opened("Emma.epub")
+	phone(RECENT, [emma, row("Walden.epub", Date.now() + 1)])
+	vi.setSystemTime(Date.now() + 10 * 60_000)
+	await data.opened("Emma.epub")
+	expect(data.get().waiting.map(w => w.kind)).toEqual(["recent"])
+	await data.send()
+	vi.useRealTimers()
+	const [first] = (server.json(RECENT) as { path: string, time: number }[]).toSorted((a, b) => b.time - a.time)
+	expect(first.path).toBe(BOOKS + "Emma.epub")
 })
 
 test("after a visit they wait for the next sign-in like marks, and the book read last alone does not", async () => {

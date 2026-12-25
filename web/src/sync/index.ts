@@ -9,7 +9,7 @@ import { CLEARED, uncleared } from "./made"
 import { mayDrop, partOf } from "./may"
 import { aboutBook, BOOKMARKS, booksFolder, only, touched, type Change, type Json } from "./outbox"
 import { aiFilesOf, aiOf, isSound, marksOf, newest, object, same, shape } from "./shape"
-import { closed, FAVOURITES, opened, RECENT, tagged, TAGS } from "./shelf"
+import { closed, FAVOURITES, NAMELESS, opened, RECENT, tagged, TAGS } from "./shelf"
 import { ALL, empty, entries, erase, read, transaction, type Stores } from "./store"
 import { choose, front, library, NEW, profileFiles, type Listing } from "./walk"
 import { problemOf, writeAs, Writer } from "./writer"
@@ -41,6 +41,8 @@ const NOTHING: Snapshot = { state: "loading", profile: "", profiles: [], books: 
 /** Stands for the server's tag of a cover, and of what is told about a book, that this browser found in the file itself. A phone makes those for all devices. */
 const OWN = "own", ABOUT = "Books/.covers/"
 const DAY = 24 * 60 * MINUTE
+/** A book opened again so soon is still the one read last, on every device. */
+const JUST = 5 * MINUTE
 const REFUSED: Problem = { kind: "login", status: 401 }
 
 /** Work of the reader. A place, the book read last and the reading time wait after each page, and are no great loss. */
@@ -843,8 +845,12 @@ class Mirror implements AppData {
 	removeMark = (key: string, id: string, was?: Mark, profile?: string) => this.#writer.edit(this.#marksOf(key, profile), id, { was: was && (was.note ?? "") }, key)
 
 	/** Where a phone has a book, as its lists write it. */
-	#pathOf = (book: string, profile?: string) =>
-		booksFolder(name => this.#files.get(`${profile}/${name}`)) + (this.#listing?.books.get(book)?.path.slice("Books/".length) ?? book)
+	#pathOf(book: string, profile?: string) {
+		const books = this.#listing?.books ?? new Map<string, Entry>(), below = (e: Entry) => e.path.slice("Books/".length), entry = books.get(book)
+		return booksFolder(name => this.#files.get(`${profile}/${name}`), new Set([...books.values()].map(below))) + (entry ? below(entry) : book)
+	}
+	/** Whether a phone means the book where it is now. It may have been moved since the phone wrote the path. */
+	#isAt = (book: string, path: unknown) => String(path).normalize().endsWith("/" + (this.#listing?.books.get(book)?.path ?? book).normalize())
 	saveBookmark({ t, book, path, text, pt, p, floating }: Bookmark, was?: Bookmark, profile = this.#listing?.profile) {
 		const now = { text, pt, p, isF: floating }, set = was ? different(now, { ...was, isF: was.floating }) : now
 		path ??= this.#pathOf(book, profile)
@@ -854,17 +860,20 @@ class Mirror implements AppData {
 
 	// --- the lists about the library
 	setFavourite = (key: string, on: boolean, profile = this.#listing?.profile) =>
-		this.#writer.edit(profile + FAVOURITES, key, on ? { once: { path: this.#pathOf(key, profile), time: this.time() }, set: {} } : {})
+		this.#writer.edit(profile + FAVOURITES, key, on ? { once: { ...NAMELESS, path: this.#pathOf(key, profile), time: this.time() }, set: {} } : {})
 	/** The phone takes a tag only for a path that is letter by letter its own, and here not a short one: that of another tag of the book, if there is one. */
 	setTag(key: string, tag: string, on: boolean, profile = this.#listing?.profile) {
-		const path = profile + TAGS, [, other] = Object.entries(this.#held(path)).find(([name]) => name.endsWith("/" + key)) ?? []
-		const paths = other ? object(other).paths : [this.#pathOf(key, profile).replace("internal-storage:", "/storage/emulated/0")]
+		const path = profile + TAGS, known = Object.entries(this.#held(path)).flatMap(([name, entry]) => name.endsWith("/" + key) ? object(entry).paths : []).filter(p => this.#isAt(key, p))
+		const paths = known.length ? [...new Set(known)] : [this.#pathOf(key, profile).replace("internal-storage:", "/storage/emulated/0")]
 		return this.#writer.edit(path, tagged(tag, key), on ? { once: { paths }, set: {} } : {})
 	}
 	async opened(key: string, profile = this.#listing?.profile) {
-		const path = profile + RECENT, time = (row: unknown) => Number(object(row).time) || 0, [last] = Object.entries(this.#held(path)).sort(([, a], [, b]) => time(b) - time(a))
-		if (last?.[0] !== key && this.#listing?.books.has(key))
-			await this.#writer.edit(path, key, { once: { path: this.#pathOf(key, profile) }, set: { time: this.time() } })
+		const path = profile + RECENT, rows = this.#held(path), time = (row: unknown) => Number(object(row).time) || 0, [last] = Object.entries(rows).sort(([, a], [, b]) => time(b) - time(a))
+		// later it is said again: another device may have opened another one, which is not known here yet
+		if ((last?.[0] !== key || time(last[1]) < this.time() - JUST) && this.#listing?.books.has(key)) {
+			const { path: at } = object(rows[key])
+			await this.#writer.edit(path, key, { once: NAMELESS, set: { path: this.#isAt(key, at) ? at : this.#pathOf(key, profile), time: this.time() } })
+		}
 	}
 	async forget(key: string, profile = this.#listing?.profile) {
 		const path = profile + RECENT, row = object(this.#held(path)[key])
