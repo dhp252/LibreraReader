@@ -10,7 +10,7 @@ import { Button, IconButton } from "../ui/kit"
 import { changes } from "./lists"
 import { turn } from "./sending"
 import { Unlock, useDoor } from "./door"
-import { Ask, download, problemOf, problemWords, Source, tell, useScreen } from "./Shell"
+import { Ask, download, numbered, problemOf, problemWords, Source, tell, useScreen } from "./Shell"
 import "./screens.css"
 
 const t = strings({
@@ -81,6 +81,7 @@ export function Connect() {
 	async function run(busy: "test" | "connect", sure = false) {
 		if (now.busy || !form.current!.reportValidity())
 			return
+		sessionStorage.removeItem(FORM) // a password is sent again only by a press, or once after that login
 		const { keep, send, ...login } = read()
 		setNow({ busy, url: login.url })
 		try {
@@ -101,18 +102,18 @@ export function Connect() {
 		}
 	}
 
-	const hold = () => sessionStorage.setItem(FORM, JSON.stringify({ ...read(), again: now.tried } satisfies Typed)), away = useDoor(now.problem?.kind === "door", hold), busy = away ? now.tried : now.busy
+	const away = useDoor(now.problem?.kind === "door", () => sessionStorage.setItem(FORM, JSON.stringify({ ...read(), again: now.tried } satisfies Typed))), busy = away ? now.tried : now.busy
 	const [what, todo] = !now.problem || away ? [] : refused ? [t("refused", { who: isKoofr(now.url) ? "Koofr" : t("server") }), t(isKoofr(now.url) ? "koofr" : "other")]
-		: now.problem.kind === "offline" ? [problemWords(now.problem)[0], t("noNet")] : now.problem.kind === "door" ? [problemWords(now.problem)[0], t("door")] : problemWords(now.problem)
+		: now.problem.kind === "offline" ? [problemWords(now.problem)[0], t("noNet")] : now.problem.kind === "door" ? [problemWords(now.problem)[0], t("door") + numbered(now.problem)] : problemWords(now.problem)
 	const points = [[Cloud, "same"], [HardDrive, "offline"], [LockKeyhole, "keys"], [PenLine, "writes"]] as const
 	return <main className="connect">
 		<header><p><BookOpen size={26} strokeWidth={1.75} aria-hidden />Yggdrasil</p><h1 ref={heading} tabIndex={-1}>{t("h1")}</h1></header>
-		<form ref={form} onSubmit={e => {
+		<form ref={form} inert={away} onSubmit={e => {
 			e.preventDefault()
 			void run("connect")
 		}}>
 			<h2>{t("h2")}</h2>
-			{what && <div className="banner" role="alert"><CircleAlert size={20} aria-hidden /><div><b>{what}</b> {todo}</div>{now.problem?.kind === "door" && <Unlock onLeave={hold} />}</div>}
+			{what && <div className="banner" role="alert"><CircleAlert size={20} aria-hidden /><div><b>{what}</b> {todo}</div>{now.problem?.kind === "door" && <Unlock />}</div>}
 			{n > 0 && <p className="banner banner-info">{t(state === "ready" && before?.kind !== "login" ? "unsent" : "waits", { n, user: account!.user })}</p>}
 			<Field name="url" label={t("url")} defaultValue={now.url} inputMode="url" autoComplete="url" />
 			<Field name="username" label={t("user")} defaultValue={was?.user ?? account?.user} autoComplete="username" />

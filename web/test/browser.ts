@@ -10,7 +10,7 @@ export const store = new Map<string, string>(), held = new Map<string, Promise<u
 export let page: EventTarget & { hidden: boolean }
 const channels: BroadcastChannel[] = []
 export const define = (on: object, name: string, value: unknown) => Object.defineProperty(on, name, { value, configurable: true, writable: true })
-define(globalThis, "sessionStorage", { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => store.set(k, v), removeItem: (k: string) => store.delete(k) })
+for (const name of ["sessionStorage", "localStorage"]) define(globalThis, name, { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => store.set(k, v), removeItem: (k: string) => store.delete(k) })
 const Channel = BroadcastChannel
 define(globalThis, "BroadcastChannel", class extends Channel {
 	constructor(name: string) {

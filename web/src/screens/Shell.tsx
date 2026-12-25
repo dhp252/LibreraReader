@@ -75,6 +75,9 @@ export const tell = (e: unknown) => void toast(problemWords(problemOf(e))[0])
 /** The number of an error, and what is behind it. */
 export const numberOf = ({ status, detail }: Problem) => [status, detail].filter(Boolean).join(", ")
 
+/** The same in brackets, to stand behind a sentence. */
+export const numbered = (p: Problem) => p.status ? " " + t("status", { status: numberOf(p) }) : ""
+
 /** What happened, and what to do about it. `sending`: it held up what was changed here, not the library. */
 export function problemWords(p: Problem, sending = false): [string, string] {
 	const { syncedAt, books } = data.get(), n = books.filter(b => b.here).length
@@ -82,11 +85,10 @@ export function problemWords(p: Problem, sending = false): [string, string] {
 		const today = new Date(syncedAt).toDateString() === new Date().toDateString()
 		return [t("offlineT"), syncedAt ? t(n ? "offline" : "offlineNone", { n, at: today ? clock(syncedAt) : when(syncedAt) }) : t("offlineFirst")]
 	}
-	const number = t("status", { status: numberOf(p) })
 	if (sending && p.kind === "server" && p.status === 403)
-		return [t("readOnlyT"), t("readOnlyX") + " " + number]
-	const more = ["server", "door"].includes(p.kind) && p.status ? number : p.kind === "unsafe" && p.detail ? t("check", { step: p.detail }) : ""
-	return [t(`${p.kind}T`, { device: p.detail ?? "" }), t(sending && p.kind === "server" ? "serverKept" : `${p.kind}X`) + (more && " " + more)]
+		return [t("readOnlyT"), t("readOnlyX") + numbered(p)]
+	const more = ["server", "door"].includes(p.kind) ? numbered(p) : p.kind === "unsafe" && p.detail ? " " + t("check", { step: p.detail }) : ""
+	return [t(`${p.kind}T`, { device: p.detail ?? "" }), t(sending && p.kind === "server" ? "serverKept" : `${p.kind}X`) + more]
 }
 
 /** "3 changes waiting", or "" when all is sent. */

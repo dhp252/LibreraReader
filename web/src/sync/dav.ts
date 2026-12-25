@@ -83,8 +83,8 @@ const strong = (tag: string | null | undefined) => tag && /^"[^"]*"$/.test(tag) 
 const statusOf = (e: unknown) => e instanceof DataError ? e.problem.status : undefined
 const TRIAL = ".web-check"
 
-/** Whether anything got through the login in front since this page was loaded. */
-export let through = false
+/** When this page last got something through the login in front. */
+export let through = 0
 
 export class Dav {
 	readonly #root: string
@@ -217,7 +217,7 @@ export class Dav {
 			const { status } = answer, moved = answer.type === "opaqueredirect" || status >= 300 && status < 400
 			if (moved || [401, 403].includes(status) && !answer.headers.has(RELAY))
 				throw new DataError({ kind: "door", status, detail: answer.headers.get("x-vercel-mitigated") ?? undefined })
-			through = true
+			through = Date.now()
 			const date = Date.parse(answer.headers.get("date") ?? "")
 			if (date)
 				this.off = Math.abs(date - Date.now()) > CLOSE ? date - Date.now() : 0

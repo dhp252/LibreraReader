@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest"
 import type { AppData } from "../src/state/contract"
 import type { Mark } from "../src/types"
-import { define, ended, fresh, login, served, server, signedIn, tab, text } from "./browser"
+import { define, ended, fresh, login, page, served, server, signedIn, tab, text } from "./browser"
 
 const P = "profile.Librera/", EMMA = P + "marks/Emma.epub.json", MINUTE = 60_000
 const mark = (id: string): Mark => ({ id, t: 0, ct: 0, k: "highlight", col: "#ffd400", q: "words", txt: { pre: "a", suf: "b", pg: 0, pc: 9 } })
@@ -18,16 +18,55 @@ async function changed(data: AppData) {
 beforeEach(fresh)
 afterEach(() => void ended())
 
-test("the app goes through the login in front by itself, but does not run in circles", async () => {
+test("when the app may go to the login in front by itself", async () => {
 	const { again } = await import("../src/screens/door"), at = 100 * 24 * 60 * MINUTE
-	const after = (minutes: number, { times = 1, synced = 0, through = false } = {}) => again([at, times], at + minutes * MINUTE, synced && at + synced, through)
-	expect(again([0, 0], at, 0, false)).toBe(true)
+	const after = (minutes: number, { times = 1, passed = 0 } = {}) => again([at, times], at + minutes * MINUTE, passed && at + passed)
+	expect(again([0, 0], at, 0)).toBe(true)
 	// it did not help: whoever has to type a password there is left alone with the books for a day
-	expect([after(1), after(60), after(23 * 60), after(25 * 60)]).toEqual([false, false, false, true])
-	// it helped, so it may again, but not every minute
-	expect([after(1, { synced: 1 }), after(6, { synced: 1 })]).toEqual([false, true])
-	// something got through and the next was refused, as in a first sign-in: at once, up to three in a row
-	expect([1, 2, 3].map(times => after(0.1, { times, through: true }))).toEqual([true, true, false])
+	expect([after(1), after(23 * 60), after(25 * 60), after(23 * 60, { passed: -MINUTE })]).toEqual([false, false, true, false])
+	// it helped and the next was refused all the same, as in a first sign-in: at once, but not in circles
+	expect([1, 2, 3].map(times => after(0.1, { times, passed: 1 }))).toEqual([true, true, false])
+	expect(after(6, { times: 3, passed: 1 })).toBe(true)
+})
+
+test("it goes there once, notes where it was, and stops when it does not help", async () => {
+	const gone: string[] = [], field = { value: "", matches: () => true }
+	define(globalThis, "location", { origin: "", pathname: "/settings", search: "?a=1", assign: (to: string) => gone.push(to) })
+	define(navigator, "onLine", true)
+	const { pass } = await import("../src/screens/door"), went = () => JSON.parse(localStorage.getItem("ygg.went")!)
+	vi.useFakeTimers({ toFake: ["Date", "setTimeout"] })
+	try {
+		// not where nobody looks, not without a connection, and not while something is typed
+		page.hidden = true
+		pass()
+		page.hidden = false
+		define(navigator, "onLine", false)
+		pass()
+		define(navigator, "onLine", true)
+		define(page, "activeElement", { ...field, value: "emm" })
+		pass()
+		expect([gone, localStorage.getItem("ygg.went")]).toEqual([[], null])
+		define(page, "activeElement", field)
+		pass()
+		pass()
+		expect([gone, sessionStorage.getItem("ygg.way"), went()[1]]).toEqual([["/dav/door"], "/settings?a=1", 1])
+		// it did not come to it, and nothing got through since
+		vi.advanceTimersByTime(30_000)
+		pass()
+		expect(gone.length).toBe(1)
+		const through = () => localStorage.setItem("ygg.through", String(Date.now()))
+		for (const times of [2, 3, 3]) {
+			through()
+			pass()
+			expect([gone.length, went()[1]]).toEqual([times, times])
+			vi.advanceTimersByTime(30_000)
+		}
+		vi.advanceTimersByTime(5 * MINUTE)
+		pass()
+		expect([gone.length, went()[1]]).toEqual([4, 1])
+	} finally {
+		vi.useRealTimers()
+	}
 })
 
 test("counts what waits, says where it is, and saves it to a file", async () => {
