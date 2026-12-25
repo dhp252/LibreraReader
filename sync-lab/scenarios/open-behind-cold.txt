@@ -1,0 +1,8 @@
+# As open-behind, the tablet's app started from the book itself (a widget, the recent-apps list).
+phone open Dune.epub slow
+phone turn 100
+phone push
+tablet full
+phone turn 300
+phone push
+tablet open Dune.epub cold

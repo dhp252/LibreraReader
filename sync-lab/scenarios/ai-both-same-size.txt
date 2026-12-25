@@ -1,0 +1,5 @@
+# Both devices make an AI summary of the same book, and the two files happen to have the same size.
+# known: DEVICES_DIFFER FolderSync.syncOne takes two files of one size, never synced before, for the same file
+# known: AI_LOST each device keeps its own summary and never sees the other's
+phone ai+ a88 Dune.epub
+tablet ai+ a00 Dune.epub

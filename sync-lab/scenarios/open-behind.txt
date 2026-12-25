@@ -1,0 +1,9 @@
+# The phone is ahead and has synced. The tablet, whose copy is older, opens the book online: it
+# should go to the phone's page, and must not send its old page back as the newer read.
+phone open Dune.epub slow
+phone turn 100
+phone push
+tablet full
+phone turn 300
+phone push
+tablet open Dune.epub slow

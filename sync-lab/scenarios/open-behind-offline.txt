@@ -1,0 +1,11 @@
+# The tablet only opens the book, offline, and turns no page. Looking is not reading.
+phone open Dune.epub slow
+phone turn 100
+phone push
+tablet full
+phone turn 300
+phone push
+tablet offline
+tablet open Dune.epub slow
+tablet close
+tablet online

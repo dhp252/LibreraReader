@@ -1,0 +1,11 @@
+# Deleted without a connection, while the other device goes on syncing its copy.
+phone profile+ Demo
+phone full
+tablet full
+phone offline
+phone profile- Demo
+tablet bookmark+ b1 Dune.epub
+tablet full
+phone online
+phone full
+tablet full
