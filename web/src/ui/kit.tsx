@@ -129,7 +129,7 @@ export function Cover({ book, small }: { book: Pick<Book, "key" | "title" | "cov
 				URL.revokeObjectURL(made)
 		}
 	}, [book.key, book.cover])
-	return <span className="cover" aria-hidden ref={box} style={{ background: colourOf(book.key) }}>{url ? <img src={url} alt="" decoding="async" onError={() => setUrl(undefined)} /> : !small && <span>{book.title}</span>}</span>
+	return <span className="cover" aria-hidden ref={box} style={{ background: colourOf(book.key) }}>{url ? <img src={url} alt="" decoding="async" draggable={false} onError={() => setUrl(undefined)} /> : !small && <span>{book.title}</span>}</span>
 }
 
 interface ToastText { id: number, text: string, action?: { label: string, run: () => void }, about: string }

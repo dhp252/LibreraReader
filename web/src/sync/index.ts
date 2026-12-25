@@ -627,23 +627,24 @@ class Mirror implements AppData {
 	}
 
 	// --- new books
-	async pick(files: File[]) {
-		const { books, doubles } = await library(this.#dav!).catch(e => {
+	async pick(files: File[], folder: string) {
+		const dav = this.#dav!, missing = (e: unknown) => {
 			if (problemOf(e).status !== 404)
 				throw e
-			return { books: new Map<string, Entry>(), doubles: [] } // no Books yet
-		})
+		}
+		// not there may be Books itself, or one of its folders that went away meanwhile
+		const { books, doubles } = await library(dav).catch(missing) ?? (await dav.list("Books").catch(missing) ? await library(dav) : { books: new Map<string, Entry>(), doubles: [] })
 		const there = [...doubles, ...books.values()]
-		return { ...plan(files, there), names: there.map(e => e.name) }
+		return { ...plan(files, there, folder), names: there.map(e => e.name) }
 	}
 
 	async add(books: NewBook[]) {
-		const dav = this.#dav, { at } = this.#account ?? {}, stop = new AbortController(), left: File[] = []
-		let done = 0, problem: Problem | undefined
+		const dav = this.#dav, { at } = this.#account ?? {}, stop = new AbortController(), left: File[] = [], done: string[] = []
+		let problem: Problem | undefined
 		if (!dav || !at || this.#adds || !books.length)
-			return 0
+			return done
 		this.#adds = stop
-		const show = (now?: Adding["now"]) => this.#account?.at === at && this.#set({ adding: { total: books.length, done, now, left, problem } })
+		const show = (now?: Adding["now"]) => this.#account?.at === at && this.#set({ adding: { total: books.length, done: done.length, now, left, problem } })
 		for (const [i, book] of books.entries()) {
 			const name = book.path.replace(/^.*\//, "")
 			let shown = 0
@@ -652,11 +653,11 @@ class Mirror implements AppData {
 				if (!i)
 					await this.#ready(dav)
 				await this.#up(dav, at, name, book, stop.signal, share => (share === 1 || share - shown >= 0.01) && show({ name, share: shown = share }))
-				done++
+				done.push(name)
 			} catch (e) {
 				left.push(book.file)
 				problem = problemOf(e)
-				if (!stop.signal.aborted && ["server", "big", "taken"].includes(problem.kind) && problem.status !== 403)
+				if (!stop.signal.aborted && ["server", "big", "taken", "file"].includes(problem.kind) && problem.status !== 403)
 					continue // the next one may do
 				left.push(...books.slice(i + 1).map(b => b.file))
 				break
@@ -668,7 +669,7 @@ class Mirror implements AppData {
 		this.#set({ adding: undefined })
 		if (left.length && !stop.signal.aborted)
 			show()
-		if (done) {
+		if (done.length) {
 			const { profile, profiles } = this.#listing!
 			if (profiles.includes(profile))
 				await this.#writer.word(dav, at, profile).catch(() => {}) // the other devices find them all the same, later
@@ -677,6 +678,7 @@ class Mirror implements AppData {
 		}
 		return done
 	}
+	hides = (key: string) => !!this.#listing?.books.has(key) && !this.#now.books.some(b => b.key === key)
 	stopAdding() {
 		if (this.#adds)
 			this.#adds.abort()
@@ -700,7 +702,10 @@ class Mirror implements AppData {
 	async #up(dav: Dav, at: number, key: string, { file, path, over }: NewBook, signal: AbortSignal, progress: (share: number) => void) {
 		const part = partOf([...crypto.getRandomValues(new Uint8Array(8))].map(b => b.toString(16).padStart(2, "0")).join("")), to = "Books/" + path
 		try {
-			await dav.send(part, file, { signal, progress: bytes => progress(Math.min(1, bytes / file.size)) })
+			await dav.send(part, file, { signal, progress: bytes => progress(Math.min(1, bytes / file.size)) }).catch(async e => {
+				// a browser has the same word for no connection and for a file that is not on the disk any more as it was
+				throw await file.slice(0, 1).arrayBuffer().then(() => e, () => new DataError({ kind: "file" }))
+			})
 			const { size } = await dav.stat(part) ?? {}
 			if (size !== file.size && size !== -1)
 				throw new DataError({ kind: "server", detail: `${size ?? 0} of ${file.size} bytes` })
@@ -708,8 +713,12 @@ class Mirror implements AppData {
 			// the server may not mind "Overwrite: F", as Koofr does not mind such conditions elsewhere
 			if ((await dav.stat(to))?.tag !== over)
 				throw new DataError({ kind: "taken" })
-			await dav.move(part, to, !!over).catch(e => {
-				throw problemOf(e).status === 412 ? new DataError({ kind: "taken" }) : e
+			await dav.move(part, to, !!over).catch(async e => {
+				if (problemOf(e).status === 412)
+					throw new DataError({ kind: "taken" })
+				// perhaps only the answer did not get here
+				if (await dav.stat(part).catch(() => true) || (await dav.stat(to))?.size !== size)
+					throw e
 			})
 		} catch (e) {
 			void dav.drop(part).catch(() => {})
@@ -728,8 +737,20 @@ class Mirror implements AppData {
 	}
 	/** One book after the other: each may take the page engine's memory. */
 	#found: Promise<unknown> = Promise.resolve()
-	/** Its cover and title, out of the file itself, until a phone has put its own there for all devices. */
+	/** Its cover and title, out of the file itself, until a phone has put its own there for all devices. Those of the file that had this name before go first. */
 	async #find(at: number, key: string, file: File) {
+		if (this.#account?.at !== at)
+			return
+		const old = ["cover/" + key, ABOUT + key + ".json"].filter(name => this.#tags.get(name) === OWN)
+		if (old.length) {
+			await this.#write(at, s => old.forEach(name => [s.kept, s.tags].forEach(store => store.delete(name))))
+			this.#writes++
+			for (const name of old) {
+				this.#tags.delete(name)
+				this.#files.delete(name)
+			}
+			this.#publish()
+		}
 		const { describe } = await import("../engine/describe"), { cover, about } = await describe(file, key)
 		if (this.#account?.at !== at || this.#listing?.covers.has(key))
 			return

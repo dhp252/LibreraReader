@@ -85,7 +85,7 @@ a { color: var(--acc); }
 ::placeholder { color: var(--muted); opacity: 1; }
 .search input::-webkit-search-cancel-button { display: none; }
 
-.banner { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 16px; border: 1px solid var(--warn-line); border-radius: 12px; background: var(--warn); color: var(--warn-ink); font-size: 14px; }
+.banner { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 16px; border: 1px solid var(--warn-line); border-radius: 12px; background: var(--warn); color: var(--warn-ink); font-size: 14px; overflow-wrap: anywhere; }
 .banner > div { flex: 1 1 260px; min-width: 0; }
 .banner-info { border-color: var(--line); background: var(--surf); color: var(--ink2); }
 .bar { height: 6px; overflow: hidden; border-radius: 3px; background: var(--line); }
@@ -122,5 +122,5 @@ a { color: var(--acc); }
 	@media (max-height: 500px) { .app:has(.reader .stage > .way-back) .toasts { bottom: 100px; } }
 	.app:has(.reader .panel .item-note) .toasts { top: calc(8px + env(safe-area-inset-top)); bottom: auto; }
 }
-.toast { display: flex; align-items: center; gap: 16px; min-height: 48px; padding: 6px 18px; border-radius: 12px; background: var(--toast); color: var(--toast-ink); font-size: 14px; box-shadow: var(--shadow); }
+.toast { display: flex; align-items: center; gap: 16px; min-height: 48px; padding: 6px 18px; border-radius: 12px; background: var(--toast); color: var(--toast-ink); font-size: 14px; box-shadow: var(--shadow); overflow-wrap: anywhere; }
 .toast button { margin-right: -10px; min-height: 44px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; color: var(--toast-acc); font-weight: 600; white-space: nowrap; }

@@ -102,7 +102,7 @@ export interface Clash {
  * Only when adding a book: big: more than fits through this site, or slower than it waits for. taken: there is one of that name by now.
  */
 /** "door": the login that the owner of the app put in front of the relay (Vercel's, Cloudflare Access) lets nobody by just now; the folder was not asked. */
-export type ProblemKind = "offline" | "door" | "login" | "locked" | "address" | "host" | "notWebdav" | "server" | "space" | "unsafe" | "clock" | "old" | "damaged" | "full" | "noProfile" | "phone" | "gone" | "big" | "taken"
+export type ProblemKind = "offline" | "door" | "login" | "locked" | "address" | "host" | "notWebdav" | "server" | "space" | "unsafe" | "clock" | "old" | "damaged" | "full" | "noProfile" | "phone" | "gone" | "big" | "taken" | "file"
 export interface Problem { kind: ProblemKind, status?: number, detail?: string }
 
 /** What every method here rejects with; an aborted download rejects with an AbortError instead. */
@@ -140,13 +140,15 @@ export interface AppData {
 	stop(key: string): void
 	/** Takes the book's file out of this browser. */
 	remove(key: string): Promise<void>
-	/** Looks on the server which of these files can go into the library, and which names are taken; `names` are all there are. */
-	pick(files: File[]): Promise<{ picked: Picked[], refused: string[], names: string[] }>
+	/** Looks on the server which of these files can go into the library, and which names are taken; `names` are all there are. `folder`: the one shown, below Books. */
+	pick(files: File[], folder: string): Promise<{ picked: Picked[], refused: string[], names: string[] }>
 	/**
 	 * Puts books into the folder, for every device, one after the other, and keeps them here. How it goes is in
-	 * snapshot.adding. Resolves when it is over: how many are there. One at a time: asked meanwhile it does nothing.
+	 * snapshot.adding. Resolves when it is over: the names of those that are there. One at a time: asked meanwhile it does nothing.
 	 */
-	add(books: NewBook[]): Promise<number>
+	add(books: NewBook[]): Promise<string[]>
+	/** Whether a book is in the folder, but in no list, because a phone removed its name from the library. */
+	hides(key: string): boolean
 	/** Stops that: what is there stays. Afterwards it forgets those that did not get there. */
 	stopAdding(): void
 	/** The cover picture, or null. Cached for good; many calls at once are fine. */

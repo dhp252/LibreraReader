@@ -210,6 +210,7 @@
 	.book-buttons > * { flex: 1; }
 	.book-tags { display: flex; flex-direction: column; gap: 14px; padding: 4px 0 16px; }
 	.book-tags .chips { flex-wrap: wrap; margin: 0; padding: 0; overflow: visible; }
+	.book-tags .chips button { flex: 0 1 auto; }
 	.book-tags .chips button > span { color: inherit; font-weight: 600; white-space: normal; overflow-wrap: anywhere; }
 	.book-tags form { display: flex; align-items: flex-end; gap: 10px; }
 	.book-tags .field { flex: 1; min-width: 0; }

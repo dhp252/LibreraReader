@@ -22,16 +22,20 @@ const rows = (...r: [string, number, number][]): TocRow[] => r.map(([title, leve
 const chapter = (key: string, from: number, to: number): Chapter => ({ key, title: key.toUpperCase(), from, to })
 
 describe("adding books", () => {
-	const taken = (...paths: string[]) => takenWords(paths.map(path => ({ file: new File([], "x"), name: path.split("/").pop()!, there: { path, tag: "1" } })))
+	const inside = (folder: string, ...paths: string[]) => takenWords(paths.map(path => ({ file: new File([], "x"), name: path.split("/").pop()!, there: { path, tag: "1" } })), folder)
+	const taken = (...paths: string[]) => inside("", ...paths)
 	it("asks about the names that are taken, and says where they are", () => {
 		expect(taken("Dune.epub")[0]).toBe("This name is already there.")
 		expect(taken("Dune.epub")[1]).toMatch(/^“Dune.epub” is in Books\. Replace /)
 		expect(taken("Poems/Old ones/Dune.epub")[1]).toMatch(/^“Dune.epub” is in Old ones\./)
 		expect(taken("a.pdf", "b.pdf", "c.pdf", "d.pdf", "e.pdf")).toEqual(["5 of these names are already there:", expect.stringMatching(/^“a.pdf”, “b.pdf”, “c.pdf” and 2 more\. /)])
+		// those in another folder than the one shown first, with its name: Replace would put the new file there
+		expect(inside("Physics", "Physics/1.pdf", "Physics/2.pdf", "History/3.pdf", "Books of old/4.pdf")[1]).toMatch(/^“3.pdf” \(in History\), “4.pdf” \(in Books of old\), “1.pdf” and 1 more\. /)
+		expect(inside("Physics", "1.pdf", "Physics/2.pdf")[1]).toMatch(/^“1.pdf” \(in Books\), “2.pdf”\. /)
 	})
 	it("promises nothing about files that did not get there", () => {
-		for (const problem of [{ kind: "offline" }, { kind: "full", status: 507 }, { kind: "server", status: 403 }, { kind: "server", status: 500 }, { kind: "big" }, { kind: "taken" }] as const)
-			expect(whyNot(problem)).not.toMatch(/stays? here|stays in this browser|listing|undefined/)
+		for (const problem of [{ kind: "offline" }, { kind: "full", status: 507 }, { kind: "server", status: 403 }, { kind: "server", status: 500 }, { kind: "big" }, { kind: "taken" }, { kind: "door", status: 401 }, { kind: "file" }] as const)
+			expect(whyNot(problem)).not.toMatch(/stays? here|stays? in this browser|goes on|listing|undefined/)
 	})
 	it("the file dialog shows what can go in", () => {
 		expect(KINDS.split(",").filter(kind => !isBook("x" + kind))).toEqual([])

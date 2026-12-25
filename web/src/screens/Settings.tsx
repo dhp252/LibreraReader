@@ -20,7 +20,7 @@ const t = strings({
 	outWait: "Sign out? {n} change is not on the server yet.|Sign out? {n} changes are not on the server yet.", outWaitX: "If you keep the books, what waits is kept too and can go after you sign in here again. If you remove everything, it is lost.", first: "Send them first",
 	refused: "You need not sign out: sign in again, and your books and changes stay.", again: "Sign in again", copiesGo: "Removing everything also deletes the safety copies. Save one to a file first.", twoGo: "The earlier texts of notes changed in two places go too. Look at them under Sync first.",
 	keep: "Sign out, keep the books", all: "Sign out, remove everything",
-	mine: "Changes made here", send: "Send my changes to the folder", sendX: "Your marks, notes, bookmarks, places, reading time and AI results go into your profile folder, where your other devices find them; the books are never changed.",
+	mine: "Changes made here", send: "Send my changes to the folder", sendX: "Your marks, notes, bookmarks, places, favourites, tags, Recent list, reading time and AI results go into your profile folder, where your other devices find them. Your books stay as they are.",
 	nothing: "Nothing is waiting", sync: "Sync",
 	copies: "Safety copy", copiesX: "What the server had before this browser wrote anything to it, then once a week. The last four stay.", file: "Save to a file",
 	ai: "AI", service: "Service", key: "Key", keyKept: "In this browser only", keyVisit: "Until you close this tab", keyNone: "None needed", keyRemove: "Remove the key", answers: "Answers in", answersBook: "The language of the book", aiSet: "Set up",
@@ -30,7 +30,7 @@ const t = strings({
 	storage: "Storage in this browser", used: "{size} used", quota: "limit {size}", stays: "Books you open stay here, so they open without a connection. Removing one here does not touch the server.", goes: "If you only close this page, the books you opened are deleted the next time the app is opened here, not at once. Not your computer? Choose “Sign out, remove everything” when you are done. Removing a book here does not touch the server.",
 	n: "{n} book kept here|{n} books kept here", none: "No books are kept here yet.", remove: "Remove", removed: "Removed. It is still on the server.", more: "Show {n} more|Show {n} more",
 	removeAll: "Remove all books", removeAsk: "Remove the one book kept here?|Remove all {n} books kept here?", removeX: "They stay on the server and can be downloaded again.", removedAll: "All books are removed from this browser.",
-	about: "About", version: "Version", writes: "This app writes only marks, notes, bookmarks, places, reading time and AI results, into your profile folder, and only if you allow it. It never changes your books.", licence: "Licence",
+	about: "About", version: "Version", writes: "This app writes only marks, notes, bookmarks, places, favourites, tags, the Recent list, reading time and AI results, into your profile folder, and only if you allow it. A book is added or replaced only when you do that yourself.", licence: "Licence",
 }, {
 	settings: "Cài đặt", hint: "Chỉ áp dụng cho trình duyệt này. Điện thoại có cài đặt riêng.",
 	account: "Tài khoản", folder: "Thư mục WebDAV", user: "Tên đăng nhập", profile: "Hồ sơ", change: "Thay đổi", out: "Đăng xuất",
@@ -38,7 +38,7 @@ const t = strings({
 	outWait: "Đăng xuất? {n} thay đổi chưa có trên máy chủ.", outWaitX: "Nếu giữ sách, những gì đang chờ cũng được giữ và có thể gửi sau khi bạn đăng nhập lại ở đây. Nếu xóa hết, chúng sẽ mất.", first: "Gửi trước đã",
 	refused: "Bạn không cần đăng xuất: chỉ cần đăng nhập lại, sách và thay đổi của bạn vẫn còn.", again: "Đăng nhập lại", copiesGo: "Xóa hết thì các bản sao an toàn cũng mất. Hãy lưu một bản vào tệp trước.", twoGo: "Bản viết trước của các ghi chú được sửa ở hai nơi cũng mất theo. Hãy xem chúng trong mục Đồng bộ trước.",
 	keep: "Đăng xuất, giữ sách", all: "Đăng xuất, xóa hết",
-	mine: "Những thay đổi ở đây", send: "Gửi thay đổi của tôi vào thư mục", sendX: "Đánh dấu, ghi chú, dấu trang, vị trí đọc, thời gian đọc và kết quả AI được ghi vào thư mục hồ sơ để các thiết bị khác của bạn cùng thấy; sách không bao giờ bị thay đổi.",
+	mine: "Những thay đổi ở đây", send: "Gửi thay đổi của tôi vào thư mục", sendX: "Đánh dấu, ghi chú, dấu trang, vị trí đọc, sách yêu thích, thẻ, danh sách Gần đây, thời gian đọc và kết quả AI được ghi vào thư mục hồ sơ để các thiết bị khác của bạn cùng thấy. Sách của bạn vẫn giữ nguyên.",
 	nothing: "Không có gì đang chờ", sync: "Đồng bộ",
 	copies: "Bản sao an toàn", copiesX: "Những gì có trên máy chủ trước khi trình duyệt này ghi vào đó, sau đó mỗi tuần một lần. Bốn bản gần nhất được giữ lại.", file: "Lưu vào tệp",
 	ai: "AI", service: "Dịch vụ", key: "Khóa", keyKept: "Chỉ trong trình duyệt này", keyVisit: "Cho tới khi bạn đóng thẻ này", keyNone: "Không cần", keyRemove: "Xóa khóa", answers: "Trả lời bằng", answersBook: "Ngôn ngữ của sách", aiSet: "Thiết lập",
@@ -48,7 +48,7 @@ const t = strings({
 	storage: "Dung lượng đã dùng trong trình duyệt", used: "Đã dùng {size}", quota: "tối đa {size}", stays: "Sách đã mở được giữ ở đây nên đọc được cả khi không có mạng. Xóa ở đây không ảnh hưởng đến máy chủ.", goes: "Nếu chỉ đóng trang này, sách đã mở chưa bị xóa ngay mà chỉ bị xóa khi ứng dụng được mở lại ở đây. Đây không phải máy của bạn? Khi đọc xong, hãy chọn “Đăng xuất, xóa hết”. Xóa sách ở đây không ảnh hưởng đến máy chủ.",
 	n: "Đang giữ {n} cuốn", none: "Chưa có cuốn nào được giữ ở đây.", remove: "Xóa", removed: "Đã xóa. Sách vẫn còn trên máy chủ.", more: "Xem thêm {n} cuốn",
 	removeAll: "Xóa tất cả sách", removeAsk: "Xóa cả {n} cuốn đang giữ ở đây?", removeX: "Sách vẫn còn trên máy chủ và có thể tải lại.", removedAll: "Đã xóa tất cả sách khỏi trình duyệt này.",
-	about: "Giới thiệu", version: "Phiên bản", writes: "Ứng dụng chỉ ghi đánh dấu, ghi chú, dấu trang, vị trí đọc, thời gian đọc và kết quả AI vào thư mục hồ sơ của bạn, và chỉ khi bạn cho phép. Sách của bạn không bao giờ bị thay đổi.", licence: "Giấy phép",
+	about: "Giới thiệu", version: "Phiên bản", writes: "Ứng dụng chỉ ghi đánh dấu, ghi chú, dấu trang, vị trí đọc, sách yêu thích, thẻ, danh sách Gần đây, thời gian đọc và kết quả AI vào thư mục hồ sơ của bạn, và chỉ khi bạn cho phép. Sách chỉ được thêm hoặc thay thế khi chính bạn làm việc đó.", licence: "Giấy phép",
 })
 
 type Copy = Awaited<ReturnType<typeof data.copies>>[number]
