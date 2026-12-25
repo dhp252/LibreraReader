@@ -2,14 +2,14 @@
 	"$schema": "https://openapi.vercel.sh/vercel.json",
 	"framework": "vite",
 	"installCommand": "npm ci",
-	"ignoreCommand": "[ \"$VERCEL_GIT_PREVIOUS_SHA\" != \"$VERCEL_GIT_COMMIT_SHA\" ] && git diff --quiet \"${VERCEL_GIT_PREVIOUS_SHA:-none}\" HEAD -- . ../app/src/main/assets/app-Yggdrasil.css || exit 1",
+	"ignoreCommand": "[ \"$VERCEL_GIT_PREVIOUS_SHA\" != \"$VERCEL_GIT_COMMIT_SHA\" ] && git diff --quiet \"${VERCEL_GIT_PREVIOUS_SHA:-none}\" HEAD -- . ../app/src/main/assets/app-Yggdrasil.css ../app/src/main/java/com/foobnix/ai/AiSettings.java || exit 1",
 	"regions": ["fra1"],
 	"routes": [
 		{ "src": "/dav/.*", "dest": "/api/dav" },
 		{
 			"src": "/.*",
 			"headers": {
-				"Content-Security-Policy": "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+				"Content-Security-Policy": "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self' https://api.anthropic.com https://api.openai.com https://openrouter.ai http://localhost:* http://127.0.0.1:*; worker-src 'self'; manifest-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
 				"Cross-Origin-Opener-Policy": "same-origin",
 				"Cross-Origin-Resource-Policy": "same-origin",
 				"Permissions-Policy": "camera=(), display-capture=(), geolocation=(), microphone=(), payment=(), usb=()",

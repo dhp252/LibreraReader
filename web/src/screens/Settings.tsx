@@ -3,7 +3,7 @@ import { version } from "../../package.json"
 import { size, strings, when } from "../i18n"
 import { Link } from "../router"
 import { data, useData } from "../state/data"
-import { setSettings, useSettings } from "../state/settings"
+import { personal, setSettings, useSettings } from "../state/settings"
 import { Bar, Button, Segments, Switch, toast } from "../ui/kit"
 import { changes, langOf, profileName } from "./lists"
 import { Tried, turn } from "./sending"
@@ -78,7 +78,7 @@ function Account({ copies }: { copies: Copy[] }) {
 			{refused ? <Link className="btn btn-solid" to="/connect">{t("again")}</Link> : n > 0 && <Link className="btn btn-solid" to="/sync" onClick={() => void data.send()}>{t("first")}</Link>}
 			<Button kind={n || refused ? "plain" : "solid"} onClick={() => void data.signOut(false)}>{t("keep")}</Button>
 			<Button onClick={() => {
-				setSettings({ offer: true }) // for who signs in next
+				setSettings(personal)
 				void data.signOut(true)
 			}}>{t("all")}</Button>
 		</Ask>}

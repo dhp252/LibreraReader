@@ -8,8 +8,8 @@ import type { AiBook, AiFiles, AiFolder, Book, Bookmark, Double, Mark, Place, Re
 export interface Snapshot {
 	/** "loading" until the last known library is read from this browser. */
 	state: "loading" | "signed-out" | "ready"
-	/** `kept`: stays signed in when the last tab is closed. */
-	account?: { url: string, user: string, kept: boolean }
+	/** `kept`: stays signed in when the last tab is closed. `keys`: the AI services with a key here. */
+	account?: { url: string, user: string, kept: boolean, keys: string[] }
 	/**
 	 * The profile shown, "profile.Librera", and all there are. In a folder without any, `profile` is what a
 	 * new phone will name its own: changes wait for the profile that is shown once a phone was there.
@@ -114,7 +114,7 @@ export interface AppData {
 	test(login: Login): Promise<{ books: number, profiles: number }>
 	/** Signs in. keep: the password stays in this browser; else it and the books are deleted at the first start after the last tab was closed, not before. Marks and bookmarks not sent yet, and notes that had two texts, wait then, and with them only places and reading time. */
 	connect(login: Login, keep: boolean): Promise<void>
-	/** Forgets the password, and with `files` also all books and data kept here. */
+	/** Forgets the password and the keys to AI services, and with `files` also all books and data kept here. */
 	signOut(files: boolean): Promise<void>
 	/** The page is about to go to the login in front of the app and to come back: nothing is asked, and the visit is not over. */
 	leaving(): void
@@ -152,6 +152,12 @@ export interface AppData {
 	saveAi(key: string, folder: AiFolder, name: string, made?: object, profile?: string): Promise<void>
 	/** Clears all that an AI ever made for a book, on every device; without a book, for all of them. */
 	clearAi(key?: string, profile?: string): Promise<void>
+	/** The key to an AI service. It is kept in this browser like the password, and goes with it: no file, no safety copy and no request to the folder ever holds it. */
+	aiKey(service: string): string | undefined
+	/** Keeps it for every tab; "" takes it away. */
+	setKey(service: string, key: string): Promise<void>
+	/** The settings of the phone's AI tools as it shares them, by the phone's names, without its keys: {} when there are none or they cannot be had. */
+	phoneAi(): Promise<Record<string, unknown>>
 	/** Now, by the server's clock where this one is known to be wrong: what is made here is dated by it. */
 	time(): number
 	/** The place this browser itself last read at, however old. */

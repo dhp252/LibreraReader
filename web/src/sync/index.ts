@@ -16,21 +16,22 @@ const MINUTE = 60_000, EVERYTHING = 15 * MINUTE
 const WAITS = [1, 2, 5, 15]
 /** How long somebody may take at the login in front of the app, ms. */
 const AT_DOOR = 60 * 60_000
-/** In sessionStorage, the password of someone who does not stay signed in, after the `at` of that sign-in. A lock of this name is held by every tab of the visit. */
+/** In sessionStorage, of someone who does not stay signed in: the `at` of that sign-in, the password, and the keys to AI services as JSON. A lock of this name is held by every tab of the visit. */
 const VISIT = "ygg.visit"
 
 /**
  * Who is signed in, as kept in IndexedDB. id is the address and the user name: what is kept here
  * belongs to this pair only. at is when they signed in, which tells a new sign-in from an old one.
- * password: only when they stay signed in. refused: the server said 401, so no tab sends anything
+ * password: only when they stay signed in, and only then `keys`, by AI service. refused: the server said 401, so no tab sends anything
  * until they sign in again. out: they signed out, and their books and what is `waiting` wait for them.
  * door: when the last tab of a visit left for the login in front of the app.
  */
-interface Account { id: string, at: number, url: string, path: string, user: string, password?: string, refused?: boolean, out?: boolean, waiting?: Waiting[], door?: number }
+interface Account { id: string, at: number, url: string, path: string, user: string, password?: string, keys?: Keys, refused?: boolean, out?: boolean, waiting?: Waiting[], door?: number }
+type Keys = Record<string, string>
 /** The last whole comparison, of which profile, and the tag of its .changed file then. */
 interface Synced { at: number, profile?: string, marker?: string }
 
-/** Between tabs: read IndexedDB again; a place moved in a profile; who has the password of this sign-in; here it is. */
+/** Between tabs: read IndexedDB again; a place moved in a profile; who has the password of this sign-in; here it is, with the keys. */
 type News = "changed" | { place: [profile: string, key: string, place: Place] } | { ask: string } | { visit: string[] }
 
 const NOTHING: Snapshot = { state: "loading", profile: "", profiles: [], books: [], doubles: [], bookmarks: [], elsewhere: [], syncedAt: 0, syncing: false, downloads: {}, changes: 0, waiting: [], writing: { on: false, sending: false }, clashes: [], log: [] }
@@ -40,6 +41,8 @@ const REFUSED: Problem = { kind: "login", status: 401 }
 const isWork = ({ kind }: Waiting) => kind === "marks" || kind === "bookmarks" || kind === "ai"
 /** Not about one book: these are held in memory, the others are read when a book asks for them. */
 const isList = ({ path }: { path: string }) => !/\/(marks|ai)\//.test(path)
+/** The phone's settings of its AI tools, below a profile. Keys in it are sealed and of no use here. */
+const PHONE_AI = "/.shared/app-AI.json"
 /** Stands for a book in the file of the AI tools that is about all of them. */
 const LIBRARY = "@library"
 /** A hundred-thousandth of a page is far below a pixel; the phone rounds alike. */
@@ -51,6 +54,7 @@ const entry = ({ id: _, t: _t, ct: _ct, ...mark }: Mark): Json => ({
 /** What of an entry is otherwise than it was: only that is written. */
 const different = (now: Json, before: Json): Json => Object.fromEntries(Object.entries(now).filter(([n, v]) => !same(v, before[n])))
 const visit = () => JSON.parse(sessionStorage.getItem(VISIT) ?? "[]") as string[]
+const keysOf = (visit: string[]) => object(JSON.parse(visit[2] ?? "{}")) as Keys
 const jsonOf = async (file: Blob): Promise<unknown> => file.text().then(JSON.parse).catch(() => undefined)
 
 class Mirror implements AppData {
@@ -59,6 +63,7 @@ class Mirror implements AppData {
 	#news = new BroadcastChannel("yggdrasil")
 	#answered?: () => void
 	#account?: Account
+	#keys: Keys = {}
 	/** Of one who is not signed in: what waits, as a file has it. */
 	#unsent?: object
 	#dav?: Dav
@@ -123,7 +128,7 @@ class Mirror implements AppData {
 		const { url, user, password } = this.#account, { profile, profiles } = this.#listing ?? NOTHING, bookmarks = profile + BOOKMARKS
 		const files = new Map(this.#files).set(bookmarks, this.#writer.over(bookmarks, this.#files.get(bookmarks)))
 		this.#set({
-			state: "ready", account: { url, user, kept: !!password }, profile, profiles, syncedAt: this.#synced.at, books: [], doubles: [], bookmarks: [], elsewhere: [], ...this.#writer.state(),
+			state: "ready", account: { url, user, kept: !!password, keys: Object.keys(this.#keys) }, profile, profiles, syncedAt: this.#synced.at, books: [], doubles: [], bookmarks: [], elsewhere: [], ...this.#writer.state(),
 			...this.#listing && shape(this.#listing, files, key => this.#due(key), key => this.#tags.has("book/" + key), this.time()), ...change,
 		})
 	}
@@ -179,16 +184,17 @@ class Mirror implements AppData {
 
 	async connect(login: Login, keep: boolean) {
 		const { url, path } = address(login.url), { user, password } = login, id = JSON.stringify([path, user.toLowerCase()]), at = Date.now()
+		const keys = this.#account?.id === id ? this.#keys : {} // the name or the password was typed anew
 		await front(new Dav(path, login), async () => undefined)
 		await transaction(ALL, "readwrite", s => {
 			const before = s.kv.get("account")
 			before.onsuccess = () => {
 				if (before.result?.id !== id)
 					empty(s)
-				s.kv.put({ id, at, url, path, user, ...keep && { password } } satisfies Account, "account")
+				s.kv.put({ id, at, url, path, user, ...keep && { password, keys } } satisfies Account, "account")
 			}
 		})
-		sessionStorage.setItem(VISIT, JSON.stringify(keep ? [] : [String(at), password]))
+		sessionStorage.setItem(VISIT, JSON.stringify(keep ? [] : [String(at), password, JSON.stringify(keys)]))
 		await this.#load()
 		this.#tell("changed")
 		await this.#run // of the sign-in before, just ended
@@ -201,7 +207,7 @@ class Mirror implements AppData {
 		if (files)
 			await erase()
 		else if (account)
-			await this.#write(account.at, s => s.kv.put({ ...account, password: undefined, out: true, waiting }, "account"))
+			await this.#write(account.at, s => s.kv.put({ ...account, password: undefined, keys: undefined, out: true, waiting }, "account"))
 		await this.#load()
 		this.#tell("changed")
 	}
@@ -221,7 +227,7 @@ class Mirror implements AppData {
 			this.#end()
 			this.#unsent = left?.unsent
 			return this.#set({ ...NOTHING, state: "signed-out", account: undefined, ...left && {
-				account: { url: account!.url, user: account!.user, kept: false }, waiting: account!.waiting ?? left.waiting, clashes: left.clashes, // an earlier version did not note what waits
+				account: { url: account!.url, user: account!.user, kept: false, keys: [] }, waiting: account!.waiting ?? left.waiting, clashes: left.clashes, // an earlier version did not note what waits
 			} })
 		}
 		const writes = this.#writes, listing = await read<Listing>("kv", "listing"), profile = listing?.profile
@@ -239,6 +245,7 @@ class Mirror implements AppData {
 		}
 		const good = !!synced && synced.at > this.#synced.at // another tab got through
 		this.#account = account
+		this.#keys = account.password ? account.keys ?? {} : keysOf(visit())
 		this.#listing = listing
 		this.#synced = synced ?? { at: 0 }
 		this.#tags = new Map(tags)
@@ -296,6 +303,7 @@ class Mirror implements AppData {
 		clearTimeout(this.#timer)
 		this.#writer.end()
 		this.#account = this.#dav = this.#listing = undefined
+		this.#keys = {}
 		this.#fails = this.#tried = 0
 		this.#set({ syncing: false, problem: undefined, downloads: {} })
 	}
@@ -338,6 +346,10 @@ class Mirror implements AppData {
 				return // a tab that slept answers only now, with the sign-in from before this tab's own
 			sessionStorage.setItem(VISIT, JSON.stringify(news.visit))
 			this.#answered?.()
+			if (this.#account && !this.#account.password && String(this.#account.at) === news.visit[0]) {
+				this.#keys = keysOf(news.visit)
+				this.#publish()
+			}
 		} else if (visit()[0] === news.ask)
 			this.#tell({ visit: visit() })
 	}
@@ -629,6 +641,28 @@ class Mirror implements AppData {
 		const [ai, assist, study, map] = await Promise.all([this.#aiFile(key, "ai"), this.#aiFile(key, "ai/assist"), this.#aiFile(key, "ai/study"), this.#aiFile(key, "ai/map")])
 		return aiFilesOf(key, { ai, assist, study, map }, this.#cleared())
 	}
+	aiKey = (service: string): string | undefined => this.#keys[service]
+	async setKey(service: string, key: string) {
+		const account = this.#account, keys = { ...this.#keys }
+		if (!account)
+			return
+		if (key.trim())
+			keys[service] = key.trim()
+		else
+			delete keys[service]
+		if (account.password)
+			await this.#write(account.at, s => s.kv.put({ ...account, keys }, "account"))
+		else
+			sessionStorage.setItem(VISIT, JSON.stringify([...visit().slice(0, 2), JSON.stringify(keys)]))
+		if (this.#account !== account)
+			return // signed out meanwhile
+		this.#account = account.password ? { ...account, keys } : account
+		this.#keys = keys
+		this.#publish()
+		this.#tell(account.password ? "changed" : { visit: visit() })
+	}
+	/** What the phones share of their settings: read when it is asked for, and never written. */
+	phoneAi = async () => object(await this.#dav?.get(this.#listing?.profile + PHONE_AI).then(jsonOf).catch(() => undefined)) as Record<string, unknown>
 	saveAi = (key: string, folder: AiFolder, name: string, made?: object, profile = this.#listing?.profile) =>
 		this.#writer.edit(aboutBook(profile, folder, key), name, { set: { ...made ?? { del: true }, t: this.time() } }, key)
 	async clearAi(key?: string, profile = this.#listing?.profile) {
