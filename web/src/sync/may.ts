@@ -10,8 +10,8 @@ export const TAG = "x-tag"
 /** What stands behind a status the relay gave itself, in a few words. */
 export const WHY = "x-why"
 
-/** Below the folder's root. Places, bookmarks, marks, what an AI made and what was cleared of it, this browser's own reading log, and a file to try the server with. */
-const FILE = /^(profile\.[^/]+\/(app-(Progress|Bookmarks)\.json|ai-cleared\.json|(marks|ai|ai\/(assist|study))\/[^/]+\.json|stats\/[\da-f]{8}\/\d{4}-\d\d\.jsonl)|\.web-check)$/
+/** Below the folder's root. Places, bookmarks, favourites, the books read last, tags, marks, what an AI made and what was cleared of it, this browser's own reading log, and a file to try the server with. */
+const FILE = /^(profile\.[^/]+\/(app-(Progress|Bookmarks|Favorite|Recent|Tags2)\.json|ai-cleared\.json|(marks|ai|ai\/(assist|study))\/[^/]+\.json|stats\/[\da-f]{8}\/\d{4}-\d\d\.jsonl)|\.web-check)$/
 /** The word for the other devices that something changed. It alone is written over without a look at what is there. */
 const WORD = /^profile\.[^/]+\/\.changed$/
 /** Folders made when they are missing. */

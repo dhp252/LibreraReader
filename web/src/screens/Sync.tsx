@@ -1,5 +1,5 @@
 // What this browser still has to send, why it does not go, and what went and came lately.
-import { BookOpen, Bookmark, Clock, CloudDownload, CloudUpload, Download, Highlighter, RefreshCw, Sparkles, Undo2, type LucideIcon } from "lucide-react"
+import { BookOpen, Bookmark, Clock, CloudDownload, CloudUpload, Download, Highlighter, History, RefreshCw, Sparkles, Star, Tag, Undo2, type LucideIcon } from "lucide-react"
 import { useEffect, useRef, useState, type ReactNode } from "react"
 import { clock, strings, when } from "../i18n"
 import type { Clash, Waiting } from "../state/contract"
@@ -17,6 +17,7 @@ const t = strings({
 	off: "Your other devices do not see them, and clearing this site's data removes them. Turn on sending below to change that.",
 	safari: "Safari may delete them by itself when you have not opened this page for a while, so send them soon. An app on the home screen is safe from that: press Share, then Add to Home Screen (on a Mac: Add to Dock), and read there from then on.",
 	place: "Your place in", marks: "{n} change to your marks in|{n} changes to your marks in", bookmarks: "{n} change to your bookmarks|{n} changes to your bookmarks",
+	favourites: "{n} change to your favourites|{n} changes to your favourites", tags: "{n} change to your tags|{n} changes to your tags", recent: "{n} change to the books read last|{n} changes to the books read last",
 	ai: "{n} change to the AI results of|{n} changes to the AI results of", every: "{n} change to the AI results of all books|{n} changes to the AI results of all books",
 	time: "{n} minute of reading time|{n} minutes of reading time", short: "Less than a minute of reading time", file: "Save them to a file",
 	refused: "Not taken",
@@ -32,6 +33,7 @@ const t = strings({
 	off: "Các thiết bị khác của bạn không thấy chúng, và nếu xóa dữ liệu của trang này thì chúng cũng mất. Hãy bật gửi thay đổi ở bên dưới.",
 	safari: "Safari có thể tự xóa chúng nếu lâu ngày bạn không mở trang này, nên hãy gửi sớm. Ứng dụng trên màn hình chính thì không bị như vậy: bấm Chia sẻ, chọn Thêm vào MH chính (trên máy Mac: Thêm vào Dock), rồi từ đó đọc trong ứng dụng.",
 	place: "Vị trí đọc trong", marks: "{n} thay đổi về đánh dấu trong", bookmarks: "{n} thay đổi về dấu trang",
+	favourites: "{n} thay đổi về sách yêu thích", tags: "{n} thay đổi về thẻ", recent: "{n} thay đổi về sách đọc gần đây",
 	ai: "{n} thay đổi về kết quả AI của", every: "{n} thay đổi về kết quả AI của mọi sách",
 	time: "{n} phút đọc sách", short: "Chưa đến một phút đọc sách", file: "Lưu vào tệp",
 	refused: "Chưa nhận",
@@ -68,7 +70,7 @@ const useTitles = () => {
 	return (key: string) => books.find(b => b.key === key)?.title ?? key
 }
 
-const ICONS: Record<Waiting["kind"], LucideIcon> = { place: BookOpen, marks: Highlighter, bookmarks: Bookmark, ai: Sparkles, time: Clock }
+const ICONS: Record<Waiting["kind"], LucideIcon> = { place: BookOpen, marks: Highlighter, bookmarks: Bookmark, favourites: Star, tags: Tag, recent: History, ai: Sparkles, time: Clock }
 
 /** Whether Safari deletes what it keeps for this page by itself. It spares an installed app, and a site it promised not to. */
 function useForgetful() {

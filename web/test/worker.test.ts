@@ -43,7 +43,7 @@ test.each(["DELETE", "MOVE", "COPY", "PROPPATCH", "LOCK", "POST", "PATCH", "HEAD
 const P = ROOT + "profile.My%20Books/", TAG = { "if-match": '"v1"' }, NEW = { "if-none-match": "*" }
 test("passes on the few writes the app makes, with what they hang on", async () => {
 	const good = [
-		["PUT", P + "app-Progress.json", TAG], ["PUT", P + "app-Bookmarks.json", NEW], ["PUT", P + "marks/a%20b%23.epub.json", TAG], ["PUT", P + "stats/0a1b2c3d/2026-12.jsonl", NEW],
+		["PUT", P + "app-Progress.json", TAG], ["PUT", P + "app-Bookmarks.json", NEW], ["PUT", P + "app-Favorite.json", TAG], ["PUT", P + "app-Recent.json", NEW], ["PUT", P + "app-Tags2.json", TAG], ["PUT", P + "marks/a%20b%23.epub.json", TAG], ["PUT", P + "stats/0a1b2c3d/2026-12.jsonl", NEW],
 		["PUT", P + "ai/a%20b.epub.json", TAG], ["PUT", P + "ai/assist/%40library.json", TAG], ["PUT", P + "ai/study/a.epub.json", NEW], ["PUT", P + "ai-cleared.json", TAG],
 		["PUT", ROOT + ".web-check", NEW], ["PUT", P + ".changed", {}], ["MKCOL", P + "marks", {}], ["MKCOL", P + "stats", {}], ["MKCOL", P + "stats/0a1b2c3d", {}], ["MKCOL", P + "ai", {}], ["MKCOL", P + "ai/study", {}],
 	] as const
@@ -58,7 +58,7 @@ test("passes on the few writes the app makes, with what they hang on", async () 
 test("and no other write", async () => {
 	const bad = [
 		[P + "app-Progress.json", {}], [P + "app-Progress.json", { "if-match": "*" }], [P + "app-Progress.json", { "if-match": 'W/"v1"' }], [P + "app-Progress.json", { "if-match": '"v1", "v2"' }], [P + "app-Progress.json", { ...TAG, ...NEW }],
-		[P + "app-State.json", TAG], [P + "app-Recent.json", TAG], [P + "ai/map/a.json", TAG], [P + "ai/a.epub", TAG], [P + "ai/study/a/b.json", TAG], [P + "ai/a.json", {}], [P + "ai/batches/a.json", TAG], [P + "marks/a/b.json", TAG], [P + "marks/a.epub", TAG], [P + "stats/me/2026-12.jsonl", TAG], [P + "stats/cleared.txt", TAG],
+		[P + "app-State.json", TAG], [P + "app-Exclude.json", TAG], [P + "app-Tags.json", TAG], [P + "app-Playlist.json", TAG], [P + "app-Recent.json", {}], [P + "ai/map/a.json", TAG], [P + "ai/a.epub", TAG], [P + "ai/study/a/b.json", TAG], [P + "ai/a.json", {}], [P + "ai/batches/a.json", TAG], [P + "marks/a/b.json", TAG], [P + "marks/a.epub", TAG], [P + "stats/me/2026-12.jsonl", TAG], [P + "stats/cleared.txt", TAG],
 		[ROOT + "Books/a.epub", TAG], [ROOT + "Books/a.epub", NEW], [ROOT + ".deleted-profiles.json", TAG], [ROOT + "app-Progress.json", TAG], [ROOT + "Books/profile.x/app-Progress.json", TAG], [ROOT + ".changed", {}], [ROOT + ".web-check", {}],
 	] as const
 	for (const [path, more] of bad)

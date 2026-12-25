@@ -21,6 +21,8 @@ export interface Snapshot {
 	/** The others. */
 	doubles: Double[]
 	bookmarks: Bookmark[]
+	/** Every tag there is, also one that no book has. */
+	tags: string[]
 	/** Books another device read lately that are not in the library folder; they cannot be opened here. */
 	elsewhere: { key: string, recent: number }[]
 	/** When the last full comparison with the server ended well, ms, 0 for never. */
@@ -42,8 +44,8 @@ export interface Snapshot {
 }
 
 export interface Waiting {
-	kind: "place" | "marks" | "bookmarks" | "ai" | "time"
-	/** The book it is in; none for "time", for "bookmarks" as they share one file, and for "ai" that is about all books. */
+	kind: "place" | "marks" | "bookmarks" | "favourites" | "tags" | "recent" | "ai" | "time"
+	/** The book it is in; none for "time", for those that share one file with other books, and for "ai" that is about all books. */
 	book?: string
 	/** Entries added, changed or removed. For "time": minutes read. */
 	count: number
@@ -144,6 +146,14 @@ export interface AppData {
 	/** Adds a bookmark, or changes the one of that time; both go by `was` as with marks. */
 	saveBookmark(bookmark: Bookmark, was?: Bookmark, profile?: string): Promise<void>
 	removeBookmark(t: number, was?: Bookmark, profile?: string): Promise<void>
+	/** Makes a book a favourite, or no longer one. */
+	setFavourite(key: string, on: boolean, profile?: string): Promise<void>
+	/** Gives a book a tag, a new one too, or takes it off. No "," in it: the phone parts them so. */
+	setTag(key: string, tag: string, on: boolean, profile?: string): Promise<void>
+	/** The book was opened: on every device it is the one read last. */
+	opened(key: string, profile?: string): Promise<void>
+	/** Takes a book off the list of those read last, on every device; its place stays. Gives the way to undo that. */
+	forget(key: string, profile?: string): Promise<() => Promise<void>>
 	/** What an AI wrote about the book, without what was cleared since. */
 	ai(key: string): Promise<AiBook | null>
 	/** The same and what all other AI tools made for the book, as the files hold it. */

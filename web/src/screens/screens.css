@@ -195,8 +195,12 @@
 	.book-buttons { display: flex; gap: 10px; }
 	.book-buttons:empty { display: none; }
 	.book-buttons > * { flex: 1; }
-	.book-tags { display: flex; flex-wrap: wrap; gap: 8px; }
-	.book-tags .pill { height: auto; min-height: 24px; white-space: normal; overflow-wrap: anywhere; }
+	.book-tags { display: flex; flex-direction: column; gap: 14px; padding: 4px 0 16px; }
+	.book-tags .chips { flex-wrap: wrap; margin: 0; padding: 0; overflow: visible; }
+	.book-tags .chips button > span { color: inherit; font-weight: 600; white-space: normal; overflow-wrap: anywhere; }
+	.book-tags form { display: flex; align-items: flex-end; gap: 10px; }
+	.book-tags .field { flex: 1; min-width: 0; }
+	.book-tags .btn { min-height: 48px; }
 	.panel .label { font-weight: 500; padding-bottom: 6px; }
 	.book-about { font: 400 15px/1.6 var(--book); color: var(--ink2); white-space: pre-line; overflow-wrap: anywhere; }
 	.panel dl { margin: 0; font-size: 14px; }
@@ -205,6 +209,9 @@
 	.panel dd { margin: 0; flex: 1; min-width: 0; overflow-wrap: anywhere; }
 	.line { width: calc(100% + 16px); min-height: 48px; margin: 0 -8px; padding: 4px 8px; display: flex; align-items: center; gap: 14px; border: 0; border-radius: 10px; background: transparent; text-align: left; }
 	.line:hover { background: var(--surf2); }
+	.line > svg { flex: none; }
+	.line > small { flex: 1; min-width: 0; overflow: hidden; text-align: right; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; color: var(--muted); }
+	.line[aria-pressed="true"] > svg { color: var(--acc); }
 }
 
 @media (max-width: 760px) {

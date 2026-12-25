@@ -4,7 +4,8 @@
 import { fileName, merge } from "../core"
 import type { Place } from "../types"
 import { CLOSE } from "./dav"
-import { object } from "./shape"
+import { object, same } from "./shape"
+import { closed, isShelf, opened } from "./shelf"
 
 export type Json = Record<string, unknown>
 /** The touched entries as the server had them before the first change, and as they are here now. One that is missing is not there. */
@@ -27,9 +28,6 @@ export const aboutBook = (profile: string | undefined, folder: "marks" | "ai" | 
 export const touched = ({ base, mine, tried = {} }: Entries) => [...new Set([base, mine, tried].flatMap(x => Object.keys(x)))]
 export const only = (json: Json, keys: string[]): Json => Object.fromEntries(keys.filter(k => Object.hasOwn(json, k)).map(k => [k, json[k]]))
 
-const sorted = (v: unknown): unknown => Array.isArray(v) ? v.map(sorted) : v && typeof v === "object" ? Object.entries(v).filter(([, x]) => x !== undefined).sort(([a], [b]) => a < b ? -1 : 1).map(([k, x]) => [k, sorted(x)]) : v
-/** Equal as data: the order of the names does not count. */
-export const same = (a: unknown, b: unknown) => JSON.stringify(sorted(a)) === JSON.stringify(sorted(b))
 /** Whether two states of an entry have at most another time: then nothing was changed. */
 export const still = (a: unknown, b: unknown) => same({ ...object(a), t: 0 }, { ...object(b), t: 0 })
 
@@ -86,14 +84,16 @@ const named = (json: Json): Json => Object.fromEntries(Object.entries(json).map(
 
 /** The server's file with the change joined in. Every other entry stays as it is. */
 export function apply(path: string, change: Entries, theirs: Json): Json {
-	const keys = touched(change), base = known(change, theirs), joined = object(JSON.parse(merge(inner(path), ...[base, each(keys, base, change.mine, theirs), only(theirs, keys)].map(x => JSON.stringify(x)) as [string, string, string])!))
+	const keys = touched(change), base = known(change, theirs)
+	const mine = isShelf(path) ? change.mine : each(keys, base, change.mine, theirs) // a row of a list is a path and a time: the later one is taken whole
+	const joined = opened(path, JSON.parse(merge(inner(path), ...[base, mine, only(theirs, keys)].map(x => JSON.stringify(closed(path, x))) as [string, string, string])!))
 	const out = { ...theirs }
 	for (const key of keys)
 		if (Object.hasOwn(joined, key))
 			out[key] = joined[key]
 		else
 			delete out[key]
-	return named(out)
+	return path.endsWith(BOOKMARKS) ? named(out) : out
 }
 
 /** Of a change that was `sent` and gave `server`: what the reader did at the same entries since. It goes out from what they saw, which is the one sent over what was there by then. */

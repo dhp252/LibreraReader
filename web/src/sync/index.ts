@@ -5,8 +5,9 @@ import { DataError, type AppData, type Clash, type Login, type Problem, type Sna
 import type { AiFolder, Bookmark, Mark, Place, ReadEvent } from "../types"
 import { address, Dav, type Entry, type Guard } from "./dav"
 import { CLEARED, uncleared } from "./made"
-import { aboutBook, BOOKMARKS, booksFolder, only, same, touched, type Change, type Json } from "./outbox"
-import { aiFilesOf, aiOf, isSound, marksOf, newest, object, shape } from "./shape"
+import { aboutBook, BOOKMARKS, booksFolder, only, touched, type Change, type Json } from "./outbox"
+import { aiFilesOf, aiOf, isSound, marksOf, newest, object, same, shape } from "./shape"
+import { closed, FAVOURITES, opened, RECENT, tagged, TAGS } from "./shelf"
 import { ALL, empty, entries, erase, read, transaction, type Stores } from "./store"
 import { choose, front, library, NEW, profileFiles, type Listing } from "./walk"
 import { problemOf, writeAs, Writer } from "./writer"
@@ -34,11 +35,11 @@ interface Synced { at: number, profile?: string, marker?: string }
 /** Between tabs: read IndexedDB again; a place moved in a profile; who has the password of this sign-in; here it is, with the keys. */
 type News = "changed" | { place: [profile: string, key: string, place: Place] } | { ask: string } | { visit: string[] }
 
-const NOTHING: Snapshot = { state: "loading", profile: "", profiles: [], books: [], doubles: [], bookmarks: [], elsewhere: [], syncedAt: 0, syncing: false, downloads: {}, changes: 0, waiting: [], writing: { on: false, sending: false }, clashes: [], log: [] }
+const NOTHING: Snapshot = { state: "loading", profile: "", profiles: [], books: [], doubles: [], bookmarks: [], tags: [], elsewhere: [], syncedAt: 0, syncing: false, downloads: {}, changes: 0, waiting: [], writing: { on: false, sending: false }, clashes: [], log: [] }
 const REFUSED: Problem = { kind: "login", status: 401 }
 
-/** Work of the reader. A place and the reading time wait after each page, and are no great loss. */
-const isWork = ({ kind }: Waiting) => kind === "marks" || kind === "bookmarks" || kind === "ai"
+/** Work of the reader. A place, the book read last and the reading time wait after each page, and are no great loss. */
+const isWork = ({ kind }: Waiting) => !["place", "recent", "time"].includes(kind)
 /** Not about one book: these are held in memory, the others are read when a book asks for them. */
 const isList = ({ path }: { path: string }) => !/\/(marks|ai)\//.test(path)
 /** The phone's settings of its AI tools, below a profile. Keys in it are sealed and of no use here. */
@@ -125,10 +126,11 @@ class Mirror implements AppData {
 	#publish(change: Partial<Snapshot> = {}) {
 		if (!this.#account)
 			return
-		const { url, user, password } = this.#account, { profile, profiles } = this.#listing ?? NOTHING, bookmarks = profile + BOOKMARKS
-		const files = new Map(this.#files).set(bookmarks, this.#writer.over(bookmarks, this.#files.get(bookmarks)))
+		const { url, user, password } = this.#account, { profile, profiles } = this.#listing ?? NOTHING, files = new Map(this.#files)
+		for (const path of [BOOKMARKS, FAVOURITES, RECENT, TAGS].map(name => profile + name))
+			files.set(path, closed(path, this.#held(path), files.get(path)))
 		this.#set({
-			state: "ready", account: { url, user, kept: !!password, keys: Object.keys(this.#keys) }, profile, profiles, syncedAt: this.#synced.at, books: [], doubles: [], bookmarks: [], elsewhere: [], ...this.#writer.state(),
+			state: "ready", account: { url, user, kept: !!password, keys: Object.keys(this.#keys) }, profile, profiles, syncedAt: this.#synced.at, books: [], doubles: [], bookmarks: [], tags: [], elsewhere: [], ...this.#writer.state(),
 			...this.#listing && shape(this.#listing, files, key => this.#due(key), key => this.#tags.has("book/" + key), this.time()), ...change,
 		})
 	}
@@ -280,7 +282,7 @@ class Mirror implements AppData {
 		const left = await this.#left(account), { waiting, clashes, profile, profiles, sent } = left
 		if (!waiting.some(isWork) && !clashes.length)
 			return void await erase()
-		const needed = await Promise.all((await entries<Change>("outbox")).map(async ([path, c]) => [path, only(object(await read("kept", path)), touched(c))] as const))
+		const needed = await Promise.all((await entries<Change>("outbox")).map(async ([path, c]) => [path, closed(path, only(opened(path, await read("kept", path)), touched(c)))] as const))
 		await writeAs(account.at, ["kept", "tags", "places", "copies"], s => {
 			s.kv.put({ ...account, out: true, waiting } satisfies Account, "account")
 			s.kv.put({ profile, profiles, books: new Map(), covers: new Map() } satisfies Listing, "listing")
@@ -632,10 +634,9 @@ class Mirror implements AppData {
 		const path = aboutBook(this.#listing?.profile, folder, key), file = this.#writer.over(path, uncleared(path, object(await read("kept", path)), this.#cleared()))
 		return Object.keys(file).length ? file : undefined
 	}
-	#cleared() {
-		const path = this.#listing?.profile + CLEARED
-		return this.#writer.over(path, this.#files.get(path))
-	}
+	/** The entries of a list held in memory, with what was changed here. */
+	#held = (path: string) => this.#writer.over(path, this.#files.get(path))
+	#cleared = () => this.#held(this.#listing?.profile + CLEARED)
 	ai = async (key: string) => aiOf(key, await this.#aiFile(key, "ai"), this.#cleared())
 	aiFiles = async (key: string) => {
 		const [ai, assist, study, map] = await Promise.all([this.#aiFile(key, "ai"), this.#aiFile(key, "ai/assist"), this.#aiFile(key, "ai/study"), this.#aiFile(key, "ai/map")])
@@ -714,12 +715,35 @@ class Mirror implements AppData {
 	}
 	removeMark = (key: string, id: string, was?: Mark, profile?: string) => this.#writer.edit(this.#marksOf(key, profile), id, { was: was && (was.note ?? "") }, key)
 
+	/** Where a phone has a book, as its lists write it. */
+	#pathOf = (book: string, profile?: string) =>
+		booksFolder(name => this.#files.get(`${profile}/${name}`)) + (this.#listing?.books.get(book)?.path.slice("Books/".length) ?? book)
 	saveBookmark({ t, book, path, text, pt, p, floating }: Bookmark, was?: Bookmark, profile = this.#listing?.profile) {
 		const now = { text, pt, p, isF: floating }, set = was ? different(now, { ...was, isF: was.floating }) : now
-		path ??= booksFolder(name => this.#files.get(`${profile}/${name}`)) + (this.#listing?.books.get(book)?.path.slice("Books/".length) ?? book)
+		path ??= this.#pathOf(book, profile)
 		return this.#writer.edit(profile + BOOKMARKS, String(t), { once: { ...now, path, t }, set, was: was?.text ?? "" })
 	}
 	removeBookmark = (t: number, was?: Bookmark, profile = this.#listing?.profile) => this.#writer.edit(profile + BOOKMARKS, String(t), { was: was?.text })
+
+	// --- the lists about the library
+	setFavourite = (key: string, on: boolean, profile = this.#listing?.profile) =>
+		this.#writer.edit(profile + FAVOURITES, key, on ? { once: { path: this.#pathOf(key, profile), time: this.time() }, set: {} } : {})
+	/** The phone takes a tag only for a path that is letter by letter its own, and here not a short one: that of another tag of the book, if there is one. */
+	setTag(key: string, tag: string, on: boolean, profile = this.#listing?.profile) {
+		const path = profile + TAGS, [, other] = Object.entries(this.#held(path)).find(([name]) => name.endsWith("/" + key)) ?? []
+		const paths = other ? object(other).paths : [this.#pathOf(key, profile).replace("internal-storage:", "/storage/emulated/0")]
+		return this.#writer.edit(path, tagged(tag, key), on ? { once: { paths }, set: {} } : {})
+	}
+	async opened(key: string, profile = this.#listing?.profile) {
+		const path = profile + RECENT, time = (row: unknown) => Number(object(row).time) || 0, [last] = Object.entries(this.#held(path)).sort(([, a], [, b]) => time(b) - time(a))
+		if (last?.[0] !== key && this.#listing?.books.has(key))
+			await this.#writer.edit(path, key, { once: { path: this.#pathOf(key, profile) }, set: { time: this.time() } })
+	}
+	async forget(key: string, profile = this.#listing?.profile) {
+		const path = profile + RECENT, row = object(this.#held(path)[key])
+		await this.#writer.edit(path, key)
+		return () => this.#writer.edit(path, key, { once: row, set: {} })
+	}
 
 	async saveEvents(events: ReadEvent[]) {
 		if (this.#listing)
