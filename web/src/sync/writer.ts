@@ -1,9 +1,10 @@
-// Keeps what was changed here until the server has it, and sends it: places, bookmarks, marks and the
-// reading log. Nothing is sent unless the reader allowed it, and a file only if it is still as it was
+// Keeps what was changed here until the server has it, and sends it: places, bookmarks, marks, what an AI
+// made (made.ts) and the reading log. Nothing is sent unless the reader allowed it, and a file only if it is still as it was
 // read a moment before (Dav.put). In it only the entries touched here are changed (outbox.ts).
 import { DataError, type Clash, type Problem, type Snapshot, type Waiting } from "../state/contract"
 import type { Place, ReadEvent } from "../types"
 import { CLOSE, type Copy, type Dav } from "./dav"
+import { CHAPTERS, CLEARED, isMade, join, madeAt, uncleared } from "./made"
 import { aboutBook, again, apply, BOOKMARKS, change, clashes, left, only, profileOf, same, still, textOf, touched, withPlaces, type Change, type Json } from "./outbox"
 import { isSound, object } from "./shape"
 import { entries, read, transaction, type StoreName, type Stores } from "./store"
@@ -23,7 +24,7 @@ const PLACES = "/app-Progress.json"
 
 /** This browser's own place in a book. due: the server does not have it yet. */
 export type Own = Place & { due?: true }
-/** `set` goes over what an entry of a file holds, `once` is the rest of one that is not there; without `set` the entry goes, unless it has another text than `was`, the one the reader saw there. */
+/** Of what an AI made, `set` is all of the entry. Else `set` goes over what an entry of a file holds, `once` is the rest of one that is not there; without `set` the entry goes, unless it has another text than `was`, the one the reader saw there. */
 export interface Edit { once?: Json, set?: Json, was?: string }
 /** An edit as it was made, by names that begin with LATE and stand in the order of the day. id: of the account it was made for. */
 interface Late extends Edit { id?: string, path: string, key: string, book?: string, since: number }
@@ -180,7 +181,7 @@ export class Writer {
 
 	state(): Pick<Snapshot, "waiting" | "writing" | "clashes" | "log"> {
 		const waiting = [...this.#outbox].filter(([path]) => this.#there(path)).map(([path, c]): Waiting =>
-			({ kind: c.book ? "marks" : "bookmarks", book: c.book, count: touched(c).length, since: c.since, status: this.#refusals.get(path) }))
+			({ kind: isMade(path) ? "ai" : c.book ? "marks" : "bookmarks", book: c.book, count: touched(c).filter(name => !isMade(path) || name !== CHAPTERS).length, since: c.since, status: this.#refusals.get(path) }))
 		for (const [name, { due, t }] of this.places)
 			if (due && this.#there(name))
 				waiting.push({ kind: "place", book: name.slice(name.indexOf("/") + 1), count: 1, since: t, status: this.#refusals.get(profileOf(name) + PLACES) })
@@ -218,7 +219,7 @@ export class Writer {
 	/** The server's file as it will be with what was changed here. */
 	over(path: string, kept: unknown): Json {
 		const c = this.#outbox.get(path)
-		return c ? apply(path, c, object(kept)) : object(kept)
+		return c ? (isMade(path) ? join(path, c.mine, object(kept)) : apply(path, c, object(kept))) : object(kept)
 	}
 
 	/**
@@ -263,6 +264,10 @@ export class Writer {
 			for (const [path, edits] of grouped(late.result.filter(({ id }) => !id || id === this.desk.id()), l => l.path)) {
 				const kept = s.kept.get(path)
 				kept.onsuccess = () => update<Change>(s.outbox, path, waits => {
+					if (isMade(path))
+						return edits.reduce<Change>((all, { key, set, book, since }) => ({
+							...all, mine: { ...all.mine, [key]: { ...set, t: Math.max(Number(set!.t), 1 + madeAt(path, object(kept.result), key), 1 + (Number(object(all.mine[key]).t) || 0)) } }, book, since: Math.min(all.since, since),
+						}), waits ?? { base: {}, mine: {}, since: Infinity })
 					for (const { key, once, set, was, book, since } of edits) {
 						const there = only(object(kept.result), [key]), mine = waits && { ...waits, base: only(waits.base, [key]), mine: only(waits.mine, [key]), tried: only(waits.tried ?? {}, [key]) }
 						const now = mine ? apply(path, mine, there) : there, before = now[key], text = textOf(before)
@@ -543,7 +548,7 @@ export class Writer {
 	async #merge(dav: Dav, at: number, path: string, make: (theirs: Json) => Json, done: (s: Stores, now: Json, theirs?: Json) => void) {
 		let theirs: Json = {}, now: Json = {}
 		const keep = async (copy: Partial<Copy> | undefined, json: Json, work: (s: Stores) => void) => {
-			await this.#write(["kept", "tags", "places", "outbox"], s => {
+			await this.#write(["kept", "tags", "places", "outbox", "copies"], s => {
 				work(s)
 				if (copy) {
 					s.kept.put(json, path)
@@ -583,7 +588,32 @@ export class Writer {
 		})
 	}
 
+	/** What an AI made goes over an older one, unless it was cleared on another device since. */
+	async #make(dav: Dav, at: number, path: string, { mine }: Change) {
+		const cleared = profileOf(path) + CLEARED, clears = this.over(cleared, await read("kept", cleared))
+		// dated now when the clock ran ahead, or right after what it goes over
+		const dated = (theirs: Json) => Object.fromEntries(Object.entries(mine).map(([name, entry]) => {
+			const t = Number(object(entry).t), now = Date.now()
+			return [name, t > now + CLOSE ? { ...object(entry), t: Math.max(now, Math.min(t, madeAt(path, theirs, name) + 1)) } : entry]
+		}))
+		return this.#merge(dav, at, path, theirs => {
+			const now = uncleared(path, theirs, clears), next = uncleared(path, join(path, dated(now), now), clears)
+			return same(next, now) ? theirs : next // the phone takes away what was cleared
+		}, (s, _, theirs) => {
+			if (theirs) { // the safety copy has these files only from here
+				const all = s.copies.getAllKeys()
+				all.onsuccess = () => all.result.length && update<{ files: Json }>(s.copies, String(all.result.at(-1)), copy => copy && { ...copy, files: { [path]: theirs, ...copy.files } })
+			} else
+				update<Change>(s.outbox, path, c => {
+					const left = c && Object.fromEntries(Object.entries(c.mine).filter(([name, entry]) => !same(entry, mine[name]))) // made again meanwhile
+					return left && Object.keys(left).length ? { ...c, mine: left } : undefined
+				})
+		})
+	}
+
 	#change(dav: Dav, at: number, path: string, sent: Change) {
+		if (isMade(path))
+			return this.#make(dav, at, path, sent)
 		let found: ReturnType<typeof pairs> = []
 		return this.#merge(dav, at, path, theirs => {
 			sent = { ...sent, mine: past(sent.mine) }

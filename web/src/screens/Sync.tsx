@@ -1,5 +1,5 @@
 // What this browser still has to send, why it does not go, and what went and came lately.
-import { BookOpen, Bookmark, Clock, CloudDownload, CloudUpload, Download, Highlighter, RefreshCw, Undo2, type LucideIcon } from "lucide-react"
+import { BookOpen, Bookmark, Clock, CloudDownload, CloudUpload, Download, Highlighter, RefreshCw, Sparkles, Undo2, type LucideIcon } from "lucide-react"
 import { useEffect, useRef, useState, type ReactNode } from "react"
 import { clock, strings, when } from "../i18n"
 import type { Clash, Waiting } from "../state/contract"
@@ -17,6 +17,7 @@ const t = strings({
 	off: "Your other devices do not see them, and clearing this site's data removes them. Turn on sending below to change that.",
 	safari: "Safari may delete them by itself when you have not opened this page for a while, so send them soon. An app on the home screen is safe from that: press Share, then Add to Home Screen (on a Mac: Add to Dock), and read there from then on.",
 	place: "Your place in", marks: "{n} change to your marks in|{n} changes to your marks in", bookmarks: "{n} change to your bookmarks|{n} changes to your bookmarks",
+	ai: "{n} change to the AI results of|{n} changes to the AI results of", every: "{n} change to the AI results of all books|{n} changes to the AI results of all books",
 	time: "{n} minute of reading time|{n} minutes of reading time", short: "Less than a minute of reading time", file: "Save them to a file",
 	refused: "Not taken",
 	two: "Changed in two places", twoX: "The same note was changed here and on another device. The later text is the one you see.",
@@ -31,6 +32,7 @@ const t = strings({
 	off: "Các thiết bị khác của bạn không thấy chúng, và nếu xóa dữ liệu của trang này thì chúng cũng mất. Hãy bật gửi thay đổi ở bên dưới.",
 	safari: "Safari có thể tự xóa chúng nếu lâu ngày bạn không mở trang này, nên hãy gửi sớm. Ứng dụng trên màn hình chính thì không bị như vậy: bấm Chia sẻ, chọn Thêm vào MH chính (trên máy Mac: Thêm vào Dock), rồi từ đó đọc trong ứng dụng.",
 	place: "Vị trí đọc trong", marks: "{n} thay đổi về đánh dấu trong", bookmarks: "{n} thay đổi về dấu trang",
+	ai: "{n} thay đổi về kết quả AI của", every: "{n} thay đổi về kết quả AI của mọi sách",
 	time: "{n} phút đọc sách", short: "Chưa đến một phút đọc sách", file: "Lưu vào tệp",
 	refused: "Chưa nhận",
 	two: "Ghi chú được sửa ở hai nơi", twoX: "Cùng một ghi chú được sửa ở đây và trên thiết bị khác. Bạn đang thấy bản viết sau.",
@@ -66,7 +68,7 @@ const useTitles = () => {
 	return (key: string) => books.find(b => b.key === key)?.title ?? key
 }
 
-const ICONS: Record<Waiting["kind"], LucideIcon> = { place: BookOpen, marks: Highlighter, bookmarks: Bookmark, time: Clock }
+const ICONS: Record<Waiting["kind"], LucideIcon> = { place: BookOpen, marks: Highlighter, bookmarks: Bookmark, ai: Sparkles, time: Clock }
 
 /** Whether Safari deletes what it keeps for this page by itself. It spares an installed app, and a site it promised not to. */
 function useForgetful() {
@@ -85,8 +87,8 @@ function Waits() {
 		<p>{!waiting.length ? t(on ? "noneX" : "noneOff") : !on ? t("off") : now.problem?.kind === "login" ? t("stay") : next && !trying ? t("next", { at: clock(next) }) : t(problem ? "stay" : "kept")}</p>
 		{waiting.length > 0 && <>
 			{forgetful && <p>{t("safari")}</p>}
-			<ul>{waiting.map(({ kind, book, count, since, status }) => <Line key={kind + book + since} icon={ICONS[kind]} at={since} more={refused(status) && <span className="pill">{t("refused")}</span>}>
-				<span>{t(kind === "time" && !count ? "short" : kind, { n: count })} {book && <span lang={langOf(titleOf(book))}>{titleOf(book)}</span>}</span>
+			<ul>{waiting.map(({ kind, book: of, count, since, status }) => [kind, of?.startsWith("@") ? undefined : of, count, since, status] as const).map(([kind, book, count, since, status], i) => <Line key={i} icon={ICONS[kind]} at={since} more={refused(status) && <span className="pill">{t("refused")}</span>}>
+				<span>{t(kind === "time" && !count ? "short" : kind === "ai" && !book ? "every" : kind, { n: count })} {book && <span lang={langOf(titleOf(book))}>{titleOf(book)}</span>}</span>
 			</Line>)}</ul>
 			<div className="buttons"><Button icon={Download} onClick={() => void data.copy().then(download, tell)}>{t("file")}</Button></div>
 		</>}

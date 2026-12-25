@@ -3,7 +3,7 @@
 //
 // Every change is kept in this browser first and shown at once; it is sent afterwards, and only while
 // the reader allows this browser to write to the folder (Snapshot.writing.on).
-import type { AiBook, AiFiles, Book, Bookmark, Double, Mark, Place, ReadEvent } from "../types"
+import type { AiBook, AiFiles, AiFolder, Book, Bookmark, Double, Mark, Place, ReadEvent } from "../types"
 
 export interface Snapshot {
 	/** "loading" until the last known library is read from this browser. */
@@ -30,7 +30,7 @@ export interface Snapshot {
 	problem?: Problem
 	/** Downloads under way: book key to share 0..1 (or -1 when the size is unknown). */
 	downloads: Record<string, number>
-	/** Goes up whenever a mark or bookmark changed, here, in another tab or on the server: ask for them again. */
+	/** Goes up whenever a mark, a bookmark or something an AI made changed, here, in another tab or on the server: ask for them again. */
 	changes: number
 	/** What was changed here and is not on the server yet, the oldest first. Signed out: what is kept for the next sign-in of `account`, and goes when another signs in. */
 	waiting: Waiting[]
@@ -42,8 +42,8 @@ export interface Snapshot {
 }
 
 export interface Waiting {
-	kind: "place" | "marks" | "bookmarks" | "time"
-	/** The book it is in; none for "time", and for "bookmarks" as they share one file. */
+	kind: "place" | "marks" | "bookmarks" | "ai" | "time"
+	/** The book it is in; none for "time", for "bookmarks" as they share one file, and for "ai" that is about all books. */
 	book?: string
 	/** Entries added, changed or removed. For "time": minutes read. */
 	count: number
@@ -144,10 +144,14 @@ export interface AppData {
 	/** Adds a bookmark, or changes the one of that time; both go by `was` as with marks. */
 	saveBookmark(bookmark: Bookmark, was?: Bookmark, profile?: string): Promise<void>
 	removeBookmark(t: number, was?: Bookmark, profile?: string): Promise<void>
-	/** What the phone's AI wrote about the book, without what was cleared since. */
+	/** What an AI wrote about the book, without what was cleared since. */
 	ai(key: string): Promise<AiBook | null>
 	/** The same and what all other AI tools made for the book, as the files hold it. */
 	aiFiles(key: string): Promise<AiFiles>
+	/** Keeps what an AI made for a book, for every device, over an older one of that name; without `made` it is taken away. The time is set here. */
+	saveAi(key: string, folder: AiFolder, name: string, made?: object, profile?: string): Promise<void>
+	/** Clears all that an AI ever made for a book, on every device; without a book, for all of them. */
+	clearAi(key?: string, profile?: string): Promise<void>
 	/** Now, by the server's clock where this one is known to be wrong: what is made here is dated by it. */
 	time(): number
 	/** The place this browser itself last read at, however old. */

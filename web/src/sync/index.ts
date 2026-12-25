@@ -1,8 +1,10 @@
 // The data side of the app: a mirror of the phone's WebDAV folder in this browser, compared with it now
 // and then. What the reader changes here is kept and sent by the writer.
+import { fileName } from "../core"
 import { DataError, type AppData, type Clash, type Login, type Problem, type Snapshot, type Waiting } from "../state/contract"
-import type { Bookmark, Mark, Place, ReadEvent } from "../types"
+import type { AiFolder, Bookmark, Mark, Place, ReadEvent } from "../types"
 import { address, Dav, type Entry, type Guard } from "./dav"
+import { CLEARED, uncleared } from "./made"
 import { aboutBook, BOOKMARKS, booksFolder, only, same, touched, type Change, type Json } from "./outbox"
 import { aiFilesOf, aiOf, isSound, marksOf, newest, object, shape } from "./shape"
 import { ALL, empty, entries, erase, read, transaction, type Stores } from "./store"
@@ -35,9 +37,11 @@ const NOTHING: Snapshot = { state: "loading", profile: "", profiles: [], books: 
 const REFUSED: Problem = { kind: "login", status: 401 }
 
 /** Work of the reader. A place and the reading time wait after each page, and are no great loss. */
-const isWork = ({ kind }: Waiting) => kind === "marks" || kind === "bookmarks"
+const isWork = ({ kind }: Waiting) => kind === "marks" || kind === "bookmarks" || kind === "ai"
 /** Not about one book: these are held in memory, the others are read when a book asks for them. */
 const isList = ({ path }: { path: string }) => !/\/(marks|ai)\//.test(path)
+/** Stands for a book in the file of the AI tools that is about all of them. */
+const LIBRARY = "@library"
 /** A hundred-thousandth of a page is far below a pixel; the phone rounds alike. */
 const round = (n: number) => Math.round(n * 1e5) / 1e5
 /** A mark as its file has it, without its name and its times. The phone holds the width of the ink in 32 bits: any other would seem changed there. */
@@ -611,12 +615,32 @@ class Mirror implements AppData {
 
 	#marksOf = (key: string, profile = this.#listing?.profile) => aboutBook(profile, "marks", key)
 	marks = async (key: string) => marksOf(this.#writer.over(this.#marksOf(key), await read("kept", this.#marksOf(key))))
-	#aiFile = (key: string, folder: Parameters<typeof aboutBook>[1]) => read<unknown>("kept", aboutBook(this.#listing?.profile, folder, key))
-	#cleared = () => this.#files.get(this.#listing?.profile + "/ai-cleared.json")
+	/** With what was made here; undefined when nothing is left of it. */
+	async #aiFile(key: string, folder: AiFolder | "ai/map") {
+		const path = aboutBook(this.#listing?.profile, folder, key), file = this.#writer.over(path, uncleared(path, object(await read("kept", path)), this.#cleared()))
+		return Object.keys(file).length ? file : undefined
+	}
+	#cleared() {
+		const path = this.#listing?.profile + CLEARED
+		return this.#writer.over(path, this.#files.get(path))
+	}
 	ai = async (key: string) => aiOf(key, await this.#aiFile(key, "ai"), this.#cleared())
 	aiFiles = async (key: string) => {
 		const [ai, assist, study, map] = await Promise.all([this.#aiFile(key, "ai"), this.#aiFile(key, "ai/assist"), this.#aiFile(key, "ai/study"), this.#aiFile(key, "ai/map")])
 		return aiFilesOf(key, { ai, assist, study, map }, this.#cleared())
+	}
+	saveAi = (key: string, folder: AiFolder, name: string, made?: object, profile = this.#listing?.profile) =>
+		this.#writer.edit(aboutBook(profile, folder, key), name, { set: { ...made ?? { del: true }, t: this.time() } }, key)
+	async clearAi(key?: string, profile = this.#listing?.profile) {
+		const t = this.time()
+		await this.#writer.edit(profile + CLEARED, key ? fileName(key) : "*", { set: { t } }, key)
+		if (!key)
+			return
+		// what the list for all books says of this one only repeats what was cleared
+		const [path, name] = [aboutBook(profile, "ai/assist", LIBRARY), "review:index:" + key], lines = this.#writer.over(path, await read("kept", path))
+		for (const [line, item] of Object.entries(lines).map(([line, item]) => [line, object(item)] as const))
+			if (!item.del && (line === name || line.startsWith("use:index:") && item.book === key))
+				await this.saveAi(LIBRARY, "ai/assist", line, undefined, profile)
 	}
 
 	// --- places
