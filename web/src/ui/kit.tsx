@@ -58,41 +58,42 @@ export function Bar({ share, label }: { share?: number, label: string }) {
 
 /** What a sheet covers. */
 const BEHIND = ".rail, .screen, .reader-head, .stage, .reader-foot"
-function setBehind(inert: boolean) {
-	document.querySelectorAll<HTMLElement>(BEHIND).forEach(e => e.inert = inert)
-	document.documentElement.style.overflow = inert ? "hidden" : "" // the page would scroll under the finger
+function setBehind(covered: string) {
+	document.querySelectorAll<HTMLElement>(BEHIND).forEach(e => e.inert = !!covered && e.matches(covered))
+	document.documentElement.style.overflow = covered ? "hidden" : "" // the page would scroll under the finger
 }
 
 /**
  * Beside the page, or a sheet from below on a narrow screen. Takes the focus when it opens and
- * gives it back when it goes; Escape closes it.
+ * gives it back when it goes; Escape closes it. "over" hangs from the bar of the open book and
+ * "cover" lies over its pages, both without taking room from these.
  */
-export function Panel({ title, side = "right", onClose, children }: { title: string, side?: "left" | "right", onClose: () => void, children: ReactNode }) {
+export function Panel({ title, side = "right", shape, before: start, onClose, children }: { title: string, side?: "left" | "right", shape?: "over" | "cover", before?: ReactNode, onClose: () => void, children: ReactNode }) {
 	const box = useRef<HTMLElement>(null), scrim = useRef<HTMLButtonElement>(null), id = useId()
 	useEffect(() => {
 		const before = document.activeElement as HTMLElement | null
 		if (!box.current?.contains(before))
 			box.current?.focus({ preventScroll: true })
 		// a sheet is all there is to reach; turned sideways it may become a panel beside the page
-		const cover = () => setBehind(getComputedStyle(scrim.current!).display !== "none")
+		const cover = () => setBehind(getComputedStyle(scrim.current!).display !== "none" ? BEHIND : shape === "cover" ? ".stage, .reader-foot" : "")
 		cover()
 		addEventListener("resize", cover)
 		return () => {
 			removeEventListener("resize", cover)
-			setBehind(false)
+			setBehind("")
 			if (before?.isConnected)
 				before.focus({ preventScroll: true })
 		}
 	}, [])
 	return <>
-		<button type="button" className="scrim" ref={scrim} tabIndex={-1} aria-hidden onClick={onClose} />
-		<aside className="panel" data-side={side} ref={box} tabIndex={-1} aria-labelledby={id} style={{ outline: 0 }} onKeyDown={e => {
+		<button type="button" className="scrim" data-shape={shape} ref={scrim} tabIndex={-1} aria-hidden onClick={onClose} />
+		<aside className="panel" data-side={side} data-shape={shape} ref={box} tabIndex={-1} aria-labelledby={id} style={{ outline: 0 }} onKeyDown={e => {
 			if (e.key === "Escape") {
 				e.stopPropagation()
 				onClose()
 			}
 		}}>
-			<header><h2 id={id}>{title}</h2><IconButton icon={X} label={t("close")} onClick={onClose} /></header>
+			<header>{start}<h2 id={id}>{title}</h2><IconButton icon={X} label={t("close")} onClick={onClose} /></header>
 			<div className="panel-body">{children}</div>
 		</aside>
 	</>

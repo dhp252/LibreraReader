@@ -162,7 +162,7 @@ describe("an open book", () => {
 					bookmarks = bookmarks.filter(b => b.t !== t)
 					change()
 				},
-				saveEvents: async (all: ReadEvent[]) => void events.push(...all), ai: async () => null, ownPlace: () => own,
+				saveEvents: async (all: ReadEvent[]) => void events.push(...all), ai: async () => null, aiFiles: async () => ({ ai: "", assist: {}, study: "", map: "" }), ownPlace: () => own,
 				savePlace: async (_: string, { p }: { p: number }) => {
 					saved.push(Math.round(p * pages))
 					sync(own = { p, t: tools.data.time(), dv: "Web" })
@@ -269,6 +269,17 @@ describe("an open book", () => {
 		const b = start({ p: .1, t: 1 })
 		await b.open(7)
 		expect([b.page(), b.saved]).toEqual([90, []])
+	})
+	it("goes to the words behind an AI result and colours them, until it is told to stop", async () => {
+		const b = start({ p: .1, t: 1 }), coloured = () => b.s.get().view!.leaves.get(49).over?.quotes.length ?? 0
+		b.tools.engine.overlay = async ({ page, quotes }) => ({ page, marks: [], quotes: quotes!.map((_, quote) => ({ quote, boxes: [] })), find: [] })
+		await b.open()
+		b.s.lead("Ten pins", 49)
+		await b.wait()
+		expect([b.page(), b.s.get().led, b.s.get().backTo, coloured()]).toEqual([50, { text: "Ten pins", page: 49 }, 9, 1])
+		b.s.lead()
+		await b.wait()
+		expect([b.s.get().led, coloured()]).toEqual([undefined, 0])
 	})
 	it("offers the way back after a jump only, also in a new layout", async () => {
 		const b = start({ p: .1, t: 1 })

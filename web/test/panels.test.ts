@@ -3,11 +3,12 @@ import { createElement } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it, vi } from "vitest"
 import type { Hit, LaidOut } from "../src/engine/api"
-import type { AiBook, Chapter, TocRow } from "../src/types"
+import type { AiBook, AiFiles, Chapter, TocRow } from "../src/types"
 
 // the panels use the kit, which asks the data side for covers
 vi.mock("../src/sync", () => ({ createData: () => ({ subscribe: () => () => {}, get: () => ({}) }) }))
-const { passages, stored } = await import("../src/reader/panels/Ai")
+const { chaptersOf, madeFor } = await import("../src/reader/ai/chapters")
+const { passages } = await import("../src/reader/ai/Passages")
 const { branches, entryAt } = await import("../src/reader/panels/Contents")
 const { Markdown } = await import("../src/reader/panels/Markdown")
 const { inOrder } = await import("../src/reader/panels/Notes")
@@ -72,8 +73,12 @@ describe("stored results", () => {
 			version: 2, summaries: [{ key: "@book", title: "", text: "all" }, { key: "gone#0", title: "Gone", text: "g" }, { key: "b#0", title: "old b", text: "b" }],
 			highlights: [{ key: "a#0", title: "a", quotes: [quote] }, { key: "b#0", title: "b", quotes: [] }],
 		}
-		const list = stored(ai, [chapter("a#0", 0, 3), chapter("b#0", 3, 9), chapter("c#0", 9, 12)])
-		expect(list.map(s => [s.title, !!s.chapter, !!s.summary, !!s.marked])).toEqual([["A#0", true, false, true], ["B#0", true, true, false], ["Gone", false, true, false]])
+		const files: AiFiles = { ai: JSON.stringify({ ...ai, highlights: [{ ...ai.highlights[0], ideas: [{ id: 1, text: "why", category: "main" }] }] }), assist: { "zoom:c#0": { title: "c" }, "recall:lost#0": {}, "recall:c#0": { state: "declined" }, "skeleton:book": {}, "topic:x": {} }, study: "", map: "" }
+		const list = chaptersOf(ai, files, [chapter("a#0", 0, 3), chapter("b#0", 3, 9), chapter("c#0", 9, 12)])
+		expect(list.map(s => [s.key, s.title, !!s.chapter])).toEqual([["a#0", "A#0", true], ["b#0", "B#0", true], ["c#0", "C#0", true], ["gone#0", "Gone", false], ["lost#0", "lost", false]])
+		expect(madeFor(files, "IN_SHORT", list)).toEqual([false, true, true, true, false])
+		expect(madeFor(files, "MARK_CHAPTER", list)).toEqual([true, false, false, false, false])
+		expect(madeFor(files, "RECALL", list)).toEqual([false, false, false, false, false])
 	})
 	it("puts the passages of one idea together", () => {
 		const list = passages(["one", "two", undefined, "one"].map((idea, i) => ({ text: String(i), idea })))

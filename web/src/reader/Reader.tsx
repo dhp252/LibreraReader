@@ -8,32 +8,34 @@ import { data, useData } from "../state/data"
 import { paperOf, useSettings } from "../state/settings"
 import type { Book } from "../types"
 import { Button, IconButton, toast } from "../ui/kit"
-import type { NoteAsk, PanelName, Reading } from "./contract"
+import { TOOLS, type NoteAsk, type PanelName, type Reading, type ToolName } from "./contract"
 import { Failed, Missing, Opening, Password } from "./Opening"
 import { MarkBar } from "./MarkBar"
 import { MarkCard, type CardAsk } from "./MarkCard"
 import { chapterAt, firstOf, isDark, lookOf } from "./pages"
 import { glide, Paged, Scrolled } from "./PageView"
-import { NotePopover, panels } from "./panels"
+import { NotePopover, panelOf } from "./panels"
 import { Pen } from "./PenBar"
 import "./reader.css"
 import { Session, type State, type View } from "./session"
 import { askNote } from "./words"
 
 const t = strings({
-	back: "Back", contents: "Contents", search: "Search in the book", notes: "Notes and marks", ai: "AI results", info: "About the book", style: "Reading style", pen: "Pen", bookmark: "Bookmark",
+	back: "Back", contents: "Contents", search: "Search in the book", notes: "Notes and marks", ai: "AI tools", info: "About the book", style: "Reading style", pen: "Pen", bookmark: "Bookmark",
 	full: "Full screen", window: "Leave full screen", more: "More", place: "Place in the book", at: "Page {n} of {of}", backTo: "Back to p. {n}", hide: "Hide",
 	left: "{n} page left in the chapter|{n} pages left in the chapter", last: "Last page of the chapter",
 }, {
-	back: "Quay lại", contents: "Mục lục", search: "Tìm trong sách", notes: "Ghi chú và đánh dấu", ai: "Kết quả AI", info: "Thông tin sách", style: "Kiểu đọc", pen: "Bút", bookmark: "Dấu trang",
+	back: "Quay lại", contents: "Mục lục", search: "Tìm trong sách", notes: "Ghi chú và đánh dấu", ai: "Công cụ AI", info: "Thông tin sách", style: "Kiểu đọc", pen: "Bút", bookmark: "Dấu trang",
 	full: "Toàn màn hình", window: "Thoát toàn màn hình", more: "Thêm", place: "Vị trí trong sách", at: "Trang {n} trên {of}", backTo: "Về tr. {n}", hide: "Ẩn",
 	left: "Còn {n} trang trong chương", last: "Trang cuối của chương",
 })
 
-const ICONS: Record<PanelName, LucideIcon> = { contents: List, search: Search, style: SlidersHorizontal, notes: StickyNote, ai: Sparkles, info: Info }
+/** Those with a button in the bar. */
+type Shown = Exclude<PanelName, ToolName>
+const ICONS: Record<Shown, LucideIcon> = { contents: List, search: Search, style: SlidersHorizontal, notes: StickyNote, ai: Sparkles, info: Info }
 /** On a phone these stay in the bar, the others go into the menu. */
-const FIRST: PanelName[] = ["contents", "search", "style"]
-const ALL: PanelName[] = ["contents", "search", "notes", "ai", "info", "style"]
+const FIRST: Shown[] = ["contents", "ai", "style"]
+const ALL: Shown[] = ["contents", "search", "notes", "ai", "info", "style"]
 
 export default function Reader({ bookKey }: { bookKey: string }) {
 	const { books, syncing, profile } = useData(), found = books.find(b => b.key === bookKey)
@@ -51,7 +53,7 @@ function OpenBook({ book }: { book: Book }) {
 	const [mark] = useState(() => Number(query.get("mark")) || undefined)
 	const state = useSyncExternalStore(session.subscribe, session.get), { view, opened, phase } = state
 	const [bars, setBars] = useState(true), [note, setNote] = useState<NoteAsk>(), [card, setCard] = useState<CardAsk>(), [pen, setPen] = useState(false), fixed = !!opened && !opened.flow
-	const { panel, openPanel } = usePanel(book.key)
+	const { panel, about, openPanel } = usePanel(book.key)
 
 	useEffect(() => {
 		if (mark && phase === "open")
@@ -68,15 +70,18 @@ function OpenBook({ book }: { book: Book }) {
 	useTitle(book.title)
 	const turned = useEffectEvent(() => {
 		setNote(undefined)
+		const seen = (page = -1) => session.get().view?.shown.includes(page) // scrolled pages have told it by now, after this was drawn
 		// what was searched for stays coloured until the reader goes on without the search
-		if (state.find && panel !== "search" && !view?.shown.includes(state.hit?.page ?? -1))
+		if (state.find && panel !== "search" && !seen(state.hit?.page))
 			session.setFind("")
+		if (state.led && !seen(state.led.page))
+			session.lead()
 	})
 	useEffect(() => turned(), [view?.on, view?.look])
-	const r = view && opened && readingOf(session, state, view, book, panel, openPanel)
+	const r = view && opened && readingOf(session, state, view, book, { panel, about, openPanel })
 	useKeys({ session, view, panel, openPanel, stage, setBars, pen, setPen })
 
-	const Panel = r && panel && panels[panel], beside = Panel && <Panel key={panel} r={r} onClose={() => openPanel()} />
+	const Panel = r && panel && panelOf(panel), beside = Panel && <Panel key={panel} r={r} onClose={() => openPanel()} />
 	return <div className="reader" data-theme={isDark(s) ? "dark" : "light"} data-scroll={s.mode === "scroll" || undefined} data-bars={bars ? "shown" : "hidden"} style={{ background: paperOf(s).paper }}>
 		<Header book={book} r={r} chapter={r?.chapter?.title} panel={panel} openPanel={openPanel} pen={pen} setPen={fixed ? setPen : undefined} />
 		<div className="reader-row">
@@ -107,30 +112,30 @@ function OpenBook({ book }: { book: Book }) {
 }
 const PagesOf = (p: Parameters<typeof Paged>[0]) => p.view.look.scroll ? <Scrolled {...p} /> : <Paged {...p} />
 
-function readingOf(session: Session, state: State, view: View, book: Book, panel: PanelName | undefined, openPanel: Reading["openPanel"]): Reading {
+function readingOf(session: Session, state: State, view: View, book: Book, panel: Pick<Reading, "panel" | "about" | "openPanel">): Reading {
 	const { laid, page, look } = view, last = Math.min(page + look.cols, laid.pages) - 1, { backTo } = state
 	return {
 		book, opened: state.opened!, laid, page, shown: view.shown, room: look.room, chapter: chapterAt(laid.chapters, last),
 		go: session.go, back: session.back, backTo: backTo == null || firstOf(backTo, look.cols) === page ? undefined : backTo,
 		marks: state.marks, chosen: state.chosen, bookmarks: state.bookmarks, steps: state.steps,
 		change: session.change, add: session.add, erase: session.erase, removeMark: session.removeMark, undo: session.undo, bookmark: () => void session.bookmark(), saveBookmark: session.saveBookmark, removeBookmark: session.removeBookmark,
-		ai: state.ai,
-		find: state.find, setFind: session.setFind, hit: state.hit, goHit: session.goHit, panel, openPanel,
+		ai: state.ai, aiFiles: state.aiFiles, lead: session.lead,
+		find: state.find, setFind: session.setFind, hit: state.hit, goHit: session.goHit, ...panel,
 	}
 }
 
 /** The open panel is part of the address, so the browser's own back button closes it. */
 function usePanel(key: string) {
-	const asked = useRoute().query.get("panel"), panel = ALL.find(p => p === asked)
-	const openPanel = (name?: PanelName) => {
-		if (name === panel)
+	const { query } = useRoute(), asked = query.get("panel"), panel = [...ALL, ...TOOLS].find(p => p === asked), about = query.get("about") || undefined
+	const openPanel = (name?: PanelName, on?: string) => {
+		if (name === panel && on === about)
 			return
 		if (name)
-			go(readPath(key, name), { replace: !!panel })
+			go(readPath(key, name, on), { replace: !!panel })
 		else
 			back(readPath(key))
 	}
-	return { panel, openPanel }
+	return { panel, about, openPanel }
 }
 
 /** Lays the book out whenever the room for the pages or a choice of the reader changed. */
@@ -217,6 +222,8 @@ function useKeys({ session, view, panel, openPanel, stage, setBars, pen, setPen 
 			return
 		if (e.key === "Escape")
 			return panel ? openPanel() : pen ? setPen(false) : setBars(true)
+		if (stage.current!.inert)
+			return // something lies over the pages
 		if (e.key === "Tab")
 			return setBars(true) // what gets the focus must be seen
 		if (at.closest("input:not([type=range]), textarea, select, [contenteditable], .panel, [popover], dialog") || e.key === " " && at.closest("a, button"))
@@ -257,8 +264,7 @@ function scrollKey(e: KeyboardEvent, box: Element) {
 
 function Header({ book, r, chapter, panel, openPanel, pen, setPen }: { book: Book, r?: Reading, chapter?: string, panel?: PanelName, openPanel: Reading["openPanel"], pen: boolean, setPen?: (on: boolean) => void }) {
 	const isFull = useFull(), menu = useRef<HTMLDivElement>(null)
-	const names = r ? ALL.filter(n => n !== "ai" || r.ai && (r.ai.summaries.length || r.ai.highlights.some(h => h.quotes.length))) : []
-	const toggle = (name: PanelName) => openPanel(panel === name ? undefined : name), fullName = t(isFull ? "window" : "full"), FullIcon = isFull ? Minimize : Maximize
+	const names = r ? ALL : [], now = TOOLS.some(n => n === panel) ? "ai" : panel, toggle = (name: Shown) => openPanel(now === name ? undefined : name), fullName = t(isFull ? "window" : "full"), FullIcon = isFull ? Minimize : Maximize
 	return <header className="reader-head">
 		<Link to="/" className="icon-btn" aria-label={t("back")} title={t("back")} onClick={e => {
 			if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey)
@@ -269,7 +275,7 @@ function Header({ book, r, chapter, panel, openPanel, pen, setPen }: { book: Boo
 		<div className="reader-title"><h1>{book.title}</h1>{chapter && <p>{chapter}</p>}</div>
 		{r && <div className="reader-tools">
 			<IconButton className="ribbon" icon={Bookmark} label={t("bookmark")} aria-pressed={r.bookmarks.some(b => r.shown.includes(b.page!))} onClick={r.bookmark} />
-			{names.map(n => <IconButton key={n} className={FIRST.includes(n) ? "" : "wide-only"} icon={ICONS[n]} label={t(n)} aria-expanded={panel === n} onClick={() => toggle(n)} />)}
+			{names.map(n => <IconButton key={n} className={FIRST.includes(n) ? "" : "wide-only"} icon={ICONS[n]} label={t(n)} aria-expanded={now === n} onClick={() => toggle(n)} />)}
 			{setPen && <IconButton className="wide-only" icon={Pencil} label={t("pen")} aria-pressed={pen} onClick={() => setPen(!pen)} />}
 			{full.can && <IconButton className="wide-only" icon={FullIcon} label={fullName} onClick={full.toggle} />}
 			<IconButton className="narrow-only" icon={EllipsisVertical} label={t("more")} popoverTarget="reader-more" />

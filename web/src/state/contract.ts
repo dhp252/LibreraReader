@@ -3,7 +3,7 @@
 //
 // Every change is kept in this browser first and shown at once; it is sent afterwards, and only while
 // the reader allows this browser to write to the folder (Snapshot.writing.on).
-import type { AiBook, Book, Bookmark, Double, Mark, Place, ReadEvent } from "../types"
+import type { AiBook, AiFiles, Book, Bookmark, Double, Mark, Place, ReadEvent } from "../types"
 
 export interface Snapshot {
 	/** "loading" until the last known library is read from this browser. */
@@ -146,6 +146,8 @@ export interface AppData {
 	removeBookmark(t: number, was?: Bookmark, profile?: string): Promise<void>
 	/** What the phone's AI wrote about the book, without what was cleared since. */
 	ai(key: string): Promise<AiBook | null>
+	/** The same and what all other AI tools made for the book, as the files hold it. */
+	aiFiles(key: string): Promise<AiFiles>
 	/** Now, by the server's clock where this one is known to be wrong: what is made here is dated by it. */
 	time(): number
 	/** The place this browser itself last read at, however old. */

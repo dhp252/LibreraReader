@@ -874,6 +874,7 @@ test("what was made while the clock ran ahead is dated now when it is sent", asy
 
 test("a place of a clock that ran ahead keeps the date it was first sent with, as the answer may be lost", async () => {
 	await writing()
+	await data.send() // else what was put off before the clock went on would go in the midst of this
 	const mend = clock(7)
 	await data.savePlace("Emma.epub", { p: 0.7, pt: "" })
 	mend()

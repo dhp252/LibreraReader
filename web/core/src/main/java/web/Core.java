@@ -54,14 +54,8 @@ public final class Core {
      */
     @JSExport
     public static String chapters(String toc, int pageCount) {
-        final List<BookChapters.Entry> entries = new ArrayList<>();
-        final JSONArray list = new JSONArray(toc);
-        for (int i = 0; i < list.length(); i++) {
-            final JSONArray e = list.getJSONArray(i);
-            entries.add(new BookChapters.Entry(e.isNull(0) ? null : e.getString(0), e.getInt(1), e.getInt(2)));
-        }
         final JSONArray out = new JSONArray();
-        for (BookChapters.Range r : BookChapters.chaptersOrBlocks(entries, pageCount, BookChapters.BLOCK_PAGES)) {
+        for (BookChapters.Range r : BookChapters.chaptersOrBlocks(Toc.entries(toc), pageCount, BookChapters.BLOCK_PAGES)) {
             out.put(new JSONArray().put(r.from).put(r.to).put(r.title).put(r.key));
         }
         return out.toString();

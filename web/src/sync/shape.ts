@@ -4,7 +4,7 @@
 import { afterClears, fileName } from "../core"
 import { opens } from "../engine/api"
 import type { Snapshot } from "../state/contract"
-import type { AiBook, Book, Bookmark, CoverMeta, Mark, Place } from "../types"
+import type { AiBook, AiFiles, Book, Bookmark, CoverMeta, Mark, Place } from "../types"
 import type { Listing } from "./walk"
 
 type Json = Record<string, unknown>
@@ -107,9 +107,20 @@ export const marksOf = (file: unknown): Mark[] => Object.entries(object(file)).f
 	}]
 })
 
+/** What is left of an AI file of a book, as text, without what some device cleared since; "" for nothing. */
+const kept = (folder: string, key: string, file: unknown, cleared: unknown) =>
+	file ? afterClears(folder + "/" + fileName(key), JSON.stringify(file), cleared ? JSON.stringify(cleared) : "") : ""
+
+/** The four files with what an AI made for a book. */
+export function aiFilesOf(key: string, { ai, assist, study, map }: Record<keyof AiFiles, unknown>, cleared: unknown): AiFiles {
+	// one that was removed stays in the file for the other devices
+	const items = Object.entries(object(JSON.parse(kept("ai/assist", key, assist, cleared) || "{}"))).filter(([, item]) => !object(item).del && item === object(item))
+	return { ai: kept("ai", key, ai, cleared), assist: Object.fromEntries(items) as AiFiles["assist"], study: kept("ai/study", key, study, cleared), map: kept("ai/map", key, map, cleared) }
+}
+
 /** Reads ai/<book>.json as the phone does (AiStore.fromJson), without what some device cleared since. */
 export function aiOf(key: string, file: unknown, cleared: unknown): AiBook | null {
-	const left = file ? afterClears("ai/" + fileName(key), JSON.stringify(file), cleared ? JSON.stringify(cleared) : "") : ""
+	const left = kept("ai", key, file, cleared)
 	if (!left)
 		return null
 	const ai = object(JSON.parse(left)), version = number(ai.version, 1) ?? 1

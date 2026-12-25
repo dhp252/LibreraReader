@@ -1,0 +1,17 @@
+// Built from the phone app's Java code by scripts/core.mjs. Use it through ./tools.ts.
+// JSON goes in and out as text; "" is nothing.
+export function menu(ai: string, assist: string, study: string, map: boolean, chapter: string): string
+export function stored(ai: string, assist: string, chapters: string): string
+export function skeleton(toc: string, pages: number, item: string, study: string, page: number, wpm: number): string
+export function study(study: string, wpm: number): string
+export function map(map: string, study: string, title: string, chapter: string, page: number, whole: string): string
+export function cast(toc: string, pages: number, page: number, item: string): string
+export function timeline(toc: string, pages: number, page: number, item: string): string
+export function zoom(item: string): string
+export function xray(ai: string, chapter: string, item: string): string
+export function lens(item: string): string
+export function pictures(item: string): string
+export function simulate(item: string, values: string, points: number): string
+export function updated(item: string): string
+export function recall(item: string): string
+export function markdown(book: string, ai: string, skeleton: string, study: string, map: string): string

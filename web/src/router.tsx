@@ -70,7 +70,7 @@ export function back(otherwise = "/", steps = 1) {
 		go(otherwise, { replace: true })
 }
 
-export const readPath = (key: string, panel?: string) => "/read/" + encodeURIComponent(key) + (panel ? "?panel=" + panel : "")
+export const readPath = (key: string, panel?: string, about?: string) => "/read/" + encodeURIComponent(key) + (panel ? "?panel=" + panel + (about ? "&about=" + encodeURIComponent(about) : "") : "")
 
 export function Link({ to, onClick, ...rest }: { to: string } & AnchorHTMLAttributes<HTMLAnchorElement>) {
 	return <a {...rest} href={to} onClick={(e: MouseEvent<HTMLAnchorElement>) => {
