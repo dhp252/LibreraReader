@@ -9,8 +9,10 @@ any time. That switch shows what the reader wants: when the server cannot be wri
 reason stands below it, and the app tries again by itself: after 1, 2, 5 and then every 15 minutes, or after an hour
 when the server has closed the account for a while. Books are never changed, and no file is ever deleted there.
 
-The ✦ menu of an open book has the groups and rows of the phone's AI menu, and says which results are ready: those the
-phone, or an agent that writes into the folder, has made. They are only shown here; this app asks no AI yet.
+The ✦ menu of an open book has the groups and rows of the phone's AI menu, and says which results are ready: made here,
+on the phone, or by an agent that writes into the folder. The tools for one chapter, the skeleton and Study mode can be
+made here too: the browser asks the AI service itself (Claude, or one that speaks OpenAI's language, also on the same
+computer), with the reader's own key and only when a button is pressed. The key stays in the browser.
 
 - `src/`: the screens, the reader, the page engine and the data side. React, Vite, TypeScript.
 - `src/offline/sw.ts`, `scripts/offline.ts`: keep the app itself in the browser.
@@ -18,8 +20,8 @@ phone, or an agent that writes into the folder, has made. They are only shown he
   address, and `worker/` passes that on. `vercel.json` and `api/` let Vercel run it, `wrangler.jsonc` and
   `public/_headers` let Cloudflare.
 - `engine/`: what the page engine was changed by, to build it again.
-- `core/`: the phone app's own rules (chapters, marks, quotes, margins, the AI menu and what its tools stored), taken
-  from its Java code.
+- `core/`: the phone app's own rules (chapters, marks, quotes, margins, the AI menu, what its tools ask an AI and how
+  they store the answers), taken from its Java code.
 
 ## Develop
 

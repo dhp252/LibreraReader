@@ -230,14 +230,15 @@ export class Session {
 	}
 
 	/** The text of a chapter, or of the whole book, as an AI reads it. Begins anew when the book is laid out otherwise meanwhile; rejects with an AbortError when it is left. */
-	read: Read = async (key, words, at) => {
+	read: Read = async (which, need, at) => {
+		const find = typeof which === "string" ? ({ chapters }: LaidOut) => chapters.find(c => c.key === which) : which
 		const run = this.#run, { engine } = this.tools, { readText } = await import("../core/asking"), fixed = !this.#state.opened?.flow
 		for (;;) {
-			const laid = this.#laid?.out, chapter = key === undefined ? undefined : laid?.chapters.find(c => c.key === key)
-			if (run !== this.#run || !laid || key !== undefined && !chapter)
+			const laid = this.#laid?.out, chapter = laid && find?.(laid)
+			if (run !== this.#run || !laid || find && !chapter)
 				throw new DOMException("The book was left", "AbortError")
-			const { from, to } = chapter ?? { from: 0, to: laid.pages }
-			const text = await readText(engine.words, { pages: laid.pages, fixed, from, to, words }, n => at(n, to - from)).catch(e => {
+			const { from, to } = need === "layout" ? { from: 0, to: 0 } : chapter ?? { from: 0, to: laid.pages }
+			const text = await readText(engine.words, { pages: laid.pages, fixed, from, to, words: need === "words" }, n => at(n, to - from)).catch(e => {
 				if (laid === this.#laid?.out)
 					throw e
 			})

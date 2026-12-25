@@ -3,23 +3,25 @@ import { useMemo } from "react"
 import { updated, type Updated as Data } from "../../core/tools"
 import { strings } from "../../i18n"
 import type { PanelProps } from "../panels"
+import { Make, type Wanted } from "./making"
 import { Bars, By, ChapterPick, None, Quote, Tool, useChapter, useJump, type Jump } from "./parts"
 
 const t = strings({
 	honest: "Written by the AI from its own knowledge. Check the source before you rely on it.", since: "Since {year}", source: "Source check", missed: "Missed cause", doubtful: "Doubtful story", newer: "Newer findings",
 	settled: "How settled", "well established": "Well established", debated: "Debated", speculative: "Speculative", unsaid: "Not stated", from: "Source", noSource: "No source given",
 	objection: "Strongest objection", claim: "The author's claim", against: "The objection", strong: "Strong", moderate: "Moderate", weak: "Weak", twist: "The twist: {head}", memory: "Quoted by the AI from memory, not found in this chapter. Check it in the book.",
-	pushed: "Pushed further", disagree: "Where they really disagree", author: "The author", other: "The objection", none: "The AI had nothing solid to add to this chapter.",
+	pushed: "Pushed further", disagree: "Where they really disagree", author: "The author", other: "The objection", none: "The AI had nothing solid to add to this chapter.", ask: "What has changed since?", redo: "Ask again",
 }, {
 	honest: "AI viết phần này từ hiểu biết của nó. Hãy kiểm tra nguồn trước khi dựa vào.", since: "Kể từ {year}", source: "Kiểm tra nguồn", missed: "Nguyên nhân bị bỏ sót", doubtful: "Câu chuyện đáng ngờ", newer: "Phát hiện mới hơn",
 	settled: "Mức chắc chắn", "well established": "Đã được xác lập", debated: "Còn tranh luận", speculative: "Mới là phỏng đoán", unsaid: "Không nói rõ", from: "Nguồn", noSource: "Không có nguồn",
 	objection: "Phản biện mạnh nhất", claim: "Khẳng định của tác giả", against: "Phản biện", strong: "Mạnh", moderate: "Vừa", weak: "Yếu", twist: "Điểm bất ngờ: {head}", memory: "AI trích từ trí nhớ, không tìm thấy trong chương này. Hãy kiểm tra lại trong sách.",
-	pushed: "Đẩy xa hơn", disagree: "Hai bên thật sự khác nhau ở đâu", author: "Tác giả", other: "Phản biện", none: "AI không có gì chắc chắn để bổ sung cho chương này.",
+	pushed: "Đẩy xa hơn", disagree: "Hai bên thật sự khác nhau ở đâu", author: "Tác giả", other: "Phản biện", none: "AI không có gì chắc chắn để bổ sung cho chương này.", ask: "Từ đó đến nay có gì mới?", redo: "Hỏi lại",
 })
 const SURE = { "well established": 3, debated: 2, speculative: 1, "": 0 }, FORCE = { strong: 3, moderate: 2, weak: 1, "": 0 }
 
 export function Updated(p: PanelProps) {
 	const at = useChapter(p, "UPDATED"), { r } = p, data = useMemo(() => updated(r.aiFiles, at.key), [r.aiFiles, at.key]), jump = useJump(p, at.now?.chapter?.from)
+	const make: Wanted = { r, row: "UPDATED", jobs: ["updated"], chapter: at.now }
 	return <Tool row="UPDATED" {...p}>
 		<ChapterPick of={at} />
 		{data ? <>
@@ -32,7 +34,8 @@ export function Updated(p: PanelProps) {
 			</li>)}</ul> : !data.objection && <p>{t("none")}</p>}
 			{data.objection && <Objection of={data.objection} jump={jump} />}
 			<By of={data} />
-		</> : <None row="UPDATED" of={at} />}
+			{at.now?.chapter && <Make {...make} label={t("redo")} redo />}
+		</> : <None row="UPDATED" of={at}><Make {...make} label={t("ask")} /></None>}
 	</Tool>
 }
 

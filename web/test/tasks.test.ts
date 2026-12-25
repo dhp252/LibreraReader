@@ -13,10 +13,10 @@ import type { TocRow } from "../src/types"
 const KEY = "A book.epub", toc: TocRow[] = ["The pin factory", "The market"].map((title, i) => ({ title, level: 0, page: i * 5 })), chapters = chaptersIn(toc, 10)
 const said = (page: number, n: number) => `Workman ${"abcdefghij"[n]} of shop ${page + 1} draws out the wire and hands it on to his neighbour.`
 const laid = { pages: 10, toc, chapters } as LaidOut
-const read = vi.fn<Read>(async (key, words, at) => {
+const read = vi.fn<Read>(async (key, need, at) => {
 	const chapter = chapters.find(c => c.key === key), { from, to } = chapter ?? { from: 0, to: 10 }
 	at(to - from, to - from)
-	return { laid, chapter, text: Array.from({ length: to - from }, (_, i) => ({ page: from + i, plain: Array.from({ length: 10 }, (_, n) => said(from + i, n)).join(" "), ...words && { words: Array.from({ length: 10 }, (_, n) => said(from + i, n)).join(" ").split(" ") } })) }
+	return { laid, chapter, text: Array.from({ length: to - from }, (_, i) => ({ page: from + i, plain: Array.from({ length: 10 }, (_, n) => said(from + i, n)).join(" "), ...need === "words" && { words: Array.from({ length: 10 }, (_, n) => said(from + i, n)).join(" ").split(" ") } })) }
 })
 const order = (more: Partial<Order> = {}): Order => ({ row: "IN_SHORT", jobs: ["summary"], book: { key: KEY, title: "The Wealth of Nations" }, fixed: false, chapter: { key: chapters[0].key, title: "The pin factory" }, read, ...more })
 
@@ -78,7 +78,7 @@ test("reads the chapter, asks, shows the answer as it comes, keeps it", async ()
 	all.start(order({ row: "XRAY", jobs: ["xray"] })) // one at a time
 	await over()
 	expect(seen.map(({ does, text }) => [does, text])).toEqual([["read", ""], ["read", ""], ["write", ""], ["write", "They split the work."], [undefined, ""]])
-	expect(read.mock.calls[0].slice(0, 2)).toEqual([chapters[0].key, false])
+	expect(read.mock.calls[0].slice(0, 2)).toEqual([chapters[0].key, "text"])
 	expect(ask).toHaveBeenCalledOnce()
 	expect(ask.mock.calls[0][0]).toMatchObject({ kind: "claude", url: usual.claudeUrl, model: usual.claudeModel, key: "a key" })
 	expect(ask.mock.calls[0][1].system).toMatch(/Be kind\.[^]*Vietnamese\./)

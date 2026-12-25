@@ -1,8 +1,10 @@
 // What the screens of the AI tools share.
 import { ArrowLeft, LoaderCircle, Sparkles } from "lucide-react"
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react"
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react"
 import type { Place, Row } from "../../core/tools"
 import { strings, when } from "../../i18n"
+import { data, useData } from "../../state/data"
+import type { AiFiles } from "../../types"
 import { IconButton, Panel, toast } from "../../ui/kit"
 import { COVERS, type Reading } from "../contract"
 import type { PanelProps } from "../panels"
@@ -13,12 +15,12 @@ import "./ai.css"
 
 const t = strings({
 	menu: "Back to the AI tools", chapter: "Chapter", ready: "Ready", others: "Chapters this copy does not have", nothing: "Nothing stored for this chapter", never: "Nothing stored for this book",
-	phone: "Make it on your phone, in the AI menu under “{name}”. It then opens here too, and asks no AI.", elsewhere: "{n} other chapter has it: choose it above.|{n} other chapters have it: choose one above.",
-	lost: "These words were not found in this copy of the book.",
+	phone: "For now only your phone makes this, in the AI menu under “{name}”. It then opens here too.", away: "This copy of the book does not have the chapter, so nothing can be made for it here.", elsewhere: "{n} other chapter has it: choose it above.|{n} other chapters have it: choose one above.",
+	lost: "These words were not found in this copy of the book.", goal: "What do you want from this book?", goalEg: "e.g. negotiate a raise", goalX: "Optional. The AI marks what you could use for this goal.",
 }, {
 	menu: "Về danh sách công cụ AI", chapter: "Chương", ready: "Sẵn sàng", others: "Các chương không có trong bản này", nothing: "Chương này chưa có gì được lưu", never: "Cuốn sách này chưa có gì được lưu",
-	phone: "Hãy tạo trên điện thoại, trong menu AI, mục “{name}”. Kết quả sau đó sẽ mở được ở đây, không cần gọi AI.", elsewhere: "{n} chương khác đã có: hãy chọn ở trên.",
-	lost: "Không tìm thấy những chữ này trong bản sách này.",
+	phone: "Tạm thời chỉ tạo được trên điện thoại, trong menu AI, mục “{name}”. Kết quả sau đó cũng mở được ở đây.", away: "Bản sách này không có chương đó nên không tạo gì cho nó ở đây được.", elsewhere: "{n} chương khác đã có: hãy chọn ở trên.",
+	lost: "Không tìm thấy những chữ này trong bản sách này.", goal: "Bạn muốn gì ở cuốn sách này?", goalEg: "ví dụ: thương lượng tăng lương", goalX: "Không bắt buộc. AI sẽ đánh dấu những gì bạn dùng được cho mục tiêu này.",
 })
 
 export const placeOf = (r: Reading): Place => ({ toc: r.laid.toc, pages: r.laid.pages, page: Math.max(...r.shown, r.page), chapter: r.chapter, title: r.book.title, flow: r.opened.flow })
@@ -31,6 +33,10 @@ export const Tool = ({ row, r, onClose, title = nameOf(row), children }: PanelPr
 export function useChapter({ r }: PanelProps, row: Row) {
 	const list = useMemo(() => chaptersOf(r.ai, r.aiFiles, r.laid.chapters), [r.ai, r.aiFiles, r.laid]), made = useMemo(() => madeFor(r.aiFiles, row, list), [r.aiFiles, row, list])
 	const [key, setKey] = useState(r.about ?? r.chapter?.key ?? list[0]?.key ?? "")
+	useEffect(() => {
+		if (r.about)
+			setKey(r.about) // another one was asked for while this tool was open
+	}, [r.about])
 	return { row, key, setKey, list, made, now: list.find(c => c.key === key) as About | undefined }
 }
 type Chosen = ReturnType<typeof useChapter>
@@ -44,10 +50,30 @@ export function ChapterPick({ of: { key, setKey, list, made }, first }: { of: Ch
 	</select>
 }
 
-/** Says what a tool that has no result yet would give, and where to get it. */
-export function None({ row, of }: { row: Parameters<typeof aboutOf>[0], of?: Chosen }) {
-	const more = of?.made.filter(Boolean).length
-	return <div className="nothing"><Sparkles size={28} strokeWidth={1.5} aria-hidden /><b>{t(of ? "nothing" : "never")}</b><p>{aboutOf(row)}</p>{!!more && <p>{t("elsewhere", { n: more })}</p>}<p>{t("phone", { name: nameOf(row) })}</p></div>
+/** Says what a tool that has no result yet would give, and where to get it: `children` make it here. */
+export function None({ row, of, children }: { row: Parameters<typeof aboutOf>[0], of?: Chosen, children?: ReactNode }) {
+	const more = of?.made.filter(Boolean).length, away = of?.now && !of.now.chapter
+	return <div className="nothing"><Sparkles size={28} strokeWidth={1.5} aria-hidden /><b>{t(of ? "nothing" : "never")}</b><p>{aboutOf(row)}</p>{!!more && <p>{t("elsewhere", { n: more })}</p>}{away ? <p>{t("away")}</p> : children ?? <p>{t("phone", { name: nameOf(row) })}</p>}</div>
+}
+
+/** What the AI tools keep about all books, such as the lens; undefined until it is read. */
+export function useLibrary() {
+	const { changes } = useData(), [items, setItems] = useState<AiFiles["assist"]>()
+	useEffect(() => {
+		let gone = false
+		data.aiFiles("@library").then(({ assist }) => gone || setItems(assist), () => gone || setItems({}))
+		return () => void (gone = true)
+	}, [changes])
+	return items
+}
+
+/** What the reader wants from the book: the AI goes by it. `keep` saves what was typed. */
+export function useGoal({ r }: PanelProps) {
+	const [typed, setTyped] = useState<string>(), id = useId(), goal = (typed ?? r.ai?.goal ?? "").trim()
+	return {
+		keep: () => goal === (r.ai?.goal ?? "") ? undefined : data.saveAi(r.book.key, "ai", "goal", { goal }),
+		field: <div className="field"><label htmlFor={id}>{t("goal")}</label><input id={id} value={typed ?? r.ai?.goal ?? ""} placeholder={t("goalEg")} aria-describedby={id + "x"} onChange={e => setTyped(e.target.value)} /><small id={id + "x"}>{t("goalX")}</small></div>,
+	}
 }
 
 /** Who made it, and when. */

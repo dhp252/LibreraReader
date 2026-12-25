@@ -8,8 +8,9 @@ import { settings, type Settings } from "../state/settings"
 import type { Chapter } from "../types"
 import { AiError, type Answer, type Ask, type Fault, type Service } from "./client"
 
-/** The pages of a chapter, or of the whole book, as an AI reads them. */
-export type Read = (chapter: string | undefined, words: boolean, at: (n: number, of: number) => void) => Promise<{ laid: LaidOut, chapter?: Chapter, text: Text[] }>
+/** The pages of a chapter, by its key or as it is found in the layout, or of the whole book, as an AI reads them: only the layout, the text, or also its words. */
+export type Need = "layout" | "text" | "words"
+export type Read = (chapter: string | undefined | ((laid: LaidOut) => Chapter | undefined), need: Need, at: (n: number, of: number) => void) => Promise<{ laid: LaidOut, chapter?: Chapter, text: Text[] }>
 export interface Order {
 	/** What it is called in the AI menu, and what is asked for, one after the other. */
 	row: Row
@@ -139,8 +140,8 @@ export class Tasks {
 			if (n === of || n % 10 === 0)
 				this.#go(signal, { n, of })
 		}
-		const some = order.jobs.filter(j => !NO_TEXT.includes(j)), { key, title, author = "" } = order.book
-		const { laid, chapter, text } = await order.read(order.chapter?.key, some.some(j => !NO_WORDS.includes(j)), at)
+		const some = order.jobs.filter(j => !NO_TEXT.includes(j)), need = !some.length ? "layout" : some.every(j => NO_WORDS.includes(j)) ? "text" : "words", { key, title, author = "" } = order.book
+		const { laid, chapter, text } = await order.read(order.chapter?.key, need, at)
 		let last: Result = {}
 		for (const job of order.jobs) {
 			signal.throwIfAborted()

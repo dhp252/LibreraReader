@@ -1,5 +1,5 @@
 // The phone app's ✦ menu and the results of its AI tools (Java, see web/core), typed. It is large, so only
-// what draws them may import it, and that is loaded when the menu is opened. It asks no AI.
+// what draws them may import it, and that is loaded when the menu is opened. What asks an AI is in asking.ts.
 import type { AiFiles, Chapter, TocRow } from "../types"
 import * as java from "./ai.js"
 

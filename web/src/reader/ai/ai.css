@@ -171,3 +171,15 @@
 .map .card > .map-links button { width: 100%; margin: 0; flex-direction: column; align-items: stretch; gap: 2px; border: 1px solid var(--line); }
 .map .card > .map-links small { font: 600 12px var(--ui); color: var(--acc2); }
 .map > .map-here { display: block; margin-top: 10px; padding: 12px 10px; border-top: 2px dashed var(--acc); color: var(--acc2); font-weight: 600; }
+
+/* asking an AI from here */
+.make, .making { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.make > .btn { align-self: flex-start; }
+.make[data-asks], .making { padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); overflow-wrap: anywhere; }
+.making[role="alert"] { border-color: var(--warn-line); background: var(--warn); }
+.make .buttons, .making .buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.making .quiet { flex: 1 1 180px; }
+.so-far { max-height: 50dvh; overflow: auto; }
+.nothing > .make, .nothing > .making, .nothing > .setup { width: 100%; margin-top: 8px; text-align: start; }
+.nothing > .make > .btn, .nothing > .make > .buttons { align-self: center; justify-content: center; }
+.nothing > .make > .quiet { text-align: center; }
