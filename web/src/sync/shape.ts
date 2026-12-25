@@ -5,6 +5,7 @@ import { afterClears, fileName } from "../core"
 import { opens } from "../engine/api"
 import type { Snapshot } from "../state/contract"
 import type { AiBook, AiFiles, Book, Bookmark, CoverMeta, Mark, Place } from "../types"
+import { isBook } from "./may"
 import type { Listing } from "./walk"
 
 type Json = Record<string, unknown>
@@ -16,13 +17,6 @@ const array = (v: unknown): unknown[] => Array.isArray(v) ? v : []
 const text = (v: unknown) => typeof v === "string" ? v : ""
 const number = (v: unknown, min: number, max = Infinity) => typeof v === "number" && v >= min && v <= max ? v : undefined
 const last = (path: string) => path.slice(path.lastIndexOf("/") + 1)
-
-/**
- * The book formats of the phone (BookType and ExtUtils.updateSearchExts), without those that are
- * mostly not books in a library folder: .json, .xml, .log, .ini, .playlist and pictures.
- */
-const BOOK = /\.(epub|pdf|fb2|fbd|mobi|azw|azw3|azw4|prc|pdb|djvu|xps|oxps|cbz|cbr|docx?|odt|rtf|txt|md|x?html?|mht|mhtml|shtml|zip|okular)$/i
-export const isBook = (name: string) => BOOK.test(name)
 
 /** The shape the phone gives each file. Anything else, an empty file too, is damage, never "nothing left". */
 export const isSound = (path: string, json: unknown) => !!json && typeof json === "object" && Array.isArray(json) === /\/app-(Recent|Favorite|Exclude)\.json$/.test(path)

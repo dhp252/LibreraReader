@@ -7,6 +7,17 @@
 	"routes": [
 		{ "src": "/dav/.*", "dest": "/api/dav" },
 		{
+			"src": "/wide(/dav/Koofr/(?:[^/]+/)*Books/\\.web-[0-9a-f]{16}\\.part)",
+			"methods": ["PUT"],
+			"dest": "https://app.koofr.net$1",
+			"headers": { "X-Relay": "1", "Cache-Control": "no-store", "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'; sandbox" },
+			"transforms": [
+				{ "type": "request.headers", "op": "delete", "target": { "key": "cookie" } },
+				{ "type": "response.headers", "op": "delete", "target": { "key": "set-cookie" } },
+				{ "type": "response.headers", "op": "delete", "target": { "key": "www-authenticate" } }
+			]
+		},
+		{
 			"src": "/.*",
 			"headers": {
 				"Content-Security-Policy": "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self' https://api.anthropic.com https://api.openai.com https://openrouter.ai http://localhost:* http://127.0.0.1:*; worker-src 'self'; manifest-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",

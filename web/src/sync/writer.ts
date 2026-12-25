@@ -508,7 +508,7 @@ export class Writer {
 				}
 		for (const profile of this.#words)
 			if (this.desk.profiles().includes(profile))
-				await this.#word(dav, at, profile)
+				await this.word(dav, at, profile)
 		if (sent)
 			await this.note({ sent, got: 0 })
 		if (problem)
@@ -655,7 +655,8 @@ export class Writer {
 	}
 
 	/** Tells the other devices. Seen by them once, so it comes last. */
-	async #word(dav: Dav, at: number, profile: string) {
+	/** Leaves word for the other devices that something changed. */
+	async word(dav: Dav, at: number, profile: string) {
 		const tag = () => ifThere(dav.tag(profile + "/.changed")), before = await tag()
 		await dav.word(profile, `Web ${Date.now()} web`)
 		await this.#write([], s => update<string[]>(s.kv, "words", all => all?.filter(p => p !== profile)), at)

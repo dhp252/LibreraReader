@@ -11,6 +11,34 @@ export let page: EventTarget & { hidden: boolean }
 const channels: BroadcastChannel[] = []
 export const define = (on: object, name: string, value: unknown) => Object.defineProperty(on, name, { value, configurable: true, writable: true })
 for (const name of ["sessionStorage", "localStorage"]) define(globalThis, name, { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => store.set(k, v), removeItem: (k: string) => store.delete(k) })
+/** What the app sends books with: fetch, which tells in Node no more than that all is gone. */
+define(globalThis, "XMLHttpRequest", class {
+	upload: { onprogress?: (e: { loaded: number }) => void } = {}
+	onload?: () => void
+	onerror?: () => void
+	status = 0
+	#to: [string, string] = ["", ""]
+	#headers = new Headers()
+	#stop = new AbortController()
+	#got = new Headers()
+	open = (method: string, url: string) => void (this.#to = [method, url])
+	setRequestHeader = (name: string, value: string) => this.#headers.set(name, value)
+	getAllResponseHeaders = () => [...this.#got].map(([name, value]) => `${name}: ${value}\r\n`).join("")
+	abort = () => this.#stop.abort()
+	async send(body: Blob) {
+		const [method, url] = this.#to
+		try {
+			this.upload.onprogress?.({ loaded: Math.ceil(body.size / 2) })
+			const answer = await fetch(url, { method, headers: this.#headers, body: await body.arrayBuffer(), signal: this.#stop.signal })
+			this.status = answer.status
+			this.#got = answer.headers
+			this.upload.onprogress?.({ loaded: body.size })
+			this.onload?.()
+		} catch {
+			this.onerror?.()
+		}
+	}
+})
 const Channel = BroadcastChannel
 define(globalThis, "BroadcastChannel", class extends Channel {
 	constructor(name: string) {

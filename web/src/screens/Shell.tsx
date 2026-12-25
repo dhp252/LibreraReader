@@ -37,6 +37,8 @@ const t = strings({
 	noProfileT: "Sync once with your phone first.", noProfileX: "No phone has synced with this folder yet. Open the app on your phone, let it sync with this same folder, then try again here. Until then what you change waits in this browser.",
 	phoneT: "{device} still has an older version of the phone app.", phoneX: "When you open a book on it, its old page can win over the page you read here, and you lose your place. Update the app on it first and read a page there: then sending starts by itself.",
 	goneT: "The mark or bookmark was deleted meanwhile.", goneX: "So the text cannot be put back.",
+	bigT: "This file is too big to go through this site.", bigX: "Or the connection is too slow for it. Add it on your phone, or put it into the Books folder on your server's own page.",
+	takenT: "There is a file with this name by now.", takenX: "Another device put it there. Try again to choose what to do.",
 }, {
 	nav: "Điều hướng", library: "Thư viện", recent: "Gần đây", bookmarks: "Dấu trang", settings: "Cài đặt",
 	synced: "Đã đồng bộ", syncing: "Đang đồng bộ…", off: "Không có mạng", failed: "Chưa đồng bộ", compare: "Đồng bộ ngay", clear: "Xóa từ tìm kiếm", cancel: "Hủy",
@@ -64,6 +66,8 @@ const t = strings({
 	noProfileT: "Trước hết, hãy đồng bộ với điện thoại một lần.", noProfileX: "Chưa có điện thoại nào đồng bộ với thư mục này. Hãy mở ứng dụng trên điện thoại, cho nó đồng bộ với đúng thư mục này, rồi thử lại ở đây. Cho đến lúc đó, những gì bạn thay đổi vẫn chờ trong trình duyệt này.",
 	phoneT: "{device} vẫn dùng phiên bản cũ của ứng dụng trên điện thoại.", phoneX: "Khi bạn mở sách trên máy đó, trang cũ của nó có thể thay cho trang bạn đọc ở đây, và bạn mất chỗ đang đọc. Hãy cập nhật ứng dụng trên máy đó trước rồi đọc một trang: sau đó việc gửi sẽ tự bắt đầu.",
 	goneT: "Đánh dấu hoặc dấu trang này vừa bị xóa.", goneX: "Vì vậy không thể đưa bản viết trước trở lại.",
+	bigT: "Tệp này quá lớn để gửi qua trang này.", bigX: "Cũng có thể do mạng quá chậm. Hãy thêm sách trên điện thoại, hoặc chép tệp vào thư mục Books ngay trên trang của máy chủ.",
+	takenT: "Giờ đã có một tệp cùng tên.", takenX: "Một thiết bị khác vừa thêm tệp đó. Hãy thử lại để chọn cách xử lý.",
 })
 
 /** Whatever a method of the data side rejected with. */

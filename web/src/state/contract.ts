@@ -32,6 +32,8 @@ export interface Snapshot {
 	problem?: Problem
 	/** Downloads under way: book key to share 0..1 (or -1 when the size is unknown). */
 	downloads: Record<string, number>
+	/** New books on their way from this computer to the folder, or, when that is over, those that did not get there. */
+	adding?: Adding
 	/** Goes up whenever a mark, a bookmark or something an AI made changed, here, in another tab or on the server: ask for them again. */
 	changes: number
 	/** What was changed here and is not on the server yet, the oldest first. Signed out: what is kept for the next sign-in of `account`, and goes when another signs in. */
@@ -42,6 +44,13 @@ export interface Snapshot {
 	/** The last times something was sent or fetched, the newest first, at most 20. */
 	log: { at: number, sent: number, got: number }[]
 }
+
+/** A file picked for the library, with a name every device can have. there: the book that has this name already, its path below Books and its tag. */
+export interface Picked { file: File, name: string, there?: { path: string, tag: string } }
+/** A file to add: where to, below Books. over: the tag of the file there, whose place it takes. */
+export interface NewBook { file: File, path: string, over?: string }
+/** Of `total` books `done` are in the folder. now: the one going up, and how much of it has gone, 0..1. left: those that did not get there, and `problem` is what was in the way of the last of them. */
+export interface Adding { total: number, done: number, now?: { name: string, share: number }, left: File[], problem?: Problem }
 
 export interface Waiting {
 	kind: "place" | "marks" | "bookmarks" | "favourites" | "tags" | "recent" | "ai" | "time"
@@ -90,9 +99,10 @@ export interface Clash {
  * this app is open in another tab. damaged: the file on the server (detail) is cut off; a phone mends it.
  * noProfile: no phone has synced to this folder yet. phone: the device that wrote last (detail) has a version
  * of the phone app without the fixes this needs. gone: the mark of a note with two texts was deleted.
+ * Only when adding a book: big: more than fits through this site, or slower than it waits for. taken: there is one of that name by now.
  */
 /** "door": the login that the owner of the app put in front of the relay (Vercel's, Cloudflare Access) lets nobody by just now; the folder was not asked. */
-export type ProblemKind = "offline" | "door" | "login" | "locked" | "address" | "host" | "notWebdav" | "server" | "space" | "unsafe" | "clock" | "old" | "damaged" | "full" | "noProfile" | "phone" | "gone"
+export type ProblemKind = "offline" | "door" | "login" | "locked" | "address" | "host" | "notWebdav" | "server" | "space" | "unsafe" | "clock" | "old" | "damaged" | "full" | "noProfile" | "phone" | "gone" | "big" | "taken"
 export interface Problem { kind: ProblemKind, status?: number, detail?: string }
 
 /** What every method here rejects with; an aborted download rejects with an AbortError instead. */
@@ -130,6 +140,15 @@ export interface AppData {
 	stop(key: string): void
 	/** Takes the book's file out of this browser. */
 	remove(key: string): Promise<void>
+	/** Looks on the server which of these files can go into the library, and which names are taken; `names` are all there are. */
+	pick(files: File[]): Promise<{ picked: Picked[], refused: string[], names: string[] }>
+	/**
+	 * Puts books into the folder, for every device, one after the other, and keeps them here. How it goes is in
+	 * snapshot.adding. Resolves when it is over: how many are there. One at a time: asked meanwhile it does nothing.
+	 */
+	add(books: NewBook[]): Promise<number>
+	/** Stops that: what is there stays. Afterwards it forgets those that did not get there. */
+	stopAdding(): void
 	/** The cover picture, or null. Cached for good; many calls at once are fine. */
 	cover(key: string): Promise<Blob | null>
 	/** The marks of all devices, with what was changed here. */

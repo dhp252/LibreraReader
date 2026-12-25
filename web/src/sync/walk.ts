@@ -2,7 +2,8 @@
 // with an error, so half a listing is never taken for the whole.
 import { DataError } from "../state/contract"
 import type { Dav, Entry } from "./dav"
-import { isBook, object } from "./shape"
+import { isBook } from "./may"
+import { object } from "./shape"
 
 /**
  * What is on the server, as last seen whole, and the profile shown here. Books go by their file name,
