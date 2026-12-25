@@ -1,6 +1,7 @@
 // The cover and the title of a book, out of its file, for one that was just added here. It goes by the phone's rules
 // (EpubExtractor.java, WebDavCovers.java): an EPUB names its cover picture, of fixed pages it is the first one.
 import { Engine } from "./client"
+import type { BookStyle } from "./style"
 
 /** As wide as the phone's covers are. */
 const WIDTH = 240
@@ -16,6 +17,7 @@ export async function describe(file: Blob, name: string): Promise<Described> {
 	const engine = new Engine()
 	try {
 		const { title, author } = await engine.open({ file, name })
+		await engine.layout({ width: WIDTH, height: WIDTH, style: {} as BookStyle }) // which only text that flows has
 		const { picture } = await engine.draw({ page: 0, width: WIDTH, height: 4 * WIDTH, fit: "width" })
 		return { cover: await small(picture), about: { title: title.trim(), author: author.trim() } }
 	} finally {

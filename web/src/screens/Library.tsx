@@ -7,6 +7,7 @@ import { useData } from "../state/data"
 import { lang, setSettings, useSettings, type LibraryFilter } from "../state/settings"
 import type { Book } from "../types"
 import { Button, Cover, IconButton } from "../ui/kit"
+import { AddButton, Adding, Dropzone, useAdding } from "./Adding"
 import { BookPanel, placeLine } from "./BookPanel"
 import { useDoor } from "./door"
 import { current, everywhere, filters, finder, finished, fits, folders, idOf, langOf, lastRead, nearest, opensNow, rightIn, sorted, stuck, textOf, way, within, type Filter, type Folder } from "./lists"
@@ -20,7 +21,6 @@ const t = strings({
 	isHere: "Here", server: "Server", away: "Needs a connection", isNew: "New", finished: "Finished", phone: "Opens on the phone", getting: "Getting it", more: "More about {title}",
 	found: "{n} book|{n} books", none: "Nothing found", noneX: "No book fits. Try fewer words, or look in all books.", showAll: "Show all books",
 	first: "Getting the list of your books…", firstX: "The first time takes a moment. After that the list opens at once.",
-	empty: "No books in your folder yet", emptyX: "Put EPUB or PDF files into the Books folder, or add them on your phone. They show up here after the next sync.",
 	unread: "The list of your books could not be read yet",
 }, {
 	library: "Thư viện", search: "Tìm tên sách, tác giả hoặc @thẻ", sort: "Sắp xếp theo", read: "Đọc gần đây", title: "Tên sách", author: "Tác giả", new: "Tệp mới nhất",
@@ -29,7 +29,6 @@ const t = strings({
 	isHere: "Đã tải", server: "Máy chủ", away: "Cần có mạng", isNew: "Mới", finished: "Xong", phone: "Trên điện thoại", getting: "Đang tải", more: "Thông tin về {title}",
 	found: "{n} cuốn", none: "Không tìm thấy", noneX: "Không có cuốn nào phù hợp. Hãy thử ít từ hơn, hoặc xem tất cả sách.", showAll: "Xem tất cả sách",
 	first: "Đang tải danh mục sách của bạn…", firstX: "Lần đầu mất một chút thời gian. Những lần sau sách sẽ hiện ra ngay.",
-	empty: "Thư mục của bạn chưa có sách", emptyX: "Hãy chép tệp EPUB hoặc PDF vào thư mục Books, hoặc thêm sách trên điện thoại. Sách sẽ hiện ra sau lần đồng bộ tới.",
 	unread: "Chưa tải được danh mục sách",
 })
 
@@ -59,7 +58,7 @@ export function Library() {
 		return inOrder.filter(b => here(b) && fits(b, filter) && found(textOf(b)))
 	}, [inOrder, wanted, filter, tree, folder])
 	const chips = useMemo(() => filters(all, filter), [all, filter])
-	const next = current(books, problem), about = all.find(b => idOf(b) === open), away = useDoor(problem?.kind === "door")
+	const next = current(books, problem), about = all.find(b => idOf(b) === open), away = useDoor(problem?.kind === "door"), adds = useAdding(folder), adding = <Adding adds={adds} />
 
 	const list = useRef<HTMLUListElement>(null)
 	useEffect(() => {
@@ -71,9 +70,9 @@ export function Library() {
 	}, [open])
 
 	if (!books.length)
-		return <Shell title={t("library")} first={<Offer />}>
-			{syncing || away || !syncedAt && !problem ? <Empty title={t("first")}><p>{t("firstX")}</p></Empty>
-				: syncedAt ? <Empty title={t("empty")}><p>{t("emptyX")}</p></Empty>
+		return <Shell title={t("library")} first={<><Offer />{syncedAt > 0 && adding}</>}>
+			{syncing && !syncedAt || away || !syncedAt && !problem ? <Empty title={t("first")}><p>{t("firstX")}</p></Empty>
+				: syncedAt ? <Dropzone adds={adds} />
 				: <Empty title={t("unread")} />}
 		</Shell>
 
@@ -88,15 +87,16 @@ export function Library() {
 		tools={<>
 			<SearchBox label={name ? t("inside", { folder: name }) : t("search")} value={query} onChange={setQuery} />
 			<Choice label={t("sort")} icon={ArrowDownWideNarrow} value={sort} options={[["read", t("read")], ["title", t("title")], ["author", t("author")], ["new", t("new")]]} onChange={sort => setSettings({ sort })} />
+			<AddButton adds={adds} />
 			<IconButton className="framed" icon={view === "grid" ? List : Grid2x2} label={t(view === "grid" ? "list" : "grid")} onClick={() => setSettings({ view: view === "grid" ? "list" : "grid" })} />
 		</>}
-		first={folder ? <nav className="way" aria-label={t("way")}>
+		first={<>{adding}{folder ? <nav className="way" aria-label={t("way")}>
 			{[{ name: t("library"), path: "" }, ...way(folder).slice(0, -1)].map(f => <Fragment key={f.path}><Link to={folderPath(f.path)} lang={langOf(f.name)}>{f.name}</Link><ChevronRight size={16} aria-hidden /></Fragment>)}
 		</nav> : <><Offer />{next && !query && <section className="going" aria-label={t("going")}>
 			<Cover book={next} small />
 			<div><p className="label">{t("going")}</p><p className="name" lang={langOf(next.title)}>{next.title}</p><p>{placeLine(next)}</p></div>
 			<Link className="btn btn-solid" to={readPath(next.key)} aria-label={`${t("go")}: ${next.title}`}><span>{t("go")}</span><ChevronRight size={20} aria-hidden /></Link>
-		</section>}</>}
+		</section>}</>}</>}
 		panel={about && <BookPanel key={idOf(about)} book={about} onClose={() => back(folderPath(inside))} />}>
 		{!folder && <div className="chips" role="group" aria-label={t("show")}>
 			{chips.map(([f, n]) => <button key={f} type="button" aria-pressed={f === filter} onClick={() => setFilter(f)}><span lang={langOf(f)}>{f[0] === "@" ? f : t(f as LibraryFilter)}</span> <span>{number(n)}</span></button>)}

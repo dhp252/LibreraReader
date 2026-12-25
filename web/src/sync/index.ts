@@ -654,7 +654,7 @@ class Mirror implements AppData {
 			} catch (e) {
 				left.push(book.file)
 				problem = problemOf(e)
-				if (!stop.signal.aborted && ["server", "big", "taken"].includes(problem.kind))
+				if (!stop.signal.aborted && ["server", "big", "taken"].includes(problem.kind) && problem.status !== 403)
 					continue // the next one may do
 				left.push(...books.slice(i + 1).map(b => b.file))
 				break

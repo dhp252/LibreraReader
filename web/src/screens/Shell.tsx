@@ -207,10 +207,10 @@ export function Banner({ problem: { kind }, words: [what, todo], busy, quiet, on
 
 /**
  * A question on the spot. It takes the focus; Escape and Cancel give it back. `safe`: other words for Cancel, as
- * the answer to give. `late`: it may come by itself, and then leaves whoever types or scrolls alone, but not who just used a switch;
+ * the answer to give; `cancel`: other words for it, as the last one. `late`: it may come by itself, and then leaves whoever types or scrolls alone, but not who just used a switch;
  * it waits for an answer, so Escape only gives the focus back.
  */
-export function Ask({ title, text, safe, late, onCancel, children }: { title: string, text: string, safe?: string, late?: boolean, onCancel: () => void, children: ReactNode }) {
+export function Ask({ title, text, safe, cancel = t("cancel"), late, onCancel, children }: { title: string, text: string, safe?: string, cancel?: string, late?: boolean, onCancel: () => void, children: ReactNode }) {
 	const box = useRef<HTMLDivElement>(null), words = useId(), [before] = useState(() => document.activeElement as HTMLElement | null)
 	const [takes] = useState(() => !late || !before || before.matches("body, h1, .switch"))
 	function leave() {
@@ -227,7 +227,7 @@ export function Ask({ title, text, safe, late, onCancel, children }: { title: st
 	}, [before, takes, late])
 	return <div className="banner ask" role={takes ? "alertdialog" : "alert"} aria-label={title} aria-describedby={words} tabIndex={-1} ref={box} onKeyDown={e => e.key === "Escape" && (late ? leave : onCancel)()}>
 		<div><b>{title}</b> <span id={words}>{text}</span></div>
-		<div className="buttons">{safe && <Button kind="solid" onClick={onCancel}>{safe}</Button>}{children}{!safe && <Button onClick={onCancel}>{t("cancel")}</Button>}</div>
+		<div className="buttons">{safe && <Button kind="solid" onClick={onCancel}>{safe}</Button>}{children}{!safe && <Button onClick={onCancel}>{cancel}</Button>}</div>
 	</div>
 }
 
