@@ -1,6 +1,6 @@
 // Everything about one book, beside the library or as a sheet from below on a phone.
 import { Check, Download, HardDrive, Save } from "lucide-react"
-import { useEffect, useRef, useState } from "react"
+import { lazy, Suspense, useEffect, useRef, useState } from "react"
 import { percent, size, strings, when } from "../i18n"
 import { Link, readPath } from "../router"
 import type { Problem } from "../state/contract"
@@ -12,6 +12,8 @@ import { finished, idOf, langOf, opensNow, stuck } from "./lists"
 import { Unlock, useDoor } from "./door"
 import { Organise } from "./Organise"
 import { download, problemOf, problemWords } from "./Shell"
+
+const Reading = lazy(() => import("../stats/Reading").then(m => ({ default: m.Reading }), () => ({ default: () => null })))
 
 const t = strings({
 	book: "Book", open: "Open", get: "Download", stop: "Stop", getting: "Getting the book", of: "{part} of {all}", stays: "It opens when it is here, and stays for reading offline.",
@@ -44,9 +46,9 @@ export const plain = (text: string) => new DOMParser().parseFromString(text, "te
 const folderOf = (path: string) => ["Books", ...path.split("/").slice(0, -1)].join("/")
 
 /** "en" as "English", or as it stands when it is no language code. */
-export function languageName(code: string) {
+export function languageName(code: string): string {
 	try {
-		return new Intl.DisplayNames(lang(), { type: "language" }).of(code.replace("_", "-"))
+		return new Intl.DisplayNames(lang(), { type: "language" }).of(code.replace("_", "-")) ?? code
 	} catch {
 		return code
 	}
@@ -118,6 +120,7 @@ export function BookPanel({ book, onClose }: { book: Book, onClose: () => void }
 			{book.here && <button type="button" className="line" onClick={() => void remove()}><HardDrive size={20} strokeWidth={1.75} aria-hidden />{t("remove")}</button>}
 		</div>
 
+		{(book.place || book.recent) && !book.instead && <Suspense><Reading book={book} /></Suspense>}
 		{about && <section><h3 className="label">{t("about")}</h3><p className="book-about" lang={meta?.lang}>{about}</p></section>}
 		<section><h3 className="label">{t("info")}</h3>
 			<dl>{facts.map(([name, value]) => value && <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}</dl>

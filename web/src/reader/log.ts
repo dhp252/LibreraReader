@@ -6,7 +6,7 @@ import type { ReadEvent } from "../types"
 const TURN = 2
 
 export interface Shown {
-	/** The first page on the screen, 1-based, of `pgs` in this layout. */
+	/** What is on the screen, 1-based, of `pgs` such views in this layout. */
 	pg: number
 	pgs: number
 	/** The words on the screen, -1 when they are not known yet. */

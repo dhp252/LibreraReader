@@ -115,6 +115,18 @@ export class DataError extends Error {
 
 export interface Login { url: string, user: string, password: string }
 
+/** The reading logs of all devices, and what belongs to them. */
+export interface Logs {
+	/** By device, as the logs name it: its months one after the other, each a line of JSON per event. */
+	devices: Map<string, string>
+	/** The device this browser is. */
+	mine: string
+	/** When a phone cleared the statistics of all devices, ms: what was logged before that does not count. 0: never. */
+	cleared: number
+	/** The goal the phone has, in minutes a day; 0 for none. */
+	goal: number
+}
+
 export interface AppData {
 	/** For useSyncExternalStore: the snapshot is a new object whenever anything in it changed. */
 	subscribe: (changed: () => void) => () => void
@@ -200,6 +212,10 @@ export interface AppData {
 	savePlace(key: string, place: { p: number, pt: string }): Promise<void>
 	/** Adds lines to this browser's own reading log, which the phone's statistics count too. */
 	saveEvents(events: ReadEvent[]): Promise<void>
+	/** The reading logs as this browser holds them, with what it did not send yet. */
+	logs(): Promise<Logs>
+	/** Gets from the server what is new in them. They are large, and only the statistics need them: no comparison does this. */
+	getLogs(): Promise<void>
 
 	/**
 	 * Lets this browser write, or ends that. What waits stays. Before the first change goes, it tries on a file of

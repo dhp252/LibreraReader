@@ -351,4 +351,60 @@ public class StatsEngineTest {
         assertEquals(80 * SEC, s.eyeMs);
         assertEquals(70 * SEC, s.lookMs);
     }
+
+    @Test
+    public void bookGoneOnWithOnAnotherDeviceIsStartedOnce() {
+        final StatsEngine engine = new StatsEngine();
+        final long later = T0 + 3 * 86_400_000L;
+        engine.feed("web", page(later + MIN, "b.epub", 51, 250, MIN));
+        engine.feed("phone", page(T0 + MIN, "b.epub", 1, 250, MIN));
+        final StatsReport.Summary all = StatsReport.summary(all(engine), today(), today() + 3);
+        assertEquals(1, all.starts);
+        assertEquals(1, StatsReport.summary(all(engine), today(), today()).starts);
+        assertEquals(1, StatsReport.summary(engine.merged(Collections.singleton("web")), today(), today() + 3).starts);
+    }
+
+    @Test
+    public void endShownOnAnotherDeviceIsNoSecondFinish() {
+        final StatsEngine engine = new StatsEngine();
+        engine.feed("phone", page(T0 + MIN, "b.epub", 1, 250, MIN));
+        engine.feed("phone", page(T0 + 2 * MIN, "b.epub", 100, 250, MIN));
+        engine.feed("web", page(T0 + 60 * MIN, "b.epub", 99, 250, 5 * SEC));
+        assertEquals(1, all(engine).books.get("b.epub").finishes());
+        assertEquals(1, StatsReport.summary(all(engine), today(), today()).finishes);
+        assertEquals(1, StatsReport.finishes(all(engine), today(), today(), 0).size());
+        // read there from the beginning it is one
+        engine.feed("web", page(T0 + 70 * MIN, "b.epub", 2, 250, MIN));
+        engine.feed("web", page(T0 + 80 * MIN, "b.epub", 100, 250, MIN));
+        assertEquals(2, all(engine).books.get("b.epub").finishes());
+        assertEquals(2, StatsReport.summary(all(engine), today(), today()).finishes);
+    }
+
+    @Test
+    public void wordsLeftDoNotMixThePagesOfTwoScreens() {
+        final StatsEngine engine = new StatsEngine();
+        for (int i = 1; i <= 50; i++) {
+            engine.feed("phone", page(T0 + i * MIN, "b.epub", i, 80, MIN));
+        }
+        assertEquals(50 * 80, StatsReport.wordsLeftEstimate(all(engine).books.get("b.epub")));
+        final StatsEvent wide = page(T0 + 60 * MIN, "b.epub", 13, 320, MIN);
+        wide.pages = 25;
+        engine.feed("web", wide);
+        assertEquals(Math.round((1 - 13 / 25f) * 25 * 320), StatsReport.wordsLeftEstimate(all(engine).books.get("b.epub")));
+        // only opened on a third screen, where no page was counted yet
+        final StatsEvent open = open(T0 + 70 * MIN, "b.epub");
+        open.pages = 400;
+        open.percent = 0.5f;
+        engine.feed("tablet", open);
+        assertEquals(4000, StatsReport.wordsLeftEstimate(all(engine).books.get("b.epub")));
+    }
+
+    @Test
+    public void pageReadAfterClearStatsKeepsTheBookOpen() {
+        final StatsEngine engine = new StatsEngine();
+        engine.feed("a", page(T0 + MIN, "b.epub", 40, 250, MIN));
+        final StatsData.Book b = all(engine).books.get("b.epub");
+        assertTrue(StatsReport.isInProgress(b, T0 + 2 * MIN));
+        assertFalse(StatsReport.isStopped(b, T0 + 2 * MIN));
+    }
 }

@@ -4,7 +4,7 @@ import { clock, strings } from "../i18n"
 import { back, go } from "../router"
 import type { Login, Problem } from "../state/contract"
 import { data, useData } from "../state/data"
-import { setSettings, settings } from "../state/settings"
+import { personal, setSettings, settings } from "../state/settings"
 import { address, PROPOSED } from "../sync/dav"
 import { Button, IconButton } from "../ui/kit"
 import { changes } from "./lists"
@@ -90,7 +90,7 @@ export function Connect() {
 			if (account && !sure && !isSame(login, account) && (n || clashes.length || (await data.copies()).length))
 				return setNow({ url: login.url, asks: true })
 			await data.connect(login, keep)
-			setSettings({ offer: send })
+			setSettings({ ...account && !isSame(login, account) && personal, offer: send })
 			if (send !== data.get().writing.on)
 				void turn(send)
 			go("/", { replace: true })

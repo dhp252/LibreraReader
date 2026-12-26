@@ -5,13 +5,15 @@ import { Bookmarks } from "./screens/Bookmarks"
 import { Connect } from "./screens/Connect"
 import { Library } from "./screens/Library"
 import { Recent } from "./screens/Recent"
+import { NotLoaded } from "./screens/NotLoaded"
 import { SettingsScreen } from "./screens/Settings"
 import { SyncScreen } from "./screens/Sync"
 import { useData } from "./state/data"
 import { lang, themeOf, useSettings } from "./state/settings"
 import { Toasts } from "./ui/kit"
 
-const Reader = lazy(() => import("./reader/Reader"))
+const Reader = lazy(() => import("./reader/Reader").catch(() => ({ default: NotLoaded })))
+const Statistics = lazy(() => import("./stats/Statistics").then(m => ({ default: m.Statistics }), () => ({ default: NotLoaded })))
 
 export function App() {
 	const { screen, key } = useRoute(), { state } = useData(), s = useSettings(), theme = themeOf(s), language = lang(s)
@@ -36,6 +38,7 @@ export function App() {
 			: screen === "read" ? <Suspense><Reader key={key} bookKey={key!} /></Suspense>
 			: screen === "recent" ? <Recent />
 			: screen === "bookmarks" ? <Bookmarks />
+			: screen === "stats" ? <Suspense><Statistics /></Suspense>
 			: screen === "settings" ? <SettingsScreen />
 			: screen === "sync" ? <SyncScreen />
 			: <Library />}

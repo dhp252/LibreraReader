@@ -1,7 +1,7 @@
 // The data side of the app: a mirror of the phone's WebDAV folder in this browser, compared with it now
 // and then. What the reader changes here is kept and sent by the writer.
 import { fileName } from "../core"
-import { DataError, type Adding, type AppData, type Clash, type Login, type NewBook, type Problem, type Snapshot, type Waiting } from "../state/contract"
+import { DataError, type Adding, type AppData, type Clash, type Login, type Logs, type NewBook, type Problem, type Snapshot, type Waiting } from "../state/contract"
 import type { AiFolder, Bookmark, Mark, Place, ReadEvent } from "../types"
 import { plan } from "./adding"
 import { address, Dav, type Entry, type Guard } from "./dav"
@@ -12,7 +12,7 @@ import { aiFilesOf, aiOf, isSound, marksOf, newest, object, same, shape } from "
 import { closed, FAVOURITES, NAMELESS, opened, RECENT, tagged, TAGS } from "./shelf"
 import { ALL, empty, entries, erase, read, transaction, type Stores } from "./store"
 import { choose, front, library, NEW, profileFiles, type Listing } from "./walk"
-import { problemOf, writeAs, Writer } from "./writer"
+import { problemOf, writeAs, Writer, type Lines } from "./writer"
 
 const MINUTE = 60_000, EVERYTHING = 15 * MINUTE
 /** Minutes to the next try by itself after one, two, ... failures. */
@@ -51,6 +51,12 @@ const isWork = ({ kind }: Waiting) => !["place", "recent", "time"].includes(kind
 const isList = ({ path }: { path: string }) => !/\/(marks|ai)\//.test(path)
 /** The phone's settings of its AI tools, below a profile. Keys in it are sealed and of no use here. */
 const PHONE_AI = "/.shared/app-AI.json"
+/** The reading logs, below a profile: stats/<device>/2026-12.jsonl. */
+const STATS = "/stats/", LOG = /\/[^/]+\/\d{4}-\d\d\.jsonl$/
+/** Written by the phone that cleared the statistics: the time of that. */
+const CLEARED_AT = STATS + "cleared.txt"
+/** The settings of the phone's screens, of which only the goal is kept here, under the other name. */
+const PHONE = "/.shared/app-State.json", GOAL = STATS + "goal"
 /** Stands for a book in the file of the AI tools that is about all of them. */
 const LIBRARY = "@library"
 /** A hundred-thousandth of a page is far below a pixel; the phone rounds alike. */
@@ -63,6 +69,7 @@ const entry = ({ id: _, t: _t, ct: _ct, ...mark }: Mark): Json => ({
 const different = (now: Json, before: Json): Json => Object.fromEntries(Object.entries(now).filter(([n, v]) => !same(v, before[n])))
 const visit = () => JSON.parse(sessionStorage.getItem(VISIT) ?? "[]") as string[]
 const keysOf = (visit: string[]) => object(JSON.parse(visit[2] ?? "{}")) as Keys
+const text = (v: unknown) => typeof v === "string" ? v : ""
 const jsonOf = async (file: Blob): Promise<unknown> => file.text().then(JSON.parse).catch(() => undefined)
 
 class Mirror implements AppData {
@@ -494,6 +501,7 @@ class Mirror implements AppData {
 		const stays = (name: string) => there.has(name) || name.startsWith(".") || profiles.some(p => p !== profile && name.startsWith(p + "/"))
 			// an emptied library is more likely a fault than a wish: the books kept here outlive it
 			|| !books.size && /^(book|cover|Books)\//.test(name)
+			|| name.startsWith(profile + STATS) // getLogs sees to them
 			|| this.#tags.get(name) === OWN && books.has(name.slice(ABOUT.length, -".json".length))
 		await this.#write(at, s => {
 			s.kv.put(listing, "listing")
@@ -905,6 +913,54 @@ class Mirror implements AppData {
 	async saveEvents(events: ReadEvent[]) {
 		if (this.#listing)
 			await this.#writer.events(this.#listing.profile, events)
+	}
+
+	// --- the statistics
+	async logs(): Promise<Logs> {
+		const start = this.#listing?.profile + STATS
+		const waiting = (await entries<Lines>("time")).filter(([, l]) => l.path.startsWith(start)) // before the files: what goes meanwhile is in both then
+		const [files, mine = ""] = await Promise.all([entries<unknown>("kept", start), read<string>("kv", "device")]), kept = new Map(files), devices = new Map<string, string>()
+		for (const path of [...new Set([...kept.keys(), ...waiting.map(([, l]) => l.path)])].filter(path => LOG.test(path)).sort()) {
+			const [device] = path.slice(start.length).split("/"), there = text(kept.get(path)), known = new Set(waiting.length ? there.split("\n") : [])
+			const more = waiting.flatMap(([, l]) => l.path === path ? l.text.split("\n") : []).filter(line => line && !known.has(line))
+			// a line that is only half there counts when all of it is
+			devices.set(device, (devices.get(device) ?? "") + there.slice(0, there.lastIndexOf("\n") + 1) + more.map(line => line + "\n").join(""))
+		}
+		return { devices, mine, cleared: Number(kept.get(this.#listing?.profile + CLEARED_AT)) || 0, goal: Number(kept.get(this.#listing?.profile + GOAL)) || 0 }
+	}
+	async getLogs() {
+		const dav = this.#dav, { at } = this.#account ?? {}, profile = this.#listing?.profile, start = profile + STATS
+		if (!dav || !at || !profile)
+			return
+		const tags = new Map(await entries<string>("tags", start)) // before the lists: a log of this browser can be sent meanwhile
+		const orNone = async <T>(answer: Promise<T>): Promise<T | undefined> => answer.catch(e => {
+			if (problemOf(e).status !== 404)
+				throw e
+			return undefined
+		})
+		const top = await orNone(dav.list(start.slice(0, -1))) ?? [], inside = await Promise.all(top.filter(e => e.dir).map(e => orNone(dav.list(e.path))))
+		const there = [...top, ...inside.flatMap(list => list ?? [])].filter(e => e.path === profile + CLEARED_AT || LOG.test(e.path)), paths = new Set(there.map(e => e.path))
+		const gone = [...tags.keys()].filter(path => !paths.has(path))
+		if (gone.length) {
+			await this.#write(at, s => gone.forEach(path => [s.kept, s.tags].forEach(store => store.delete(path))))
+			gone.forEach(path => this.#tags.delete(path))
+		}
+		const goal = async () => {
+			const phone = await orNone(dav.get(profile + PHONE)), minutes = Math.round(Number(object(phone && await jsonOf(phone)).readingGoalMinutes)) || 0
+			await this.#write(at, s => s.kept.put(Math.min(DAY / MINUTE, Math.max(0, minutes)), profile + GOAL))
+		}
+		const log = async ({ path, tag, size }: Entry) => {
+			const file = await dav.get(path), text = await file.text()
+			// longer than in the list: written on meanwhile, or a page of something in between
+			if (file.size !== size && size >= 0 && !(file.size > size && /^([{\d]|$)/.test(text)))
+				throw new DataError({ kind: "server", detail: `${file.size} of ${size} bytes` })
+			await this.#keep(at, path, tag, text, tags.get(path))
+		}
+		// one that does not come does not hold up the others
+		const got = await Promise.allSettled([goal(), ...there.filter(e => tags.get(e.path) !== e.tag).map(log)])
+		const failed = got.find(x => x.status === "rejected")
+		if (failed)
+			throw failed.reason
 	}
 
 	// --- writing to the server
