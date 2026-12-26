@@ -1,5 +1,5 @@
 // What the screens around the books share: navigation, heading, state of the sync, problems in words.
-import { Bookmark, ChevronDown, Clock, CloudAlert, CloudCheck, CloudOff, CloudUpload, HardDrive, Library, RefreshCw, Search, Settings, StickyNote, X, type LucideIcon } from "lucide-react"
+import { Bookmark, ChartColumn, ChevronDown, Clock, CloudAlert, CloudCheck, CloudOff, CloudUpload, HardDrive, Library, RefreshCw, Search, Settings, StickyNote, X, type LucideIcon } from "lucide-react"
 import { useEffect, useId, useRef, useState, type ReactNode } from "react"
 import { clock, strings, when } from "../i18n"
 import { Link, route, useRoute } from "../router"
@@ -11,7 +11,7 @@ import { changes, langOf } from "./lists"
 import "./screens.css"
 
 const t = strings({
-	nav: "Main", library: "Library", recent: "Recent", bookmarks: "Bookmarks", settings: "Settings",
+	nav: "Main", library: "Library", recent: "Recent", bookmarks: "Bookmarks", stats: "Statistics", settings: "Settings",
 	synced: "Synced", syncing: "Syncing…", off: "Offline", failed: "Not synced", compare: "Sync now", clear: "Clear the search", cancel: "Cancel",
 	waiting: "{n} change waiting|{n} changes waiting", only: "{n} change only in this browser|{n} changes only in this browser", two: "{n} note changed in two places|{n} notes changed in two places",
 	again: "Try again", load: "Load this page again", login: "Sign in again", address: "Check the address", space: "Open settings", source: "AGPL-3.0, source code",
@@ -41,7 +41,7 @@ const t = strings({
 	fileT: "The file can no longer be read.", fileX: "It was moved, deleted or changed on this device since you chose it. Choose it again.",
 	takenT: "There is a file with this name by now.", takenX: "Another device put it there. Try again to choose what to do.",
 }, {
-	nav: "Điều hướng", library: "Thư viện", recent: "Gần đây", bookmarks: "Dấu trang", settings: "Cài đặt",
+	nav: "Điều hướng", library: "Thư viện", recent: "Gần đây", bookmarks: "Dấu trang", stats: "Thống kê", settings: "Cài đặt",
 	synced: "Đã đồng bộ", syncing: "Đang đồng bộ…", off: "Không có mạng", failed: "Chưa đồng bộ", compare: "Đồng bộ ngay", clear: "Xóa từ tìm kiếm", cancel: "Hủy",
 	waiting: "{n} thay đổi đang chờ gửi", only: "{n} thay đổi chỉ có trong trình duyệt này", two: "{n} ghi chú được sửa ở hai nơi",
 	again: "Thử lại", load: "Tải lại trang", login: "Đăng nhập lại", address: "Kiểm tra địa chỉ", space: "Mở cài đặt", source: "AGPL-3.0, mã nguồn",
@@ -106,8 +106,8 @@ export function waitWords({ waiting, writing }: Snapshot) {
 /** "1 note changed in two places", or "". */
 export const clashWords = ({ clashes }: Snapshot) => clashes.length ? t("two", { n: clashes.length }) : ""
 
-const PLACES: ["library" | "recent" | "bookmarks" | "settings", string, LucideIcon][] =
-	[["library", "/", Library], ["recent", "/recent", Clock], ["bookmarks", "/bookmarks", Bookmark], ["settings", "/settings", Settings]]
+const PLACES: ["library" | "recent" | "bookmarks" | "stats" | "settings", string, LucideIcon][] =
+	[["library", "/", Library], ["recent", "/recent", Clock], ["bookmarks", "/bookmarks", Bookmark], ["stats", "/stats", ChartColumn], ["settings", "/settings", Settings]]
 
 // After "back" the browser itself puts the page where it was; any other way in starts at the top.
 let popped: unknown, visit = route()

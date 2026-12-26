@@ -140,6 +140,7 @@ public class StatsEngine {
 
     private void page(Device d, StatsEvent e) {
         final StatsData.Book b = d.data.book(e.book);
+        b.lastOpen = Math.max(b.lastOpen, e.ts); // of its opening nothing is left when that was before "Clear stats"
         if (e.pages > 0) {
             b.pages = e.pages;
         }
@@ -201,6 +202,7 @@ public class StatsEngine {
                 }
                 if (b.firstRead == 0) {
                     b.firstRead = start;
+                    b.startDay = dayKey;
                     day.starts++;
                 }
                 if (progress >= 0) {
@@ -229,9 +231,12 @@ public class StatsEngine {
                     }
                     StatsData.speed(day.langSpeed, b.lang == null ? "" : b.lang).add(raw, e.words);
                 }
+                if (progress >= 0 && progress < StatsRules.REREAD_FROM) {
+                    b.begun = e.ts;
+                }
                 if (progress >= StatsRules.FINISHED && !b.finished) {
                     b.finished = true;
-                    b.finishTimes.add(e.ts);
+                    b.passes.add(new StatsData.Pass(b.begun, e.ts, dayKey));
                     day.finishes++;
                 } else if (progress >= 0 && progress < StatsRules.REREAD_FROM && b.finished) {
                     b.finished = false;

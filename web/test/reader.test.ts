@@ -583,6 +583,22 @@ describe("an open book", () => {
 		b.s.leave()
 		expect(told().map(e => e.e)).toEqual(["open", "page", "close"])
 	})
+	it("counts two pages side by side as one there, as the phone does", async () => {
+		const b = start(), told = () => b.events.splice(0).map(({ b: _, ...e }) => e)
+		await b.open(undefined, lookOf(1400, 700, { ...usual, mode: "two" }, true, 1))
+		const { look: { cols }, laid: { pages } } = b.s.get().view!
+		expect(cols).toBe(2)
+		told()
+		b.s.turn(1)
+		await b.wait()
+		b.s.turn(1)
+		await b.wait()
+		expect(told()).toMatchObject([{ e: "page", pg: 1, pgs: Math.ceil(pages / 2), w: 4 }, { e: "page", pg: 2, pgs: Math.ceil(pages / 2), w: 4 }])
+		b.s.go(pages - 1)
+		await b.wait()
+		b.s.closing()
+		expect(told().at(-1)).toEqual({ e: "close", p: 1 })
+	})
 	it("starts the engine again after it ran out of memory", async () => {
 		const b = start()
 		b.tools.engine.draw = () => Promise.reject(new Error(MEMORY))

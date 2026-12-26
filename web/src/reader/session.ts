@@ -642,7 +642,8 @@ export class Session {
 				this.tools.data.saveEvents(events).catch(() => {})
 		})
 		const words = counts.every(n => n != null) ? counts.reduce((sum, n) => sum + n, 0) : -1
-		this.#log.show({ pg: v.on + 1, pgs: v.laid.pages, words, chapter: chapterAt(v.laid.chapters, v.on)?.title, via })
+		// two pages side by side are one, as on the phone: the words are those of both
+		this.#log.show({ pg: Math.floor(v.on / v.look.cols) + 1, pgs: Math.ceil(v.laid.pages / v.look.cols), words, chapter: chapterAt(v.laid.chapters, v.on)?.title, via })
 	}
 
 	#over = (page: number): Over => {

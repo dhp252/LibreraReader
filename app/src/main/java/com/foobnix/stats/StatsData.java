@@ -2,8 +2,10 @@ package com.foobnix.stats;
 
 import java.util.ArrayList;
 import java.util.BitSet;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -203,6 +205,20 @@ public class StatsData {
         }
     }
 
+    /** One time a book was read to its end. */
+    public static class Pass {
+        /** When a page near the beginning was last read on that device before the end, 0 for never. */
+        final long begun;
+        public final long at;
+        final int day;
+
+        Pass(long begun, long at, int day) {
+            this.begun = begun;
+            this.at = at;
+            this.day = day;
+        }
+    }
+
     public static class Book {
         public final String key;
         public String title;
@@ -213,6 +229,8 @@ public class StatsData {
         public long firstOpen;
         public long lastOpen;
         public long firstRead;
+        /** The day it was started, by {@link #firstRead}. */
+        int startDay;
         public long readMs;
         public long listenMs;
         /** Eye mode (F-010), as {@link Day#eyeMs}. */
@@ -235,7 +253,7 @@ public class StatsData {
         public int bookmarks;
         public int searches;
         public int lookups;
-        public final List<Long> finishTimes = new ArrayList<>();
+        public final List<Pass> passes = new ArrayList<>();
         /** Last known progress (0..1) and when. */
         public float progress;
         public long progressTs;
@@ -247,9 +265,12 @@ public class StatsData {
         /** Words of pages with a count, and how many such pages: the average fills uncounted pages. */
         public long countedWords;
         public int countedPages;
+        /** The progress of the device {@link #pages} is from. */
+        private long pagesTs;
 
         // device-local state of the engine, not merged
         transient int prevPage = -1;
+        transient long begun;
         transient BitSet seen = new BitSet(StatsRules.PROGRESS_SLOTS);
 
         public Book(String key) {
@@ -265,7 +286,7 @@ public class StatsData {
         }
 
         public int finishes() {
-            return finishTimes.size();
+            return passes.size();
         }
 
         public long totalMs() {
@@ -279,8 +300,8 @@ public class StatsData {
 
         public long lastFinish() {
             long last = 0;
-            for (long t : finishTimes) {
-                last = Math.max(last, t);
+            for (Pass p : passes) {
+                last = Math.max(last, p.at);
             }
             return last;
         }
@@ -306,12 +327,19 @@ public class StatsData {
                 progress = o.progress;
                 progressTs = o.progressTs;
                 finished = o.finished;
-                if (o.pages > 0) {
-                    pages = o.pages;
-                }
+            }
+            // the number of pages and the words on one belong together: a bigger screen holds more on a page
+            if (o.pages > 0 && (o.countedPages > 0 ? countedPages == 0 || o.progressTs >= pagesTs : countedPages == 0 && o.progressTs >= pagesTs)) {
+                pages = o.pages;
+                countedWords = o.countedWords;
+                countedPages = o.countedPages;
+                pagesTs = o.progressTs;
             }
             firstOpen = minSet(firstOpen, o.firstOpen);
-            firstRead = minSet(firstRead, o.firstRead);
+            if (o.firstRead > 0 && (firstRead == 0 || o.firstRead < firstRead)) {
+                firstRead = o.firstRead;
+                startDay = o.startDay;
+            }
             lastOpen = Math.max(lastOpen, o.lastOpen);
             readMs += o.readMs;
             listenMs += o.listenMs;
@@ -333,7 +361,7 @@ public class StatsData {
             bookmarks += o.bookmarks;
             searches += o.searches;
             lookups += o.lookups;
-            finishTimes.addAll(o.finishTimes);
+            passes.addAll(o.passes);
             readDays.addAll(o.readDays);
             for (Map.Entry<Integer, Long> e : o.wordsByDay.entrySet()) {
                 wordsByDay.put(e.getKey(), wordsByDay.getOrDefault(e.getKey(), 0L) + e.getValue());
@@ -349,8 +377,6 @@ public class StatsData {
                 mine.words += c.words;
                 mine.speed.addAll(c.speed);
             }
-            countedWords += o.countedWords;
-            countedPages += o.countedPages;
         }
     }
 
@@ -367,10 +393,36 @@ public class StatsData {
                 all.day(day.getKey()).addAll(day.getValue());
             }
             for (Book b : d.books.values()) {
-                all.book(b.key).addAll(b);
+                final Book mine = all.book(b.key);
+                if (b.firstRead > 0 && mine.firstRead > 0) {
+                    // gone on with on another device, not started again
+                    all.day(b.firstRead < mine.firstRead ? mine.startDay : b.startDay).starts--;
+                }
+                mine.addAll(b);
             }
         }
+        for (Book b : all.books.values()) {
+            all.finishedOnce(b);
+        }
         return all;
+    }
+
+    /** The end of a book that is shown on a second device is no second finish: the book has to be begun again before it. */
+    private void finishedOnce(Book b) {
+        if (b.passes.size() < 2) {
+            return;
+        }
+        Collections.sort(b.passes, (x, y) -> Long.compare(x.at, y.at));
+        long last = 0;
+        for (final Iterator<Pass> i = b.passes.iterator(); i.hasNext(); ) {
+            final Pass p = i.next();
+            if (last > 0 && p.begun <= last) {
+                i.remove();
+                day(p.day).finishes--;
+            } else {
+                last = p.at;
+            }
+        }
     }
 
     static Speed[] newSpeeds(int n) {

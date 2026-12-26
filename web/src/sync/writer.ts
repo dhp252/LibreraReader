@@ -36,7 +36,7 @@ const LATE = "late "
  */
 type Wish = "try" | "sure"
 /** Lines of the reading log for one of its files, and the reading time in them. */
-interface Lines { path: string, at: number, ms: number, text: string }
+export interface Lines { path: string, at: number, ms: number, text: string }
 
 /** What this needs of the rest of the data side. */
 export interface Desk {
@@ -420,7 +420,7 @@ export class Writer {
 		const at = Date.now(), before = (await entries<unknown>("copies")).map(([key]) => +key).sort((a, b) => a - b)
 		if (at - (before.at(-1) ?? 0) < age)
 			return
-		const files = (await Promise.all(this.desk.profiles().map(p => entries<unknown>("kept", p + "/")))).flat().filter(([path]) => !path.includes("/ai"))
+		const files = (await Promise.all(this.desk.profiles().map(p => entries<unknown>("kept", p + "/")))).flat().filter(([path]) => !/\/(ai|stats\/)/.test(path))
 		await this.#write(["copies"], s => {
 			s.copies.put({ at, files: Object.fromEntries(files) }, String(at))
 			before.slice(0, -3).forEach(old => s.copies.delete(String(old)))
@@ -639,7 +639,7 @@ export class Writer {
 
 	/** Only this browser writes this file. A line that is there already came through although its answer was lost. */
 	async #time(dav: Dav, at: number, path: string, lines: [string, Lines][]) {
-		await this.#put(dav, path, async theirs => {
+		const now = await this.#put(dav, path, async theirs => {
 			// a page in its place, or an answer that was cut off: written back, it would be all there is. Half a letter, where the file itself is cut, is up to two bytes longer as text
 			if (theirs && !/^\{[^]*\n$/.test(theirs) && ![0, 1, 2].includes(bytes(theirs) - await dav.size(path)))
 				throw new DataError({ kind: "damaged", detail: path })
@@ -649,7 +649,13 @@ export class Writer {
 			const { ts, tz } = JSON.parse(more[0]), head = JSON.stringify({ ts, tz, e: "dev", id: path.split("/")[2], name: "Web" })
 			return (theirs?.trim() ? theirs.trimEnd() : head) + "\n" + more.join("\n") + "\n"
 		})
-		await this.#write(["time"], s => lines.forEach(([key]) => s.time.delete(key)), at)
+		await this.#write(["time", "kept", "tags"], s => {
+			lines.forEach(([key]) => s.time.delete(key))
+			if (now?.text && now.tag) { // the statistics need not get it again, nor do without it when there is no connection
+				s.kept.put(now.text, path)
+				s.tags.put(now.tag, path)
+			}
+		}, at)
 		await this.refresh()
 		return false // the phone reads it at its next whole comparison; no device has to be told
 	}

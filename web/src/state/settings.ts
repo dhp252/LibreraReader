@@ -35,6 +35,8 @@ export interface Settings {
 	tint: boolean
 	/** Show the passages the AI marked. */
 	quotes: boolean
+	/** Minutes to read a day, 0 for no goal; -1: what the phone has. */
+	goal: number
 	/** Marking: the last colour of each tool; for words `markCol`, for lines under or through them `lineCol`. */
 	markCol: string
 	lineCol: string
@@ -69,13 +71,13 @@ declare const CLAUDE_MODEL: string
 export const usual: Settings = {
 	lang: "auto", theme: "auto", sort: "read", view: "grid", offer: true,
 	mode: "two", size: 19, line: 1.5, width: 520, align: "justify", font: "Literata", paper: "", publisher: true,
-	turn: "slide", crop: true, dropHeaders: true, tint: false, quotes: true,
+	turn: "slide", crop: true, dropHeaders: true, tint: false, quotes: true, goal: -1,
 	markCol: "#ffd400", lineCol: "#2ea8e5", penCol: "#1c3faa", penWidth: 1, fingers: true, penButton: true,
 	aiService: "claude", claudeUrl: "https://api.anthropic.com", claudeModel: CLAUDE_MODEL, claudeChars: 600_000,
 	openaiUrl: "https://api.openai.com/v1", openaiModel: "", openaiChars: 24_000, aiLanguage: "", aiMaster: "", aiPhone: false,
 }
-/** For the one who signs in next, when everything here is removed: what the one before told and chose for the AI. */
-export const personal = Object.fromEntries((["offer", "aiService", "claudeUrl", "claudeModel", "claudeChars", "openaiUrl", "openaiModel", "openaiChars", "aiLanguage", "aiMaster", "aiPhone"] as const).map(k => [k, usual[k]])) as Partial<Settings>
+/** For the one who signs in next, when everything here is removed: what the one before told, and chose for the statistics and the AI. */
+export const personal = Object.fromEntries((["offer", "goal", "aiService", "claudeUrl", "claudeModel", "claudeChars", "openaiUrl", "openaiModel", "openaiChars", "aiLanguage", "aiMaster", "aiPhone"] as const).map(k => [k, usual[k]])) as Partial<Settings>
 
 /** Paper, text and link colour of a page. */
 export interface Paper { id: string, paper: string, ink: string, link: string }

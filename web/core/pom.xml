@@ -46,6 +46,18 @@
 							<targetFileName>core.js</targetFileName>
 						</configuration>
 					</execution>
+					<execution>
+						<id>stats</id>
+						<phase>process-classes</phase>
+						<goals><goal>compile</goal></goals>
+						<configuration>
+							<mainClass>web.Stats</mainClass>
+							<jsModuleType>ES2015</jsModuleType>
+							<optimizationLevel>ADVANCED</optimizationLevel>
+							<targetDirectory>${project.build.directory}/js</targetDirectory>
+							<targetFileName>stats.js</targetFileName>
+						</configuration>
+					</execution>
 				</executions>
 			</plugin>
 		</plugins>

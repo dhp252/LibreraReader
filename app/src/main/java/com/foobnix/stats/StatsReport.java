@@ -384,13 +384,13 @@ public final class StatsReport {
     public static List<Finish> finishes(StatsData d, int from, int to, int tzMinutes) {
         final List<Finish> out = new ArrayList<>();
         for (StatsData.Book b : d.books.values()) {
-            for (long at : b.finishTimes) {
-                final int day = StatsData.dayOf(at, tzMinutes);
+            for (StatsData.Pass p : b.passes) {
+                final int day = StatsData.dayOf(p.at, tzMinutes);
                 if (day < from || day > to) {
                     continue;
                 }
                 final int first = b.firstRead > 0 ? StatsData.dayOf(b.firstRead, tzMinutes) : day;
-                out.add(new Finish(b, at, day - first + 1, b.totalMs()));
+                out.add(new Finish(b, p.at, day - first + 1, b.totalMs()));
             }
         }
         Collections.sort(out, (a, b) -> Long.compare(b.at, a.at));

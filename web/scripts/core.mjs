@@ -1,5 +1,5 @@
-// Builds src/core/core.js and ai.js from the phone app's own Java code, so both apps follow the same rules.
-// ai.js is what the AI menu and its screens need; the browser fetches it when they are opened.
+// Builds src/core/core.js, ai.js and stats.js from the phone app's own Java code, so both apps follow the same rules.
+// ai.js is what the AI menu and its screens need, stats.js the statistics; the browser fetches them when they are opened.
 // Takes core/src and every class of ../app it reaches; a file in core/shim stands in for a class
 // that needs Android. Needs Java 17 or newer and Maven.
 import { execFileSync } from "node:child_process"
@@ -39,7 +39,7 @@ function forBrowser(text) {
 	return text.replace("import java.text.Normalizer;", "import web.Normalizer;").replaceAll("\\\\p{N}", "\\\\p{Nd}")
 }
 
-const parts = { core: "web.Core", ai: "web.Ai" }
+const parts = { core: "web.Core", ai: "web.Ai", stats: "web.Stats" }
 Object.values(parts).forEach(take)
 take("web.Normalizer")
 rmSync(join(web, "core/target"), { recursive: true, force: true })
