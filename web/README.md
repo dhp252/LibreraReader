@@ -22,6 +22,10 @@ on the phone, or by an agent that writes into the folder. The tools for one chap
 made here too: the browser asks the AI service itself (Claude, or one that speaks OpenAI's language, also on the same
 computer), with the reader's own key and only when a button is pressed. The key stays in the browser.
 
+The Statistics screen shows what the phone's shows: time read, pages, speed, habits, books and library, from the reading
+logs of all devices. The logs are fetched when they are wanted and stay for reading them without a connection. The daily
+goal is the phone's; another one set here holds in this browser only.
+
 - `src/`: the screens, the reader, the page engine and the data side. React, Vite, TypeScript.
 - `src/offline/sw.ts`, `scripts/offline.ts`: keep the app itself in the browser.
 - `worker/`: the small server part. A page may not speak to a WebDAV server by itself, so the app asks its own
@@ -29,7 +33,7 @@ computer), with the reader's own key and only when a button is pressed. The key 
   `public/_headers` let Cloudflare.
 - `engine/`: what the page engine was changed by, to build it again.
 - `core/`: the phone app's own rules (chapters, marks, quotes, margins, the AI menu, what its tools ask an AI and how
-  they store the answers), taken from its Java code.
+  they store the answers, the statistics), taken from its Java code.
 
 ## Develop
 
@@ -78,7 +82,7 @@ They are in the repository ready made; the build does not make them again.
 | Part | From | How |
 | --- | --- | --- |
 | `src/engine/lib/` | MuPDF 1.28.5 with the phone app's changes | see the README there |
-| `src/core/core.js`, `ai.js` | `core/` and the phone app's Java classes | `npm run core`, needs Java 17 and Maven |
+| `src/core/core.js`, `ai.js`, `stats.js` | `core/` and the phone app's Java classes | `npm run core`, needs Java 17 and Maven |
 | `src/engine/fonts/` | Google Fonts, and the phone app's Noto Serif | `python3 scripts/fonts.py` |
 | `public/icon.svg` | the phone app's icon (`branding/`) | by hand; `public/icons/` are pictures of it |
 
