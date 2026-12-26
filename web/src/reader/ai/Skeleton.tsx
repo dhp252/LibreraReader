@@ -5,20 +5,22 @@ import { strings } from "../../i18n"
 import { Segments } from "../../ui/kit"
 import type { PanelProps } from "../panels"
 import { pageNo } from "../panels/parts"
+import { Make, type Wanted } from "./making"
 import { By, None, placeOf, Tool } from "./parts"
 
 const t = strings({
 	length: "Length of the skeleton", line: "1 line", paragraph: "1 paragraph", map: "Chapter map", ends: "Where the book ends up", conclusionIn: "The conclusion is in {part}.", here: "You are here", conclusion: "Conclusion", optional: "Optional",
-	study: "From the study preview of this book. The AI skeleton adds the parts, the conclusion and what is optional.", chapters: "{n} chapter|{n} chapters",
+	study: "From the study preview of this book. The AI skeleton adds the parts, the conclusion and what is optional.", chapters: "{n} chapter|{n} chapters", make: "Make the skeleton", again: "Make it again",
 }, {
 	length: "Độ dài khung sườn", line: "1 câu", paragraph: "1 đoạn", map: "Bản đồ chương", ends: "Cuốn sách đi tới đâu", conclusionIn: "Kết luận nằm ở {part}.", here: "Bạn đang ở đây", conclusion: "Kết luận", optional: "Có thể bỏ qua",
-	study: "Lấy từ phần xem trước của chế độ học. Khung sườn do AI tạo có thêm các phần, kết luận và những gì có thể bỏ qua.", chapters: "{n} chương",
+	study: "Lấy từ phần xem trước của chế độ học. Khung sườn do AI tạo có thêm các phần, kết luận và những gì có thể bỏ qua.", chapters: "{n} chương", make: "Dựng khung sườn", again: "Dựng lại",
 })
 
 export function Skeleton(p: PanelProps) {
 	const { r } = p, at = placeOf(r), data = useMemo(() => skeleton(r.aiFiles, at), [r.aiFiles, r.laid, at.page]), [level, setLevel] = useState<"line" | "paragraph" | "map">("map")
+	const make: Wanted = { r, row: "SKELETON", jobs: ["skeleton"] }
 	if (!data)
-		return <Tool row="SKELETON" {...p}><None row="SKELETON" /></Tool>
+		return <Tool row="SKELETON" {...p}><None row="SKELETON"><Make {...make} label={t("make")} sends="book" /></None></Tool>
 	const { parts, conclusion } = data, last = parts[conclusion]
 	return <Tool row="SKELETON" {...p}>
 		<Segments label={t("length")} value={level} options={(["line", "paragraph", "map"] as const).map(value => ({ value, label: t(value) }))} onChange={setLevel} />
@@ -30,6 +32,7 @@ export function Skeleton(p: PanelProps) {
 		}} />)}</ol>}
 		{data.fromStudy && <p className="quiet">{t("study")}</p>}
 		<By of={data} />
+		<Make {...make} label={t(data.fromStudy ? "make" : "again")} sends="book" redo={!data.fromStudy} />
 	</Tool>
 }
 

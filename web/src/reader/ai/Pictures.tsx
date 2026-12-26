@@ -5,18 +5,20 @@ import { strings } from "../../i18n"
 import type { AiFiles } from "../../types"
 import { Button } from "../../ui/kit"
 import type { PanelProps } from "../panels"
+import { Make, type Wanted } from "./making"
 import { By, ChapterPick, None, Quote, Tool, useChapter, useJump, type Jump } from "./parts"
 
 const t = strings({
 	process: "Steps", table: "Comparison", loop: "Loop", why: "Why it works", point: "The point", empty: "Not said in the text", reinforcing: "It feeds itself", balancing: "It holds itself in check", again: "and round again", holds: "What holds it back",
-	try: "Try it", illustration: "Illustration, not the book's numbers", curve: "Curve: {y} by {x}", presets: "Presets", local: "The numbers are worked out in this browser. Nothing is sent.",
+	try: "Try it", illustration: "Illustration, not the book's numbers", curve: "Curve: {y} by {x}", presets: "Presets", local: "The numbers are worked out in this browser. Nothing is sent.", draw: "Draw this chapter", redraw: "Draw it again",
 }, {
 	process: "Các bước", table: "So sánh", loop: "Vòng lặp", why: "Vì sao có tác dụng", point: "Điều rút ra", empty: "Sách không nói", reinforcing: "Tự nuôi mình lớn thêm", balancing: "Tự giữ mình cân bằng", again: "rồi lặp lại", holds: "Điều kìm nó lại",
-	try: "Thử xem", illustration: "Minh họa, không phải số của sách", curve: "Đường cong: {y} theo {x}", presets: "Mẫu có sẵn", local: "Các con số được tính ngay trong trình duyệt này. Không có gì được gửi đi.",
+	try: "Thử xem", illustration: "Minh họa, không phải số của sách", curve: "Đường cong: {y} theo {x}", presets: "Mẫu có sẵn", local: "Các con số được tính ngay trong trình duyệt này. Không có gì được gửi đi.", draw: "Vẽ chương này", redraw: "Vẽ lại",
 })
 
 export function Pictures(p: PanelProps) {
 	const at = useChapter(p, "PICTURE"), { r } = p, data = useMemo(() => pictures(r.aiFiles, at.key), [r.aiFiles, at.key]), jump = useJump(p, at.now?.chapter?.from)
+	const make: Wanted = { r, row: "PICTURE", jobs: ["picture"], chapter: at.now }
 	return <Tool row="PICTURE" {...p}>
 		<ChapterPick of={at} />
 		{data ? <>
@@ -25,7 +27,8 @@ export function Pictures(p: PanelProps) {
 				<Quote text={x.quote} page={x.page} jump={jump} /></section>)}
 			{data.sim && <Model key={at.key} of={data.sim} files={r.aiFiles} chapter={at.key} jump={jump} />}
 			<By of={data} />
-		</> : <None row="PICTURE" of={at} />}
+			{at.now?.chapter && <Make {...make} label={t("redraw")} redo />}
+		</> : <None row="PICTURE" of={at}><Make {...make} label={t("draw")} /></None>}
 	</Tool>
 }
 

@@ -12,11 +12,11 @@ import { placeOf, Tool } from "./parts"
 import { ICONS, nameOf, OPENS } from "./rows"
 
 const t = strings({
-	about: "Made on your phone or by your nightly agent. Opening it here asks no AI and needs no key.", export: "Export to Markdown", whole: "Whole book", summary: "Summary of the book", of: "{n} of {all}", more: "and {n} not in this copy", open: "Open", openOf: "Open: {name}",
-	squares: "One square is one chapter, in the order of the book. A full square is stored.", empty: "Nothing is stored for this book yet", phone: "What you make on your phone in the AI menu shows here.",
+	about: "Made here, on your phone or by your nightly agent. Opening it asks no AI and needs no key.", export: "Export to Markdown", whole: "Whole book", summary: "Summary of the book", of: "{n} of {all}", more: "and {n} not in this copy", open: "Open", openOf: "Open: {name}",
+	squares: "One square is one chapter, in the order of the book. A full square is stored.", empty: "Nothing is stored for this book yet", phone: "What you make in the AI menu, here or on your phone, shows here.",
 }, {
-	about: "Được tạo trên điện thoại hoặc trong lượt chạy ban đêm. Mở ở đây không gọi AI và không cần khóa.", export: "Xuất ra Markdown", whole: "Cả cuốn", summary: "Tóm tắt cả cuốn", of: "{n} trên {all}", more: "và {n} chương không có trong bản này", open: "Mở", openOf: "Mở: {name}",
-	squares: "Mỗi ô là một chương, theo thứ tự của sách. Ô tô đậm là đã lưu.", empty: "Cuốn sách này chưa có gì được lưu", phone: "Những gì bạn tạo trong menu AI trên điện thoại sẽ hiện ở đây.",
+	about: "Được tạo ở đây, trên điện thoại hoặc trong lượt chạy ban đêm. Mở ra không gọi AI và không cần khóa.", export: "Xuất ra Markdown", whole: "Cả cuốn", summary: "Tóm tắt cả cuốn", of: "{n} trên {all}", more: "và {n} chương không có trong bản này", open: "Mở", openOf: "Mở: {name}",
+	squares: "Mỗi ô là một chương, theo thứ tự của sách. Ô tô đậm là đã lưu.", empty: "Cuốn sách này chưa có gì được lưu", phone: "Những gì bạn tạo trong menu AI, ở đây hay trên điện thoại, sẽ hiện ở đây.",
 })
 const CHAPTERS = ["IN_SHORT", "MARK_CHAPTER", "XRAY", "LENS", "PICTURE", "UPDATED", "RECALL"] as const satisfies Row[]
 const ITEMS = { IN_SHORT: "zoom:", XRAY: "xray:", LENS: "lens:bridge:", PICTURE: "picture:", UPDATED: "updated:", RECALL: "recall:" }

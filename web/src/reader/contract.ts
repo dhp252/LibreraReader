@@ -3,6 +3,7 @@
 // `engine` for searching and notes.
 import type { Hit, LaidOut, Opened, PageLink } from "../engine/api"
 import type { AiBook, AiFiles, Book, Bookmark, Chapter, Mark } from "../types"
+import type { Read } from "../ai/tasks"
 import type { NewMark } from "./session"
 
 /** What the AI menu, which is "ai", opens. */
@@ -61,6 +62,8 @@ export interface Reading {
 	ai: AiBook | null
 	/** What all AI tools made for the book, as its files hold it: for the screens of the AI menu. */
 	aiFiles: AiFiles
+	/** The text of a chapter, or of the whole book, for an AI. */
+	read: Read
 	/** Goes to words of the book that an AI result came from, and colours them until the reader goes on. */
 	lead(text: string, page: number): void
 

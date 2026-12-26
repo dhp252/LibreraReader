@@ -12,6 +12,7 @@
 		"core": "node scripts/core.mjs"
 	},
 	"dependencies": {
+		"@anthropic-ai/sdk": "^1.25.0",
 		"@fontsource-variable/instrument-sans": "^5.3.1",
 		"@fontsource-variable/jetbrains-mono": "^5.3.1",
 		"@fontsource-variable/literata": "^5.3.1",

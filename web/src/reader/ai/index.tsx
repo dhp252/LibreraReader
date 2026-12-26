@@ -1,4 +1,5 @@
-// The AI menu and the screens of its tools. They show what is stored for the book and ask no AI.
+// The AI menu and the screens of its tools. They show what is stored for the book, and what can be made here has a
+// button for it (making.tsx): only that asks an AI.
 import type { PanelName } from "../contract"
 import type { PanelProps } from "../panels"
 import { BookMap } from "./BookMap"

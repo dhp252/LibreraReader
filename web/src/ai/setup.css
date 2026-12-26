@@ -1,0 +1,11 @@
+/* The form for the AI service, in the settings and in a panel of the open book; and how far a job is. */
+.setup { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.setup .segments { align-self: stretch; }
+.setup .quiet { font-size: 13px; color: var(--muted); }
+.setup .more summary { min-height: 44px; display: flex; align-items: center; color: var(--acc2); font-size: 14px; font-weight: 600; cursor: pointer; }
+.setup .more[open] { display: flex; flex-direction: column; gap: 14px; }
+.setup .more[open]::details-content { display: flex; flex-direction: column; gap: 14px; }
+.setup .buttons { display: flex; flex-wrap: wrap; gap: 10px; }
+.setup [aria-invalid] { border: 2px solid var(--danger); }
+.setup .field small { overflow-wrap: anywhere; }
+.setup .field small[role] { color: var(--danger); font-weight: 600; }

@@ -1,4 +1,5 @@
 import { execSync } from "node:child_process"
+import { readFileSync } from "node:fs"
 import react from "@vitejs/plugin-react"
 import { defineConfig } from "vitest/config"
 import { offline } from "./scripts/offline.ts"
@@ -28,10 +29,13 @@ function commit() {
 	}
 }
 
+/** The phone app and this one start with the same model. */
+const model = /CLAUDE_MODEL = "(.+?)"/.exec(readFileSync(new URL("../app/src/main/java/com/foobnix/ai/AiSettings.java", import.meta.url), "utf8"))![1]
+
 export default defineConfig({
 	plugins: [react(), offline()],
 	worker: { format: "es" },
-	define: { COMMIT: JSON.stringify(commit()), BUILD: String(Date.now()) },
+	define: { COMMIT: JSON.stringify(commit()), BUILD: String(Date.now()), CLAUDE_MODEL: JSON.stringify(model) },
 	build: { target: "es2023", assetsInlineLimit: 0, chunkSizeWarningLimit: 700, license: { fileName: "licenses.md" } },
 	server: {
 		fs: { allow: [".."] }, // the phone app's own style sheet is read from ../app

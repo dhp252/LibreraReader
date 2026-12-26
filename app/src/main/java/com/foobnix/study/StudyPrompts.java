@@ -370,7 +370,7 @@ public final class StudyPrompts {
 
     /** Where the "## name" heading starts (any case), or -1. */
     private static int heading(String text, String name) {
-        final Matcher m = Pattern.compile("(?im)^\\s*#{1,3}\\s*" + name + "\\b").matcher(text);
+        final Matcher m = Pattern.compile("(?im)^[ \\t]*#{1,3}[ \\t]*" + name + "\\b").matcher(text);
         return m.find() ? m.start() : -1;
     }
 

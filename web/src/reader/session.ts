@@ -5,6 +5,7 @@ import type { Engine } from "../engine/client"
 import { clock, strings, when } from "../i18n"
 import { DataError, type AppData, type ProblemKind } from "../state/contract"
 import type { AiBook, AiFiles, Bookmark, Mark, Passage, Place } from "../types"
+import type { Read } from "../ai/tasks"
 import { Leaves, onlyPage, type Over } from "./leaves"
 import { ReadingLog } from "./log"
 import { same } from "../sync/outbox"
@@ -226,6 +227,24 @@ export class Session {
 			this.tools.engine.quit() // the next try, and the next book, start with all of it
 		// an opening the reader stopped is no fault: there is just nothing to show
 		this.#set({ phase: "failed", view: undefined, laying: false, fault: e instanceof DOMException && e.name === "AbortError" ? undefined : fault })
+	}
+
+	/** The text of a chapter, or of the whole book, as an AI reads it. Begins anew when the book is laid out otherwise meanwhile; rejects with an AbortError when it is left. */
+	read: Read = async (which, need, at) => {
+		const find = typeof which === "string" ? ({ chapters }: LaidOut) => chapters.find(c => c.key === which) : which
+		const run = this.#run, { engine } = this.tools, { readText } = await import("../core/asking"), fixed = !this.#state.opened?.flow
+		for (;;) {
+			const laid = this.#laid?.out, chapter = laid && find?.(laid)
+			if (run !== this.#run || !laid || find && !chapter)
+				throw new DOMException("The book was left", "AbortError")
+			const { from, to } = need === "layout" ? { from: 0, to: 0 } : chapter ?? { from: 0, to: laid.pages }
+			const text = await readText(engine.words, { pages: laid.pages, fixed, from, to, words: need === "words" }, n => at(n, to - from)).catch(e => {
+				if (laid === this.#laid?.out)
+					throw e
+			})
+			if (text && laid === this.#laid?.out)
+				return { laid, chapter, text }
+		}
 	}
 
 	/** Lays the book out as asked; the old pages stay until the new ones are drawn. Of several wishes only the last counts. */

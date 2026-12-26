@@ -4,4 +4,4 @@ import { createData } from "../sync"
 import type { AppData } from "./contract"
 
 export const data: AppData = createData()
-export const useData = () => useSyncExternalStore(data.subscribe, data.get)
+export const useData = () => useSyncExternalStore(data.subscribe, data.get, data.get)

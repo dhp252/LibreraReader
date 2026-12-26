@@ -5,6 +5,7 @@ import com.foobnix.ai.AiMenuRows;
 import com.foobnix.ai.AiStore;
 import com.foobnix.ai.AiStored;
 import com.foobnix.ai.BookChapters;
+import com.foobnix.ai.PageText;
 import com.foobnix.annotation.AiMarkdown;
 import com.foobnix.annotation.MarkdownExport;
 import com.foobnix.assist.fiction.FictionCast;
@@ -29,8 +30,10 @@ import com.foobnix.assist.zoom.ZoomData;
 import com.foobnix.bookmap.MapBook;
 import com.foobnix.bookmap.MapData;
 import com.foobnix.study.Outline;
+import com.foobnix.study.StudyAsk;
 import com.foobnix.study.StudyBook;
 import com.foobnix.study.StudyDoor;
+import com.foobnix.study.StudyPrompts;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -46,7 +49,8 @@ import java.util.Set;
 /**
  * What the ✦ menu of the web app asks of the phone app: its rows and what is ready, and each stored
  * result as the phone reads and shows it. JSON goes in and out as text; an empty text is "nothing".
- * It asks no AI. The TypeScript side is {@code src/core/tools.ts}.
+ * {@link #ask} says what to ask an AI and reads its answers; the asking itself, and the key for it, are the web app's.
+ * The TypeScript side is {@code src/core/tools.ts}.
  */
 public final class Ai {
 
@@ -491,6 +495,67 @@ public final class Ai {
             }
         }
         return out;
+    }
+
+    // ------------------------------------------------------------------ asking an AI
+
+    /** Books being read for an AI, by the number {@link #read} gave them. */
+    private static final Map<Integer, PageText> TEXTS = new HashMap<>();
+    private static int lastText;
+
+    /** Starts to read a book; {@link #forget} it after. {@code fixed}: its pages are the same everywhere (PDF), so they have running heads. */
+    @JSExport
+    public static int read(int pages, boolean fixed) {
+        TEXTS.put(++lastText, new PageText(pages, fixed));
+        return lastText;
+    }
+
+    /** Takes a page: its words, one per line, their boxes as shares of the page, and the line each is in. */
+    @JSExport
+    public static void page(int text, int page, String words, float[] boxes, int[] lines) {
+        TEXTS.get(text).add(page, words, boxes, lines);
+    }
+
+    /** {page, plain, words} of a page taken before, without its running heads: the pages near it must be there. */
+    @JSExport
+    public static String body(int text, int page) {
+        return TEXTS.get(text).body(page).toString();
+    }
+
+    @JSExport
+    public static void forget(int text) {
+        TEXTS.remove(text);
+    }
+
+    /**
+     * Goes on with a request of a tool as far as the answers reach.
+     *
+     * @param input   what {@link Asking} reads
+     * @param answers [{text, cut}, …] in the order the questions came
+     * @return {ask: {system, user, does, n, of, shown}} for the next question, {done: {save: [[folder, name, made], …], …}}, or {fail: why}
+     */
+    @JSExport
+    public static String ask(String tool, String input, String answers) {
+        final JSONObject out = new JSONObject();
+        try {
+            return out.put("done", Ask.run(tool, new Asking(new JSONObject(input), new JSONArray(answers)))).toString();
+        } catch (Asking.Need e) {
+            return out.put("ask", e.question).toString();
+        } catch (Asking.Fail e) {
+            return out.put("fail", e.why).toString();
+        }
+    }
+
+    /** What to show of the check of a studied chapter while it is written. */
+    @JSExport
+    public static String visible(String soFar) {
+        return StudyPrompts.visible(soFar);
+    }
+
+    /** The chapters of a studied book as it is laid out here: [[from, to, title, key], …]. */
+    @JSExport
+    public static String studied(String study, String toc, int pages) {
+        return StudyAsk.chapters(study, Toc.entries(toc), pages).toString();
     }
 
     // ------------------------------------------------------------------

@@ -1,6 +1,6 @@
 # Sent by Cloudflare with every page and file of the app (the relay in worker/ sets its own).
 /*
-	Content-Security-Policy: default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'
+	Content-Security-Policy: default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self' https://api.anthropic.com https://api.openai.com https://openrouter.ai http://localhost:* http://127.0.0.1:*; worker-src 'self'; manifest-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'
 	Cross-Origin-Opener-Policy: same-origin
 	Cross-Origin-Resource-Policy: same-origin
 	Permissions-Policy: camera=(), display-capture=(), geolocation=(), microphone=(), payment=(), usb=()

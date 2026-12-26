@@ -281,6 +281,37 @@ describe("an open book", () => {
 		await b.wait()
 		expect([b.s.get().led, coloured()]).toEqual([undefined, 0])
 	})
+	it("reads a chapter for an AI, again when it was laid out anew meanwhile, and not when it is left", async () => {
+		const b = start({ p: .1, t: 1 }), asked: number[] = [], of = (pages: number) => ({ key: "k", title: "I", from: pages / 10, to: pages / 10 + 3 })
+		const { layout, words } = b.tools.engine
+		b.tools.engine.layout = async l => layout(l).then(out => ({ ...out, chapters: [of(out.pages)] }) as never)
+		b.tools.engine.words = async page => {
+			asked.push(page)
+			return { ...await words(page), boxes: new Float32Array(12), lines: new Int32Array([0, 0, 0]) }
+		}
+		await b.open()
+		b.s.go(60)
+		await b.wait(5000)
+		asked.length = 0
+		const at: [number, number][] = [], ended = (p: Promise<unknown>) => p.then(() => "read", e => e.name)
+		const read = await b.s.read("k", "text", (n, of) => at.push([n, of]))
+		expect([read.chapter!.from, read.text.map(p => p.page), at.at(-1)]).toEqual([10, [10, 11, 12], [3, 3]])
+		expect(read.text[0].plain).toContain("Ten – words")
+
+		asked.length = 0
+		expect((await b.s.read(l => l.chapters[0], "layout", () => {})).text).toEqual([])
+		expect(asked).toEqual([])
+		expect(await ended(b.s.read("another", "text", () => {}))).toBe("AbortError")
+
+		let laid: Promise<void> | undefined
+		const again = b.s.read("k", "words", () => laid ??= b.s.arrange(look(340)))
+		await b.wait(5000)
+		expect([(await again).chapter!.from, (await again).laid.pages]).toEqual([17.8, 178])
+
+		const left = ended(b.s.read(undefined, "text", n => n === 5 && b.s.leave()))
+		await b.wait(5000)
+		expect(await left).toBe("AbortError")
+	})
 	it("offers the way back after a jump only, also in a new layout", async () => {
 		const b = start({ p: .1, t: 1 })
 		await b.open()

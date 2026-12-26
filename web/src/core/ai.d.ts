@@ -15,3 +15,11 @@ export function simulate(item: string, values: string, points: number): string
 export function updated(item: string): string
 export function recall(item: string): string
 export function markdown(book: string, ai: string, skeleton: string, study: string, map: string): string
+// To ask an AI: use them through ./asking.ts.
+export function read(pages: number, fixed: boolean): number
+export function page(text: number, page: number, words: string, boxes: Float32Array, lines: Int32Array): void
+export function body(text: number, page: number): string
+export function forget(text: number): void
+export function ask(tool: string, input: string, answers: string): string
+export function visible(soFar: string): string
+export function studied(study: string, toc: string, pages: number): string

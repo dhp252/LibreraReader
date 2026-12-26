@@ -119,7 +119,7 @@ function readingOf(session: Session, state: State, view: View, book: Book, panel
 		go: session.go, back: session.back, backTo: backTo == null || firstOf(backTo, look.cols) === page ? undefined : backTo,
 		marks: state.marks, chosen: state.chosen, bookmarks: state.bookmarks, steps: state.steps,
 		change: session.change, add: session.add, erase: session.erase, removeMark: session.removeMark, undo: session.undo, bookmark: () => void session.bookmark(), saveBookmark: session.saveBookmark, removeBookmark: session.removeBookmark,
-		ai: state.ai, aiFiles: state.aiFiles, lead: session.lead,
+		ai: state.ai, aiFiles: state.aiFiles, lead: session.lead, read: session.read,
 		find: state.find, setFind: session.setFind, hit: state.hit, goHit: session.goHit, ...panel,
 	}
 }
