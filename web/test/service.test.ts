@@ -70,7 +70,12 @@ test("why there is no answer", async () => {
 	}
 	expect(await why("claude", { text: "Half", trouble: { type: "overloaded_error", ...says } })).toEqual(["busy", says.message])
 	expect(await why("claude", { text: "Half", trouble: { type: "invalid_request_error", ...says } })).toEqual(["refused", says.message])
-	expect(await why("openai", { text: "Half", trouble: says })).toEqual(["refused", says.message])
+	// a passage of a book word for word can be held back, before the answer or within it
+	const held = { type: "invalid_request_error", message: "Output blocked by content filtering policy" }
+	expect(await why("claude", { status: 400, trouble: held })).toEqual(["declined", ""])
+	expect(await why("claude", { text: "Half", trouble: held })).toEqual(["declined", ""])
+	for (const [more, fault] of [[{}, "refused"], [{ code: 502 }, "busy"], [{ code: 429 }, "busy"], [{ code: 400 }, "refused"], [{ code: "server_error" }, "busy"], [{ code: null, type: "overloaded_error" }, "busy"], [{ code: "invalid_prompt" }, "refused"]] as const)
+		expect([more, await why("openai", { text: "Half", trouble: { ...says, ...more } })]).toEqual([more, [fault, says.message]])
 	expect(await why("claude", { stop: "refusal", category: "bio" })).toEqual(["declined", "bio"])
 	expect(await why("openai", { stop: "content_filter" })).toEqual(["declined", ""])
 	const { url } = server
@@ -109,4 +114,31 @@ test("only the services on the list can be reached, and both hosts of the app sa
 	const claude: Service = { kind: "claude", url: usual.claudeUrl, model: usual.claudeModel, key: "k" }
 	expect([claude, { ...claude, key: "" }, { ...claude, model: " " }, { ...claude, url: "https://example.com" }, { ...claude, kind: "openai", key: "" } as Service].map(isReady)).toEqual([true, false, false, false, true])
 	expect(usual.claudeModel).toMatch(/^claude-/)
+})
+
+test("an answer that falls silent for five minutes has broken off; whatever comes, a ping too, is a sign of life", async () => {
+	vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] })
+	try {
+		for (const kind of ["claude", "openai"] as const) {
+			let stream!: ReadableStreamDefaultController<Uint8Array>
+			vi.stubGlobal("fetch", async (_: string, { signal }: RequestInit) => new Response(new ReadableStream<Uint8Array>({
+				start(on) {
+					stream = on
+					signal!.addEventListener("abort", () => on.error(signal!.reason))
+				},
+			}), { headers: { "content-type": "text/event-stream" } }))
+			const send = (text: string) => stream.enqueue(new TextEncoder().encode(text)), ends = vi.fn()
+			const answer = ask({ kind, url: kind === "claude" ? usual.claudeUrl : usual.openaiUrl, model: "a-model", key: "a key" }, question, () => {}, never).then(ends, ends)
+			await vi.waitFor(() => expect(stream).toBeTruthy())
+			await vi.advanceTimersByTimeAsync(200_000)
+			send(kind === "claude" ? 'event: ping\ndata: {"type": "ping"}\n\n' : ": still here\n\n")
+			await vi.advanceTimersByTimeAsync(299_000)
+			expect(ends).not.toHaveBeenCalled()
+			await vi.advanceTimersByTimeAsync(2000)
+			await answer
+			expect([kind, ends.mock.calls[0][0]]).toMatchObject([kind, { fault: "broken" }])
+		}
+	} finally {
+		vi.useRealTimers()
+	}
 })

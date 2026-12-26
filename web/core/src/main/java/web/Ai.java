@@ -558,6 +558,26 @@ public final class Ai {
         return StudyAsk.chapters(study, Toc.entries(toc), pages).toString();
     }
 
+    // ------------------------------------------------------------------ the whole book, chapter by chapter
+
+    /** {@link Whole#marks}; {@code since} in milliseconds. */
+    @JSExport
+    public static String marks(String ai, String chapters, double since) {
+        return Whole.marks(ai, chapters, (long) since).toString();
+    }
+
+    /** {@link Whole#mapped}. */
+    @JSExport
+    public static String mapped(String map, String chapters) {
+        return Whole.mapped(map, chapters).toString();
+    }
+
+    /** {@link Whole#unread}. */
+    @JSExport
+    public static String unread(int pages, String item, int page, int of, double since) {
+        return Whole.unread(pages, item, page, of, (long) since).toString();
+    }
+
     // ------------------------------------------------------------------
 
     private static JSONObject object(String json) {

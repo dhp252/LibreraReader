@@ -10,7 +10,7 @@ export function fromPhone(phone: Record<string, unknown>): Partial<Settings> {
 		aiService: service === "claude" || service === "openai" ? service : undefined,
 		claudeUrl: text("claude.url"), claudeModel: text("claude.model"), claudeChars: chars("claude.maxChars"),
 		openaiUrl: text("openai.url"), openaiModel: text("openai.model"), openaiChars: chars("openai.maxChars"),
-		aiLanguage: text("answerLanguage"), aiMaster: text("masterPrompt"),
+		aiLanguage: text("answerLanguage"), aiMaster: text("masterPrompt"), aiMapIdeas: phone.mapFromIdeas === true || undefined,
 	}
 	return Object.fromEntries(Object.entries(all).filter(([, v]) => v !== undefined))
 }

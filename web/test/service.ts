@@ -4,7 +4,7 @@ import type { AddressInfo } from "node:net"
 
 export interface Asked { path: string, headers: IncomingMessage["headers"], system: string, user: string, body: Record<string, unknown> }
 /** status: a no, before anything was written. trouble: one within the answer. ends: how the connection does when the answer has no proper end. */
-export interface Told { text?: string, stop?: string | null, category?: string, status?: number, trouble?: { type?: string, message: string }, ends?: "early" | "broken" }
+export interface Told { text?: string, stop?: string | null, category?: string, status?: number, trouble?: { type?: string, code?: string | number | null, message: string }, ends?: "early" | "broken" }
 
 const textOf = (x: unknown): string => typeof x === "string" ? x : Array.isArray(x) ? x.map(b => (b as { text: string }).text).join("") : ""
 

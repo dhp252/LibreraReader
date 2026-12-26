@@ -52,8 +52,8 @@ export interface Mark {
  * by their key ("xray:<chapter>"), ai/study/<book>.json and ai/map/<book>.json. An empty text is no file.
  * Read them with src/core/tools.ts.
  */
-/** The folders of a profile with what an AI made for the books. The book maps in ai/map are only read here. */
-export type AiFolder = "ai" | "ai/assist" | "ai/study"
+/** The folders of a profile with what an AI made for the books. */
+export type AiFolder = "ai" | "ai/assist" | "ai/study" | "ai/map"
 export interface AiFiles { ai: string, assist: Record<string, Record<string, unknown>>, study: string, map: string }
 
 /** ai/<book>.json: what the phone (or the owner's agent) had an AI write about a book. */

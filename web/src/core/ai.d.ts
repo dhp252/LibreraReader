@@ -23,3 +23,6 @@ export function forget(text: number): void
 export function ask(tool: string, input: string, answers: string): string
 export function visible(soFar: string): string
 export function studied(study: string, toc: string, pages: number): string
+export function marks(ai: string, chapters: string, since: number): string
+export function mapped(map: string, chapters: string): string
+export function unread(pages: number, item: string, page: number, of: number, since: number): string

@@ -1,18 +1,19 @@
 // What the screens around the books share: navigation, heading, state of the sync, problems in words.
-import { Bookmark, ChartColumn, ChevronDown, Clock, CloudAlert, CloudCheck, CloudOff, CloudUpload, HardDrive, Library, RefreshCw, Search, Settings, StickyNote, X, type LucideIcon } from "lucide-react"
+import { Bookmark, ChartColumn, ChevronDown, Clock, CloudAlert, CloudCheck, CloudOff, CloudUpload, HardDrive, Library, RefreshCw, Search, Settings, Sparkles, StickyNote, X, type LucideIcon } from "lucide-react"
 import { useEffect, useId, useRef, useState, type ReactNode } from "react"
+import { useAtWork } from "../ai/long"
 import { clock, strings, when } from "../i18n"
-import { Link, route, useRoute } from "../router"
+import { Link, readPath, route, useRoute } from "../router"
 import { DataError, type Problem, type Snapshot } from "../state/contract"
 import { data, useData } from "../state/data"
-import { Button, IconButton, toast } from "../ui/kit"
+import { Bar, Button, IconButton, toast } from "../ui/kit"
 import { Unlock, useDoor } from "./door"
 import { changes, langOf } from "./lists"
 import "./screens.css"
 
 const t = strings({
 	nav: "Main", library: "Library", recent: "Recent", bookmarks: "Bookmarks", stats: "Statistics", settings: "Settings",
-	synced: "Synced", syncing: "Syncing…", off: "Offline", failed: "Not synced", compare: "Sync now", clear: "Clear the search", cancel: "Cancel",
+	synced: "Synced", syncing: "Syncing…", off: "Offline", failed: "Not synced", compare: "Sync now", clear: "Clear the search", cancel: "Cancel", work: "AI at work", open: "Open", stop: "Stop",
 	waiting: "{n} change waiting|{n} changes waiting", only: "{n} change only in this browser|{n} changes only in this browser", two: "{n} note changed in two places|{n} notes changed in two places",
 	again: "Try again", load: "Load this page again", login: "Sign in again", address: "Check the address", space: "Open settings", source: "AGPL-3.0, source code",
 	offlineT: "No connection.", offlineFirst: "Your books show up here when the connection is back.",
@@ -42,7 +43,7 @@ const t = strings({
 	takenT: "There is a file with this name by now.", takenX: "Another device put it there. Try again to choose what to do.",
 }, {
 	nav: "Điều hướng", library: "Thư viện", recent: "Gần đây", bookmarks: "Dấu trang", stats: "Thống kê", settings: "Cài đặt",
-	synced: "Đã đồng bộ", syncing: "Đang đồng bộ…", off: "Không có mạng", failed: "Chưa đồng bộ", compare: "Đồng bộ ngay", clear: "Xóa từ tìm kiếm", cancel: "Hủy",
+	synced: "Đã đồng bộ", syncing: "Đang đồng bộ…", off: "Không có mạng", failed: "Chưa đồng bộ", compare: "Đồng bộ ngay", clear: "Xóa từ tìm kiếm", cancel: "Hủy", work: "AI đang làm việc", open: "Mở", stop: "Dừng",
 	waiting: "{n} thay đổi đang chờ gửi", only: "{n} thay đổi chỉ có trong trình duyệt này", two: "{n} ghi chú được sửa ở hai nơi",
 	again: "Thử lại", load: "Tải lại trang", login: "Đăng nhập lại", address: "Kiểm tra địa chỉ", space: "Mở cài đặt", source: "AGPL-3.0, mã nguồn",
 	offlineT: "Không có mạng.", offlineFirst: "Sách của bạn sẽ hiện ra khi có mạng trở lại.",
@@ -144,6 +145,7 @@ export function Shell({ title, tools, first, panel, children }: { title: string,
 			{tools && <div className="tools">{tools}</div>}
 			{screen !== "settings" && screen !== "sync" && <SyncState />}
 			<Trouble />
+			<AtWork />
 			{first}
 			<h1 ref={heading} tabIndex={-1} lang={langOf(title)}>{title}</h1>
 			{children}
@@ -186,6 +188,16 @@ function SyncState() {
 		<span>{words}{good && <span className="when"> {when(syncedAt)}</span>}</span>
 	</> }
 	return waits || two || writing.problem ? <Link to="/sync" {...looks} /> : <button type="button" title={t("compare")} onClick={() => void data.sync()} {...looks} />
+}
+
+/** Long work of the AI on a book goes on while its book is closed. */
+function AtWork() {
+	const work = useAtWork()
+	return work && <section className="at-work" aria-label={t("work")}>
+		<Sparkles size={20} strokeWidth={1.75} aria-hidden />
+		<div><p><b>{work.name()}</b> · {work.book.title}{work.at() && " · " + work.at()}</p><Bar label={work.name()} share={work.share} /></div>
+		<Link className="btn" to={readPath(work.book.key, work.panel)}>{t("open")}</Link><Button kind="ghost" onClick={work.stop}>{t("stop")}</Button>
+	</section>
 }
 
 function Trouble() {

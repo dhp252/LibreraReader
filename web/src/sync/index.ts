@@ -788,7 +788,7 @@ class Mirror implements AppData {
 	#marksOf = (key: string, profile = this.#listing?.profile) => aboutBook(profile, "marks", key)
 	marks = async (key: string) => marksOf(this.#writer.over(this.#marksOf(key), await read("kept", this.#marksOf(key))))
 	/** With what was made here; undefined when nothing is left of it. */
-	async #aiFile(key: string, folder: AiFolder | "ai/map") {
+	async #aiFile(key: string, folder: AiFolder) {
 		const path = aboutBook(this.#listing?.profile, folder, key), file = this.#writer.over(path, uncleared(path, object(await read("kept", path)), this.#cleared()))
 		return Object.keys(file).length ? file : undefined
 	}

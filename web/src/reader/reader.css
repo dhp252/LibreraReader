@@ -10,6 +10,8 @@
 .reader-title h1 { font-size: 15px; font-weight: 600; line-height: 1.35; }
 .reader-title p { font-size: 13px; color: var(--muted); }
 .reader-tools { flex: none; display: flex; gap: 4px; }
+.reader-tools [data-work] { position: relative; }
+.reader-tools [data-work]::after { content: ""; position: absolute; top: 9px; right: 8px; width: 9px; height: 9px; border: 2px solid var(--surf); border-radius: 50%; background: var(--acc); }
 .ribbon[aria-pressed="true"] svg { fill: currentColor; }
 .narrow-only { display: none; }
 #reader-more { position: fixed; inset: calc(var(--head) + 4px) 8px auto auto; margin: 0; padding: 6px; border: 1px solid var(--line2); border-radius: 14px; background: var(--bg); color: var(--ink); box-shadow: var(--shadow); }

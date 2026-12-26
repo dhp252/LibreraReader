@@ -1,13 +1,15 @@
 // The open book: its bars, the page area and the panel beside it.
 import { ArrowLeft, Bookmark, EllipsisVertical, Info, List, Maximize, Minimize, Pencil, Search, SlidersHorizontal, Sparkles, StickyNote, Undo2, X, type LucideIcon } from "lucide-react"
 import { useEffect, useEffectEvent, useMemo, useRef, useState, useSyncExternalStore, type RefObject } from "react"
+import { drop, interrupted, isRunning, known, useAtWork, wish } from "../ai/long"
 import { engine } from "../engine/client"
 import { number, percent, strings } from "../i18n"
 import { back, go, Link, readPath, useRoute } from "../router"
 import { data, useData } from "../state/data"
 import { paperOf, useSettings } from "../state/settings"
-import type { Book } from "../types"
+import type { Book, Chapter } from "../types"
 import { Button, IconButton, toast } from "../ui/kit"
+import { nameOf, OPENS } from "./ai/rows"
 import { TOOLS, type NoteAsk, type PanelName, type Reading, type ToolName } from "./contract"
 import { Failed, Missing, Opening, Password } from "./Opening"
 import { MarkBar } from "./MarkBar"
@@ -24,10 +26,12 @@ const t = strings({
 	back: "Back", contents: "Contents", search: "Search in the book", notes: "Notes and marks", ai: "AI tools", info: "About the book", style: "Reading style", pen: "Pen", bookmark: "Bookmark",
 	full: "Full screen", window: "Leave full screen", more: "More", place: "Place in the book", at: "Page {n} of {of}", backTo: "Back to p. {n}", hide: "Hide",
 	left: "{n} page left in the chapter|{n} pages left in the chapter", last: "Last page of the chapter",
+	stopped: "{name} stopped at {done} of {of} chapters", stoppedLast: "{name} stopped before its last step", goOn: "Go on", atWork: "The AI is at work on a book",
 }, {
 	back: "Quay lại", contents: "Mục lục", search: "Tìm trong sách", notes: "Ghi chú và đánh dấu", ai: "Công cụ AI", info: "Thông tin sách", style: "Kiểu đọc", pen: "Bút", bookmark: "Dấu trang",
 	full: "Toàn màn hình", window: "Thoát toàn màn hình", more: "Thêm", place: "Vị trí trong sách", at: "Trang {n} trên {of}", backTo: "Về tr. {n}", hide: "Ẩn",
 	left: "Còn {n} trang trong chương", last: "Trang cuối của chương",
+	stopped: "{name} dừng ở {done} trên {of} chương", stoppedLast: "{name} dừng trước bước cuối", goOn: "Làm tiếp", atWork: "AI đang làm việc với một cuốn sách",
 })
 
 /** Those with a button in the bar. */
@@ -65,6 +69,7 @@ function OpenBook({ book }: { book: Book }) {
 		void session.open({ mark })
 		return () => session.leave()
 	}, [session, mark, book.key, book.readable])
+	useInterrupted(book.key, phase === "open" ? view?.laid.chapters : undefined, openPanel)
 	useArrange(session, state, stage)
 	useSaving(session)
 	useTitle(book.title)
@@ -136,6 +141,38 @@ function usePanel(key: string) {
 			back(readPath(key))
 	}
 	return { panel, about, openPanel }
+}
+
+/** Says when long work of the AI on this book ended with its tab, and offers to go on: nothing is asked before the reader says so. */
+function useInterrupted(key: string, chapters: Chapter[] | undefined, openPanel: Reading["openPanel"]) {
+	const open = !!chapters, show = useEffectEvent((name: ToolName) => openPanel(name)), tell = useEffectEvent(async (gone: () => boolean) => {
+		const found = !await isRunning() && !gone() && interrupted(key)
+		if (!found)
+			return
+		const [what, { row, since, none, ...note }] = found
+		let { n, of } = note
+		if (n < of) { // or only the last step was left, of which the files do not tell
+			const [files, { leftOf, mapped, stagesOf }] = await Promise.all([data.aiFiles(key), import("../core/asking")])
+			if (gone())
+				return
+			const now = leftOf(stagesOf(what, files, chapters!, since, none)), { book, update } = what === "map" ? mapped(files.map, chapters!) : { book: true, update: false }
+			if (now.n === now.of && book && !update)
+				return drop(what, key) // another device has done the rest
+			n = now.n
+			of = now.of
+		}
+		known(what, key)
+		toast(t(n < of ? "stopped" : "stoppedLast", { name: nameOf(row), done: n, of }), { label: t("goOn"), run: () => {
+			wish(what, key)
+			show(OPENS[row]!)
+		} }, "ai run")
+	})
+	useEffect(() => {
+		let left = !open
+		if (open)
+			void tell(() => left)
+		return () => void (left = true)
+	}, [key, open])
 }
 
 /** Lays the book out whenever the room for the pages or a choice of the reader changed. */
@@ -263,7 +300,7 @@ function scrollKey(e: KeyboardEvent, box: Element) {
 }
 
 function Header({ book, r, chapter, panel, openPanel, pen, setPen }: { book: Book, r?: Reading, chapter?: string, panel?: PanelName, openPanel: Reading["openPanel"], pen: boolean, setPen?: (on: boolean) => void }) {
-	const isFull = useFull(), menu = useRef<HTMLDivElement>(null)
+	const isFull = useFull(), menu = useRef<HTMLDivElement>(null), work = useAtWork()
 	const names = r ? ALL : [], now = TOOLS.some(n => n === panel) ? "ai" : panel, toggle = (name: Shown) => openPanel(now === name ? undefined : name), fullName = t(isFull ? "window" : "full"), FullIcon = isFull ? Minimize : Maximize
 	return <header className="reader-head">
 		<Link to="/" className="icon-btn" aria-label={t("back")} title={t("back")} onClick={e => {
@@ -275,7 +312,7 @@ function Header({ book, r, chapter, panel, openPanel, pen, setPen }: { book: Boo
 		<div className="reader-title"><h1>{book.title}</h1>{chapter && <p>{chapter}</p>}</div>
 		{r && <div className="reader-tools">
 			<IconButton className="ribbon" icon={Bookmark} label={t("bookmark")} aria-pressed={r.bookmarks.some(b => r.shown.includes(b.page!))} onClick={r.bookmark} />
-			{names.map(n => <IconButton key={n} className={FIRST.includes(n) ? "" : "wide-only"} icon={ICONS[n]} label={t(n)} aria-expanded={now === n} onClick={() => toggle(n)} />)}
+			{names.map(n => <IconButton key={n} className={FIRST.includes(n) ? "" : "wide-only"} icon={ICONS[n]} label={n === "ai" && work ? `${t(n)}. ${t("atWork")}` : t(n)} data-work={n === "ai" && work ? "" : undefined} aria-expanded={now === n} onClick={() => toggle(n)} />)}
 			{setPen && <IconButton className="wide-only" icon={Pencil} label={t("pen")} aria-pressed={pen} onClick={() => setPen(!pen)} />}
 			{full.can && <IconButton className="wide-only" icon={FullIcon} label={fullName} onClick={full.toggle} />}
 			<IconButton className="narrow-only" icon={EllipsisVertical} label={t("more")} popoverTarget="reader-more" />

@@ -4,7 +4,7 @@ import { AiError, faultOf, type Ask } from "./client"
 /** Between two pieces: a model on this computer can take long over a big question. */
 const SILENT = 300_000
 
-interface Piece { error?: { message?: string }, choices?: { delta?: { content?: string | null }, finish_reason?: string | null }[] }
+interface Piece { error?: { message?: string, code?: string | number | null, type?: string | null }, choices?: { delta?: { content?: string | null }, finish_reason?: string | null }[] }
 
 export const ask: Ask = async (service, { system, user }, on, signal) => {
 	const quiet = new AbortController(), key = service.key.trim()
@@ -22,7 +22,7 @@ export const ask: Ask = async (service, { system, user }, on, signal) => {
 		}
 		const { error, choices } = JSON.parse(data) as Piece, piece = choices?.[0]?.delta?.content
 		if (error)
-			throw new AiError("refused", error.message ?? data)
+			throw new AiError(within(error), error.message ?? data)
 		if (piece) {
 			text += piece
 			on(piece)
@@ -61,6 +61,9 @@ export const ask: Ask = async (service, { system, user }, on, signal) => {
 		throw new AiError("declined")
 	return { text, cut: ended === "length" || ended === "max_tokens" }
 }
+
+/** The fault behind trouble within an answer: a status, or a word for it. */
+const within = ({ code, type }: NonNullable<Piece["error"]>) => typeof code === "number" ? faultOf(code) : /server|overload|rate.?limit|timeout|unavailable/i.test(`${code} ${type}`) ? "busy" : "refused"
 
 /** What an answer that is no says. */
 function wordsOf(body: string): string {
