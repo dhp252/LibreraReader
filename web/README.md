@@ -20,7 +20,9 @@ renaming or moving a book, making a folder, playlists, deleting or renaming a ta
 The ✦ menu of an open book has the groups and rows of the phone's AI menu, and says which results are ready: made here,
 on the phone, or by an agent that writes into the folder. The tools for one chapter, the skeleton and Study mode can be
 made here too: the browser asks the AI service itself (Claude, or one that speaks OpenAI's language, also on the same
-computer), with the reader's own key and only when a button is pressed. The key stays in the browser.
+computer), with the reader's own key and only when a button is pressed. The key stays in the browser. "Mark the whole
+book", "Book map" and "Who's who" go through a book chapter by chapter while the app is open in a tab: each chapter is kept
+as soon as it is made, and a run that was stopped or cut off goes on from there when you ask for it.
 
 The Statistics screen shows what the phone's shows: time read, pages, speed, habits, books and library, from the reading
 logs of all devices. The logs are fetched when they are wanted and stay for reading them without a connection. The daily
