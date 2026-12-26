@@ -188,3 +188,21 @@
 .nothing > .make, .nothing > .making, .nothing > .setup { width: 100%; margin-top: 8px; text-align: start; color: var(--ink); }
 .nothing > .make > .btn, .nothing > .make > .buttons { align-self: center; justify-content: center; }
 .nothing > .make > .quiet { text-align: center; }
+
+/* long work on a whole book */
+.build { display: flex; flex-direction: column; gap: 14px; }
+.told { display: flex; gap: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surf2); color: var(--ink2); font-size: 14px; overflow-wrap: anywhere; }
+.told[data-warn] { border-color: var(--warn-line); background: var(--warn); color: var(--warn-ink); }
+.told svg { flex: none; }
+.told b { font-weight: 600; }
+.told [data-row] { display: block; }
+.run { position: relative; max-height: 332px; overflow: auto; }
+.run > li { min-height: 44px; display: flex; align-items: center; gap: 12px; padding: 4px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.run > li:first-child { border-top: 0; }
+.run > li > svg { flex: none; color: var(--muted); }
+.run > li > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.run > li > small { flex: none; font-size: 13px; color: var(--muted); }
+.run > [data-state="done"] > svg, .run > [data-state="now"] > svg { color: var(--acc); }
+.run > [data-state="now"] > span { font-weight: 600; }
+.run > [data-state="none"], .run > [data-state="todo"] { color: var(--muted); }
+.run > [data-state="left"] > svg { color: var(--warn-ink); }

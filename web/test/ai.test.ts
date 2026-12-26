@@ -12,7 +12,7 @@ import { filesOf, made, T, told } from "./made"
 
 // what is there of the data side and of a browser
 const side = vi.hoisted(() => ({ on: true, keys: {} as Record<string, string> }))
-vi.mock("../src/sync", () => ({ createData: () => ({ subscribe: () => () => {}, get: () => ({ writing: side }), aiKey: (kind: string) => side.keys[kind] }) }))
+vi.mock("../src/sync", () => ({ createData: () => ({ subscribe: () => () => {}, get: () => ({ writing: side, profile: "profile.X" }), aiKey: (kind: string) => side.keys[kind] }) }))
 vi.stubGlobal("addEventListener", () => {})
 const { default: AiPanel } = await import("../src/reader/ai")
 const { groups } = await import("../src/reader/ai/Menu")
@@ -20,12 +20,13 @@ const { nameOf, OPENS } = await import("../src/reader/ai/rows")
 const { marksIn } = await import("../src/reader/ai/Study")
 const { laneOrder, mapRows } = await import("../src/reader/ai/BookMap")
 const { newest } = await import("../src/reader/ai/Stored")
+const { LeftOut, place: label } = await import("../src/reader/ai/whole")
 const { exported, fileName } = await import("../src/reader/ai/exported")
 
 const PAGES = 60, toc: TocRow[] = ["I", "II", "III", "IV", "V", "VI"].map((n, i) => ({ title: "Chapter " + n, level: 0, page: i * 10 })), chapters = chaptersIn(toc, PAGES)
 const words = (chapter: number, n: number) => `words ${n} of chapter ${chapter + 1}`
 const all = made(chapters, words), files = filesOf(all), none = filesOf({}), story = filesOf({ assist: told(chapters, PAGES, words) }), book = all.assist["skeleton:book"].line
-const [one, two, three] = chapters.map(c => c.key)
+const [one, two, three, , , six] = chapters.map(c => c.key)
 const place = (page = 3, flow = true): tools.Place => ({ toc, pages: PAGES, page, chapter: chapters.find(c => page >= c.from && page < c.to), title: "A book", flow })
 
 const SHORT = "Splitting work into steps makes the same people produce far more."
@@ -180,7 +181,7 @@ describe("the screens", () => {
 		const text = html(panel, files)
 		for (const part of parts)
 			expect(text).toContain(part)
-		expect(html(panel, none)).toMatch(/Nothing (is )?stored for this (book|chapter)/)
+		expect(html(panel, none)).toMatch(/Nothing (is )?stored for this (book|chapter)|6 chapters, none (marked|read) yet/)
 	})
 	it("who's who hides what comes later", () => {
 		expect(html("people", story, 39)).toContain("Mr. Darcy")
@@ -201,15 +202,14 @@ describe("the screens", () => {
 			expect(html(panel, none), panel).toContain("<h2")
 	})
 	// and "lens", once the lens is read from the library
-	const HERE: ToolName[] = ["skeleton", "study", "short", "passages", "xray", "picture", "updated", "recall"]
+	const HERE: ToolName[] = ["skeleton", "study", "map", "people", "marked", "short", "passages", "xray", "picture", "updated", "recall"]
 	it("each tool that can be made here asks for a service first, and then has its button", () => {
 		for (const panel of HERE)
 			expect(html(panel, none), panel).toContain(">Set up AI here<")
-		expect(html("map", none)).toContain("only your phone makes this")
 		side.keys.claude = "a-key"
 		expect(html("recall", none)).toContain("Write what you remember first.")
 		for (const panel of HERE.filter(p => p !== "recall"))
-			expect(html(panel, none), panel).toMatch(/Sends .* to Claude with your key\. The result goes to your other devices\./)
+			expect(html(panel, none), panel).toMatch(/Sends .* to Claude with your key[.,].* The result goes to your other devices\./)
 		side.on = false
 		expect(html("passages", none)).toContain("The result stays in this browser")
 		setSettings({ aiService: "openai", openaiUrl: "http://localhost:1234/v1", openaiModel: "a-model" })
@@ -222,6 +222,62 @@ describe("the screens", () => {
 		const text = html("xray", files)
 		expect(text).toMatch(/btn btn-ghost[^>]*>(?:(?!<\/button>).)*(again|Rate)/)
 		expect(text).not.toContain("Sends the")
+	})
+	it("long work says how much is left, and what an earlier run left out", () => {
+		side.keys.claude = "a-key"
+		expect(html("marked", none)).toMatch(/Mark the whole book<.*Sends the text of these 6 chapters to Claude/s)
+		expect(html("marked", files)).toMatch(/2 of 6 chapters are marked\..*6 ideas so far\. 4 chapters are left\..*Go on with the 4 left/s)
+		setSettings({ runs: { ["marks profile.X/A book.epub"]: { row: "MARK_BOOK", n: 3, of: 6, stopped: true, left: [{ key: three, title: "Chapter III", why: "declined" }, { key: one, title: "Chapter I", why: "cut" }] } } })
+		const text = html("marked", files)
+		expect(text).toContain("1 chapter was left out.") // the other one was made meanwhile
+		expect(text).toContain("“Chapter III”: the model declined it.")
+		// every chapter made, by this copy's list, and asked for again: what was made before does not count
+		const done = filesOf({ ai: { ...all.ai, emptyKeys: chapters.slice(2).map(c => c.key) } })
+		expect(html("marked", done)).toMatch(/All 6 chapters are marked\..*btn btn-ghost[^>]*>(?:(?!<\/button>).)*Mark all chapters again/s)
+		setSettings({ runs: { ["marks profile.X/A book.epub"]: { row: "MARK_BOOK", since: T + 1, none: [three], n: 1, of: 6, stopped: true, left: [] } } })
+		expect(html("marked", done)).toMatch(/1 of 6 chapters are marked again\.<\/b> The others still have their older passages\..*Go on with the 5 left.*Keep the older ones/s)
+		setSettings({ runs: { ["marks profile.X/A book.epub"]: { row: "MARK_BOOK", since: T + 1, n: 0, of: 6, stopped: false, left: [] } } })
+		expect(html("marked", done)).toMatch(/0 of 6 chapters are marked again\..*Go on with the 6 left/s)
+	})
+	it("the menu counts what is done by now, whoever did it", () => {
+		const row = (files: AiFiles) => {
+			const text = html("ai", files)
+			return text.slice(text.lastIndexOf("<button", text.indexOf("<span>Mark the whole book</span>"))).split("</button>")[0]
+		}
+		setSettings({ runs: { ["marks profile.X/A book.epub"]: { row: "MARK_BOOK", n: 1, of: 6, stopped: true, left: [] } } })
+		expect(row(files)).toContain(">2 of 6<")
+		const done = row(filesOf({ ai: { ...all.ai, emptyKeys: chapters.slice(2).map(c => c.key) } }))
+		expect(done).not.toContain("of 6")
+		expect(done).toContain(">Ready<")
+	})
+	it("a chapter that was left out is named as in the list, also without a title", () => {
+		const parts = [{ key: "@front", title: "", from: 0, to: 20 }, { key: "@pages:20", title: "", from: 20, to: 40 }]
+		setSettings({ runs: { ["map profile.X/A book.epub"]: { row: "BOOK_MAP", n: 0, of: 2, stopped: true, left: parts.map(({ key }) => ({ key, title: "", why: "declined" })) } } })
+		const text = renderToStaticMarkup(createElement(LeftOut, { what: "map", book: "A book.epub", todo: parts }))
+		expect(text).toMatch(/2 chapters were left out\..*“Pages 21 to 40”: the model declined it\./)
+		expect(text).not.toContain("@")
+	})
+	it("places that the phone's code writes are in the language of the reader", () => {
+		setSettings({ lang: "vi" })
+		expect(["the opening pages", "the opening pages – Ch. 12", "p. 3", "p. 1–40", "Ch. 2 – p. 7", "Ch. 12"].map(label)).toEqual(["những trang đầu", "những trang đầu – Ch. 12", "tr. 3", "tr. 1–40", "Ch. 2 – tr. 7", "Ch. 12"])
+	})
+	it("the map is drawn from chapters that are kept, and what comes after it is said", () => {
+		side.keys.claude = "a-key"
+		const { "@book": drawn, ...some } = all.map as Record<string, object>, read = { ...some, [six]: { ...some[one] } }
+		expect(html("map", filesOf({ map: read }))).toMatch(/All 6 chapters are read\..*Draw the map<.*It takes one request/s)
+		expect(html("map", filesOf({ map: { ...read, "@book": drawn } }))).toMatch(/Chapters have come since the map was drawn\..*Update the map</s)
+		expect(html("map", filesOf({ map: { ...read, "@book": { ...drawn, chapters: chapters.map(c => c.key) } } }))).toMatch(/btn btn-ghost[^>]*>(?:(?!<\/button>).)*Build it again/s)
+		expect(html("map", files)).toMatch(/1 chapter is not on the map yet\..*Go on: 1 chapter missing/s)
+		expect(html("map", none)).not.toContain("Use the ideas already marked")
+		expect(html("map", filesOf({ ai: all.ai }))).toMatch(/Use the ideas already marked.*Draw the book map/s)
+	})
+	it("who's who reads no further than the page", () => {
+		side.keys.claude = "a-key"
+		expect(html("people", none, 3)).toMatch(/Find the people<.*Sends pages 1 to 4 to Claude with your key, and never anything after your page\./s)
+		expect(html("people", none, 0)).toMatch(/Sends page 1 to Claude/)
+		// scrolled, the page the reader is at can be the second one on the screen
+		const at = { ...reading("people", none, 3), shown: [2, 3] }
+		expect(renderToStaticMarkup(createElement(AiPanel as ComponentType<{ r: Reading, onClose: () => void }>, { r: at, onClose() {} }))).toMatch(/Sends pages 1 to 3 to Claude/)
 	})
 	it("a chapter this copy lacks has nothing to ask about", () => {
 		side.keys.claude = "a-key"

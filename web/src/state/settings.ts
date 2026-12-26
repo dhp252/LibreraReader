@@ -61,8 +61,12 @@ export interface Settings {
 	aiLanguage: string
 	/** The reader's own instructions, sent before every question. */
 	aiMaster: string
+	/** The book map takes the ideas of key passages instead of a chapter's text. */
+	aiMapIdeas: boolean
 	/** What the phone has was looked at once: later choices here are not written over. */
 	aiPhone: boolean
+	/** Long work of an AI that did not come to its end, by what it is and the book: see src/ai/long.ts. */
+	runs: Record<string, unknown>
 }
 
 /** The model a new phone starts with: see vite.config.ts. */
@@ -74,10 +78,10 @@ export const usual: Settings = {
 	turn: "slide", crop: true, dropHeaders: true, tint: false, quotes: true, goal: -1,
 	markCol: "#ffd400", lineCol: "#2ea8e5", penCol: "#1c3faa", penWidth: 1, fingers: true, penButton: true,
 	aiService: "claude", claudeUrl: "https://api.anthropic.com", claudeModel: CLAUDE_MODEL, claudeChars: 600_000,
-	openaiUrl: "https://api.openai.com/v1", openaiModel: "", openaiChars: 24_000, aiLanguage: "", aiMaster: "", aiPhone: false,
+	openaiUrl: "https://api.openai.com/v1", openaiModel: "", openaiChars: 24_000, aiLanguage: "", aiMaster: "", aiMapIdeas: false, aiPhone: false, runs: {},
 }
 /** For the one who signs in next, when everything here is removed: what the one before told, and chose for the statistics and the AI. */
-export const personal = Object.fromEntries((["offer", "goal", "aiService", "claudeUrl", "claudeModel", "claudeChars", "openaiUrl", "openaiModel", "openaiChars", "aiLanguage", "aiMaster", "aiPhone"] as const).map(k => [k, usual[k]])) as Partial<Settings>
+export const personal = Object.fromEntries((["offer", "goal", "aiService", "claudeUrl", "claudeModel", "claudeChars", "openaiUrl", "openaiModel", "openaiChars", "aiLanguage", "aiMaster", "aiMapIdeas", "aiPhone", "runs"] as const).map(k => [k, usual[k]])) as Partial<Settings>
 
 /** Paper, text and link colour of a page. */
 export interface Paper { id: string, paper: string, ink: string, link: string }

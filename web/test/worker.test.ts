@@ -69,8 +69,8 @@ const P = ROOT + "profile.My%20Books/", TAG = { "if-match": '"v1"' }, NEW = { "i
 test("passes on the few writes the app makes, with what they hang on", async () => {
 	const good = [
 		["PUT", P + "app-Progress.json", TAG], ["PUT", P + "app-Bookmarks.json", NEW], ["PUT", P + "app-Favorite.json", TAG], ["PUT", P + "app-Recent.json", NEW], ["PUT", P + "app-Tags2.json", TAG], ["PUT", P + "marks/a%20b%23.epub.json", TAG], ["PUT", P + "stats/0a1b2c3d/2026-12.jsonl", NEW],
-		["PUT", P + "ai/a%20b.epub.json", TAG], ["PUT", P + "ai/assist/%40library.json", TAG], ["PUT", P + "ai/study/a.epub.json", NEW], ["PUT", P + "ai-cleared.json", TAG],
-		["PUT", ROOT + ".web-check", NEW], ["PUT", P + ".changed", {}], ["MKCOL", ROOT + "Books", {}], ["MKCOL", P + "marks", {}], ["MKCOL", P + "stats", {}], ["MKCOL", P + "stats/0a1b2c3d", {}], ["MKCOL", P + "ai", {}], ["MKCOL", P + "ai/study", {}],
+		["PUT", P + "ai/a%20b.epub.json", TAG], ["PUT", P + "ai/assist/%40library.json", TAG], ["PUT", P + "ai/study/a.epub.json", NEW], ["PUT", P + "ai/map/a.epub.json", NEW], ["PUT", P + "ai-cleared.json", TAG],
+		["PUT", ROOT + ".web-check", NEW], ["PUT", P + ".changed", {}], ["MKCOL", ROOT + "Books", {}], ["MKCOL", P + "marks", {}], ["MKCOL", P + "stats", {}], ["MKCOL", P + "stats/0a1b2c3d", {}], ["MKCOL", P + "ai", {}], ["MKCOL", P + "ai/study", {}], ["MKCOL", P + "ai/map", {}],
 	] as const
 	for (const [method, path, more] of good) {
 		const answer = await ask(path, { method, headers: { ...OWN, ...more }, body: method === "PUT" ? "{}" : undefined })
@@ -83,14 +83,14 @@ test("passes on the few writes the app makes, with what they hang on", async () 
 test("and no other write", async () => {
 	const bad = [
 		[P + "app-Progress.json", {}], [P + "app-Progress.json", { "if-match": "*" }], [P + "app-Progress.json", { "if-match": 'W/"v1"' }], [P + "app-Progress.json", { "if-match": '"v1", "v2"' }], [P + "app-Progress.json", { ...TAG, ...NEW }],
-		[P + "app-State.json", TAG], [P + "app-Exclude.json", TAG], [P + "app-Tags.json", TAG], [P + "app-Playlist.json", TAG], [P + "app-Recent.json", {}], [P + "ai/map/a.json", TAG], [P + "ai/a.epub", TAG], [P + "ai/study/a/b.json", TAG], [P + "ai/a.json", {}], [P + "ai/batches/a.json", TAG], [P + "marks/a/b.json", TAG], [P + "marks/a.epub", TAG], [P + "stats/me/2026-12.jsonl", TAG], [P + "stats/cleared.txt", TAG],
+		[P + "app-State.json", TAG], [P + "app-Exclude.json", TAG], [P + "app-Tags.json", TAG], [P + "app-Playlist.json", TAG], [P + "app-Recent.json", {}], [P + "ai/other/a.json", TAG], [P + "ai/a.epub", TAG], [P + "ai/study/a/b.json", TAG], [P + "ai/a.json", {}], [P + "ai/batches/a.json", TAG], [P + "marks/a/b.json", TAG], [P + "marks/a.epub", TAG], [P + "stats/me/2026-12.jsonl", TAG], [P + "stats/cleared.txt", TAG],
 		[ROOT + "Books/a.epub", TAG], [ROOT + "Books/a.epub", NEW], [ROOT + ".deleted-profiles.json", TAG], [ROOT + "app-Progress.json", TAG], [ROOT + "Books/profile.x/app-Progress.json", TAG], [ROOT + ".changed", {}], [ROOT + ".web-check", {}],
 	] as const
 	for (const [path, more] of bad)
 		expect([path, (await ask(path, { method: "PUT", headers: { ...OWN, ...more }, body: "{}" })).status]).toEqual([path, 403])
 	expect((await ask(P + "app-Progress.json", { method: "PUT", headers: { ...OWN, ...TAG }, body: "" })).status).toBe(403)
 	expect((await ask(ROOT + "profile.x/%2e%2e/Books/a", { method: "PUT", headers: { ...OWN, ...TAG }, body: "{}" })).status).toBe(403)
-	for (const path of [ROOT, ROOT + "Books/x", ROOT + "profile.New", P + "ai/map", ROOT + "ai", P + "marks/x"])
+	for (const path of [ROOT, ROOT + "Books/x", ROOT + "profile.New", P + "ai/other", ROOT + "ai", P + "marks/x"])
 		expect((await ask(path, { method: "MKCOL" })).status).toBe(403)
 	expect(server).not.toHaveBeenCalled()
 	const long = new Request(SITE + ROOT + "Books/a.epub", { method: "PUT", headers: { ...OWN, ...NEW }, body: "a book of 60 MB" })

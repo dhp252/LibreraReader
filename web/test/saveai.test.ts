@@ -3,7 +3,7 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest"
 import type { AppData } from "../src/state/contract"
 import { ended, fresh, login, server, signedIn } from "./browser"
 
-const P = "profile.Librera/", AI = P + "ai/Emma.epub.json", ASSIST = P + "ai/assist/Emma.epub.json", STUDY = P + "ai/study/Emma.epub.json", ALL = P + "ai/assist/@library.json", CLEARED = P + "ai-cleared.json"
+const P = "profile.Librera/", AI = P + "ai/Emma.epub.json", ASSIST = P + "ai/assist/Emma.epub.json", STUDY = P + "ai/study/Emma.epub.json", MAP = P + "ai/map/Emma.epub.json", ALL = P + "ai/assist/@library.json", CLEARED = P + "ai-cleared.json"
 const HOUR = 3_600_000, long = Date.now() - 24 * HOUR
 const quote = { text: "handsome, clever, and rich", page: 0, category: "main", idea: 1 }, idea = { id: 1, text: "Emma has it all", category: "main", parent: -1, marked: true, page: 0 }
 const passages = (key: string, time = long) => ({ key, title: key, model: "m", time, quotes: [quote], ideas: [idea] })
@@ -84,6 +84,22 @@ test("folders and files that are missing are made, and taking away what is not t
 	await data.saveAi("Emma.epub", "ai/study", "one#0")
 	await send()
 	expect(server.json(STUDY)).toEqual({})
+})
+
+test("the chapters of a book map join those of the phone, and the map that is drawn from them", async () => {
+	const phone = { "one#0": { t: long, beats: ["of the phone"] }, "two#0": { t: long, beats: ["also"] }, "@book": { t: long, built: long, lanes: ["old"] } }
+	await writing({ ...library, [MAP]: phone })
+	await data.saveAi("Emma.epub", "ai/map", "two#0", { beats: ["of the web"] })
+	await data.saveAi("Emma.epub", "ai/map", "three#0", { beats: ["new"] })
+	expect(JSON.parse((await data.aiFiles("Emma.epub")).map)).toMatchObject({ "one#0": phone["one#0"], "two#0": { beats: ["of the web"] }, "three#0": { beats: ["new"] }, "@book": phone["@book"] })
+	// the phone draws its own meanwhile
+	const later = Date.now() + HOUR, drawn = { t: later, built: later, lanes: ["later"] }
+	server.put(MAP, { ...phone, "@book": drawn })
+	await data.saveAi("Emma.epub", "ai/map", "@book", { built: 1, lanes: ["of the web"] })
+	await send()
+	expect(server.json(MAP)).toEqual({ "one#0": phone["one#0"], "two#0": { beats: ["of the web"], t: expect.any(Number) }, "three#0": { beats: ["new"], t: expect.any(Number) }, "@book": drawn })
+	await data.clearAi("Emma.epub")
+	expect(JSON.parse((await data.aiFiles("Emma.epub")).map)).toEqual({ "@book": drawn }) // it is of a later time
 })
 
 test("a later result of another device stays, and what it added meanwhile", async () => {

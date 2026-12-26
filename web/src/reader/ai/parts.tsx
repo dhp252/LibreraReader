@@ -15,11 +15,11 @@ import "./ai.css"
 
 const t = strings({
 	menu: "Back to the AI tools", chapter: "Chapter", ready: "Ready", others: "Chapters this copy does not have", nothing: "Nothing stored for this chapter", never: "Nothing stored for this book",
-	phone: "For now only your phone makes this, in the AI menu under “{name}”. It then opens here too.", away: "This copy of the book does not have the chapter, so nothing can be made for it here.", elsewhere: "{n} other chapter has it: choose it above.|{n} other chapters have it: choose one above.",
+	away: "This copy of the book does not have the chapter, so nothing can be made for it here.", elsewhere: "{n} other chapter has it: choose it above.|{n} other chapters have it: choose one above.",
 	lost: "These words were not found in this copy of the book.", goal: "What do you want from this book?", goalEg: "e.g. negotiate a raise", goalX: "Optional. The AI marks what you could use for this goal.",
 }, {
 	menu: "Về danh sách công cụ AI", chapter: "Chương", ready: "Sẵn sàng", others: "Các chương không có trong bản này", nothing: "Chương này chưa có gì được lưu", never: "Cuốn sách này chưa có gì được lưu",
-	phone: "Tạm thời chỉ tạo được trên điện thoại, trong menu AI, mục “{name}”. Kết quả sau đó cũng mở được ở đây.", away: "Bản sách này không có chương đó nên không tạo gì cho nó ở đây được.", elsewhere: "{n} chương khác đã có: hãy chọn ở trên.",
+	away: "Bản sách này không có chương đó nên không tạo gì cho nó ở đây được.", elsewhere: "{n} chương khác đã có: hãy chọn ở trên.",
 	lost: "Không tìm thấy những chữ này trong bản sách này.", goal: "Bạn muốn gì ở cuốn sách này?", goalEg: "ví dụ: thương lượng tăng lương", goalX: "Không bắt buộc. AI sẽ đánh dấu những gì bạn dùng được cho mục tiêu này.",
 })
 
@@ -50,10 +50,10 @@ export function ChapterPick({ of: { key, setKey, list, made }, first }: { of: Ch
 	</select>
 }
 
-/** Says what a tool that has no result yet would give, and where to get it: `children` make it here. */
-export function None({ row, of, children }: { row: Parameters<typeof aboutOf>[0], of?: Chosen, children?: ReactNode }) {
+/** Says what a tool that has no result yet would give, and `children` make it. */
+export function None({ row, of, children }: { row: Parameters<typeof aboutOf>[0], of?: Chosen, children: ReactNode }) {
 	const more = of?.made.filter(Boolean).length, away = of?.now && !of.now.chapter
-	return <div className="nothing"><Sparkles size={28} strokeWidth={1.5} aria-hidden /><b>{t(of ? "nothing" : "never")}</b><p>{aboutOf(row)}</p>{!!more && <p>{t("elsewhere", { n: more })}</p>}{away ? <p>{t("away")}</p> : children ?? <p>{t("phone", { name: nameOf(row) })}</p>}</div>
+	return <div className="nothing"><Sparkles size={28} strokeWidth={1.5} aria-hidden /><b>{t(of ? "nothing" : "never")}</b><p>{aboutOf(row)}</p>{!!more && <p>{t("elsewhere", { n: more })}</p>}{away ? <p>{t("away")}</p> : children}</div>
 }
 
 /** What the AI tools keep about all books, such as the lens; undefined until it is read. */

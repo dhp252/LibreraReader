@@ -54,7 +54,8 @@ import java.util.Set;
 
 /**
  * The requests of the phone app's AI tools, one after the other as its jobs make them ({@code AiJobs}, {@code ZoomJob},
- * {@code XrayJob}…), with its prompts and its reading of the answers. Nothing here knows the network or a key.
+ * {@code XrayJob}…), with its prompts and its reading of the answers. Those that work through a whole book are in
+ * {@link Whole}. Nothing here knows the network or a key.
  */
 final class Ask {
 
@@ -93,6 +94,14 @@ final class Ask {
                 return check(a);
             case "back":
                 return back(a);
+            case "mapChapter":
+                return Whole.mapChapter(a);
+            case "mapBook":
+                return Whole.mapBook(a);
+            case "cast":
+                return Whole.cast(a);
+            case "timeline":
+                return Whole.timeline(a);
             default:
                 throw new IllegalArgumentException(tool);
         }
