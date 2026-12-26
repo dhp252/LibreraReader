@@ -1,5 +1,5 @@
 // Everything about one book, beside the library or as a sheet from below on a phone.
-import { Check, Download, HardDrive, Save, Star } from "lucide-react"
+import { Check, Download, HardDrive, Save } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 import { percent, size, strings, when } from "../i18n"
 import { Link, readPath } from "../router"
@@ -10,6 +10,7 @@ import type { Book } from "../types"
 import { Bar, Button, Cover, Panel, toast } from "../ui/kit"
 import { finished, idOf, langOf, opensNow, stuck } from "./lists"
 import { Unlock, useDoor } from "./door"
+import { Organise } from "./Organise"
 import { download, problemOf, problemWords } from "./Shell"
 
 const t = strings({
@@ -17,14 +18,14 @@ const t = strings({
 	finished: "Finished", last: "last read on {device}, {at}", lastPlain: "last read {at}", browser: "this browser",
 	phone: "This web app cannot open {type} files. Open it on your phone.", away: "This book is only on the server, which cannot be reached now. It opens when the connection is back.",
 	instead: "A newer file with the same name, in {folder}, is the one that opens here, because places and marks go by the file name. Rename one of the two to read both.",
-	favourite: "Favourite", info: "Information", publisher: "Publisher", year: "Year", language: "Language", series: "Series", folder: "Folder", file: "File", size: "File size",
+	info: "Information", publisher: "Publisher", year: "Year", language: "Language", series: "Series", folder: "Folder", file: "File", size: "File size",
 	about: "About the book", save: "Save a copy to this device", remove: "Remove from this browser", removed: "Removed from this browser. It is still on the server.",
 }, {
 	book: "Sách", open: "Mở", get: "Tải về", stop: "Dừng", getting: "Đang tải sách", of: "{part} trên {all}", stays: "Tải xong là mở được, và đọc được cả khi không có mạng.",
 	finished: "Đọc xong", last: "đọc lần cuối trên {device}, {at}", lastPlain: "đọc lần cuối {at}", browser: "trình duyệt này",
 	phone: "Ứng dụng web không mở được tệp {type}. Hãy mở sách trên điện thoại.", away: "Cuốn này chỉ có trên máy chủ, mà hiện không kết nối được. Có kết nối trở lại là mở được.",
 	instead: "Ứng dụng web mở tệp mới hơn có cùng tên, nằm trong {folder}, vì vị trí đọc và đánh dấu được lưu theo tên tệp. Hãy đổi tên một trong hai tệp để đọc được cả hai.",
-	favourite: "Yêu thích", info: "Thông tin", publisher: "Nhà xuất bản", year: "Năm", language: "Ngôn ngữ", series: "Bộ sách", folder: "Thư mục", file: "Tệp", size: "Dung lượng",
+	info: "Thông tin", publisher: "Nhà xuất bản", year: "Năm", language: "Ngôn ngữ", series: "Bộ sách", folder: "Thư mục", file: "Tệp", size: "Dung lượng",
 	about: "Giới thiệu", save: "Lưu một bản vào máy", remove: "Xóa khỏi trình duyệt này", removed: "Đã xóa khỏi trình duyệt này. Sách vẫn còn trên máy chủ.",
 })
 
@@ -111,11 +112,7 @@ export function BookPanel({ book, onClose }: { book: Book, onClose: () => void }
 			{share != null ? <Button onClick={() => data.stop(book.key)}>{t("stop")}</Button> : ready && !book.here && <Button icon={Download} onClick={() => void get()}>{t("get")}</Button>}
 		</div>
 
-		{(book.favourite || book.tags.length > 0) && <ul className="book-tags">
-			{book.favourite && <li className="pill"><Star size={14} aria-hidden />{t("favourite")}</li>}
-			{book.tags.map(tag => <li className="pill" lang={langOf(tag)} key={tag}>@{tag}</li>)}
-		</ul>}
-
+		{!book.instead && <Organise book={book} />}
 		<div>
 			{!book.instead && (book.here || !stuck(problem)) && <button type="button" className="line" onClick={() => void get(true)}><Save size={20} strokeWidth={1.75} aria-hidden />{t("save")}</button>}
 			{book.here && <button type="button" className="line" onClick={() => void remove()}><HardDrive size={20} strokeWidth={1.75} aria-hidden />{t("remove")}</button>}

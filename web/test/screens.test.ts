@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest"
 import { strings, when } from "../src/i18n"
-import { current, dayGroup, everywhere, filters, finder, fits, folders, foundMarks, grouped, idOf, langOf, nearest, opensNow, profileName, readLately, rightIn, sorted, textOf, way, within } from "../src/screens/lists"
+import { current, dayGroup, everywhere, filters, finder, fits, folders, foundMarks, grouped, idOf, langOf, nearest, opensNow, profileName, readLately, rightIn, sorted, textOf, way, within, tagNames } from "../src/screens/lists"
 import { paperOf, setSettings, usual } from "../src/state/settings"
 import type { Book, Bookmark } from "../src/types"
 
@@ -69,8 +69,8 @@ test("a file with the name of another shows in its own folder, and opens only if
 })
 
 test("without a connection only what is here opens, also from the first card", () => {
-	const far = book("far.epub", at(.2, 9)), near = book("near.epub", { here: true, ...at(.2, 5) }), done = book("done.epub", { here: true, ...at(1, 20) }), word = book("w.docx", { here: true, ...at(.2, 30) })
-	const all = [far, near, done, word]
+	const far = book("far.epub", { recent: 9, ...at(.2, 9) }), near = book("near.epub", { here: true, recent: 5, ...at(.2, 5) }), done = book("done.epub", { here: true, recent: 20, ...at(1, 20) }), word = book("w.docx", { here: true, recent: 30, ...at(.2, 30) })
+	const all = [far, near, done, word, book("forgotten.epub", { recent: 0, ...at(.2, 40) })]
 	expect(current(all)?.key).toBe("far.epub")
 	expect(current(all, { kind: "offline" })?.key).toBe("near.epub")
 	expect(all.filter(b => opensNow(b, { kind: "login" })).map(b => b.key)).toEqual(["near.epub", "done.epub"])
@@ -81,9 +81,14 @@ test("reading by day: the week begins on Monday, older days go by month", () => 
 	const now = new Date(2026, 11, 24, 0, 30).getTime(), of = (...d: [number, number, number, number]) => dayGroup(new Date(...d).getTime(), now) // a Thursday
 	expect([of(2026, 11, 24, 0), of(2026, 11, 23, 23), of(2026, 11, 22, 1), of(2026, 11, 21, 0), of(2026, 11, 20, 23), of(2025, 11, 24, 9)]).toEqual(["today", "yesterday", "week", "week", "2026-12", "2025-12"])
 	expect(dayGroup(now + 3600e3, now)).toBe("today")
-	const list = readLately([book("new.epub"), book("a.epub", { recent: 1, ...at(.1, 5) }), book("b.epub", { recent: 2 })], [{ key: "phone.epub", recent: 3 }])
+	const list = readLately([book("new.epub"), book("forgotten.epub", at(.1, 6)), book("a.epub", { recent: 1, ...at(.1, 5) }), book("b.epub", { recent: 2 })], [{ key: "phone.epub", recent: 3 }])
 	expect(list.map(r => [r.key, r.at, !!r.book])).toEqual([["a.epub", 5, true], ["phone.epub", 3, false], ["b.epub", 2, true]])
 	expect(grouped([3, 1, 4, 2], n => n % 2 ? "odd" : "even")).toEqual([["odd", [3, 1]], ["even", [4, 2]]])
+})
+
+test("typed tags: parted by commas, without the @, and one there is already keeps its capitals", () => {
+	expect(tagNames(" Summer,@work ,, for  later, WORK ", ["Work", "thơ"])).toEqual(["Summer", "Work", "for later"])
+	expect([tagNames("THƠ".normalize("NFD"), ["Work", "thơ"]), tagNames("tho", ["thơ"]), tagNames(" @ , ", [])]).toEqual([["thơ"], ["tho"], []])
 })
 
 test("Vietnamese words are told from others", () => {

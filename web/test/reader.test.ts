@@ -163,6 +163,7 @@ describe("an open book", () => {
 					change()
 				},
 				saveEvents: async (all: ReadEvent[]) => void events.push(...all), ai: async () => null, aiFiles: async () => ({ ai: "", assist: {}, study: "", map: "" }), ownPlace: () => own,
+				opened: async () => {},
 				savePlace: async (_: string, { p }: { p: number }) => {
 					saved.push(Math.round(p * pages))
 					sync(own = { p, t: tools.data.time(), dv: "Web" })

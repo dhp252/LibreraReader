@@ -27,8 +27,8 @@ export const reading = (b: Book) => !!b.place?.p && !finished(b)
 export const stuck = (p?: Problem) => !!p && p.kind !== "server" && p.kind !== "space"
 export const opensNow = (b: Book, p?: Problem) => b.readable && (b.here || !stuck(p))
 
-/** The book to go on with: the one read last that is not finished and opens now. */
-export const current = (books: Book[], p?: Problem) => books.filter(b => reading(b) && opensNow(b, p)).reduce<Book | undefined>((a, b) => a && lastRead(a) >= lastRead(b) ? a : b, undefined)
+/** The book to go on with: of those on the list of books read last the first that is not finished and opens now. */
+export const current = (books: Book[], p?: Problem) => books.filter(b => b.recent && reading(b) && opensNow(b, p)).reduce<Book | undefined>((a, b) => a && lastRead(a) >= lastRead(b) ? a : b, undefined)
 
 export function sorted(books: Book[], by: LibrarySort, lang: string): Book[] {
 	const { compare } = new Intl.Collator(lang, { numeric: true })
@@ -40,6 +40,10 @@ export function sorted(books: Book[], by: LibrarySort, lang: string): Book[] {
 		new: (a: Book, b: Book) => b.modified - a.modified || title(a, b),
 	}[by])
 }
+
+/** The tags somebody typed: a "," parts them, as on the phone, and one there is already keeps its capitals. */
+export const tagNames = (typed: string, all: string[]) => [...new Set(typed.split(",").map(s => s.trim().replace(/^@\s*/, "").replace(/\s+/g, " ").normalize()).filter(Boolean)
+	.map(name => all.find(tag => tag.normalize().toLowerCase() === name.toLowerCase()) ?? name))]
 
 /** One of the fixed ones, or "@" and a tag. */
 export type Filter = LibraryFilter | `@${string}`
@@ -108,7 +112,7 @@ export function grouped<T>(items: T[], of: (x: T) => string): [string, T[]][] {
 export interface Read { key: string, at: number, book?: Book }
 /** Everything read on some device, newest first; without a book it is not in the library. */
 export const readLately = (books: Book[], elsewhere: { key: string, recent: number }[]): Read[] =>
-	[...books.map(book => ({ key: book.key, at: lastRead(book), book })), ...elsewhere.map(e => ({ key: e.key, at: e.recent }))]
+	[...books.map(book => ({ key: book.key, at: book.recent && lastRead(book), book })), ...elsewhere.map(e => ({ key: e.key, at: e.recent }))]
 		.filter(r => r.at > 0).sort((a, b) => b.at - a.at)
 
 /** "today", "yesterday", "week" (since Monday), or the month, such as "2026-11". */

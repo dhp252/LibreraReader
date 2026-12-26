@@ -3,11 +3,12 @@ import { createElement } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it, vi } from "vitest"
 import type { Hit, LaidOut } from "../src/engine/api"
+import { isBook } from "../src/sync/may"
 import type { AiBook, AiFiles, Chapter, TocRow } from "../src/types"
 
 // the panels use the kit, which asks the data side for covers, and the shell, which listens to the browser
 vi.stubGlobal("addEventListener", () => {})
-vi.mock("../src/sync", () => ({ createData: () => ({ subscribe: () => () => {}, get: () => ({}) }) }))
+vi.mock("../src/sync", () => ({ createData: () => ({ subscribe: () => () => {}, get: () => ({ books: [] }) }) }))
 const { chaptersOf, madeFor } = await import("../src/reader/ai/chapters")
 const { passages } = await import("../src/reader/ai/Passages")
 const { branches, entryAt } = await import("../src/reader/panels/Contents")
@@ -15,9 +16,31 @@ const { Markdown } = await import("../src/reader/panels/Markdown")
 const { inOrder } = await import("../src/reader/panels/Notes")
 const { placed } = await import("../src/reader/panels/NotePopover")
 const { byChapter, step } = await import("../src/reader/panels/Search")
+const { KINDS, takenWords, whyNot } = await import("../src/screens/Adding")
 
 const rows = (...r: [string, number, number][]): TocRow[] => r.map(([title, level, page]) => ({ title, level, page }))
 const chapter = (key: string, from: number, to: number): Chapter => ({ key, title: key.toUpperCase(), from, to })
+
+describe("adding books", () => {
+	const inside = (folder: string, ...paths: string[]) => takenWords(paths.map(path => ({ file: new File([], "x"), name: path.split("/").pop()!, there: { path, tag: "1" } })), folder)
+	const taken = (...paths: string[]) => inside("", ...paths)
+	it("asks about the names that are taken, and says where they are", () => {
+		expect(taken("Dune.epub")[0]).toBe("This name is already there.")
+		expect(taken("Dune.epub")[1]).toMatch(/^“Dune.epub” is in Books\. Replace /)
+		expect(taken("Poems/Old ones/Dune.epub")[1]).toMatch(/^“Dune.epub” is in Old ones\./)
+		expect(taken("a.pdf", "b.pdf", "c.pdf", "d.pdf", "e.pdf")).toEqual(["5 of these names are already there:", expect.stringMatching(/^“a.pdf”, “b.pdf”, “c.pdf” and 2 more\. /)])
+		// those in another folder than the one shown first, with its name: Replace would put the new file there
+		expect(inside("Physics", "Physics/1.pdf", "Physics/2.pdf", "History/3.pdf", "Books of old/4.pdf")[1]).toMatch(/^“3.pdf” \(in History\), “4.pdf” \(in Books of old\), “1.pdf” and 1 more\. /)
+		expect(inside("Physics", "1.pdf", "Physics/2.pdf")[1]).toMatch(/^“1.pdf” \(in Books\), “2.pdf”\. /)
+	})
+	it("promises nothing about files that did not get there", () => {
+		for (const problem of [{ kind: "offline" }, { kind: "full", status: 507 }, { kind: "server", status: 403 }, { kind: "server", status: 500 }, { kind: "big" }, { kind: "taken" }, { kind: "door", status: 401 }, { kind: "file" }] as const)
+			expect(whyNot(problem)).not.toMatch(/stays? here|stays? in this browser|goes on|listing|undefined/)
+	})
+	it("the file dialog shows what can go in", () => {
+		expect(KINDS.split(",").filter(kind => !isBook("x" + kind))).toEqual([])
+	})
+})
 
 describe("contents", () => {
 	const toc = rows(["Preface", 0, 0], ["Book I", 0, -1], ["1", 1, 4], ["1a", 2, 4], ["2", 1, 9], ["Notes", 0, 30])

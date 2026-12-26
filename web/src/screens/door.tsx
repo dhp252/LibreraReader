@@ -46,8 +46,8 @@ export const again = ([at, times]: Went, now: number, passed: number) => now - a
 
 /** Goes there, if it helps and nothing is lost by it. `typed`: the screen keeps what is typed in it. */
 export function pass(typed = false) {
-	const { state, account, waiting, downloads } = data.get(), [at, times] = went(), now = Date.now(), field = document.activeElement
-	if (going || document.hidden || !navigator.onLine || !again([at, times], now, passed()) || Object.keys(downloads).length
+	const { state, account, waiting, downloads, adding } = data.get(), [at, times] = went(), now = Date.now(), field = document.activeElement
+	if (going || document.hidden || !navigator.onLine || !again([at, times], now, passed()) || Object.keys(downloads).length || adding // the files picked would be forgotten, and the reader not told
 		|| state === "ready" && !account?.kept && waiting.length // whoever closes the page there would lose that without a question
 		|| !typed && field?.matches("input:not([type=checkbox]), textarea") && (field as HTMLInputElement).value)
 		return
@@ -63,7 +63,7 @@ export function pass(typed = false) {
  * does not help the reader is told that it is locked. true: it is on its way, and there is nothing to say.
  */
 export function useDoor(locked: boolean, onLeave?: () => void) {
-	const here = useRoute(), loading = Object.keys(useData().downloads).length > 0, typed = !!onLeave
+	const here = useRoute(), { downloads, adding } = useData(), loading = Object.keys(downloads).length > 0 || !!adding, typed = !!onLeave
 	const gone = useSyncExternalStore(f => {
 		hearers.add(f)
 		return () => void hearers.delete(f)

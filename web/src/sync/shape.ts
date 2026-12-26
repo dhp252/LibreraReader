@@ -5,21 +5,18 @@ import { afterClears, fileName } from "../core"
 import { opens } from "../engine/api"
 import type { Snapshot } from "../state/contract"
 import type { AiBook, AiFiles, Book, Bookmark, CoverMeta, Mark, Place } from "../types"
+import { isBook } from "./may"
 import type { Listing } from "./walk"
 
 type Json = Record<string, unknown>
 export const object = (v: unknown) => (v && typeof v === "object" && !Array.isArray(v) ? v : {}) as Json
+const sortedByName = (v: unknown): unknown => Array.isArray(v) ? v.map(sortedByName) : v && typeof v === "object" ? Object.entries(v).filter(([, x]) => x !== undefined).sort(([a], [b]) => a < b ? -1 : 1).map(([k, x]) => [k, sortedByName(x)]) : v
+/** Equal as data: the order of the names does not count. */
+export const same = (a: unknown, b: unknown) => JSON.stringify(sortedByName(a)) === JSON.stringify(sortedByName(b))
 const array = (v: unknown): unknown[] => Array.isArray(v) ? v : []
 const text = (v: unknown) => typeof v === "string" ? v : ""
 const number = (v: unknown, min: number, max = Infinity) => typeof v === "number" && v >= min && v <= max ? v : undefined
 const last = (path: string) => path.slice(path.lastIndexOf("/") + 1)
-
-/**
- * The book formats of the phone (BookType and ExtUtils.updateSearchExts), without those that are
- * mostly not books in a library folder: .json, .xml, .log, .ini, .playlist and pictures.
- */
-const BOOK = /\.(epub|pdf|fb2|fbd|mobi|azw|azw3|azw4|prc|pdb|djvu|xps|oxps|cbz|cbr|docx?|odt|rtf|txt|md|x?html?|mht|mhtml|shtml|zip|okular)$/i
-export const isBook = (name: string) => BOOK.test(name)
 
 /** The shape the phone gives each file. Anything else, an empty file too, is damage, never "nothing left". */
 export const isSound = (path: string, json: unknown) => !!json && typeof json === "object" && Array.isArray(json) === /\/app-(Recent|Favorite|Exclude)\.json$/.test(path)
@@ -50,12 +47,12 @@ const times = (json: unknown, now: number) => new Map(array(json).map(object).fi
 	[last(text(x.path)), { path: text(x.path), time: number(x.time, 0, now + DAY) ?? 0 }]))
 
 /** `files` are the JSON files by path; `own` gives a place read to here that the server does not have yet; `here` says whether a book's file is in this browser. */
-export function shape({ profile, books, doubles = [], covers }: Listing, files: Map<string, unknown>, own: (key: string) => Place | undefined, here: (key: string) => boolean, now = Date.now()): Pick<Snapshot, "books" | "doubles" | "bookmarks" | "elsewhere"> {
+export function shape({ profile, books, doubles = [], covers }: Listing, files: Map<string, unknown>, own: (key: string) => Place | undefined, here: (key: string) => boolean, now = Date.now()): Pick<Snapshot, "books" | "doubles" | "bookmarks" | "tags" | "elsewhere"> {
 	const file = (name: string) => files.get(`${profile}/${name}`)
 	const left = times(file("app-Exclude.json"), now), recent = times(file("app-Recent.json"), now), favourites = times(file("app-Favorite.json"), now)
 	const places = new Map(Object.entries(object(file("app-Progress.json"))))
-	const tags = new Map<string, string[]>()
-	for (const [tag, paths] of Object.entries(object(file("app-Tags2.json"))))
+	const tags = new Map<string, string[]>(), allTags = Object.entries(object(file("app-Tags2.json")))
+	for (const [tag, paths] of allTags)
 		for (const key of new Set(array(paths).map(p => last(text(p)))))
 			tags.set(key, [...tags.get(key) ?? [], tag])
 
@@ -66,7 +63,7 @@ export function shape({ profile, books, doubles = [], covers }: Listing, files: 
 			key, path: entry.path.slice("Books/".length), size: entry.size, modified: entry.modified,
 			type: key.split(".").pop()!.toUpperCase(), readable: opens(key),
 			title: meta?.title ?? titleOf(key), author: meta?.author ?? "", meta, cover: covers.has(key), here: here(key),
-			place, favourite: favourites.has(key), tags: tags.get(key) ?? [], recent: Math.max(recent.get(key)?.time ?? 0, place?.t ?? 0),
+			place, favourite: favourites.has(key), tags: tags.get(key) ?? [], recent: recent.has(key) ? Math.max(recent.get(key)!.time, place?.t ?? 0) : 0,
 		}
 	})
 	const bookmarks = Object.entries(object(file("app-Bookmarks.json"))).flatMap(([at, json]): Bookmark[] => {
@@ -76,7 +73,7 @@ export function shape({ profile, books, doubles = [], covers }: Listing, files: 
 	// a book that was in the library folder and is no longer listed there was deleted
 	const elsewhere = [...recent].filter(([key, r]) => r.time && isBook(key) && !books.has(key) && !left.has(key) && !/\/(Yggdrasil|Librera)\/Books\//.test(r.path))
 	const others = doubles.filter(e => !left.has(e.name)).map(({ name, path, size, modified }) => ({ key: name, path: path.slice("Books/".length), size, modified }))
-	return { books: shown, doubles: others, bookmarks, elsewhere: elsewhere.map(([key, { time }]) => ({ key, recent: time })) }
+	return { books: shown, doubles: others, bookmarks, tags: allTags.map(([tag]) => tag), elsewhere: elsewhere.map(([key, { time }]) => ({ key, recent: time })) }
 }
 
 const KINDS = ["highlight", "underline", "strike", "ink"] as const

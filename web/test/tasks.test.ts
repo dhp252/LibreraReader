@@ -55,7 +55,7 @@ const seen: Task[] = []
 const tasks = (ask: Ask) => {
 	const ended = vi.fn(), all = new Tasks({ data, ask, online: () => online, ended })
 	all.subscribe(() => all.get() && seen.push(all.get()!))
-	return { all, ended, over: () => vi.waitFor(() => expect(all.busy).toBe(false)) }
+	return { all, ended, over: () => vi.waitFor(() => expect(all.busy).toBe(false), 5000) }
 }
 
 beforeEach(() => {

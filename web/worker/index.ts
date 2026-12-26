@@ -1,10 +1,10 @@
 // The relay: a page may not speak to another site by itself, so what the app reads and writes passes
-// through here, on the app's own address. It keeps nothing and logs nothing, writes only the few files
-// in src/sync/may.ts, and those only when they are still as the app last saw them.
+// through here, on the app's own address. It keeps nothing and logs nothing, writes only what
+// src/sync/may.ts lists, and over a file only when that is still as the app last saw it.
 // The files of the app do not come this way: Cloudflare sends them itself, with public/_headers.
 // On Vercel it is called by api/dav.ts.
 
-import { DOOR, isGuarded, mayMake, mayWrite, RELAY, TAG, WHY } from "../src/sync/may.ts"
+import { DOOR, isGuarded, mayDrop, mayMake, mayMove, mayWrite, RELAY, TAG, WHY, WIDE } from "../src/sync/may.ts"
 import { put, tagOf } from "./koofr.ts"
 
 interface Env {
@@ -16,9 +16,11 @@ interface Env {
 	ROOT: string
 	/** Where Koofr's own interface is, "" for another server; see koofr.ts. */
 	KOOFR?: string
+	/** See WIDE in may.ts. */
+	PAST?: string
 }
 
-const METHODS = ["GET", "PROPFIND", "PUT", "MKCOL"]
+const METHODS = ["GET", "PROPFIND", "PUT", "MKCOL", "MOVE", "DELETE"]
 const SEND = ["authorization", "content-type", "depth", "if-match", "if-none-match"]
 // www-authenticate stays out: the browser would open a password window of its own
 const BACK = ["date", "content-type", "etag", "last-modified", "retry-after"]
@@ -56,13 +58,14 @@ function inside(path: string, root: string) {
 	}
 }
 
-/** Whether a request changes nothing but what the app may change. */
-function harmless({ method, headers }: Request, path: string) {
-	return method === "MKCOL" ? mayMake(path.replace(/\/$/, "")) : method !== "PUT" || mayWrite(path, headers.get("if-match"), headers.get("if-none-match"))
+/** Whether a request changes nothing but what the app may change. `to`: the new name of what is moved. */
+function harmless({ method, headers }: Request, path: string, to: string) {
+	return method === "MKCOL" ? mayMake(path.replace(/\/$/, "")) : method === "MOVE" ? mayMove(path, to) && /^[TF]$/.test(headers.get("overwrite") ?? "")
+		: method === "DELETE" ? mayDrop(path) : method !== "PUT" || mayWrite(path, headers.get("if-match"), headers.get("if-none-match"))
 }
 
 export default {
-	async fetch(request: Request, { ASSETS, UPSTREAM, ROOT, KOOFR = UPSTREAM === "https://app.koofr.net" ? UPSTREAM : "" }: Env): Promise<Response> {
+	async fetch(request: Request, { ASSETS, UPSTREAM, ROOT, PAST, KOOFR = UPSTREAM === "https://app.koofr.net" ? UPSTREAM : "" }: Env): Promise<Response> {
 		const { origin, pathname, search } = new URL(request.url)
 		// No file has this name, so it is an address inside the app, which is one page. Not so a file of
 		// an older version: with the page in its place, the browser would keep that under its name.
@@ -76,8 +79,8 @@ export default {
 			return refuse(403)
 		if (!inside(pathname, ROOT) || search)
 			return refuse(404) // the app reads it as "no such folder", which is what it means to the reader
-		const path = decodeURIComponent(pathname), guarded = isGuarded(path.slice(ROOT.length))
-		if (!harmless(request, path.slice(ROOT.length)))
+		const path = decodeURIComponent(pathname), guarded = isGuarded(path.slice(ROOT.length)), to = request.headers.get("destination") ?? ""
+		if (!harmless(request, path.slice(ROOT.length), inside(to, ROOT) && !/[?#]/.test(to) ? decodeURIComponent(to).slice(ROOT.length) : ""))
 			return refuse(403) // before its body is read, which may be long
 
 		const body = ["PROPFIND", "PUT"].includes(request.method) ? await request.arrayBuffer() : null
@@ -89,7 +92,7 @@ export default {
 		}
 		const answer = await fetch(UPSTREAM + pathname, {
 			method: request.method,
-			headers: pick(request.headers, SEND),
+			headers: [...pick(request.headers, SEND), ...request.method === "MOVE" ? [["destination", UPSTREAM + to], ...pick(request.headers, ["overwrite"])] as [string, string][] : []],
 			body,
 			redirect: "manual", // following one would carry the password to wherever it points
 			cache: "no-store", // else a book might be kept here for whoever asks next
@@ -102,6 +105,6 @@ export default {
 		const content = whole ?? answer.body, tag = whole ? tagOf(whole) : headers.get("etag")
 		// what came packed (gzip) is unpacked by now, and longer than was said
 		const back = pick(headers, headers.has("content-encoding") ? BACK : [...BACK, "content-length"])
-		return new Response(content, { status, headers: [...back, ...Object.entries({ ...ALWAYS, ...tag && { [TAG]: tag } })] })
+		return new Response(content, { status, headers: [...back, ...Object.entries({ ...ALWAYS, ...tag && { [TAG]: tag }, ...PAST && { [WIDE]: PAST } })] })
 	},
 }

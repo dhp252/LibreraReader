@@ -144,6 +144,18 @@ export async function serve(tree: Record<string, string | Uint8Array | object> =
 				tagged(file.tag!)
 			return file ? send(200, file.body) : send(404)
 		}
+		if (method === "DELETE")
+			return send(files.delete(path) ? 204 : 404)
+		if (method === "MOVE") {
+			const to = decodeURIComponent(String(ask.headers.destination).replace(/^https?:\/\/[^/]+/, "").slice(ROOT.length)), there = files.get(to)
+			if (!file || !list(to.slice(0, to.lastIndexOf("/")), "0"))
+				return send(file ? 409 : 404)
+			if (there && ask.headers.overwrite === "F" && server.careful)
+				return send(412)
+			files.delete(path)
+			server.put(to, file.body)
+			return send(there ? 204 : 201)
+		}
 		if (method !== "PUT" && method !== "MKCOL")
 			return send(405)
 		const parts: Buffer[] = []

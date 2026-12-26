@@ -8,7 +8,7 @@ import type { AiBook, AiFiles, Bookmark, Mark, Passage, Place } from "../types"
 import type { Read } from "../ai/tasks"
 import { Leaves, onlyPage, type Over } from "./leaves"
 import { ReadingLog } from "./log"
-import { same } from "../sync/outbox"
+import { same } from "../sync/shape"
 import { chapterAt, firstOf, layoutKey, LED, marksOn, near, spread, type Look } from "./pages"
 
 const t = strings({
@@ -85,7 +85,7 @@ const newId = () => "m" + crypto.randomUUID().replaceAll("-", "").slice(0, 16)
 
 export interface Tools {
 	engine: Pick<Engine, "open" | "layout" | "draw" | "words" | "overlay" | "locate" | "markPages" | "place" | "quote" | "close" | "quit" | "onProgress">
-	data: Pick<AppData, "subscribe" | "get" | "sync" | "open" | "marks" | "saveMark" | "removeMark" | "saveBookmark" | "removeBookmark" | "ai" | "aiFiles" | "time" | "ownPlace" | "savePlace" | "saveEvents">
+	data: Pick<AppData, "subscribe" | "get" | "sync" | "open" | "marks" | "saveMark" | "removeMark" | "saveBookmark" | "removeBookmark" | "ai" | "aiFiles" | "time" | "ownPlace" | "savePlace" | "saveEvents" | "opened">
 	toast: (text: string, action?: { label: string, run: () => void }, about?: string) => () => void
 }
 
@@ -187,6 +187,7 @@ export class Session {
 			this.#laid = undefined
 			this.#stopHearing ??= data.subscribe(this.#heard)
 			this.#set({ phase: "open", opened, wrong: false })
+			data.opened(this.key).catch(() => {})
 			void this.#extras()
 		} catch (e) {
 			if (run !== this.#run)

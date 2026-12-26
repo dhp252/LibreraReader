@@ -37,6 +37,9 @@ const t = strings({
 	noProfileT: "Sync once with your phone first.", noProfileX: "No phone has synced with this folder yet. Open the app on your phone, let it sync with this same folder, then try again here. Until then what you change waits in this browser.",
 	phoneT: "{device} still has an older version of the phone app.", phoneX: "When you open a book on it, its old page can win over the page you read here, and you lose your place. Update the app on it first and read a page there: then sending starts by itself.",
 	goneT: "The mark or bookmark was deleted meanwhile.", goneX: "So the text cannot be put back.",
+	bigT: "This file is too big to go through this site.", bigX: "Or the connection is too slow for it. Add it on your phone, or put it into the Books folder on your server's own page.",
+	fileT: "The file can no longer be read.", fileX: "It was moved, deleted or changed on this device since you chose it. Choose it again.",
+	takenT: "There is a file with this name by now.", takenX: "Another device put it there. Try again to choose what to do.",
 }, {
 	nav: "Điều hướng", library: "Thư viện", recent: "Gần đây", bookmarks: "Dấu trang", settings: "Cài đặt",
 	synced: "Đã đồng bộ", syncing: "Đang đồng bộ…", off: "Không có mạng", failed: "Chưa đồng bộ", compare: "Đồng bộ ngay", clear: "Xóa từ tìm kiếm", cancel: "Hủy",
@@ -64,6 +67,9 @@ const t = strings({
 	noProfileT: "Trước hết, hãy đồng bộ với điện thoại một lần.", noProfileX: "Chưa có điện thoại nào đồng bộ với thư mục này. Hãy mở ứng dụng trên điện thoại, cho nó đồng bộ với đúng thư mục này, rồi thử lại ở đây. Cho đến lúc đó, những gì bạn thay đổi vẫn chờ trong trình duyệt này.",
 	phoneT: "{device} vẫn dùng phiên bản cũ của ứng dụng trên điện thoại.", phoneX: "Khi bạn mở sách trên máy đó, trang cũ của nó có thể thay cho trang bạn đọc ở đây, và bạn mất chỗ đang đọc. Hãy cập nhật ứng dụng trên máy đó trước rồi đọc một trang: sau đó việc gửi sẽ tự bắt đầu.",
 	goneT: "Đánh dấu hoặc dấu trang này vừa bị xóa.", goneX: "Vì vậy không thể đưa bản viết trước trở lại.",
+	bigT: "Tệp này quá lớn để gửi qua trang này.", bigX: "Cũng có thể do mạng quá chậm. Hãy thêm sách trên điện thoại, hoặc chép tệp vào thư mục Books ngay trên trang của máy chủ.",
+	fileT: "Không còn đọc được tệp này.", fileX: "Tệp đã bị chuyển đi, xóa hoặc sửa trên máy này sau khi bạn chọn. Hãy chọn lại tệp.",
+	takenT: "Giờ đã có một tệp cùng tên.", takenX: "Một thiết bị khác vừa thêm tệp đó. Hãy thử lại để chọn cách xử lý.",
 })
 
 /** Whatever a method of the data side rejected with. */
@@ -203,10 +209,10 @@ export function Banner({ problem: { kind }, words: [what, todo], busy, quiet, on
 
 /**
  * A question on the spot. It takes the focus; Escape and Cancel give it back. `safe`: other words for Cancel, as
- * the answer to give. `late`: it may come by itself, and then leaves whoever types or scrolls alone, but not who just used a switch;
+ * the answer to give; `cancel`: other words for it, as the last one. `late`: it may come by itself, and then leaves whoever types or scrolls alone, but not who just used a switch;
  * it waits for an answer, so Escape only gives the focus back.
  */
-export function Ask({ title, text, safe, late, onCancel, children }: { title: string, text: string, safe?: string, late?: boolean, onCancel: () => void, children: ReactNode }) {
+export function Ask({ title, text, safe, cancel = t("cancel"), late, onCancel, children }: { title: string, text: string, safe?: string, cancel?: string, late?: boolean, onCancel: () => void, children: ReactNode }) {
 	const box = useRef<HTMLDivElement>(null), words = useId(), [before] = useState(() => document.activeElement as HTMLElement | null)
 	const [takes] = useState(() => !late || !before || before.matches("body, h1, .switch"))
 	function leave() {
@@ -223,7 +229,7 @@ export function Ask({ title, text, safe, late, onCancel, children }: { title: st
 	}, [before, takes, late])
 	return <div className="banner ask" role={takes ? "alertdialog" : "alert"} aria-label={title} aria-describedby={words} tabIndex={-1} ref={box} onKeyDown={e => e.key === "Escape" && (late ? leave : onCancel)()}>
 		<div><b>{title}</b> <span id={words}>{text}</span></div>
-		<div className="buttons">{safe && <Button kind="solid" onClick={onCancel}>{safe}</Button>}{children}{!safe && <Button onClick={onCancel}>{t("cancel")}</Button>}</div>
+		<div className="buttons">{safe && <Button kind="solid" onClick={onCancel}>{safe}</Button>}{children}{!safe && <Button onClick={onCancel}>{cancel}</Button>}</div>
 	</div>
 }
 

@@ -1,13 +1,15 @@
 // The WebDAV folder. The page reaches it through its own origin, where a relay passes /dav/... on to one
 // fixed host. Only the few files in may.ts are ever written, and only if they are still as last seen.
 import { DataError, type Login, type ProblemKind } from "../state/contract"
-import { mayMake, mayWrite, RELAY, TAG, WHY } from "./may"
+import { BIG, mayDrop, mayMake, mayMove, mayWrite, RELAY, TAG, WHY, WIDE } from "./may"
 
 /** The folder proposed at the first sign-in. The relay speaks to its host only. */
 export const PROPOSED: string = import.meta.env.VITE_DAV_URL ?? "https://app.koofr.net/dav/Koofr/Yggdrasil/"
 const ASK = `<?xml version="1.0" encoding="utf-8"?><d:propfind xmlns:d="DAV:"><d:prop><d:resourcetype/><d:getcontentlength/><d:getlastmodified/><d:getetag/></d:prop></d:propfind>`
 /** Without a byte for this long a request is given up. */
 const PATIENCE = 30_000
+/** And for this long when a book went up: the server puts it away before it answers. */
+const STORING = 130_000
 const AT_ONCE = 4
 /** Two clocks that are no further apart count as the same, ms. */
 export const CLOSE = 2 * 60_000
@@ -21,9 +23,9 @@ export interface Entry { path: string, name: string, dir: boolean, size: number,
 /** Asked before each request, and told of a 401: after that nothing more is sent. */
 export interface Guard { allowed: () => Promise<boolean>, refused: () => Promise<void> }
 
-/** progress hears how many bytes have come; `now` does not wait behind the small files, for a reader is waiting. */
+/** progress hears how many bytes have come, or gone; `now` does not wait behind the small files, for a reader is waiting. */
 interface Options { signal?: AbortSignal, progress?: (bytes: number) => void, now?: boolean }
-interface Ask extends Options { headers?: Record<string, string>, body?: string }
+interface Ask extends Options { headers?: Record<string, string>, body?: string | Blob }
 /** A file with the tag it had when it was read. */
 export interface Copy { text: string, tag: string }
 
@@ -77,11 +79,26 @@ export function multistatus(xml: string): (Omit<Entry, "path"> & { at: string[] 
 /** The kinds of the root folder first: a login page, or this app itself, answers PROPFIND with a page or "no such method". */
 const ROOT: Record<number, ProblemKind> = { 403: "locked", 404: "address", 409: "address", 410: "address", 200: "notWebdav", 405: "notWebdav", 501: "notWebdav" }
 const KINDS: Record<number, ProblemKind> = { 401: "login", 423: "locked", 429: "locked", 507: "full" }
-const GOOD = { GET: [200], PROPFIND: [207], PUT: [200, 201, 204], MKCOL: [201, 405] } // 405: there is one already
+/** Of a book that goes up: more than the way there takes, or slower than it waits for. */
+const TOO_BIG = [413, 504]
+const GOOD = { GET: [200], PROPFIND: [207], PUT: [200, 201, 204], MKCOL: [201, 405], MOVE: [201, 204], DELETE: [200, 204, 404] } // 405: there is one already
 /** A tag that If-Match takes: a weak one (W/"...") may stay the same though the file changed. */
 const strong = (tag: string | null | undefined) => tag && /^"[^"]*"$/.test(tag) ? tag : undefined
 const statusOf = (e: unknown) => e instanceof DataError ? e.problem.status : undefined
 const TRIAL = ".web-check"
+
+/** Sends as fetch does. Only this older way tells how much of a file has gone. */
+const carry = (url: string, { method, headers, body, signal }: { method: string, headers: Record<string, string>, body: Blob, signal: AbortSignal }, gone: (bytes: number) => void) => new Promise<Response>((resolve, reject) => {
+	signal.throwIfAborted()
+	const ask = new XMLHttpRequest()
+	ask.open(method, url)
+	Object.entries(headers).forEach(([name, value]) => ask.setRequestHeader(name, value))
+	ask.upload.onprogress = e => gone(e.loaded)
+	ask.onload = () => resolve(new Response(null, { status: ask.status, headers: ask.getAllResponseHeaders().trim().split(/\r?\n/).filter(Boolean).map(line => line.split(/: ?(.*)/, 2) as [string, string]) }))
+	ask.onerror = ask.onabort = () => reject(new TypeError("no answer"))
+	signal.addEventListener("abort", () => ask.abort())
+	ask.send(body)
+})
 
 /** When this page last got something through the login in front. */
 export let through = 0
@@ -94,6 +111,8 @@ export class Dav {
 	#refused = false
 	#busy = 0
 	#waiting: (() => void)[] = []
+	/** The way past the relay for what is too big for it, once it told of one. */
+	#wide = ""
 	/** By how many ms this computer's clock is behind the server's; 0 when they are close. */
 	off = 0
 
@@ -114,6 +133,17 @@ export class Dav {
 
 	tag = async (path: string) => (await this.#find(path, 0))[0].tag
 	size = async (path: string) => (await this.#find(path, 0))[0].size
+	/** A file as it is now; undefined when there is none. */
+	async stat(path: string): Promise<Entry | undefined> {
+		try {
+			const [{ at: _, ...e }] = await this.#find(path, 0)
+			return { ...e, path }
+		} catch (e) {
+			if (statusOf(e) === 404)
+				return undefined
+			throw e
+		}
+	}
 	get = async (path: string, options?: Options) => (await this.#send("GET", path, options)).blob
 
 	/** What a file says now, with the tag to write it back by; undefined when there is none. */
@@ -161,6 +191,25 @@ export class Dav {
 		await this.#send("MKCOL", path)
 	}
 
+	/** Sends a new book under a name for the way, see PART in may.ts. */
+	async send(path: string, file: Blob, options: Options) {
+		if (!mayWrite(path, null, null))
+			throw new Error("may not send " + path)
+		await this.#send("PUT", path, { ...options, body: file })
+	}
+	/** Gives it its real name, `over` the file that has it. Rejects with status 412 when there is one and it shall stay. */
+	async move(path: string, to: string, over: boolean) {
+		if (!mayMove(path, to))
+			throw new Error("may not move " + path)
+		await this.#send("MOVE", path, { headers: { Destination: this.#root + encode(to.split("/")), Overwrite: over ? "T" : "F" } })
+	}
+	/** Takes away what did not get there. */
+	async drop(path: string) {
+		if (!mayDrop(path))
+			throw new Error("may not delete " + path)
+		await this.#send("DELETE", path)
+	}
+
 	/** Tries on a file made for it whether the server refuses to write over a file that changed. Names the step that went wrong, if any. */
 	async trial(): Promise<string | undefined> {
 		const text = (n: string) => `Yggdrasil in the browser tried here whether this server keeps two devices from undoing each other. ${n}\n`
@@ -196,28 +245,34 @@ export class Dav {
 	}
 
 	async #send(method: keyof typeof GOOD, path: string, { signal, progress, now, headers, body }: Ask = {}, folder = false): Promise<{ blob: Blob, tag: string | null, status: number }> {
-		const queued = !now || !this.#accepted, quiet = new AbortController()
+		const queued = !now || !this.#accepted, quiet = new AbortController(), book = body instanceof Blob ? body : undefined
 		if (queued)
 			await this.#turn()
 		let timer: ReturnType<typeof setTimeout> | undefined
-		const alive = () => {
+		const alive = (patience = PATIENCE) => {
 			clearTimeout(timer)
-			timer = setTimeout(() => quiet.abort(), PATIENCE)
+			timer = setTimeout(() => quiet.abort(), patience)
 		}
 		try {
 			signal?.throwIfAborted()
 			if (this.#refused || await this.#guard?.allowed() === false)
 				throw new DataError({ kind: "login", status: 401 })
 			alive()
-			const answer = await fetch(location.origin + this.#root + encode(path.split("/")) + (folder && path ? "/" : ""), {
-				// cookies only for a login in front, which the relay does not pass on; asked this way it says 401 and shows no page
-				method, credentials: "same-origin", cache: "no-store", redirect: "manual", signal: AbortSignal.any([quiet.signal, ...signal ? [signal] : []]),
-				headers: { Authorization: this.#login, "X-Requested-With": "XMLHttpRequest", ...method === "PUT" && { "Content-Type": "application/octet-stream" }, ...headers }, body,
-			})
+			const url = location.origin + (book && book.size > BIG ? this.#wide : "") + this.#root + encode(path.split("/")) + (folder && path ? "/" : "")
+			const how = {
+				method, signal: AbortSignal.any([quiet.signal, ...signal ? [signal] : []]),
+				headers: { Authorization: this.#login, "X-Requested-With": "XMLHttpRequest", ...method === "PUT" && { "Content-Type": "application/octet-stream" }, ...headers } as Record<string, string>,
+			}
+			// cookies only for a login in front, which the relay does not pass on; asked this way it says 401 and shows no page
+			const answer = await (book ? carry(url, { ...how, body: book }, bytes => {
+				alive(bytes < book.size ? PATIENCE : STORING)
+				progress?.(bytes)
+			}) : fetch(url, { ...how, credentials: "same-origin", cache: "no-store", redirect: "manual", body: body as string | undefined }))
 			const { status } = answer, moved = answer.type === "opaqueredirect" || status >= 300 && status < 400
 			if (moved || [401, 403].includes(status) && !answer.headers.has(RELAY))
 				throw new DataError({ kind: "door", status, detail: answer.headers.get("x-vercel-mitigated") ?? undefined })
 			through = Date.now()
+			this.#wide = answer.headers.get(WIDE) ?? this.#wide
 			const date = Date.parse(answer.headers.get("date") ?? "")
 			if (date)
 				this.off = Math.abs(date - Date.now()) > CLOSE ? date - Date.now() : 0
@@ -228,7 +283,7 @@ export class Dav {
 			if (!GOOD[method].includes(status)) {
 				answer.body?.cancel().catch(() => {})
 				// a file that cannot be written is locked by itself: some servers do that after an upload that broke off
-				throw new DataError({ kind: method === "PUT" && status === 423 ? "server" : KINDS[status] ?? (path ? undefined : ROOT[status]) ?? "server", status, detail: answer.headers.get(WHY) ?? undefined })
+				throw new DataError({ kind: book && TOO_BIG.includes(status) ? "big" : method === "PUT" && status === 423 ? "server" : KINDS[status] ?? (path ? undefined : ROOT[status]) ?? "server", status, detail: answer.headers.get(WHY) ?? undefined })
 			}
 			this.#accepted = true
 			this.#next()

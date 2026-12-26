@@ -125,7 +125,7 @@ export interface Book {
 	place?: Place
 	favourite: boolean
 	tags: string[]
-	/** When it was last opened on some device, ms, or 0. */
+	/** When it was last read on some device, ms, or 0 when it is not on the list of those read last. */
 	recent: number
 	/** The same file once more, in another folder. */
 	copy?: true

@@ -1,12 +1,13 @@
-// Keeps what was changed here until the server has it, and sends it: places, bookmarks, marks, what an AI
-// made (made.ts) and the reading log. Nothing is sent unless the reader allowed it, and a file only if it is still as it was
+// Keeps what was changed here until the server has it, and sends it: places, bookmarks, marks, favourites, tags and
+// the books read last (shelf.ts), what an AI made (made.ts) and the reading log. Nothing is sent unless the reader allowed it, and a file only if it is still as it was
 // read a moment before (Dav.put). In it only the entries touched here are changed (outbox.ts).
 import { DataError, type Clash, type Problem, type Snapshot, type Waiting } from "../state/contract"
 import type { Place, ReadEvent } from "../types"
 import { CLOSE, type Copy, type Dav } from "./dav"
 import { CHAPTERS, CLEARED, isMade, join, madeAt, uncleared } from "./made"
-import { aboutBook, again, apply, BOOKMARKS, change, clashes, left, only, profileOf, same, still, textOf, touched, withPlaces, type Change, type Json } from "./outbox"
-import { isSound, object } from "./shape"
+import { aboutBook, again, apply, BOOKMARKS, change, clashes, left, only, profileOf, still, textOf, touched, withPlaces, type Change, type Json } from "./outbox"
+import { isSound, object, same } from "./shape"
+import { closed, FAVOURITES, isShelf, opened, RECENT, TAGS } from "./shelf"
 import { entries, read, transaction, type StoreName, type Stores } from "./store"
 import { NEW } from "./walk"
 
@@ -52,7 +53,7 @@ export interface Desk {
 	/** Shows the new state; `all`: what books hold changed too, and other tabs have to read it. */
 	show: (all?: boolean) => void
 	/** The server has this now. No tag: it has to be asked at the next comparison. */
-	kept: (path: string, tag: string | undefined, json: Json) => void
+	kept: (path: string, tag: string | undefined, json: unknown) => void
 	/** Left word in a profile: the tag of the word that was there, and that of ours. */
 	word: (profile: string, before: string | undefined, after: string) => Promise<void>
 }
@@ -67,6 +68,9 @@ const ifThere = <T>(answer: Promise<T>) => answer.catch(e => {
 	throw e
 })
 
+/** What a change is about, for the reader; none of these for what an AI made. */
+const kindOf = (path: string, { book }: Change) =>
+	path.endsWith(FAVOURITES) ? "favourites" : path.endsWith(TAGS) ? "tags" : path.endsWith(RECENT) ? "recent" : book ? "marks" : "bookmarks"
 /** The file a pair of texts is about: a bookmark is named by its time. */
 const fileOf = ({ profile, book, id }: Omit<Clash, "at">) => +id ? profile + BOOKMARKS : aboutBook(profile, "marks", book)
 /** The pairs of texts found when a change is joined into `theirs`, which gives `now`. */
@@ -181,7 +185,7 @@ export class Writer {
 
 	state(): Pick<Snapshot, "waiting" | "writing" | "clashes" | "log"> {
 		const waiting = [...this.#outbox].filter(([path]) => this.#there(path)).map(([path, c]): Waiting =>
-			({ kind: isMade(path) ? "ai" : c.book ? "marks" : "bookmarks", book: c.book, count: touched(c).filter(name => !isMade(path) || name !== CHAPTERS).length, since: c.since, status: this.#refusals.get(path) }))
+			({ kind: isMade(path) ? "ai" : kindOf(path, c), book: c.book, count: touched(c).filter(name => !isMade(path) || name !== CHAPTERS).length, since: c.since, status: this.#refusals.get(path) }))
 		for (const [name, { due, t }] of this.places)
 			if (due && this.#there(name))
 				waiting.push({ kind: "place", book: name.slice(name.indexOf("/") + 1), count: 1, since: t, status: this.#refusals.get(profileOf(name) + PLACES) })
@@ -216,10 +220,10 @@ export class Writer {
 	#ripe = (l: Lines) => this.#leaving || Date.now() - l.at >= LOG
 
 	// --- what the reader does
-	/** The server's file as it will be with what was changed here. */
+	/** The entries of the server's file as they will be with what was changed here. */
 	over(path: string, kept: unknown): Json {
-		const c = this.#outbox.get(path)
-		return c ? (isMade(path) ? join(path, c.mine, object(kept)) : apply(path, c, object(kept))) : object(kept)
+		const c = this.#outbox.get(path), theirs = opened(path, kept)
+		return c ? (isMade(path) ? join(path, c.mine, theirs) : apply(path, c, theirs)) : theirs
 	}
 
 	/**
@@ -269,9 +273,9 @@ export class Writer {
 							...all, mine: { ...all.mine, [key]: { ...set, t: Math.max(Number(set!.t), 1 + madeAt(path, object(kept.result), key), 1 + (Number(object(all.mine[key]).t) || 0)) } }, book, since: Math.min(all.since, since),
 						}), waits ?? { base: {}, mine: {}, since: Infinity })
 					for (const { key, once, set, was, book, since } of edits) {
-						const there = only(object(kept.result), [key]), mine = waits && { ...waits, base: only(waits.base, [key]), mine: only(waits.mine, [key]), tried: only(waits.tried ?? {}, [key]) }
+						const there = only(opened(path, kept.result), [key]), mine = waits && { ...waits, base: only(waits.base, [key]), mine: only(waits.mine, [key]), tried: only(waits.tried ?? {}, [key]) }
 						const now = mine ? apply(path, mine, there) : there, before = now[key], text = textOf(before)
-						const next = set && { ...before ? object(before) : once, ...set, t: +key || Math.max(Number(set.t), (Number(object(before).t) || 0) + 1) }
+						const next = set && { ...before ? object(before) : once, ...set, ...!isShelf(path) && { t: +key || Math.max(Number(set.t), (Number(object(before).t) || 0) + 1) } }
 						// nothing is changed, or a device wrote something at it that the reader did not see: then it stays
 						if (before && (next ? still(next, before) : was !== undefined && text && text !== textOf({ note: was })))
 							continue
@@ -504,7 +508,7 @@ export class Writer {
 				}
 		for (const profile of this.#words)
 			if (this.desk.profiles().includes(profile))
-				await this.#word(dav, at, profile)
+				await this.word(dav, at, profile)
 		if (sent)
 			await this.note({ sent, got: 0 })
 		if (problem)
@@ -546,8 +550,8 @@ export class Writer {
 	 * again. It is also asked before the file is written over `theirs`, as the answer may be lost.
 	 */
 	async #merge(dav: Dav, at: number, path: string, make: (theirs: Json) => Json, done: (s: Stores, now: Json, theirs?: Json) => void) {
-		let theirs: Json = {}, now: Json = {}
-		const keep = async (copy: Partial<Copy> | undefined, json: Json, work: (s: Stores) => void) => {
+		let was: unknown, theirs: Json = {}, now: Json = {}
+		const keep = async (copy: Partial<Copy> | undefined, json: unknown, work: (s: Stores) => void) => {
 			await this.#write(["kept", "tags", "places", "outbox", "copies"], s => {
 				work(s)
 				if (copy) {
@@ -562,16 +566,16 @@ export class Writer {
 				this.desk.kept(path, copy.tag, json)
 		}
 		const got = await this.#put(dav, path, text => {
-			const json = text === undefined ? {} : parsed(text)
-			if (!isSound(path, json))
+			was = text === undefined ? undefined : parsed(text)
+			if (text !== undefined && !isSound(path, was))
 				throw new DataError({ kind: "damaged", detail: path })
-			now = make(theirs = object(json))
-			return same(now, theirs) ? undefined : JSON.stringify(now)
-		}, there => keep(there, theirs, s => {
+			now = make(theirs = opened(path, was))
+			return same(now, theirs) ? undefined : JSON.stringify(closed(path, now, was))
+		}, there => keep(there, was, s => {
 			update<string[]>(s.kv, "words", all => [...new Set([...all ?? [], profileOf(path)])])
 			done(s, now, theirs)
 		}))
-		await keep(got, now, s => done(s, now))
+		await keep(got, closed(path, now, was), s => done(s, now))
 		await this.refresh()
 		this.desk.show(true)
 		return !!got?.wrote
@@ -651,7 +655,8 @@ export class Writer {
 	}
 
 	/** Tells the other devices. Seen by them once, so it comes last. */
-	async #word(dav: Dav, at: number, profile: string) {
+	/** Leaves word for the other devices that something changed. */
+	async word(dav: Dav, at: number, profile: string) {
 		const tag = () => ifThere(dav.tag(profile + "/.changed")), before = await tag()
 		await dav.word(profile, `Web ${Date.now()} web`)
 		await this.#write([], s => update<string[]>(s.kv, "words", all => all?.filter(p => p !== profile)), at)
@@ -696,7 +701,7 @@ function inTime(dav: Dav) {
 		throw new DataError({ kind: "clock", detail: String(Math.round(dav.off / MINUTE)) })
 }
 /** Dates of a clock that ran ahead, sent once it is right: left as they are they would win over all that is done until then. */
-const past = <T>(made: T): T => JSON.parse(JSON.stringify(made), (name, x) => name === "t" && x > Date.now() + CLOSE ? Date.now() : x)
+const past = <T>(made: T): T => JSON.parse(JSON.stringify(made), (name, x) => (name === "t" || name === "time") && x > Date.now() + CLOSE ? Date.now() : x)
 const bytes = (text: string) => new TextEncoder().encode(text).length
 function parsed(text: string): unknown {
 	try {

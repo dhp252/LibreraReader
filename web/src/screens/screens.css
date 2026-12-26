@@ -55,6 +55,19 @@
 	.empty { max-width: 460px; margin: 0 auto; padding: 80px 0; display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center; color: var(--ink2); }
 	.empty h2 { font-size: 20px; color: var(--ink); }
 
+	.adding { display: flex; align-items: center; gap: 16px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surf); font-size: 14px; color: var(--ink2); }
+	.adding > svg { flex: none; }
+	.adding > div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+	.adding div p { display: flex; gap: 8px; }
+	.adding b { flex: none; font-weight: 600; color: var(--ink); }
+	.adding span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+	.dropzone { min-height: 380px; padding: 40px 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; text-align: center; border: 2px dashed var(--field); border-radius: 16px; color: var(--ink2); }
+	.dropzone h2 { font-size: 20px; color: var(--ink); }
+	.dropzone p { max-width: 460px; }
+	.dropzone svg { color: var(--acc); }
+	.drop { position: fixed; inset: 0; z-index: 30; padding: 16px; pointer-events: none; background: color-mix(in srgb, var(--bg) 82%, transparent); }
+	.drop p { height: 100%; padding: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; border: 2px dashed var(--acc); border-radius: 16px; font-size: 18px; font-weight: 600; color: var(--acc2); }
+
 	.going { position: relative; display: flex; align-items: center; gap: 20px; padding: 16px 20px; border: 1px solid var(--line); border-radius: 14px; background: var(--surf); }
 	.going .cover { width: 52px; flex: none; border-radius: 6px; }
 	.going > div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
@@ -195,8 +208,13 @@
 	.book-buttons { display: flex; gap: 10px; }
 	.book-buttons:empty { display: none; }
 	.book-buttons > * { flex: 1; }
-	.book-tags { display: flex; flex-wrap: wrap; gap: 8px; }
-	.book-tags .pill { height: auto; min-height: 24px; white-space: normal; overflow-wrap: anywhere; }
+	.book-tags { display: flex; flex-direction: column; gap: 14px; padding: 4px 0 16px; }
+	.book-tags .chips { flex-wrap: wrap; margin: 0; padding: 0; overflow: visible; }
+	.book-tags .chips button { flex: 0 1 auto; }
+	.book-tags .chips button > span { color: inherit; font-weight: 600; white-space: normal; overflow-wrap: anywhere; }
+	.book-tags form { display: flex; align-items: flex-end; gap: 10px; }
+	.book-tags .field { flex: 1; min-width: 0; }
+	.book-tags .btn { min-height: 48px; }
 	.panel .label { font-weight: 500; padding-bottom: 6px; }
 	.book-about { font: 400 15px/1.6 var(--book); color: var(--ink2); white-space: pre-line; overflow-wrap: anywhere; }
 	.panel dl { margin: 0; font-size: 14px; }
@@ -205,6 +223,9 @@
 	.panel dd { margin: 0; flex: 1; min-width: 0; overflow-wrap: anywhere; }
 	.line { width: calc(100% + 16px); min-height: 48px; margin: 0 -8px; padding: 4px 8px; display: flex; align-items: center; gap: 14px; border: 0; border-radius: 10px; background: transparent; text-align: left; }
 	.line:hover { background: var(--surf2); }
+	.line > svg { flex: none; }
+	.line > small { flex: 1; min-width: 0; overflow: hidden; text-align: right; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; color: var(--muted); }
+	.line[aria-pressed="true"] > svg { color: var(--acc); }
 }
 
 @media (max-width: 760px) {
